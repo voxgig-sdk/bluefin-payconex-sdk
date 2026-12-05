@@ -20,7 +20,7 @@ import {
 } from '../../utility'
 
 
-loadEnvLocal(__dirname + '/../../../.env.local')
+loadEnvLocal(__dirname + '/../../../../.env.local')
 
 
 describe('TransactionDetailDirect', async () => {
@@ -31,6 +31,7 @@ describe('TransactionDetailDirect', async () => {
 
   test('direct-exists', async () => {
     const sdk = new BluefinPayconexSDK({
+      auth: null,
       base: 'http://localhost:8080',
       system: { fetch: async () => ({}) }
     })
@@ -74,6 +75,7 @@ describe('TransactionDetailDirect', async () => {
       assert(result.status === 200)
       assert(null != result.data)
       assert(result.data.id === 'direct01')
+      assert(result.text === setup.body)
       assert(calls.length === 1)
       assert(calls[0].init.method === 'GET')
       assert(calls[0].url.includes('direct01'))
@@ -118,26 +120,31 @@ function directSetup(mockres?: any) {
     if ('string' === typeof idmap && idmap.startsWith('{')) {
       idmap = JSON.parse(idmap)
     }
+    // A path parameter's example stands in for an id *_ENTID does not give.
+    idmap = Object.assign({ account01: '120615523104', transaction01: 1861 },
+      'object' === typeof idmap ? idmap : {})
 
     return { client, calls, live, idmap, transport }
   }
 
+  const body = JSON.stringify(null != mockres ? mockres : { id: 'direct01' })
   const mockFetch = async (url: string, init: any) => {
     calls.push({ url, init })
     return {
       status: 200,
       statusText: 'OK',
       headers: {},
-      json: async () => (null != mockres ? mockres : { id: 'direct01' }),
+      text: async () => body,
     }
   }
 
   const client = new BluefinPayconexSDK({
+    auth: null,
     base: 'http://localhost:8080',
     system: { fetch: mockFetch },
   })
 
-  return { client, calls, live, idmap: {} as any }
+  return { client, calls, live, idmap: {} as any, body }
 }
 
 // direct() returns the raw response body. List endpoints often wrap the

@@ -8,6 +8,7 @@ const vs = @import("voxgig-struct");
 const h = @import("../core/helpers.zig");
 const err = @import("../core/error.zig");
 const types = @import("../core/types.zig");
+const utilmod = @import("../core/utility.zig");
 const sup = @import("support.zig");
 
 const Value = h.Value;
@@ -54,6 +55,7 @@ pub const TestFeature = struct {
 
         // Ensure entity ids are correct.
         _ = vs.walk(h.A(), entity, fixIds, null, vs.MAXDEPTH) catch {};
+        seedDeclaredIds(entity, ctx.config);
 
         const tw = h.A().create(TestWrap) catch unreachable;
         tw.* = .{ .entity = entity };
@@ -91,6 +93,25 @@ fn fixIds(_: Allocator, key: ?[]const u8, val: Value, _: Value, path: []const []
         if (key) |k| h.setp(val, "id", h.vstr(k));
     }
     return val;
+}
+
+// The entity's declared identity field (`entity.id.field`), where it names
+// one other than the `id` every record already carries.
+fn declaredIdField(config: Value, entname: []const u8) ?[]const u8 {
+    const field = h.getpath(&.{ "entity", entname, "id", "field" }, config);
+    if (field != .string or field.string.len == 0 or std.mem.eql(u8, field.string, "id")) return null;
+    return field.string;
+}
+
+// fixIds has no closure to read the config from, so the declared field is a
+// second pass over the same seed records.
+fn seedDeclaredIds(entity: Value, config: Value) void {
+    for (h.items_vec(entity)) |ent| {
+        const id_field = declaredIdField(config, ent.k) orelse continue;
+        for (h.items_vec(ent.v)) |rec| {
+            if (rec.v == .object) h.setp(rec.v, id_field, h.vstr(rec.k));
+        }
+    }
 }
 
 // The key a list's response transform
@@ -157,22 +178,23 @@ fn respond(ctx: *Context, status: i64, data: Value, extra: []const h.Pair) Value
         .{ "status", h.vnum(status) },
         .{ "statusText", h.vstr("OK") },
         .{ "json", h.json_thunk(envelope(ctx, data)) },
-        .{ "body", h.vstr("not-used") },
+        // Chunks, not text: the mock offers no text.
+        .{ "body", h.ja(&.{h.vstr("not-used")}) },
     });
     for (extra) |kv| h.setp(out, kv[0], kv[1]);
     return out;
 }
 
-fn resolve_match(ctx: *Context, explicit: Value) Value {
-    if (h.sizeOf(explicit) > 0) return explicit;
-    const srcs = [_]Value{ ctx.mtch, ctx.data };
-    for (srcs) |src| {
-        const v = h.getp(src, "id");
-        if (!h.is_noval(v) and !h.veq(v, h.vstr("__UNDEFINED__"))) {
-            return h.jo(&.{.{ "id", v }});
-        }
+fn held(src: Value, key: []const u8) bool {
+    const v = h.getp(src, key);
+    return !h.is_noval(v) and !h.veq(v, h.vstr("__UNDEFINED__"));
+}
+
+fn names_has(names: Value, key: []const u8) bool {
+    for (names.array.data.items) |n| {
+        if (n == .string and std.mem.eql(u8, n.string, key)) return true;
     }
-    return h.omap();
+    return false;
 }
 
 fn point_terminal(p: Value) bool {
@@ -237,22 +259,51 @@ fn build_args(ctx: *Context, args: Value) Value {
     const qand = h.olist();
     const q = h.jo(&.{.{ "`$AND`", qand }});
 
+    const idfrom = h.getpath(&.{ "entity", entname, "id", "from" }, ctx.config);
+
+    const names = h.olist();
     if (args == .object) {
-        const keys = h.keysof_vec(args);
-        for (keys) |key| {
-            const is_id = std.mem.eql(u8, key, "id");
-            const is_reqd = !h.is_empty(vs.select(h.A(), reqd_params, h.vstr(key)) catch h.olist()) or
-                !h.is_empty(vs.select(h.A(), reqd_query, h.vstr(key)) catch h.olist());
+        for (h.keysof_vec(args)) |key| names.array.append(h.vstr(key)) catch {};
+    }
 
-            if (is_id or is_reqd) {
-                const v = ctx.util().param(ctx, h.vstr(key));
-                const ka = h.getp(op.alias, key);
-
-                const qor = h.ja(&.{h.jo(&.{.{ key, v }})});
-                if (ka == .string) qor.array.append(h.jo(&.{.{ ka.string, v }})) catch {};
-
-                qand.array.append(h.jo(&.{.{ "`$OR`", qor }})) catch {};
+    // With no id in the call, the entity's held id (or composite parts) stands in.
+    if (!held(args, "id")) {
+        var parts = h.getpath(&.{ "entity", entname, "id", "parts" }, ctx.config);
+        if (parts != .array) {
+            parts = if (std.mem.eql(u8, opname, "list")) h.olist() else h.ja(&.{h.vstr("id")});
+        }
+        for (parts.array.data.items) |part| {
+            if (part != .string) continue;
+            if (!names_has(names, part.string) and (held(ctx.mtch, part.string) or held(ctx.data, part.string))) {
+                names.array.append(part) catch {};
             }
+        }
+    }
+
+    for (names.array.data.items) |name| {
+        const key = name.string;
+        const is_id = std.mem.eql(u8, key, "id");
+        const is_reqd = !h.is_empty(vs.select(h.A(), reqd_params, h.vstr(key)) catch h.olist()) or
+            !h.is_empty(vs.select(h.A(), reqd_query, h.vstr(key)) catch h.olist());
+
+        if (is_id or is_reqd) {
+            const v = utilmod.param_value(ctx, ctx.point, key);
+            const ka = h.getp(op.alias, key);
+
+            const qor = h.ja(&.{h.jo(&.{.{ key, v }})});
+            if (ka == .string) qor.array.append(h.jo(&.{.{ ka.string, v }})) catch {};
+
+            // An alternative, never a replacement: a seed keeping the
+            // parameter flat is still found.
+            const kf = h.getp(idfrom, key);
+            if (kf == .string and !std.mem.eql(u8, kf.string, key)) {
+                var nest = v;
+                var segs = std.mem.splitBackwardsScalar(u8, kf.string, '.');
+                while (segs.next()) |seg| nest = h.jo(&.{.{ seg, nest }});
+                qor.array.append(nest) catch {};
+            }
+
+            qand.array.append(h.jo(&.{.{ "`$OR`", qor }})) catch {};
         }
     }
 
@@ -279,8 +330,7 @@ fn test_fetch(entity: Value, ctx: *Context, _: []const u8, _: Value) err.E!Value
     };
 
     if (std.mem.eql(u8, op.name, "load")) {
-        const m = resolve_match(ctx, ctx.reqmatch);
-        const args = build_args(ctx, m);
+        const args = build_args(ctx, ctx.reqmatch);
         const found = vs.select(h.A(), entmap, args) catch h.olist();
         const ent = h.get_elem(found, h.vnum(0), h.vnull());
         if (h.is_noval(ent)) {
@@ -300,18 +350,10 @@ fn test_fetch(entity: Value, ctx: *Context, _: []const u8, _: Value) err.E!Value
         return respond(ctx, 200, h.clone(found), &.{});
     } else if (std.mem.eql(u8, op.name, "update") or std.mem.eql(u8, op.name, "patch")) {
         const reqdata = ctx.reqdata;
-        var update_match = h.omap();
-        if (reqdata == .object) {
-            const idv = h.getp(reqdata, "id");
-            if (!h.is_noval(idv)) h.setp(update_match, "id", idv);
-            if (h.getp(op.alias, "id") == .string) {
-                const alias_id = h.getp(op.alias, "id").string;
-                const av = h.getp(reqdata, alias_id);
-                if (!h.is_noval(av)) h.setp(update_match, alias_id, av);
-            }
-        }
-        if (h.sizeOf(update_match) == 0) update_match = resolve_match(ctx, h.omap());
-        const args = build_args(ctx, update_match);
+        // `$body` travels on the wire alone; the record is the rest.
+        const rec = if (reqdata == .object) h.clone(reqdata) else h.omap();
+        h.del_prop(rec, h.vstr("$body"));
+        const args = build_args(ctx, rec);
         const found = vs.select(h.A(), entmap, args) catch h.olist();
         var ent = h.get_elem(found, h.vnum(0), h.vnull());
         if (h.is_noval(ent)) {
@@ -319,16 +361,12 @@ fn test_fetch(entity: Value, ctx: *Context, _: []const u8, _: Value) err.E!Value
             return respond(ctx, 404, h.vnull(), &.{.{ "statusText", h.vstr("Not found") }});
         }
         if (ent == .object and reqdata == .object) {
-            // `$body` travels on the wire alone; the record is the rest.
-            const rec = h.clone(reqdata);
-            h.del_prop(rec, h.vstr("$body"));
             ent = h.merge(h.ja(&.{ ent, rec }));
         }
         h.del_prop(ent, h.vstr("$KEY"));
         return respond(ctx, 200, h.clone(ent), &.{});
     } else if (std.mem.eql(u8, op.name, "remove")) {
-        const m = resolve_match(ctx, ctx.reqmatch);
-        const args = build_args(ctx, m);
+        const args = build_args(ctx, ctx.reqmatch);
         const found = vs.select(h.A(), entmap, args) catch h.olist();
         const ent = h.get_elem(found, h.vnum(0), h.vnull());
         if (ent == .object) {
@@ -338,7 +376,7 @@ fn test_fetch(entity: Value, ctx: *Context, _: []const u8, _: Value) err.E!Value
         return respond(ctx, 200, h.vnull(), &.{});
     } else if (std.mem.eql(u8, op.name, "create")) {
         _ = build_args(ctx, ctx.reqdata);
-        var id = ctx.util().param(ctx, h.vstr("id"));
+        var id = utilmod.param_value(ctx, ctx.point, "id");
         if (h.is_noval(id)) {
             id = h.vstr(std.fmt.allocPrint(h.A(), "{x:0>4}{x:0>4}{x:0>4}{x:0>4}", .{
                 @as(u64, @intCast(h.rand_int(0x10000))),
@@ -351,6 +389,9 @@ fn test_fetch(entity: Value, ctx: *Context, _: []const u8, _: Value) err.E!Value
         if (ent == .object) {
             h.del_prop(ent, h.vstr("$body"));
             h.setp(ent, "id", id);
+            if (declaredIdField(ctx.config, op.entity)) |id_field| {
+                if (h.is_noval(h.getp(ent, id_field))) h.setp(ent, id_field, id);
+            }
             if (id == .string) h.setp(entmap, id.string, ent);
             h.del_prop(ent, h.vstr("$KEY"));
             return respond(ctx, 200, h.clone(ent), &.{});
@@ -378,25 +419,25 @@ fn netCall(p: *anyopaque, ctx: *Context, url: []const u8, fetchdef: Value) err.E
     const latency = pick_latency_net(net);
 
     if (sup.fopt_bool(net, "offline", false)) {
-        sup.fopt_sleep(net, latency);
+        if (sup.fwait(net, fetchdef, latency)) return ctx.fail("request_aborted", "request aborted");
         return ctx.fail("netsim_offline", std.fmt.allocPrint(h.A(), "Simulated network offline (URL was: \"{s}\")", .{url}) catch "offline");
     }
     if (call <= sup.fopt_int(net, "errorTimes", 0)) {
-        sup.fopt_sleep(net, latency);
+        if (sup.fwait(net, fetchdef, latency)) return ctx.fail("request_aborted", "request aborted");
         return ctx.fail("netsim_conn", std.fmt.allocPrint(h.A(), "Simulated connection error (call {d})", .{call}) catch "conn");
     }
     if (call <= sup.fopt_int(net, "failTimes", 0)) {
-        sup.fopt_sleep(net, latency);
+        if (sup.fwait(net, fetchdef, latency)) return ctx.fail("request_aborted", "request aborted");
         const status = sup.fopt_int(net, "failStatus", 503);
         return h.jo(&.{
             .{ "status", h.vnum(status) },
             .{ "statusText", h.vstr("Simulated Failure") },
-            .{ "body", h.vstr("not-used") },
+            .{ "body", h.ja(&.{h.vstr("not-used")}) },
             .{ "json", h.json_thunk(h.vnull()) },
             .{ "headers", h.omap() },
         });
     }
-    sup.fopt_sleep(net, latency);
+    if (sup.fwait(net, fetchdef, latency)) return ctx.fail("request_aborted", "request aborted");
     return w.inner.invoke(ctx, url, fetchdef);
 }
 

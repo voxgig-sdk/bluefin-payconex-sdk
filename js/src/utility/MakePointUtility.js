@@ -1,5 +1,11 @@
+const { bytesRefused, liftSources } = require('./BinaryUtility')
 const { paramValue } = require('./ParamUtility')
 const { allowed } = require('./PrepareMethodUtility')
+const { opAction, opKeys } = require('./OpKeyUtility')
+
+/** @typedef {InstanceType<typeof import('../types').Context>} Context */
+/** @typedef {InstanceType<typeof import('../types').Point>} Point */
+/** @typedef {InstanceType<typeof import('./StructUtility').StructUtility>} StructUtility */
 
 
 // The entity's OWN route among an op's points, as opposed to a
@@ -24,6 +30,10 @@ const { allowed } = require('./PrepareMethodUtility')
 // helpers/opShape.ts. It cannot be shared with this file — a template ships
 // standalone, outside that package — so it is written twice on purpose, and
 // both sides must move together.
+/**
+ * @param {Point} point
+ * @returns {boolean}
+ */
 function terminalParam(point) {
   const parts = point.parts
   const last = 0 < parts.length ? parts[parts.length - 1] : ''
@@ -31,6 +41,10 @@ function terminalParam(point) {
 }
 
 
+/**
+ * @param {Point[]} points
+ * @returns {Point}
+ */
 function ownPoint(points) {
   let best = points[0]
 
@@ -48,8 +62,23 @@ function ownPoint(points) {
 }
 
 
+/**
+ * @param {any} called
+ * @param {any} declared
+ * @returns {boolean}
+ */
+function sameAction(called, declared) {
+  return null == called ? null == declared : called === declared
+}
+
+
 // The path parameters of a point that neither the call nor the entity gives a
 // value for, looked up as prepareParams looks them up.
+/**
+ * @param {Context} ctx
+ * @param {Point} point
+ * @returns {string[]}
+ */
 function unfilled(ctx, point) {
   const missing = []
 
@@ -65,7 +94,50 @@ function unfilled(ctx, point) {
 }
 
 
+// The fields the points' select.exist lists that neither the call nor the
+// entity holds, each named once.
+/**
+ * @param {StructUtility['getprop']} getprop
+ * @param {any} reqselector
+ * @param {any} selector
+ * @param {Point[]} points
+ * @returns {string[]}
+ */
+function absent(getprop, reqselector, selector, points) {
+  /** @type {string[]} */
+  const missing = []
+  for (const cand of points) {
+    for (const key of ((cand.select && cand.select.exist) || [])) {
+      if (undefined === getprop(reqselector, key) && undefined === getprop(selector, key) &&
+        !missing.includes(key)) {
+        missing.push(key)
+      }
+    }
+  }
+  return missing
+}
+
+
+// Once the point is known, a body of bytes it answers is refused and the
+// sources its binary fields carry are lifted out of the data.
+/**
+ * @param {Context} ctx
+ * @returns {Point | Error}
+ */
 function makePoint(ctx) {
+  const point = selectPoint(ctx)
+  if (point instanceof Error) {
+    return point
+  }
+  return bytesRefused(ctx) ?? liftSources(ctx) ?? point
+}
+
+
+/**
+ * @param {Context} ctx
+ * @returns {Point | Error}
+ */
+function selectPoint(ctx) {
   if (ctx.out.point) {
     return ctx.point = ctx.out.point
   }
@@ -74,8 +146,10 @@ function makePoint(ctx) {
   const op = ctx.op
   const options = ctx.options
 
-  if (!allowed(options.allow.op, op.name)) {
+  if (!opKeys(ctx).some((key) => allowed(options.allow.op, key))) {
+    const action = opAction(ctx)
     return ctx.error('point_op_allow', 'Operation "' + op.name +
+      (null == action ? '' : ':' + action) +
       '" not allowed by SDK option allow.op value: "' + options.allow.op + '"')
   }
 
@@ -84,15 +158,17 @@ function makePoint(ctx) {
       'Operation "' + op.name + '" has no endpoint definitions.')
   }
 
-  // Choose the appropriate point based on the match or data.
-  if (1 === op.points.length) {
+  // Operation argument has priority, but also look in current data or match.
+  const reqselector = getprop(ctx, 'req' + op.input)
+  const selector = getprop(ctx, op.input)
+
+  // A lone point still needs the call's action to agree with its own; the
+  // selection below refuses a mismatch either way.
+  if (1 === op.points.length &&
+    sameAction(getprop(reqselector, '$action'), getprop(op.points[0].select, '$action'))) {
     ctx.point = op.points[0]
   }
   else {
-    // Operation argument has priority, but also look in current data or match.
-    const reqselector = getprop(ctx, 'req' + op.input)
-    const selector = getprop(ctx, op.input)
-
     let point
     let matched = false
     for (let i = 0; i < op.points.length; i++) {
@@ -140,20 +216,27 @@ function makePoint(ctx) {
       // canonical route is longer). An unbuildable action request is an
       // error, never a silent request to some other endpoint.
       if (null != reqselector.$action) {
-        return ctx.error('point_action_invalid', 'Operation "' + op.name +
-          '" action "' + reqselector.$action + '" is not valid.')
+        const acting = op.points.filter((/** @type {any} */ cand) =>
+          reqselector.$action === (cand.select && cand.select.$action))
+        if (0 === acting.length) {
+          return ctx.error('point_action_invalid', 'Operation "' + op.name +
+            '" action "' + reqselector.$action + '" is not valid.')
+        }
+        return ctx.error('point_no_match', 'Operation "' + op.name + '" action "' +
+          reqselector.$action + '" has no endpoint whose required fields are all given (missing: ' +
+          absent(getprop, reqselector, selector, acting).join(', ') + ').')
       }
 
       // A call without an action falls back to a point without one, as
       // generation does, and only to a route the call can fill.
-      const plain = op.points.filter((cand) => null == (cand.select && cand.select.$action))
+      const plain = op.points.filter((/** @type {any} */ cand) => null == (cand.select && cand.select.$action))
 
       if (0 === plain.length) {
         return ctx.error('point_action_required', 'Operation "' + op.name +
           '" has only action endpoints; pass $action to choose one.')
       }
 
-      const fillable = plain.filter((cand) => 0 === unfilled(ctx, cand).length)
+      const fillable = plain.filter((/** @type {any} */ cand) => 0 === unfilled(ctx, cand).length)
 
       if (0 === fillable.length) {
         return ctx.error('point_no_match', 'Operation "' + op.name +

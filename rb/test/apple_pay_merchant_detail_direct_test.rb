@@ -17,15 +17,16 @@ class ApplePayMerchantDetailDirectTest < Minitest::Test
     result["err"].nil? && result["ok"] && status >= 200 && status < 300
   end
 
-  def test_direct_list_apple_pay_merchant_detail
-    setup = apple_pay_merchant_detail_direct_setup([
-      { "id" => "direct01" },
-      { "id" => "direct02" },
-    ])
-    _should_skip, _reason = Runner.is_control_skipped("direct", "direct-list-apple_pay_merchant_detail", setup[:live] ? "live" : "unit")
+  def test_direct_load_apple_pay_merchant_detail
+    setup = apple_pay_merchant_detail_direct_setup({ "id" => "direct01" })
+    _should_skip, _reason = Runner.is_control_skipped("direct", "direct-load-apple_pay_merchant_detail", setup[:live] ? "live" : "unit")
     if _should_skip
       skip(_reason || "skipped via sdk-test-control.json")
       return
+    end
+    if setup[:live] && ENV["VOXGIG_GETONLY_GUARD"] == "TRUE" && setup[:idmap]["account01"].nil?
+      puts "LIVE STEP {\"id\":\"direct-load-apple_pay_merchant_detail\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives\"}"
+      skip("Live coverage incomplete: direct-load-apple_pay_merchant_detail excluded (GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives)")
     end
     if setup[:live]
       ["account01"].each do |_live_key|
@@ -34,30 +35,40 @@ class ApplePayMerchantDetailDirectTest < Minitest::Test
         end
       end
     end
+    Runner.live_pace if setup[:live]
     client = setup[:client]
 
     params = {}
-    params["account_id"] = setup[:live] ? setup[:idmap]["account01"] : "direct01"
+    query = {}
+    if setup[:live]
+      params["account_id"] = setup[:idmap]["account01"]
+    else
+      params["account_id"] = "direct01"
+    end
 
     result = client.direct({
       "path" => "api/v4/accounts/{account_id}/applePay/enrollment",
       "method" => "GET",
       "params" => params,
+      "query" => query,
     })
     if setup[:live]
       unless live_ok(result)
-        Runner.live_miss(LIVE_STRICT, "Live list failed: " + Runner.live_describe(result))
+        Runner.live_miss(LIVE_STRICT, "Live load failed: " + Runner.live_describe(result))
       end
-      if Runner.live_list(result["data"]).nil?
-        Runner.live_miss(LIVE_STRICT, "Live list returned no list: " + Runner.live_describe(result))
+      if result["data"].nil?
+        Runner.live_miss(LIVE_STRICT, "Live load returned no data: " + Runner.live_describe(result))
       end
-      assert Runner.live_list(result["data"]).is_a?(Array)
+      assert !result["data"].nil?
     else
       assert_nil result["err"]
       assert result["ok"]
       assert_equal 200, Helpers.to_int(result["status"])
-      assert result["data"].is_a?(Array)
-      assert_equal 2, result["data"].length
+      assert !result["data"].nil?
+      if result["data"].is_a?(Hash)
+        assert_equal "direct01", result["data"]["id"]
+      end
+      assert_equal setup[:body], result["text"]
       assert_equal 1, setup[:calls].length
     end
   end
@@ -74,6 +85,7 @@ def apple_pay_merchant_detail_direct_setup(mockres)
     "BLUEFIN_PAYCONEX_TEST_APPLE_PAY_MERCHANT_DETAIL_ENTID" => {},
     "BLUEFIN_PAYCONEX_TEST_LIVE" => "FALSE",
     "BLUEFIN_PAYCONEX_APIKEY" => "",
+    "BLUEFIN_PAYCONEX_SECRET" => "",
   })
 
   live = env["BLUEFIN_PAYCONEX_TEST_LIVE"] == "TRUE"
@@ -83,6 +95,7 @@ def apple_pay_merchant_detail_direct_setup(mockres)
     # test.client.options adds to the live client, it does not redirect it.
     merged_opts = Runner.live_client_options.merge({
       "apikey" => env["BLUEFIN_PAYCONEX_APIKEY"],
+      "secret" => env["BLUEFIN_PAYCONEX_SECRET"],
     })
     client = BluefinPayconexSDK.new(merged_opts)
     idmap = env["BLUEFIN_PAYCONEX_TEST_APPLE_PAY_MERCHANT_DETAIL_ENTID"]
@@ -94,23 +107,22 @@ def apple_pay_merchant_detail_direct_setup(mockres)
     }
   end
 
+  mockres = { "id" => "direct01" } if mockres.nil?
+  body = JSON.generate(mockres)
+
   mock_fetch = ->(url, init) {
     calls.push({ "url" => url, "init" => init })
     return {
       "status" => 200,
       "statusText" => "OK",
       "headers" => {},
-      "json" => ->() {
-        if !mockres.nil?
-          return mockres
-        end
-        return { "id" => "direct01" }
-      },
-      "body" => "mock",
+      "json" => ->() { mockres },
+      "body" => body,
     }, nil
   }
 
   client = BluefinPayconexSDK.new({
+    "auth" => nil,
     "base" => "http://localhost:8080",
     "system" => {
       "fetch" => mock_fetch,
@@ -122,5 +134,6 @@ def apple_pay_merchant_detail_direct_setup(mockres)
     calls: calls,
     live: false,
     idmap: {},
+    body: body,
   }
 end

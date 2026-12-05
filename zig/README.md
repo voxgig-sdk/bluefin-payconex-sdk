@@ -4,7 +4,7 @@
 
 The Zig SDK for the BluefinPayconex API — an entity-oriented client following idiomatic Zig conventions.
 
-The SDK exposes the API as capitalised, semantic **Entities** — for example `client.account_updater(h.vnull())` — each
+The SDK exposes the API as semantic **Entities** — for example `client.account(h.vnull())` — each
 carrying a small, uniform set of operations (`list`, `load`, `create`, `update`, `remove`) instead of raw URL
 paths and query strings. You work with named resources and verbs, which
 keeps the cognitive load low.
@@ -28,17 +28,38 @@ To depend on it from another project, add the tagged archive to
 ```zig
 .dependencies = .{
     .sdk = .{
-        .url = "<repo-url>/archive/refs/tags/zig/vX.Y.Z.tar.gz",
+        .url = "https://github.com/voxgig-sdk/bluefin-payconex-sdk/archive/refs/tags/zig/vX.Y.Z.tar.gz",
         // .hash = "...", // filled in by `zig fetch`
     },
 },
 ```
 
 
+### On Windows
+
+The Makefile's `clean` and `test` recipes run Unix shell commands: on Windows, run
+them from Git Bash or WSL. Its other recipes call the toolchain
+directly and run from any shell, and each one names the command it runs.
+
+## Set up with a coding agent
+
+To add this SDK to a project with a coding agent, paste this prompt into
+the agent in that project:
+
+```text
+Add the PayConex 4 SDK for Zig to this project.
+Install it from the release tag at https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags. Its test client is `sdk.test_sdk(h.vnull(), h.vnull())`.
+Write one test that builds the test client, which answers from an
+in-memory mock with no network or credentials, calls one entity
+operation and checks the result. Entity operations return the entity,
+not plain data. Run the test until it passes.
+Then show me how to build the live client with my API key.
+```
+
+
 ## Tutorial: your first API call
 
-This tutorial walks through creating a client, listing entities, and
-loading a specific record.
+This tutorial walks through creating a client.
 
 ### 1. Create a client
 
@@ -47,61 +68,56 @@ const std = @import("std");
 const sdk = @import("sdk");
 const h = sdk.h;
 
-const client = sdk.BluefinPayconexSDK.new(h.jo(&.{
-    .{ "apikey", h.vstr(std.posix.getenv("BLUEFIN_PAYCONEX_APIKEY") orelse "") },
-}));
+// init is the std.process.Init that main receives.
+const client = switch (sdk.BluefinPayconexSDK.new(h.jo(&.{
+    .{ "apikey", h.vstr(init.environ_map.get("BLUEFIN_PAYCONEX_APIKEY") orelse "") },
+    .{ "secret", h.vstr(init.environ_map.get("BLUEFIN_PAYCONEX_SECRET") orelse "") },
+}))) {
+    .ok => |c| c,
+    .err => |e| std.debug.panic("{s}", .{e.msg}),
+};
 ```
 
-### 3. Load an iframeinstance
+### 2. Load an apikey
 
-IFrameInstance is nested under account, so provide the `account_id`.
+ApiKey is nested under account, so provide the `account_id`.
 `load()`'s `.ok` carries the entity; `asEntity().data(null)` reads its
 record.
 
 ```zig
-switch (client.i_frame_instance(h.vnull()).load(h.jo(&.{.{ "account_id", h.vstr("example_account_id") }, .{ "payment_iframe_id", h.vstr("example_payment_iframe_id") }, .{ "id", h.vstr("example_id") }}), h.vnull())) {
-    .ok => |i_frame_instance| std.debug.print("{s}\n", .{h.stringify(i_frame_instance.asEntity().data(null))}),
+switch (client.api_key(h.vnull()).load(h.jo(&.{.{ "account_id", h.vstr("example_account_id") }, .{ "id", h.vstr("example_id") }}), h.vnull())) {
+    .ok => |api_key| std.debug.print("{s}\n", .{h.stringify(api_key.asEntity().data(null))}),
     .err => |e| std.debug.print("load failed: {s}\n", .{e.msg}),
-}
-```
-
-### 4. Create, update, and remove
-
-```zig
-// Remove
-switch (client.account_updater(h.vnull()).remove(h.jo(&.{.{ "account_id", h.vstr("example_account_id") }, .{ "subscription_id", h.vstr("example_subscription_id") }}), h.vnull())) {
-    .ok => std.debug.print("removed\n", .{}),
-    .err => |e| std.debug.print("remove failed: {s}\n", .{e.msg}),
 }
 ```
 
 
 ## Error handling
 
-Entity operations reject on failure, so wrap them in `try` / `catch`:
+Entity operations return a union of `.ok` and `.err`, so `switch` on the result:
 
-```ts
-try {
-  const threedsecurestatus = await client.ThreeDSecureStatus().load({ account_id: "example", resource_id: "example" })
-  console.log(threedsecurestatus.data())
-} catch (err) {
-  console.error('load failed:', err)
+```zig
+switch (client.iframe_instance(h.vnull()).load(h.jo(&.{.{ "account_id", h.vstr("example") }, .{ "id", h.vstr("example_id") }, .{ "payment_iframe_id", h.vstr("example") }}), h.vnull())) {
+    .ok => |iframe_instance| std.debug.print("{s}\n", .{h.stringify(iframe_instance.asEntity().data(null))}),
+    .err => |e| std.debug.print("load failed: {s}\n", .{e.msg}),
 }
 ```
 
-The low-level `direct()` method does **not** throw — it returns the
-result envelope. Branch on `ok`; on failure `status` holds the HTTP status
-(for error responses) and `err` holds the error:
+`direct()` does **not** fail on an error response — it
+returns the result map. Branch on `ok`; on failure `status` holds the HTTP
+status (for error responses) and `err` holds a transport error:
 
-```ts
-const result = await client.direct({
-  path: '/api/resource/{id}',
-  method: 'GET',
-  params: { id: 'example_id' },
-})
+```zig
+const result = client.direct(h.jo(&.{
+    .{ "path", h.vstr("/api/v4/accounts/{accountId}/account-updater/pan/subscribe") },
+    .{ "method", h.vstr("POST") },
+    .{ "params", h.jo(&.{.{ "accountId", h.vstr("example_id") }}) },
+}));
 
-if (!result.ok) {
-  console.error('request failed:', result.status, result.err)
+if (!(h.get_bool(result, "ok") orelse false)) {
+    std.debug.print("request failed: {d} {s}\n", .{
+        h.to_int(h.getp(result, "status")), h.stringify(h.getp(result, "err")),
+    });
 }
 ```
 
@@ -114,9 +130,9 @@ For endpoints not covered by entity methods:
 
 ```zig
 const result = client.direct(h.jo(&.{
-    .{ "path", h.vstr("/api/resource/{id}") },
-    .{ "method", h.vstr("GET") },
-    .{ "params", h.jo(&.{.{ "id", h.vstr("example") }}) },
+    .{ "path", h.vstr("/api/v4/accounts/{accountId}/account-updater/pan/subscribe") },
+    .{ "method", h.vstr("POST") },
+    .{ "params", h.jo(&.{.{ "accountId", h.vstr("example") }}) },
 }));
 
 if (h.get_bool(result, "ok") orelse false) {
@@ -134,9 +150,9 @@ if (h.get_bool(result, "ok") orelse false) {
 ```zig
 // prepare() returns the fetch definition (an error union — use `catch`/`try`).
 const fetchdef = client.prepare(h.jo(&.{
-    .{ "path", h.vstr("/api/resource/{id}") },
-    .{ "method", h.vstr("DELETE") },
-    .{ "params", h.jo(&.{.{ "id", h.vstr("example") }}) },
+    .{ "path", h.vstr("/api/v4/accounts/{accountId}/account-updater/pan/subscribe") },
+    .{ "method", h.vstr("POST") },
+    .{ "params", h.jo(&.{.{ "accountId", h.vstr("example") }}) },
 })) catch unreachable;
 
 std.debug.print("{s}\n", .{h.get_str(fetchdef, "url") orelse ""});
@@ -152,8 +168,8 @@ Create a mock client for unit testing — no server required:
 const client = sdk.test_sdk(h.vnull(), h.vnull());
 
 // Entity ops return a result union — .ok carries the entity, .err the error.
-switch (client.three_d_secure_status(h.vnull()).load(h.vnull(), h.vnull())) {
-    .ok => |three_d_secure_status| std.debug.print("{s}\n", .{h.stringify(three_d_secure_status.asEntity().data(null))}), // the mock record
+switch (client.iframe_instance(h.vnull()).load(h.jo(&.{.{ "id", h.vstr("test01") }, .{ "account_id", h.vstr("example") }, .{ "payment_iframe_id", h.vstr("example") }}), h.vnull())) {
+    .ok => |iframe_instance| std.debug.print("{s}\n", .{h.stringify(iframe_instance.asEntity().data(null))}), // the mock record
     .err => |e| std.debug.print("load failed: {s}\n", .{e.msg}),
 }
 ```
@@ -163,21 +179,18 @@ switch (client.three_d_secure_status(h.vnull()).load(h.vnull(), h.vnull())) {
 Override the base URL to reach a local or staging server:
 
 ```zig
-const client = sdk.BluefinPayconexSDK.new(h.jo(&.{
+const client = switch (sdk.BluefinPayconexSDK.new(h.jo(&.{
     .{ "base", h.vstr("http://localhost:8080") },
-}));
+}))) {
+    .ok => |c| c,
+    .err => |e| std.debug.panic("{s}", .{e.msg}),
+};
 ```
 
-### Run live tests
+### Run the test suite
 
-Create a `.env.local` file at the project root:
-
-```
-BLUEFIN_PAYCONEX_TEST_LIVE=TRUE
-BLUEFIN_PAYCONEX_APIKEY=<your-key>
-```
-
-Then run:
+The generated suite runs offline, against the mock transport. This SDK
+has no live tests.
 
 ```bash
 cd zig && zig build test
@@ -189,10 +202,14 @@ cd zig && zig build test
 ### BluefinPayconexSDK
 
 ```zig
+const std = @import("std");
 const sdk = @import("sdk");
 const h = sdk.h;
 
-const client = sdk.BluefinPayconexSDK.new(options);
+const client = switch (sdk.BluefinPayconexSDK.new(options)) {
+    .ok => |c| c,
+    .err => |e| std.debug.panic("{s}", .{e.msg}),
+};
 ```
 
 Creates a new SDK client. `options` is a `Value` map (`h.vnull()` for
@@ -201,11 +218,15 @@ none) carrying any of the following keys:
 | Option | Value type | Description |
 | --- | --- | --- |
 | `apikey` | `string` | API key for authentication. |
+| `secret` | `string` | API secret for authentication. |
 | `base` | `string` | Base URL of the API server. |
 | `prefix` | `string` | URL path prefix prepended to all requests. |
 | `suffix` | `string` | URL path suffix appended to all requests. |
+| `headers` | `map` | Headers sent with every request. |
+| `params` | `map` | Defaults for the path and query parameters an operation declares, keyed by the model's name or the API's: used where the call and the entity give none, and for the placeholders of a direct request's path. A parameter no operation declares is never sent. |
 | `feature` | `map` | Feature activation flags. |
-| `system` | `map` | System overrides (e.g. a custom fetcher). |
+| `system` | `map` | System overrides, such as a custom fetch function. |
+| `tls` | `map` | Trust for the transport's TLS: `fingerprint`, the server certificate's SHA-256, bare or colon-paired, or `ca`, a PEM trusted as the authority. Verification stays on. |
 
 ### test_sdk
 
@@ -224,30 +245,29 @@ Creates a test-mode client with mock transport. Both arguments may be
 | `get_utility` | `() *Utility` | Copy of the SDK utility object. |
 | `prepare` | `(fetchargs: Value) E!Value` | Build an HTTP request definition without sending. |
 | `direct` | `(fetchargs: Value) Value` | Build and send an HTTP request. Returns a result map (branch on `ok`). |
-| `account_updater` | `(entopts: Value) *AccountUpdaterEntity` | Create an AccountUpdater entity instance. |
-| `account_updater_schedule` | `(entopts: Value) *AccountUpdaterScheduleEntity` | Create an AccountUpdaterSchedule entity instance. |
+| `account` | `(entopts: Value) *AccountEntity` | Create an Account entity instance. |
 | `account_updater_schedule_with_result` | `(entopts: Value) *AccountUpdaterScheduleWithResultEntity` | Create an AccountUpdaterScheduleWithResult entity instance. |
 | `account_updater_subscription_with_result` | `(entopts: Value) *AccountUpdaterSubscriptionWithResultEntity` | Create an AccountUpdaterSubscriptionWithResult entity instance. |
 | `account_updater_update` | `(entopts: Value) *AccountUpdaterUpdateEntity` | Create an AccountUpdaterUpdate entity instance. |
 | `api_key` | `(entopts: Value) *ApiKeyEntity` | Create an ApiKey entity instance. |
+| `api_key_scope` | `(entopts: Value) *ApiKeyScopeEntity` | Create an ApiKeyScope entity instance. |
 | `apple_pay_merchant_detail` | `(entopts: Value) *ApplePayMerchantDetailEntity` | Create an ApplePayMerchantDetail entity instance. |
 | `apple_pay_session` | `(entopts: Value) *ApplePaySessionEntity` | Create an ApplePaySession entity instance. |
 | `dynamic_descriptor` | `(entopts: Value) *DynamicDescriptorEntity` | Create a DynamicDescriptor entity instance. |
-| `i_frame_create_instance` | `(entopts: Value) *IFrameCreateInstanceEntity` | Create an IFrameCreateInstance entity instance. |
-| `i_frame_instance` | `(entopts: Value) *IFrameInstanceEntity` | Create an IFrameInstance entity instance. |
 | `iframe` | `(entopts: Value) *IframeEntity` | Create an Iframe entity instance. |
-| `init` | `(entopts: Value) *InitEntity` | Create an Init entity instance. |
-| `list_api_key_scopes_entry` | `(entopts: Value) *ListApiKeyScopesEntryEntity` | Create a ListApiKeyScopesEntry entity instance. |
-| `payment_iframe` | `(entopts: Value) *PaymentIframeEntity` | Create a PaymentIframe entity instance. |
-| `three_d_secure_auth` | `(entopts: Value) *ThreeDSecureAuthEntity` | Create a ThreeDSecureAuth entity instance. |
+| `iframe_instance` | `(entopts: Value) *IframeInstanceEntity` | Create an IframeInstance entity instance. |
+| `n3_d` | `(entopts: Value) *N3DEntity` | Create a N3D entity instance. |
+| `record` | `(entopts: Value) *RecordEntity` | Create a Record entity instance. |
+| `subscription` | `(entopts: Value) *SubscriptionEntity` | Create a Subscription entity instance. |
+| `three_d_secure_browser_authenticate` | `(entopts: Value) *ThreeDSecureBrowserAuthenticateEntity` | Create a ThreeDSecureBrowserAuthenticate entity instance. |
 | `three_d_secure_browser_init` | `(entopts: Value) *ThreeDSecureBrowserInitEntity` | Create a ThreeDSecureBrowserInit entity instance. |
-| `three_d_secure_status` | `(entopts: Value) *ThreeDSecureStatusEntity` | Create a ThreeDSecureStatus entity instance. |
 | `transaction_detail` | `(entopts: Value) *TransactionDetailEntity` | Create a TransactionDetail entity instance. |
+| `transaction_meta` | `(entopts: Value) *TransactionMetaEntity` | Create a TransactionMeta entity instance. |
 | `webhook` | `(entopts: Value) *WebhookEntity` | Create a Webhook entity instance. |
 
 ### Entity interface
 
-All entities share the same interface.
+Each entity has only the operations its model declares; see its section below.
 
 | Method | Signature | Description |
 | --- | --- | --- |
@@ -278,63 +298,44 @@ error union) — even on a non-2xx response — that you branch on via
 | `status` | `number` | HTTP status code. |
 | `headers` | `map` | Response headers. |
 | `data` | `any` | Parsed JSON response body. |
+| `text` | `string` | Response body as received, before parsing. |
 
+`text` is empty when the response has no body, and absent when the body is
+bytes rather than text or the client is in test mode.
 On error, `ok` is `false` and `err` carries the error message.
 
 ### Entities
 
-#### AccountUpdater
+#### Account
 
 | Field | Description |
 | --- | --- |
+| `id` |  |
 
-Operations: Remove.
-
-API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}`
-
-#### AccountUpdaterSchedule
-
-| Field | Description |
-| --- | --- |
-| `enabled` | Whether the schedule is enabled or disabled |
-| `periodDate` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | How often a specified action should happen. |
-| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
-| `tokens` |  |
-
-Operations: Create.
-
-API path: `/api/v4/accounts/{accountId}/account-updater/payconex/subscribe`
+API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 #### AccountUpdaterScheduleWithResult
 
 | Field | Description |
 | --- | --- |
-| `cards` |  |
 | `createdAt` | When this record was created |
-| `enabled` | Whether the schedule is enabled or disabled |
+| `enabled` | Whether this record is enabled or not |
 | `expiry` | The card expiration of the record |
 | `id` | The ID of this record |
 | `mostRecentUpdate` |  |
-| `periodDate` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | How often a specified action should happen. |
-| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `token` | The token that can be used to fetch the real PAN to be updated |
-| `tokens` |  |
 | `type` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `updatedAt` | When this record was updated |
 
-Operations: Create, List.
+Operations: list.
 
-API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
+API path: `/api/v4/accounts/{account}/account-updater/schedules/{scheduleId}/results`
 
 #### AccountUpdaterSubscriptionWithResult
 
 | Field | Description |
 | --- | --- |
 | `account_updater_pan_updates` | Details about the subscription to create |
-| `account_updater_shieldconex_updates` | Details about the records to add to the existing subscription |
-| `account_updater_token_updates` | Details about the subscription to create |
 | `createdAt` | When this schedule was created |
 | `enabled` | Whether this schedule is enabled or not |
 | `id` | The ID of the schedule |
@@ -345,7 +346,7 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 | `templateRef` | The ShieldConex template reference |
 | `updatedAt` | When this record was last updated |
 
-Operations: Create, Load, Update.
+Operations: create.
 
 API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan`
 
@@ -365,7 +366,7 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 | `updateId` | The ID linking updates together |
 | `updatedAt` | The time that the record was updated at |
 
-Operations: Load.
+Operations: list.
 
 API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 
@@ -383,9 +384,23 @@ API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 | `scopes` |  |
 | `secret` | Secret Key. |
 
-Operations: Create, List, Load, Remove, Update.
+Operations: list, load, create, update, remove.
 
 API path: `/api/v4/accounts/{accountId}/api-keys`
+
+#### ApiKeyScope
+
+| Field | Description |
+| --- | --- |
+| `category` | Scoped category |
+| `description` | A short description for the scope |
+| `enabled` | Indicates if the scope is enabled. |
+| `level` | The scopes level. |
+| `scope` | \| **Scope** \| **Description** \| \|---------------------------------------\|------------------------------------\| \| `pcx:account_updater:results:read` \|View Account Updater results \| \| `pcx:account_updater:schedules:create` \|Create an… |
+
+Operations: list.
+
+API path: `/api/v4/api-key-scopes`
 
 #### ApplePayMerchantDetail
 
@@ -396,7 +411,7 @@ API path: `/api/v4/accounts/{accountId}/api-keys`
 | `partnerMerchantName` | The display name of the merchant |
 | `payconexAccountId` | The Account ID of the account that made the request |
 
-Operations: Create, List.
+Operations: load, create.
 
 API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 
@@ -417,7 +432,7 @@ API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 | `retries` | The number of retries |
 | `signature` | The signature returned by Apple |
 
-Operations: Create.
+Operations: create.
 
 API path: `/api/v4/accounts/{accountId}/applePay/session`
 
@@ -431,37 +446,9 @@ API path: `/api/v4/accounts/{accountId}/applePay/session`
 | `name` | Name of the dynamic descriptor |
 | `state` |  |
 
-Operations: Create, List, Load, Remove, Update.
+Operations: list, load, create, update, remove.
 
 API path: `/api/v4/accounts/{accountId}/dynamic_descriptors`
-
-#### IFrameCreateInstance
-
-| Field | Description |
-| --- | --- |
-| `amount` | The amount that the payment iFrame is for |
-| `currency` |  |
-| `customer` |  |
-| `initializeTransaction` | Make a tranaction init in the background |
-| `label` | A word or short phrase that describes the iframe instance. |
-| `language` |  |
-| `reference` | Merchant reference. |
-| `timeout` | timeout in seconds |
-| `tokens` |  |
-
-Operations: Create.
-
-API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init`
-
-#### IFrameInstance
-
-| Field | Description |
-| --- | --- |
-| `id` |  |
-
-Operations: Load.
-
-API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}`
 
 #### Iframe
 
@@ -478,51 +465,63 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{ifra
 | `language` | The language to render the payment form in |
 | `timeout` | timeout in seconds |
 
-Operations: Create, List, Load, Update.
+Operations: list, load, create, update, remove.
 
 API path: `/api/v4/accounts/{accountId}/payment-iframe`
 
-#### Init
+#### IframeInstance
 
 | Field | Description |
 | --- | --- |
+| `amount` | The amount that the payment iFrame is for |
+| `currency` |  |
 | `customer` |  |
-| `description` |  |
-| `items` |  |
-| `level2` |  |
-| `level3` |  |
-| `shippingAddress` |  |
-| `trace` |  |
+| `id` |  |
+| `initializeTransaction` | Make a tranaction init in the background |
+| `label` | A word or short phrase that describes the iframe instance. |
+| `language` |  |
+| `reference` | Merchant reference. |
+| `timeout` | timeout in seconds |
+| `tokens` |  |
 
-Operations: Create.
+Operations: load, create.
 
-API path: `/api/v4/accounts/{accountId}/payments/init`
+API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}`
 
-#### ListApiKeyScopesEntry
+#### N3D
 
-| Field | Description |
-| --- | --- |
-| `category` | Scoped category |
-| `description` | A short description for the scope |
-| `enabled` | Indicates if the scope is enabled. |
-| `level` | The scopes level. |
-| `scope` | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
 
-Operations: List.
+API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 
-API path: `/api/v4/api-key-scopes`
-
-#### PaymentIframe
+#### Record
 
 | Field | Description |
 | --- | --- |
 | `id` |  |
 
-Operations: Remove.
+Operations: remove.
 
-API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
+API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}`
 
-#### ThreeDSecureAuth
+#### Subscription
+
+| Field | Description |
+| --- | --- |
+| `createdAt` | When this schedule was created |
+| `enabled` | Whether this schedule is enabled or not |
+| `id` | The ID of the schedule |
+| `periodDate` | The date that should be used to calculate when a schedule should run |
+| `periodId` | How often a specified action should happen. |
+| `records` |  |
+| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | The ShieldConex template reference |
+| `updatedAt` | When this record was last updated |
+
+Operations: load, update, remove.
+
+API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}`
+
+#### ThreeDSecureBrowserAuthenticate
 
 | Field | Description |
 | --- | --- |
@@ -538,7 +537,7 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | `threeDSecureId` | 3DSecure transaction id |
 | `trace` |  |
 
-Operations: Create.
+Operations: create.
 
 API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 
@@ -557,24 +556,9 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 | `threeDSecureData` | Acs method base 64 encoded url and token |
 | `threeDSecureId` | 3DSecure transaction id |
 
-Operations: Create.
+Operations: create.
 
 API path: `/api/v4/accounts/{accountId}/3DS/init-card-details`
-
-#### ThreeDSecureStatus
-
-| Field | Description |
-| --- | --- |
-| `error` |  |
-| `info` |  |
-| `serverTransactionID` | server transaction id |
-| `status` | 3DS Internal status |
-| `threeDSecure` |  |
-| `threeDSecureId` | 3DSecure transaction id |
-
-Operations: Load.
-
-API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 
 #### TransactionDetail
 
@@ -591,13 +575,29 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 | `level3` |  |
 | `overrides` |  |
 | `shippingAddress` |  |
-| `status` | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
+| `status` | The status of the transaction \| Status \| Description \| \| ------------- \| --------------------------------------------- \| \| `APPROVED` \| The transaction was approved \| \| `DECLINED` \| The transaction was declined \| \| `FAILED` \| ??? |
 | `timestamp` |  |
 | `trace` |  |
 
-Operations: Load, Update.
+Operations: load, update.
 
 API path: `/api/v4/accounts/{accountId}/payments/{transactionId}`
+
+#### TransactionMeta
+
+| Field | Description |
+| --- | --- |
+| `customer` |  |
+| `description` |  |
+| `items` |  |
+| `level2` |  |
+| `level3` |  |
+| `shippingAddress` |  |
+| `trace` |  |
+
+Operations: create.
+
+API path: `/api/v4/accounts/{accountId}/payments/init`
 
 #### Webhook
 
@@ -607,7 +607,7 @@ API path: `/api/v4/accounts/{accountId}/payments/{transactionId}`
 | `id` |  |
 | `url` | Where we should sent a notification about updates |
 
-Operations: Create, List, Load, Remove, Update.
+Operations: list, load, create, update, remove.
 
 API path: `/api/v4/accounts/{accountId}/webhooks`
 
@@ -616,57 +616,15 @@ API path: `/api/v4/accounts/{accountId}/webhooks`
 ## Entities
 
 
-### AccountUpdater
+### Account
 
-Create an instance: `const account_updater = client.account_updater(h.vnull());`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `remove(reqmatch, ctrl)` | Remove the matching entity. |
-
-Each operation returns a result union — `switch` on it: `.ok` carries the
-entity (for `list`, a slice of entities, one per record), whose record
-`asEntity().data(null)` reads, and `.err => |e|` the branded error.
-
-
-### AccountUpdaterSchedule
-
-Create an instance: `const account_updater_schedule = client.account_updater_schedule(h.vnull());`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `create(reqdata, ctrl)` | Create a new entity with the given data. |
-
-Each operation returns a result union — `switch` on it: `.ok` carries the
-entity (for `list`, a slice of entities, one per record), whose record
-`asEntity().data(null)` reads, and `.err => |e|` the branded error.
+Create an instance: `const account = client.account(h.vnull());`
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `enabled` | `bool` | Whether the schedule is enabled or disabled |
-| `periodDate` | `[]const u8` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `[]const u8` | How often a specified action should happen. |
-| `responseFormat` | `[]const u8` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
-| `tokens` | `Value (array)` |  |
-
-#### Example: Create
-
-```zig
-switch (client.account_updater_schedule(h.vnull()).create(h.jo(&.{
-    .{ "account_id", h.vstr("example_account_id") }, // []const u8
-    .{ "periodId", h.vstr("example_periodId") }, // []const u8
-    .{ "tokens", h.olist() }, // Value (array)
-}), h.vnull())) {
-    .ok => |account_updater_schedule| std.debug.print("{s}\n", .{h.stringify(account_updater_schedule.asEntity().data(null))}),
-    .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
-}
-```
+| `id` | `[]const u8` |  |
 
 
 ### AccountUpdaterScheduleWithResult
@@ -677,7 +635,6 @@ Create an instance: `const account_updater_schedule_with_result = client.account
 
 | Method | Description |
 | --- | --- |
-| `create(reqdata, ctrl)` | Create a new entity with the given data. |
 | `list(reqmatch, ctrl)` | List entities, optionally matching the given criteria. |
 
 Each operation returns a result union — `switch` on it: `.ok` carries the
@@ -688,17 +645,12 @@ entity (for `list`, a slice of entities, one per record), whose record
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `cards` | `Value (array)` |  |
 | `createdAt` | `[]const u8` | When this record was created |
-| `enabled` | `bool` | Whether the schedule is enabled or disabled |
+| `enabled` | `bool` | Whether this record is enabled or not |
 | `expiry` | `[]const u8` | The card expiration of the record |
 | `id` | `[]const u8` | The ID of this record |
 | `mostRecentUpdate` | `Value (object)` |  |
-| `periodDate` | `[]const u8` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `[]const u8` | How often a specified action should happen. |
-| `responseFormat` | `[]const u8` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `token` | `[]const u8` | The token that can be used to fetch the real PAN to be updated |
-| `tokens` | `Value (array)` |  |
 | `type` | `[]const u8` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `updatedAt` | `[]const u8` | When this record was updated |
 
@@ -706,31 +658,12 @@ entity (for `list`, a slice of entities, one per record), whose record
 
 ```zig
 switch (client.account_updater_schedule_with_result(h.vnull()).list(h.jo(&.{.{ "account_id", h.vstr("example") }, .{ "schedule_id", h.vstr("example") }}), h.vnull())) {
-    .ok => |account_updater_schedule_with_results| {
-        for (account_updater_schedule_with_results) |account_updater_schedule_with_result| {
+    .ok => |account_updater_schedule_with_result_list| {
+        for (account_updater_schedule_with_result_list) |account_updater_schedule_with_result| {
             std.debug.print("{s}\n", .{h.stringify(account_updater_schedule_with_result.asEntity().data(null))});
         }
     },
     .err => |e| std.debug.print("list failed: {s}\n", .{e.msg}),
-}
-```
-
-#### Example: Create
-
-```zig
-switch (client.account_updater_schedule_with_result(h.vnull()).create(h.jo(&.{
-    .{ "account_id", h.vstr("example_account_id") }, // []const u8
-    .{ "cards", h.olist() }, // Value (array)
-    .{ "createdAt", h.vstr("example_createdAt") }, // []const u8
-    .{ "id", h.vstr("example_id") }, // []const u8
-    .{ "periodId", h.vstr("example_periodId") }, // []const u8
-    .{ "token", h.vstr("example_token") }, // []const u8
-    .{ "tokens", h.olist() }, // Value (array)
-    .{ "type", h.vstr("example_type") }, // []const u8
-    .{ "updatedAt", h.vstr("example_updatedAt") }, // []const u8
-}), h.vnull())) {
-    .ok => |account_updater_schedule_with_result| std.debug.print("{s}\n", .{h.stringify(account_updater_schedule_with_result.asEntity().data(null))}),
-    .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
 }
 ```
 
@@ -744,11 +677,9 @@ Create an instance: `const account_updater_subscription_with_result = client.acc
 | Method | Description |
 | --- | --- |
 | `create(reqdata, ctrl)` | Create a new entity with the given data. |
-| `load(reqmatch, ctrl)` | Load a single entity by match criteria. |
-| `update(reqdata, ctrl)` | Update an existing entity. |
 
 Each operation returns a result union — `switch` on it: `.ok` carries the
-entity (for `list`, a slice of entities, one per record), whose record
+entity, whose record
 `asEntity().data(null)` reads, and `.err => |e|` the branded error.
 
 #### Fields
@@ -756,8 +687,6 @@ entity (for `list`, a slice of entities, one per record), whose record
 | Field | Type | Description |
 | --- | --- | --- |
 | `account_updater_pan_updates` | `Value (array)` | Details about the subscription to create |
-| `account_updater_shieldconex_updates` | `Value (array)` | Details about the records to add to the existing subscription |
-| `account_updater_token_updates` | `Value (array)` | Details about the subscription to create |
 | `createdAt` | `[]const u8` | When this schedule was created |
 | `enabled` | `bool` | Whether this schedule is enabled or not |
 | `id` | `[]const u8` | The ID of the schedule |
@@ -767,15 +696,6 @@ entity (for `list`, a slice of entities, one per record), whose record
 | `responseFormat` | `[]const u8` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `templateRef` | `[]const u8` | The ShieldConex template reference |
 | `updatedAt` | `[]const u8` | When this record was last updated |
-
-#### Example: Load
-
-```zig
-switch (client.account_updater_subscription_with_result(h.vnull()).load(h.jo(&.{.{ "account_id", h.vstr("account_id") }, .{ "subscription_id", h.vstr("subscription_id") }}), h.vnull())) {
-    .ok => |account_updater_subscription_with_result| std.debug.print("{s}\n", .{h.stringify(account_updater_subscription_with_result.asEntity().data(null))}),
-    .err => |e| std.debug.print("load failed: {s}\n", .{e.msg}),
-}
-```
 
 #### Example: Create
 
@@ -798,7 +718,7 @@ Create an instance: `const account_updater_update = client.account_updater_updat
 
 | Method | Description |
 | --- | --- |
-| `load(reqmatch, ctrl)` | Load a single entity by match criteria. |
+| `list(reqmatch, ctrl)` | List entities, optionally matching the given criteria. |
 
 Each operation returns a result union — `switch` on it: `.ok` carries the
 entity (for `list`, a slice of entities, one per record), whose record
@@ -820,12 +740,16 @@ entity (for `list`, a slice of entities, one per record), whose record
 | `updateId` | `[]const u8` | The ID linking updates together |
 | `updatedAt` | `[]const u8` | The time that the record was updated at |
 
-#### Example: Load
+#### Example: List
 
 ```zig
-switch (client.account_updater_update(h.vnull()).load(h.jo(&.{.{ "id", h.vstr("account_updater_update_id") }, .{ "account_id", h.vstr("account_id") }}), h.vnull())) {
-    .ok => |account_updater_update| std.debug.print("{s}\n", .{h.stringify(account_updater_update.asEntity().data(null))}),
-    .err => |e| std.debug.print("load failed: {s}\n", .{e.msg}),
+switch (client.account_updater_update(h.vnull()).list(h.jo(&.{.{ "account_id", h.vstr("example") }, .{ "update_id", h.vstr("example") }}), h.vnull())) {
+    .ok => |account_updater_update_list| {
+        for (account_updater_update_list) |account_updater_update| {
+            std.debug.print("{s}\n", .{h.stringify(account_updater_update.asEntity().data(null))});
+        }
+    },
+    .err => |e| std.debug.print("list failed: {s}\n", .{e.msg}),
 }
 ```
 
@@ -838,11 +762,11 @@ Create an instance: `const api_key = client.api_key(h.vnull());`
 
 | Method | Description |
 | --- | --- |
-| `create(reqdata, ctrl)` | Create a new entity with the given data. |
 | `list(reqmatch, ctrl)` | List entities, optionally matching the given criteria. |
 | `load(reqmatch, ctrl)` | Load a single entity by match criteria. |
-| `remove(reqmatch, ctrl)` | Remove the matching entity. |
+| `create(reqdata, ctrl)` | Create a new entity with the given data. |
 | `update(reqdata, ctrl)` | Update an existing entity. |
+| `remove(reqmatch, ctrl)` | Remove the matching entity. |
 
 Each operation returns a result union — `switch` on it: `.ok` carries the
 entity (for `list`, a slice of entities, one per record), whose record
@@ -875,8 +799,8 @@ switch (client.api_key(h.vnull()).load(h.jo(&.{.{ "id", h.vstr("api_key_id") }, 
 
 ```zig
 switch (client.api_key(h.vnull()).list(h.jo(&.{.{ "account_id", h.vstr("example") }}), h.vnull())) {
-    .ok => |api_keys| {
-        for (api_keys) |api_key| {
+    .ok => |api_key_list| {
+        for (api_key_list) |api_key| {
             std.debug.print("{s}\n", .{h.stringify(api_key.asEntity().data(null))});
         }
     },
@@ -889,9 +813,49 @@ switch (client.api_key(h.vnull()).list(h.jo(&.{.{ "account_id", h.vstr("example"
 ```zig
 switch (client.api_key(h.vnull()).create(h.jo(&.{
     .{ "account_id", h.vstr("example_account_id") }, // []const u8
+    .{ "label", h.vstr("example_label") }, // []const u8
+    .{ "scopes", h.olist() }, // Value (array)
 }), h.vnull())) {
     .ok => |api_key| std.debug.print("{s}\n", .{h.stringify(api_key.asEntity().data(null))}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
+}
+```
+
+
+### ApiKeyScope
+
+Create an instance: `const api_key_scope = client.api_key_scope(h.vnull());`
+
+#### Operations
+
+| Method | Description |
+| --- | --- |
+| `list(reqmatch, ctrl)` | List entities, optionally matching the given criteria. |
+
+Each operation returns a result union — `switch` on it: `.ok` carries the
+entity (for `list`, a slice of entities, one per record), whose record
+`asEntity().data(null)` reads, and `.err => |e|` the branded error.
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `category` | `[]const u8` | Scoped category |
+| `description` | `[]const u8` | A short description for the scope |
+| `enabled` | `bool` | Indicates if the scope is enabled. |
+| `level` | `i64` | The scopes level. |
+| `scope` | `[]const u8` | \| **Scope** \| **Description** \| \|---------------------------------------\|------------------------------------\| \| `pcx:account_updater:results:read` \|View Account Updater results \| \| `pcx:account_updater:schedules:create` \|Create an… |
+
+#### Example: List
+
+```zig
+switch (client.api_key_scope(h.vnull()).list(h.vnull(), h.vnull())) {
+    .ok => |api_key_scope_list| {
+        for (api_key_scope_list) |api_key_scope| {
+            std.debug.print("{s}\n", .{h.stringify(api_key_scope.asEntity().data(null))});
+        }
+    },
+    .err => |e| std.debug.print("list failed: {s}\n", .{e.msg}),
 }
 ```
 
@@ -904,11 +868,11 @@ Create an instance: `const apple_pay_merchant_detail = client.apple_pay_merchant
 
 | Method | Description |
 | --- | --- |
+| `load(reqmatch, ctrl)` | Load a single entity by match criteria. |
 | `create(reqdata, ctrl)` | Create a new entity with the given data. |
-| `list(reqmatch, ctrl)` | List entities, optionally matching the given criteria. |
 
 Each operation returns a result union — `switch` on it: `.ok` carries the
-entity (for `list`, a slice of entities, one per record), whose record
+entity, whose record
 `asEntity().data(null)` reads, and `.err => |e|` the branded error.
 
 #### Fields
@@ -920,16 +884,12 @@ entity (for `list`, a slice of entities, one per record), whose record
 | `partnerMerchantName` | `[]const u8` | The display name of the merchant |
 | `payconexAccountId` | `[]const u8` | The Account ID of the account that made the request |
 
-#### Example: List
+#### Example: Load
 
 ```zig
-switch (client.apple_pay_merchant_detail(h.vnull()).list(h.jo(&.{.{ "account_id", h.vnum(1) }}), h.vnull())) {
-    .ok => |apple_pay_merchant_details| {
-        for (apple_pay_merchant_details) |apple_pay_merchant_detail| {
-            std.debug.print("{s}\n", .{h.stringify(apple_pay_merchant_detail.asEntity().data(null))});
-        }
-    },
-    .err => |e| std.debug.print("list failed: {s}\n", .{e.msg}),
+switch (client.apple_pay_merchant_detail(h.vnull()).load(h.jo(&.{.{ "account_id", h.vnum(1) }}), h.vnull())) {
+    .ok => |apple_pay_merchant_detail| std.debug.print("{s}\n", .{h.stringify(apple_pay_merchant_detail.asEntity().data(null))}),
+    .err => |e| std.debug.print("load failed: {s}\n", .{e.msg}),
 }
 ```
 
@@ -939,8 +899,6 @@ switch (client.apple_pay_merchant_detail(h.vnull()).list(h.jo(&.{.{ "account_id"
 switch (client.apple_pay_merchant_detail(h.vnull()).create(h.jo(&.{
     .{ "account_id", h.vnum(1) }, // i64
     .{ "domains", h.olist() }, // Value (array)
-    .{ "merchantUrl", h.vstr("example_merchantUrl") }, // []const u8
-    .{ "payconexAccountId", h.vstr("example_payconexAccountId") }, // []const u8
 }), h.vnull())) {
     .ok => |apple_pay_merchant_detail| std.debug.print("{s}\n", .{h.stringify(apple_pay_merchant_detail.asEntity().data(null))}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
@@ -959,7 +917,7 @@ Create an instance: `const apple_pay_session = client.apple_pay_session(h.vnull(
 | `create(reqdata, ctrl)` | Create a new entity with the given data. |
 
 Each operation returns a result union — `switch` on it: `.ok` carries the
-entity (for `list`, a slice of entities, one per record), whose record
+entity, whose record
 `asEntity().data(null)` reads, and `.err => |e|` the branded error.
 
 #### Fields
@@ -1000,11 +958,11 @@ Create an instance: `const dynamic_descriptor = client.dynamic_descriptor(h.vnul
 
 | Method | Description |
 | --- | --- |
-| `create(reqdata, ctrl)` | Create a new entity with the given data. |
 | `list(reqmatch, ctrl)` | List entities, optionally matching the given criteria. |
 | `load(reqmatch, ctrl)` | Load a single entity by match criteria. |
-| `remove(reqmatch, ctrl)` | Remove the matching entity. |
+| `create(reqdata, ctrl)` | Create a new entity with the given data. |
 | `update(reqdata, ctrl)` | Update an existing entity. |
+| `remove(reqmatch, ctrl)` | Remove the matching entity. |
 
 Each operation returns a result union — `switch` on it: `.ok` carries the
 entity (for `list`, a slice of entities, one per record), whose record
@@ -1033,8 +991,8 @@ switch (client.dynamic_descriptor(h.vnull()).load(h.jo(&.{.{ "id", h.vstr("dynam
 
 ```zig
 switch (client.dynamic_descriptor(h.vnull()).list(h.jo(&.{.{ "account_id", h.vstr("example") }}), h.vnull())) {
-    .ok => |dynamic_descriptors| {
-        for (dynamic_descriptors) |dynamic_descriptor| {
+    .ok => |dynamic_descriptor_list| {
+        for (dynamic_descriptor_list) |dynamic_descriptor| {
             std.debug.print("{s}\n", .{h.stringify(dynamic_descriptor.asEntity().data(null))});
         }
     },
@@ -1047,81 +1005,13 @@ switch (client.dynamic_descriptor(h.vnull()).list(h.jo(&.{.{ "account_id", h.vst
 ```zig
 switch (client.dynamic_descriptor(h.vnull()).create(h.jo(&.{
     .{ "account_id", h.vstr("example_account_id") }, // []const u8
+    .{ "city", h.vstr("example_city") }, // []const u8
+    .{ "descriptor", h.vstr("example_descriptor") }, // []const u8
+    .{ "name", h.vstr("example_name") }, // []const u8
+    .{ "state", h.vstr("example_state") }, // []const u8
 }), h.vnull())) {
     .ok => |dynamic_descriptor| std.debug.print("{s}\n", .{h.stringify(dynamic_descriptor.asEntity().data(null))}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
-}
-```
-
-
-### IFrameCreateInstance
-
-Create an instance: `const i_frame_create_instance = client.i_frame_create_instance(h.vnull());`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `create(reqdata, ctrl)` | Create a new entity with the given data. |
-
-Each operation returns a result union — `switch` on it: `.ok` carries the
-entity (for `list`, a slice of entities, one per record), whose record
-`asEntity().data(null)` reads, and `.err => |e|` the branded error.
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `amount` | `[]const u8` | The amount that the payment iFrame is for |
-| `currency` | `[]const u8` |  |
-| `customer` | `Value (object)` |  |
-| `initializeTransaction` | `bool` | Make a tranaction init in the background |
-| `label` | `[]const u8` | A word or short phrase that describes the iframe instance. |
-| `language` | `[]const u8` |  |
-| `reference` | `[]const u8` | Merchant reference. |
-| `timeout` | `f64` | timeout in seconds |
-| `tokens` | `Value (array)` |  |
-
-#### Example: Create
-
-```zig
-switch (client.i_frame_create_instance(h.vnull()).create(h.jo(&.{
-    .{ "account_id", h.vstr("example_account_id") }, // []const u8
-    .{ "payment_iframe_id", h.vstr("example_payment_iframe_id") }, // []const u8
-    .{ "label", h.vstr("example_label") }, // []const u8
-}), h.vnull())) {
-    .ok => |i_frame_create_instance| std.debug.print("{s}\n", .{h.stringify(i_frame_create_instance.asEntity().data(null))}),
-    .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
-}
-```
-
-
-### IFrameInstance
-
-Create an instance: `const i_frame_instance = client.i_frame_instance(h.vnull());`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `load(reqmatch, ctrl)` | Load a single entity by match criteria. |
-
-Each operation returns a result union — `switch` on it: `.ok` carries the
-entity (for `list`, a slice of entities, one per record), whose record
-`asEntity().data(null)` reads, and `.err => |e|` the branded error.
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `id` | `[]const u8` |  |
-
-#### Example: Load
-
-```zig
-switch (client.i_frame_instance(h.vnull()).load(h.jo(&.{.{ "id", h.vstr("i_frame_instance_id") }, .{ "account_id", h.vstr("account_id") }, .{ "payment_iframe_id", h.vstr("payment_iframe_id") }}), h.vnull())) {
-    .ok => |i_frame_instance| std.debug.print("{s}\n", .{h.stringify(i_frame_instance.asEntity().data(null))}),
-    .err => |e| std.debug.print("load failed: {s}\n", .{e.msg}),
 }
 ```
 
@@ -1134,10 +1024,11 @@ Create an instance: `const iframe = client.iframe(h.vnull());`
 
 | Method | Description |
 | --- | --- |
-| `create(reqdata, ctrl)` | Create a new entity with the given data. |
 | `list(reqmatch, ctrl)` | List entities, optionally matching the given criteria. |
 | `load(reqmatch, ctrl)` | Load a single entity by match criteria. |
+| `create(reqdata, ctrl)` | Create a new entity with the given data. |
 | `update(reqdata, ctrl)` | Update an existing entity. |
+| `remove(reqmatch, ctrl)` | Remove the matching entity. |
 
 Each operation returns a result union — `switch` on it: `.ok` carries the
 entity (for `list`, a slice of entities, one per record), whose record
@@ -1171,8 +1062,8 @@ switch (client.iframe(h.vnull()).load(h.jo(&.{.{ "account_id", h.vstr("account_i
 
 ```zig
 switch (client.iframe(h.vnull()).list(h.jo(&.{.{ "account_id", h.vstr("example") }}), h.vnull())) {
-    .ok => |iframes| {
-        for (iframes) |iframe| {
+    .ok => |iframe_list| {
+        for (iframe_list) |iframe| {
             std.debug.print("{s}\n", .{h.stringify(iframe.asEntity().data(null))});
         }
     },
@@ -1195,86 +1086,67 @@ switch (client.iframe(h.vnull()).create(h.jo(&.{
 ```
 
 
-### Init
+### IframeInstance
 
-Create an instance: `const init = client.init(h.vnull());`
+Create an instance: `const iframe_instance = client.iframe_instance(h.vnull());`
 
 #### Operations
 
 | Method | Description |
 | --- | --- |
+| `load(reqmatch, ctrl)` | Load a single entity by match criteria. |
 | `create(reqdata, ctrl)` | Create a new entity with the given data. |
 
 Each operation returns a result union — `switch` on it: `.ok` carries the
-entity (for `list`, a slice of entities, one per record), whose record
+entity, whose record
 `asEntity().data(null)` reads, and `.err => |e|` the branded error.
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `amount` | `[]const u8` | The amount that the payment iFrame is for |
+| `currency` | `[]const u8` |  |
 | `customer` | `Value (object)` |  |
-| `description` | `[]const u8` |  |
-| `items` | `Value (array)` |  |
-| `level2` | `Value (object)` |  |
-| `level3` | `Value (object)` |  |
-| `shippingAddress` | `Value (object)` |  |
-| `trace` | `Value (object)` |  |
+| `id` | `[]const u8` |  |
+| `initializeTransaction` | `bool` | Make a tranaction init in the background |
+| `label` | `[]const u8` | A word or short phrase that describes the iframe instance. |
+| `language` | `[]const u8` |  |
+| `reference` | `[]const u8` | Merchant reference. |
+| `timeout` | `f64` | timeout in seconds |
+| `tokens` | `Value (array)` |  |
+
+#### Example: Load
+
+```zig
+switch (client.iframe_instance(h.vnull()).load(h.jo(&.{.{ "id", h.vstr("iframe_instance_id") }, .{ "account_id", h.vstr("account_id") }, .{ "payment_iframe_id", h.vstr("payment_iframe_id") }}), h.vnull())) {
+    .ok => |iframe_instance| std.debug.print("{s}\n", .{h.stringify(iframe_instance.asEntity().data(null))}),
+    .err => |e| std.debug.print("load failed: {s}\n", .{e.msg}),
+}
+```
 
 #### Example: Create
 
 ```zig
-switch (client.init(h.vnull()).create(h.jo(&.{
+switch (client.iframe_instance(h.vnull()).create(h.jo(&.{
     .{ "account_id", h.vstr("example_account_id") }, // []const u8
-    .{ "shippingAddress", h.omap() }, // Value (object)
+    .{ "payment_iframe_id", h.vstr("example_payment_iframe_id") }, // []const u8
+    .{ "label", h.vstr("example_label") }, // []const u8
 }), h.vnull())) {
-    .ok => |init| std.debug.print("{s}\n", .{h.stringify(init.asEntity().data(null))}),
+    .ok => |iframe_instance| std.debug.print("{s}\n", .{h.stringify(iframe_instance.asEntity().data(null))}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
 }
 ```
 
 
-### ListApiKeyScopesEntry
+### N3D
 
-Create an instance: `const list_api_key_scopes_entry = client.list_api_key_scopes_entry(h.vnull());`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `list(reqmatch, ctrl)` | List entities, optionally matching the given criteria. |
-
-Each operation returns a result union — `switch` on it: `.ok` carries the
-entity (for `list`, a slice of entities, one per record), whose record
-`asEntity().data(null)` reads, and `.err => |e|` the branded error.
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `category` | `[]const u8` | Scoped category |
-| `description` | `[]const u8` | A short description for the scope |
-| `enabled` | `bool` | Indicates if the scope is enabled. |
-| `level` | `i64` | The scopes level. |
-| `scope` | `[]const u8` | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
-
-#### Example: List
-
-```zig
-switch (client.list_api_key_scopes_entry(h.vnull()).list(h.vnull(), h.vnull())) {
-    .ok => |list_api_key_scopes_entrys| {
-        for (list_api_key_scopes_entrys) |list_api_key_scopes_entry| {
-            std.debug.print("{s}\n", .{h.stringify(list_api_key_scopes_entry.asEntity().data(null))});
-        }
-    },
-    .err => |e| std.debug.print("list failed: {s}\n", .{e.msg}),
-}
-```
+Create an instance: `const n3_d = client.n3_d(h.vnull());`
 
 
-### PaymentIframe
+### Record
 
-Create an instance: `const payment_iframe = client.payment_iframe(h.vnull());`
+Create an instance: `const record = client.record(h.vnull());`
 
 #### Operations
 
@@ -1283,7 +1155,7 @@ Create an instance: `const payment_iframe = client.payment_iframe(h.vnull());`
 | `remove(reqmatch, ctrl)` | Remove the matching entity. |
 
 Each operation returns a result union — `switch` on it: `.ok` carries the
-entity (for `list`, a slice of entities, one per record), whose record
+entity, whose record
 `asEntity().data(null)` reads, and `.err => |e|` the branded error.
 
 #### Fields
@@ -1293,9 +1165,49 @@ entity (for `list`, a slice of entities, one per record), whose record
 | `id` | `[]const u8` |  |
 
 
-### ThreeDSecureAuth
+### Subscription
 
-Create an instance: `const three_d_secure_auth = client.three_d_secure_auth(h.vnull());`
+Create an instance: `const subscription = client.subscription(h.vnull());`
+
+#### Operations
+
+| Method | Description |
+| --- | --- |
+| `load(reqmatch, ctrl)` | Load a single entity by match criteria. |
+| `update(reqdata, ctrl)` | Update an existing entity. |
+| `remove(reqmatch, ctrl)` | Remove the matching entity. |
+
+Each operation returns a result union — `switch` on it: `.ok` carries the
+entity, whose record
+`asEntity().data(null)` reads, and `.err => |e|` the branded error.
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `createdAt` | `[]const u8` | When this schedule was created |
+| `enabled` | `bool` | Whether this schedule is enabled or not |
+| `id` | `[]const u8` | The ID of the schedule |
+| `periodDate` | `[]const u8` | The date that should be used to calculate when a schedule should run |
+| `periodId` | `[]const u8` | How often a specified action should happen. |
+| `records` | `Value (array)` |  |
+| `responseFormat` | `[]const u8` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | `[]const u8` | The ShieldConex template reference |
+| `updatedAt` | `[]const u8` | When this record was last updated |
+
+#### Example: Load
+
+```zig
+switch (client.subscription(h.vnull()).load(h.jo(&.{.{ "id", h.vstr("subscription_id") }, .{ "account_id", h.vstr("account_id") }}), h.vnull())) {
+    .ok => |subscription| std.debug.print("{s}\n", .{h.stringify(subscription.asEntity().data(null))}),
+    .err => |e| std.debug.print("load failed: {s}\n", .{e.msg}),
+}
+```
+
+
+### ThreeDSecureBrowserAuthenticate
+
+Create an instance: `const three_d_secure_browser_authenticate = client.three_d_secure_browser_authenticate(h.vnull());`
 
 #### Operations
 
@@ -1304,7 +1216,7 @@ Create an instance: `const three_d_secure_auth = client.three_d_secure_auth(h.vn
 | `create(reqdata, ctrl)` | Create a new entity with the given data. |
 
 Each operation returns a result union — `switch` on it: `.ok` carries the
-entity (for `list`, a slice of entities, one per record), whose record
+entity, whose record
 `asEntity().data(null)` reads, and `.err => |e|` the branded error.
 
 #### Fields
@@ -1314,7 +1226,7 @@ entity (for `list`, a slice of entities, one per record), whose record
 | `browser` | `Value (object)` |  |
 | `card` | `Value (object)` |  |
 | `challenge` | `Value (object)` |  |
-| `customer` | `Value (object)` |  |
+| `customer` | `Value` |  |
 | `purchase` | `Value (object)` |  |
 | `serverTransactionID` | `[]const u8` | server transaction id |
 | `shipping` | `Value (object)` |  |
@@ -1326,15 +1238,11 @@ entity (for `list`, a slice of entities, one per record), whose record
 #### Example: Create
 
 ```zig
-switch (client.three_d_secure_auth(h.vnull()).create(h.jo(&.{
+switch (client.three_d_secure_browser_authenticate(h.vnull()).create(h.jo(&.{
     .{ "account_id", h.vstr("example_account_id") }, // []const u8
     .{ "resource_id", h.vstr("example_resource_id") }, // []const u8
-    .{ "browser", h.omap() }, // Value (object)
-    .{ "card", h.omap() }, // Value (object)
-    .{ "purchase", h.omap() }, // Value (object)
-    .{ "shipping", h.omap() }, // Value (object)
 }), h.vnull())) {
-    .ok => |three_d_secure_auth| std.debug.print("{s}\n", .{h.stringify(three_d_secure_auth.asEntity().data(null))}),
+    .ok => |three_d_secure_browser_authenticate| std.debug.print("{s}\n", .{h.stringify(three_d_secure_browser_authenticate.asEntity().data(null))}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
 }
 ```
@@ -1351,15 +1259,15 @@ Create an instance: `const three_d_secure_browser_init = client.three_d_secure_b
 | `create(reqdata, ctrl)` | Create a new entity with the given data. |
 
 Each operation returns a result union — `switch` on it: `.ok` carries the
-entity (for `list`, a slice of entities, one per record), whose record
+entity, whose record
 `asEntity().data(null)` reads, and `.err => |e|` the branded error.
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `acsResultUrl` | `[]const u8` | acs result checker url |
-| `acsUrl` | `[]const u8` | acs url |
+| `acsResultUrl` | `Value` | acs result checker url |
+| `acsUrl` | `Value` | acs url |
 | `cvv` | `[]const u8` |  |
 | `expiry` | `[]const u8` | The expiration date of the card |
 | `pan` | `[]const u8` |  |
@@ -1383,41 +1291,6 @@ switch (client.three_d_secure_browser_init(h.vnull()).create(h.jo(&.{
 ```
 
 
-### ThreeDSecureStatus
-
-Create an instance: `const three_d_secure_status = client.three_d_secure_status(h.vnull());`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `load(reqmatch, ctrl)` | Load a single entity by match criteria. |
-
-Each operation returns a result union — `switch` on it: `.ok` carries the
-entity (for `list`, a slice of entities, one per record), whose record
-`asEntity().data(null)` reads, and `.err => |e|` the branded error.
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `error` | `Value (object)` |  |
-| `info` | `Value (object)` |  |
-| `serverTransactionID` | `[]const u8` | server transaction id |
-| `status` | `[]const u8` | 3DS Internal status |
-| `threeDSecure` | `Value (object)` |  |
-| `threeDSecureId` | `[]const u8` | 3DSecure transaction id |
-
-#### Example: Load
-
-```zig
-switch (client.three_d_secure_status(h.vnull()).load(h.jo(&.{.{ "account_id", h.vstr("account_id") }, .{ "resource_id", h.vstr("resource_id") }}), h.vnull())) {
-    .ok => |three_d_secure_status| std.debug.print("{s}\n", .{h.stringify(three_d_secure_status.asEntity().data(null))}),
-    .err => |e| std.debug.print("load failed: {s}\n", .{e.msg}),
-}
-```
-
-
 ### TransactionDetail
 
 Create an instance: `const transaction_detail = client.transaction_detail(h.vnull());`
@@ -1430,7 +1303,7 @@ Create an instance: `const transaction_detail = client.transaction_detail(h.vnul
 | `update(reqdata, ctrl)` | Update an existing entity. |
 
 Each operation returns a result union — `switch` on it: `.ok` carries the
-entity (for `list`, a slice of entities, one per record), whose record
+entity, whose record
 `asEntity().data(null)` reads, and `.err => |e|` the branded error.
 
 #### Fields
@@ -1448,7 +1321,7 @@ entity (for `list`, a slice of entities, one per record), whose record
 | `level3` | `Value (object)` |  |
 | `overrides` | `Value (object)` |  |
 | `shippingAddress` | `Value (object)` |  |
-| `status` | `[]const u8` | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
+| `status` | `[]const u8` | The status of the transaction \| Status \| Description \| \| ------------- \| --------------------------------------------- \| \| `APPROVED` \| The transaction was approved \| \| `DECLINED` \| The transaction was declined \| \| `FAILED` \| ??? |
 | `timestamp` | `[]const u8` |  |
 | `trace` | `Value (object)` |  |
 
@@ -1462,6 +1335,44 @@ switch (client.transaction_detail(h.vnull()).load(h.jo(&.{.{ "account_id", h.vst
 ```
 
 
+### TransactionMeta
+
+Create an instance: `const transaction_meta = client.transaction_meta(h.vnull());`
+
+#### Operations
+
+| Method | Description |
+| --- | --- |
+| `create(reqdata, ctrl)` | Create a new entity with the given data. |
+
+Each operation returns a result union — `switch` on it: `.ok` carries the
+entity, whose record
+`asEntity().data(null)` reads, and `.err => |e|` the branded error.
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `customer` | `Value (object)` |  |
+| `description` | `[]const u8` |  |
+| `items` | `Value (array)` |  |
+| `level2` | `Value (object)` |  |
+| `level3` | `Value (object)` |  |
+| `shippingAddress` | `Value (object)` |  |
+| `trace` | `Value (object)` |  |
+
+#### Example: Create
+
+```zig
+switch (client.transaction_meta(h.vnull()).create(h.jo(&.{
+    .{ "account_id", h.vstr("example_account_id") }, // []const u8
+}), h.vnull())) {
+    .ok => |transaction_meta| std.debug.print("{s}\n", .{h.stringify(transaction_meta.asEntity().data(null))}),
+    .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
+}
+```
+
+
 ### Webhook
 
 Create an instance: `const webhook = client.webhook(h.vnull());`
@@ -1470,11 +1381,11 @@ Create an instance: `const webhook = client.webhook(h.vnull());`
 
 | Method | Description |
 | --- | --- |
-| `create(reqdata, ctrl)` | Create a new entity with the given data. |
 | `list(reqmatch, ctrl)` | List entities, optionally matching the given criteria. |
 | `load(reqmatch, ctrl)` | Load a single entity by match criteria. |
-| `remove(reqmatch, ctrl)` | Remove the matching entity. |
+| `create(reqdata, ctrl)` | Create a new entity with the given data. |
 | `update(reqdata, ctrl)` | Update an existing entity. |
+| `remove(reqmatch, ctrl)` | Remove the matching entity. |
 
 Each operation returns a result union — `switch` on it: `.ok` carries the
 entity (for `list`, a slice of entities, one per record), whose record
@@ -1501,8 +1412,8 @@ switch (client.webhook(h.vnull()).load(h.jo(&.{.{ "id", h.vstr("webhook_id") }, 
 
 ```zig
 switch (client.webhook(h.vnull()).list(h.jo(&.{.{ "account_id", h.vstr("example") }}), h.vnull())) {
-    .ok => |webhooks| {
-        for (webhooks) |webhook| {
+    .ok => |webhook_list| {
+        for (webhook_list) |webhook| {
             std.debug.print("{s}\n", .{h.stringify(webhook.asEntity().data(null))});
         }
     },
@@ -1525,12 +1436,11 @@ switch (client.webhook(h.vnull()).create(h.jo(&.{
 
 ## Features
 
-This SDK ships 12 optional features. Each is **inactive until you
-switch it on**, so an SDK you have not configured behaves exactly as if none of
-them existed — no retries, no cache, no logging, no measurable overhead.
+This SDK ships 12 optional features.
+Each is **inactive until you switch it on**, so an SDK you have not
+configured behaves exactly as if none of them existed, with no measurable overhead.
 
-Activate a feature by name in the client options, alongside the options shown
-above:
+Activate a feature by name in the `feature` client option:
 
 | Feature | What it does |
 |---|---|
@@ -1562,6 +1472,11 @@ Audit trail.
 | `actor` | `'anonymous'` |
 | `max` | `1000` |
 
+| Option | Type |
+|---|---|
+| `now` | function |
+| `sink` | function |
+
 Set `feature.audit.active` to enable it, then override any of the options above.
 
 ### clienttrack
@@ -1572,6 +1487,13 @@ Client tracking.
 |---|---|
 | `active` | `false` |
 | `clientVersion` | `'0.0.1'` |
+
+| Option | Type |
+|---|---|
+| `clientName` | string |
+| `headers` | map |
+| `idgen` | function |
+| `sessionId` | string |
 
 Set `feature.clienttrack.active` to enable it, then override any of the options above.
 
@@ -1584,6 +1506,12 @@ Debug capture.
 | `active` | `false` |
 | `max` | `100` |
 | `redact` | `['authorization', 'cookie', 'set-cookie', 'api-key', 'apikey', 'x-api-key', 'idempotency-key']` |
+| `trace` | `false` |
+
+| Option | Type |
+|---|---|
+| `now` | function |
+| `onEntry` | function |
 
 Set `feature.debug.active` to enable it, then override any of the options above.
 
@@ -1598,6 +1526,10 @@ Idempotency.
 | `methods` | `['POST', 'PUT', 'PATCH', 'DELETE']` |
 | `ops` | `['create', 'update', 'remove']` |
 
+| Option | Type |
+|---|---|
+| `keygen` | function |
+
 Set `feature.idempotency.active` to enable it, then override any of the options above.
 
 ### log
@@ -1606,7 +1538,12 @@ Logging.
 
 | Option | Default |
 |---|---|
-| `active` | `true` |
+| `active` | `false` |
+
+| Option | Type |
+|---|---|
+| `level` | string |
+| `logger` | any |
 
 Set `feature.log.active` to enable it, then override any of the options above.
 
@@ -1617,6 +1554,11 @@ Metrics.
 | Option | Default |
 |---|---|
 | `active` | `false` |
+
+| Option | Type |
+|---|---|
+| `now` | function |
+| `sink` | function |
 
 Set `feature.metrics.active` to enable it, then override any of the options above.
 
@@ -1631,8 +1573,14 @@ Paging.
 | `cursorParam` | `'cursor'` |
 | `firstVar` | `'first'` |
 | `limitParam` | `'limit'` |
+| `next` | `'auto'` |
 | `pageParam` | `'page'` |
 | `startPage` | `1` |
+
+| Option | Type |
+|---|---|
+| `limit` | number |
+| `ops` | list |
 
 Set `feature.paging.active` to enable it, then override any of the options above.
 
@@ -1643,8 +1591,13 @@ Rate limiting.
 | Option | Default |
 |---|---|
 | `active` | `false` |
-| `burst` | `5` |
 | `rate` | `5` |
+
+| Option | Type |
+|---|---|
+| `burst` | number |
+| `now` | function |
+| `sleep` | function |
 
 Set `feature.ratelimit.active` to enable it, then override any of the options above.
 
@@ -1665,6 +1618,11 @@ Retry.
 | `retries` | `2` |
 | `statuses` | `[408, 425, 429, 500, 502, 503, 504]` |
 
+| Option | Type |
+|---|---|
+| `jitter` | boolean |
+| `sleep` | function |
+
 Set `feature.retry.active` to enable it, then override any of the options above.
 
 `retry` wraps the transport, so its position among the other
@@ -1679,6 +1637,13 @@ Telemetry.
 |---|---|
 | `active` | `false` |
 
+| Option | Type |
+|---|---|
+| `exporter` | function |
+| `headers` | map |
+| `idgen` | function |
+| `now` | function |
+
 Set `feature.telemetry.active` to enable it, then override any of the options above.
 
 ### test
@@ -1688,6 +1653,11 @@ Test transport.
 | Option | Default |
 |---|---|
 | `active` | `false` |
+
+| Option | Type |
+|---|---|
+| `entity` | map |
+| `net` | map |
 
 Set `feature.test.active` to enable it, then override any of the options above.
 
@@ -1699,6 +1669,12 @@ Timeout.
 |---|---|
 | `active` | `false` |
 | `ms` | `30000` |
+
+| Option | Type |
+|---|---|
+| `clearTimer` | function |
+| `now` | function |
+| `setTimer` | function |
 
 Set `feature.timeout.active` to enable it, then override any of the options above.
 
@@ -1722,16 +1698,12 @@ feature hook before executing:
 PrePoint → PreSpec → PreRequest → PreResponse → PreResult → PreDone
 ```
 
-- **PrePoint**: Resolves which API endpoint to call based on the
-  operation name and entity configuration.
-- **PreSpec**: Builds the HTTP spec — URL, method, headers, body —
-  from the resolved point and the caller's parameters.
-- **PreRequest**: Sends the HTTP request. Features can intercept here
-  to replace the transport (as TestFeature does with mocks).
+- **PrePoint**: Resolves which API endpoint to call based on the operation name and entity configuration.
+- **PreSpec**: Builds the HTTP spec — URL, method, headers, body — from the resolved point and the caller's parameters.
+- **PreRequest**: Sends the HTTP request. Features can intercept here to replace the transport.
 - **PreResponse**: Parses the raw HTTP response.
 - **PreResult**: Extracts the business data from the parsed response.
-- **PreDone**: Final stage before returning to the caller. Entity
-  state (match, data) is updated here.
+- **PreDone**: Final stage before returning to the caller. Entity state (match, data) is updated here.
 
 If any stage errors, the pipeline short-circuits and the error surfaces
 to the caller — see [Error handling](#error-handling) for how that looks
@@ -1739,9 +1711,8 @@ in this language.
 
 ### Features and hooks
 
-Features are the extension mechanism. A feature is an object with a
-`hooks` map. Each hook key is a pipeline stage name, and the value is
-a function that receives the context.
+Features are the extension mechanism. A feature is a `Feature` whose
+`dispatch` function receives each pipeline stage's name and the context.
 
 The SDK ships with built-in features:
 
@@ -1782,7 +1753,7 @@ zig/
 ├── build.zig                    -- Build + test wiring
 ├── core/                        -- Pipeline types, config, client (sdk.zig)
 ├── entity/                      -- Per-entity clients (one file each)
-├── feature/                     -- Built-in features (base, test, log)
+├── feature/                     -- Feature implementations
 ├── utility/                     -- Utilities + the vendored voxgig struct port
 └── test/                        -- Test suites
 ```
@@ -1794,29 +1765,32 @@ entity or utility modules only when needed.
 ### Entity state
 
 Entity instances are stateful. After a successful `load`, the entity
-stores the returned data and match criteria internally. Subsequent
-calls on the same instance can rely on this state.
+stores the returned data and match criteria internally.
 
-```ts
-const threedsecurestatus = client.ThreeDSecureStatus()
-await threedsecurestatus.load({ account_id: "example", resource_id: "example" })
+```zig
+const iframe_instance = client.iframe_instance(h.vnull());
+switch (iframe_instance.load(h.jo(&.{.{ "account_id", h.vstr("example") }, .{ "id", h.vstr("example_id") }, .{ "payment_iframe_id", h.vstr("example") }}), h.vnull())) {
+    .ok => {},
+    .err => |e| std.debug.print("load failed: {s}\n", .{e.msg}),
+}
 
-// threedsecurestatus.data() now returns the threedsecurestatus data from the last `load`
-// threedsecurestatus.match() returns the last match criteria
+// iframe_instance.asEntity().data(null) now returns the iframe_instance data from the last load
+// iframe_instance.asEntity().matchv(null) returns the last match criteria
 ```
 
-Call `make()` to create a fresh instance with the same configuration
+Call `asEntity().makeEnt()` to create a fresh instance with the same configuration
 but no stored state.
 
 ### Direct vs entity access
 
 The entity interface handles URL construction, parameter placement,
-and response parsing automatically. Use it for standard CRUD operations.
+and response parsing automatically. Use it for the operations each
+entity declares.
 
-The `direct` method gives full control over the HTTP request. Use it
-for non-standard endpoints, bulk operations, or any path not modelled
-as an entity. The `prepare` method is useful for debugging — it
-shows exactly what `direct` would send.
+`direct()` gives full control over the HTTP request. Use it for
+non-standard endpoints, bulk operations, or any path not modelled as
+an entity. `prepare()` builds the request without sending it — useful
+for debugging or custom transport.
 
 
 ## Full Reference

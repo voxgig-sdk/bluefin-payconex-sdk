@@ -5,18 +5,18 @@
 The TypeScript SDK for the BluefinPayconex API — a type-safe, entity-oriented client with full async/await support.
 
 The API is exposed as capitalised, semantic **Entities** — e.g.
-`client.AccountUpdater()` — each with a small set of operations (`list`, `load`, `create`, `update`, `remove`)
+`client.Account()` — each with a small set of operations (`list`, `load`, `create`, `update`, `remove`)
 instead of raw URL paths and query parameters. This keeps the surface
 predictable and low-friction for both humans and AI agents.
 
-> Also generated from this model: `c`, `clojure`, `cpp`, `csharp`, `dart`, `elixir`, `go`, `go-cli`, `go-mcp`, `haskell`, `java`, `js`, `kotlin`, `lean`, `lua`, `ocaml`, `perl`, `php`, `py`, `rb`, `rust`, `scala`, `swift`, `zig` — see
+> Other languages, the CLI, and MCP server live alongside this one — see
 > the [top-level README](../README.md).
 
 
 ## Install
 This package is not yet published to npm. Install it from the GitHub
-release tag (`ts/vX.Y.Z`, see [Tags](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags)), or from a
-clone, which carries the compiled `dist/`:
+release tag (`vX.Y.Z`, see [Tags](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags)), or from a clone, which carries
+the compiled `dist/`:
 
 ```bash
 git clone https://github.com/voxgig-sdk/bluefin-payconex-sdk
@@ -24,10 +24,31 @@ npm install ./bluefin-payconex-sdk/ts
 ```
 
 
+### On Windows
+
+The Makefile's `publish` recipe runs Unix shell commands: on Windows, run
+it from Git Bash or WSL. Its other recipes call the toolchain
+directly and run from any shell, and each one names the command it runs.
+
+## Set up with a coding agent
+
+To add this SDK to a project with a coding agent, paste this prompt into
+the agent in that project:
+
+```text
+Add the PayConex 4 SDK for TypeScript to this project.
+Install it from the release tag at https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags. Its test client is `BluefinPayconexSDK.test()`.
+Write one test that builds the test client, which answers from an
+in-memory mock with no network or credentials, calls one entity
+operation and checks the result. Entity operations return the entity,
+not plain data. Run the test until it passes.
+Then show me how to build the live client with my API key.
+```
+
+
 ## Tutorial: your first API call
 
-This tutorial walks through creating a client, listing entities, and
-loading a specific record.
+This tutorial walks through creating a client.
 
 ### 1. Create a client
 
@@ -40,32 +61,21 @@ const client = new BluefinPayconexSDK({
 })
 ```
 
-### 3. Load an iframeinstance
+### 2. Load an apikey
 
-IFrameInstance is nested under account, so provide the `account_id`.
+ApiKey is nested under account, so provide the `account_id`.
 `load()` returns the entity and throws on failure; `.data()` reads its record:
 
 ```ts
 try {
-  const iframeinstance = await client.IFrameInstance().load({
+  const apikey = await client.ApiKey().load({
     account_id: 'example_account_id',
-    payment_iframe_id: 'example_payment_iframe_id',
     id: 'example_id',
   })
-  console.log(iframeinstance.data())
+  console.log(apikey.data())
 } catch (err) {
   console.error('load failed:', err)
 }
-```
-
-### 4. Create, update, and remove
-
-```ts
-// Remove
-await client.AccountUpdater().remove({
-  account_id: 'example_account_id',
-  subscription_id: 'example_subscription_id',
-})
 ```
 
 
@@ -75,8 +85,8 @@ Entity operations reject on failure, so wrap them in `try` / `catch`:
 
 ```ts
 try {
-  const threedsecurestatus = await client.ThreeDSecureStatus().load({ account_id: "example", resource_id: "example" })
-  console.log(threedsecurestatus.data())
+  const iframeinstance = await client.IframeInstance().load({ account_id: "example", id: "example_id", payment_iframe_id: "example" })
+  console.log(iframeinstance.data())
 } catch (err) {
   console.error('load failed:', err)
 }
@@ -88,9 +98,9 @@ result envelope. Branch on `ok`; on failure `status` holds the HTTP status
 
 ```ts
 const result = await client.direct({
-  path: '/api/resource/{id}',
-  method: 'GET',
-  params: { id: 'example_id' },
+  path: '/api/v4/accounts/{accountId}/account-updater/pan/subscribe',
+  method: 'POST',
+  params: { accountId: 'example_id' },
 })
 
 if (!result.ok) {
@@ -107,9 +117,9 @@ For endpoints not covered by entity methods:
 
 ```ts
 const result = await client.direct({
-  path: '/api/resource/{id}',
-  method: 'GET',
-  params: { id: 'example' },
+  path: '/api/v4/accounts/{accountId}/account-updater/pan/subscribe',
+  method: 'POST',
+  params: { accountId: 'example' },
 })
 
 if (result.ok) {
@@ -122,9 +132,9 @@ if (result.ok) {
 
 ```ts
 const fetchdef = await client.prepare({
-  path: '/api/resource/{id}',
-  method: 'DELETE',
-  params: { id: 'example' },
+  path: '/api/v4/accounts/{accountId}/account-updater/pan/subscribe',
+  method: 'POST',
+  params: { accountId: 'example' },
 })
 
 // Inspect before sending
@@ -140,9 +150,9 @@ Create a mock client for unit testing — no server required:
 ```ts
 const client = BluefinPayconexSDK.test()
 
-const threedsecurestatus = await client.ThreeDSecureStatus().load({ account_id: 'example_account_id', resource_id: 'example_resource_id' })
-// threedsecurestatus is the ThreeDSecureStatus entity; .data() reads its mock record
-console.log(threedsecurestatus.data())
+const iframeinstance = await client.IframeInstance().load({ id: 'test01', account_id: 'example_account_id', payment_iframe_id: 'example_payment_iframe_id' })
+// iframeinstance is the IframeInstance entity; .data() reads its mock record
+console.log(iframeinstance.data())
 ```
 
 You can also use the instance method:
@@ -157,35 +167,40 @@ const testClient = client.tester()
 Entity instances remember their last match and data:
 
 ```ts
-const entity = client.ThreeDSecureStatus()
+const entity = client.IframeInstance()
 
 // First call runs the operation and stores its result
-await entity.load({ account_id: 'example_account_id', resource_id: 'example_resource_id' })
+await entity.load({ id: 'example', account_id: 'example_account_id', payment_iframe_id: 'example_payment_iframe_id' })
 
 // Subsequent calls reuse the stored state
 const data = entity.data()
-console.log(data)
+console.log(data.id)
 ```
 
 ### Add custom middleware
 
-Pass features via the `extend` option:
+Pass features via the `extend` option. A feature is an object with a
+`name`, an `init` method, and a method named after each pipeline stage it
+hooks. It is installed, and its hooks fire, only while it is active:
+`feature.<name>.active` decides, and where the options do not set it, the
+object's own `active` flag does:
 
 ```ts
 const logger = {
-  hooks: {
-    PreRequest: (ctx: any) => {
-      console.log('Requesting:', ctx.spec.method, ctx.spec.path)
-    },
-    PreResponse: (ctx: any) => {
-      console.log('Status:', ctx.out.request?.status)
-    },
+  name: 'logger',
+  init() {},
+  PreRequest(ctx: any) {
+    console.log('Requesting:', ctx.spec.method, ctx.spec.path)
+  },
+  PreResponse(ctx: any) {
+    console.log('Status:', ctx.out.request?.status)
   },
 }
 
 const client = new BluefinPayconexSDK({
   apikey: '...',
   secret: '...',
+  feature: { logger: { active: true } },
   extend: [logger],
 })
 ```
@@ -199,6 +214,10 @@ BLUEFIN_PAYCONEX_TEST_LIVE=TRUE
 BLUEFIN_PAYCONEX_APIKEY=<your-key>
 BLUEFIN_PAYCONEX_SECRET=<your-secret>
 ```
+
+Each entity's tests also read `BLUEFIN_PAYCONEX_TEST_<ENTITY>_ENTID`, with the
+entity's name in capitals: a JSON object of the ids of existing records, for
+the tests that do not create their own.
 
 Then run:
 
@@ -237,8 +256,12 @@ new BluefinPayconexSDK(options?: {
 | `base` | `string` | Base URL of the API server. |
 | `prefix` | `string` | URL path prefix prepended to all requests. |
 | `suffix` | `string` | URL path suffix appended to all requests. |
-| `feature` | `object` | Feature activation flags (e.g. `{ test: { active: true } }`). |
+| `headers` | `object` | Headers sent with every request. |
+| `params` | `object` | Defaults for the path and query parameters an operation declares, keyed by the model's name or the API's: used where the call and the entity give none, and for the placeholders of a direct request's path. A parameter no operation declares is never sent. |
+| `feature` | `object` | Feature activation flags. |
 | `extend` | `Feature[]` | Additional feature instances to load. |
+| `system` | `object` | System overrides, such as a custom fetch function. |
+| `tls` | `object` | Trust for the transport's TLS: `fingerprint`, the server certificate's SHA-256, bare or colon-paired, or `ca`, a PEM trusted as the authority. Verification stays on. |
 
 #### Methods
 
@@ -248,25 +271,24 @@ new BluefinPayconexSDK(options?: {
 | `utility()` | `Utility` | Deep copy of the SDK utility object. |
 | `prepare(fetchargs?)` | `Promise<FetchDef>` | Build an HTTP request definition without sending it. |
 | `direct(fetchargs?)` | `Promise<DirectResult>` | Build and send an HTTP request. |
-| `AccountUpdater(data?)` | `AccountUpdaterEntity` | Create an AccountUpdater entity instance. |
-| `AccountUpdaterSchedule(data?)` | `AccountUpdaterScheduleEntity` | Create an AccountUpdaterSchedule entity instance. |
+| `Account(data?)` | `AccountEntity` | Create an Account entity instance. |
 | `AccountUpdaterScheduleWithResult(data?)` | `AccountUpdaterScheduleWithResultEntity` | Create an AccountUpdaterScheduleWithResult entity instance. |
 | `AccountUpdaterSubscriptionWithResult(data?)` | `AccountUpdaterSubscriptionWithResultEntity` | Create an AccountUpdaterSubscriptionWithResult entity instance. |
 | `AccountUpdaterUpdate(data?)` | `AccountUpdaterUpdateEntity` | Create an AccountUpdaterUpdate entity instance. |
 | `ApiKey(data?)` | `ApiKeyEntity` | Create an ApiKey entity instance. |
+| `ApiKeyScope(data?)` | `ApiKeyScopeEntity` | Create an ApiKeyScope entity instance. |
 | `ApplePayMerchantDetail(data?)` | `ApplePayMerchantDetailEntity` | Create an ApplePayMerchantDetail entity instance. |
 | `ApplePaySession(data?)` | `ApplePaySessionEntity` | Create an ApplePaySession entity instance. |
 | `DynamicDescriptor(data?)` | `DynamicDescriptorEntity` | Create a DynamicDescriptor entity instance. |
-| `IFrameCreateInstance(data?)` | `IFrameCreateInstanceEntity` | Create an IFrameCreateInstance entity instance. |
-| `IFrameInstance(data?)` | `IFrameInstanceEntity` | Create an IFrameInstance entity instance. |
 | `Iframe(data?)` | `IframeEntity` | Create an Iframe entity instance. |
-| `Init(data?)` | `InitEntity` | Create an Init entity instance. |
-| `ListApiKeyScopesEntry(data?)` | `ListApiKeyScopesEntryEntity` | Create a ListApiKeyScopesEntry entity instance. |
-| `PaymentIframe(data?)` | `PaymentIframeEntity` | Create a PaymentIframe entity instance. |
-| `ThreeDSecureAuth(data?)` | `ThreeDSecureAuthEntity` | Create a ThreeDSecureAuth entity instance. |
+| `IframeInstance(data?)` | `IframeInstanceEntity` | Create an IframeInstance entity instance. |
+| `N3D(data?)` | `N3DEntity` | Create a N3D entity instance. |
+| `Record(data?)` | `RecordEntity` | Create a Record entity instance. |
+| `Subscription(data?)` | `SubscriptionEntity` | Create a Subscription entity instance. |
+| `ThreeDSecureBrowserAuthenticate(data?)` | `ThreeDSecureBrowserAuthenticateEntity` | Create a ThreeDSecureBrowserAuthenticate entity instance. |
 | `ThreeDSecureBrowserInit(data?)` | `ThreeDSecureBrowserInitEntity` | Create a ThreeDSecureBrowserInit entity instance. |
-| `ThreeDSecureStatus(data?)` | `ThreeDSecureStatusEntity` | Create a ThreeDSecureStatus entity instance. |
 | `TransactionDetail(data?)` | `TransactionDetailEntity` | Create a TransactionDetail entity instance. |
+| `TransactionMeta(data?)` | `TransactionMetaEntity` | Create a TransactionMeta entity instance. |
 | `Webhook(data?)` | `WebhookEntity` | Create a Webhook entity instance. |
 | `tester(testopts?, sdkopts?)` | `BluefinPayconexSDK` | Create a test-mode client instance. |
 
@@ -278,7 +300,7 @@ new BluefinPayconexSDK(options?: {
 
 ### Entity interface
 
-All entities share the same interface.
+Each entity has only the operations its model declares; see its section below.
 
 #### Methods
 
@@ -319,9 +341,13 @@ The `direct()` method returns:
   status: number
   headers: object
   data: any
+  text?: string
 }
 ```
 
+`text` is the response body as it arrived, before parsing: empty when the
+response has no body, and absent when the body is bytes rather than text or
+the client is in test mode.
 On error, `ok` is `false` and an `err` property contains the error.
 
 ### FetchDef shape
@@ -339,58 +365,36 @@ The `prepare()` method returns:
 
 ### Entities
 
-#### AccountUpdater
+#### Account
 
 | Field | Description |
 | --- | --- |
+| `id` |  |
 
-Operations: remove.
-
-API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}`
-
-#### AccountUpdaterSchedule
-
-| Field | Description |
-| --- | --- |
-| `enabled` | Whether the schedule is enabled or disabled |
-| `periodDate` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | How often a specified action should happen. |
-| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
-| `tokens` |  |
-
-Operations: create.
-
-API path: `/api/v4/accounts/{accountId}/account-updater/payconex/subscribe`
+API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 #### AccountUpdaterScheduleWithResult
 
 | Field | Description |
 | --- | --- |
-| `cards` |  |
 | `createdAt` | When this record was created |
-| `enabled` | Whether the schedule is enabled or disabled |
+| `enabled` | Whether this record is enabled or not |
 | `expiry` | The card expiration of the record |
 | `id` | The ID of this record |
 | `mostRecentUpdate` |  |
-| `periodDate` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | How often a specified action should happen. |
-| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `token` | The token that can be used to fetch the real PAN to be updated |
-| `tokens` |  |
 | `type` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `updatedAt` | When this record was updated |
 
-Operations: create, list.
+Operations: list.
 
-API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
+API path: `/api/v4/accounts/{account}/account-updater/schedules/{scheduleId}/results`
 
 #### AccountUpdaterSubscriptionWithResult
 
 | Field | Description |
 | --- | --- |
 | `account_updater_pan_updates` | Details about the subscription to create |
-| `account_updater_shieldconex_updates` | Details about the records to add to the existing subscription |
-| `account_updater_token_updates` | Details about the subscription to create |
 | `createdAt` | When this schedule was created |
 | `enabled` | Whether this schedule is enabled or not |
 | `id` | The ID of the schedule |
@@ -401,7 +405,7 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 | `templateRef` | The ShieldConex template reference |
 | `updatedAt` | When this record was last updated |
 
-Operations: create, load, update.
+Operations: create.
 
 API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan`
 
@@ -421,7 +425,7 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 | `updateId` | The ID linking updates together |
 | `updatedAt` | The time that the record was updated at |
 
-Operations: load.
+Operations: list.
 
 API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 
@@ -439,9 +443,23 @@ API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 | `scopes` |  |
 | `secret` | Secret Key. |
 
-Operations: create, list, load, remove, update.
+Operations: list, load, create, update, remove.
 
 API path: `/api/v4/accounts/{accountId}/api-keys`
+
+#### ApiKeyScope
+
+| Field | Description |
+| --- | --- |
+| `category` | Scoped category |
+| `description` | A short description for the scope |
+| `enabled` | Indicates if the scope is enabled. |
+| `level` | The scopes level. |
+| `scope` | \| **Scope** \| **Description** \| \|---------------------------------------\|------------------------------------\| \| `pcx:account_updater:results:read` \|View Account Updater results \| \| `pcx:account_updater:schedules:create` \|Create an… |
+
+Operations: list.
+
+API path: `/api/v4/api-key-scopes`
 
 #### ApplePayMerchantDetail
 
@@ -452,7 +470,7 @@ API path: `/api/v4/accounts/{accountId}/api-keys`
 | `partnerMerchantName` | The display name of the merchant |
 | `payconexAccountId` | The Account ID of the account that made the request |
 
-Operations: create, list.
+Operations: load, create.
 
 API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 
@@ -487,37 +505,9 @@ API path: `/api/v4/accounts/{accountId}/applePay/session`
 | `name` | Name of the dynamic descriptor |
 | `state` |  |
 
-Operations: create, list, load, remove, update.
+Operations: list, load, create, update, remove.
 
 API path: `/api/v4/accounts/{accountId}/dynamic_descriptors`
-
-#### IFrameCreateInstance
-
-| Field | Description |
-| --- | --- |
-| `amount` | The amount that the payment iFrame is for |
-| `currency` |  |
-| `customer` |  |
-| `initializeTransaction` | Make a tranaction init in the background |
-| `label` | A word or short phrase that describes the iframe instance. |
-| `language` |  |
-| `reference` | Merchant reference. |
-| `timeout` | timeout in seconds |
-| `tokens` |  |
-
-Operations: create.
-
-API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init`
-
-#### IFrameInstance
-
-| Field | Description |
-| --- | --- |
-| `id` |  |
-
-Operations: load.
-
-API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}`
 
 #### Iframe
 
@@ -534,41 +524,35 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{ifra
 | `language` | The language to render the payment form in |
 | `timeout` | timeout in seconds |
 
-Operations: create, list, load, update.
+Operations: list, load, create, update, remove.
 
 API path: `/api/v4/accounts/{accountId}/payment-iframe`
 
-#### Init
+#### IframeInstance
 
 | Field | Description |
 | --- | --- |
+| `amount` | The amount that the payment iFrame is for |
+| `currency` |  |
 | `customer` |  |
-| `description` |  |
-| `items` |  |
-| `level2` |  |
-| `level3` |  |
-| `shippingAddress` |  |
-| `trace` |  |
+| `id` |  |
+| `initializeTransaction` | Make a tranaction init in the background |
+| `label` | A word or short phrase that describes the iframe instance. |
+| `language` |  |
+| `reference` | Merchant reference. |
+| `timeout` | timeout in seconds |
+| `tokens` |  |
 
-Operations: create.
+Operations: load, create.
 
-API path: `/api/v4/accounts/{accountId}/payments/init`
+API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}`
 
-#### ListApiKeyScopesEntry
+#### N3D
 
-| Field | Description |
-| --- | --- |
-| `category` | Scoped category |
-| `description` | A short description for the scope |
-| `enabled` | Indicates if the scope is enabled. |
-| `level` | The scopes level. |
-| `scope` | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
 
-Operations: list.
+API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 
-API path: `/api/v4/api-key-scopes`
-
-#### PaymentIframe
+#### Record
 
 | Field | Description |
 | --- | --- |
@@ -576,9 +560,27 @@ API path: `/api/v4/api-key-scopes`
 
 Operations: remove.
 
-API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
+API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}`
 
-#### ThreeDSecureAuth
+#### Subscription
+
+| Field | Description |
+| --- | --- |
+| `createdAt` | When this schedule was created |
+| `enabled` | Whether this schedule is enabled or not |
+| `id` | The ID of the schedule |
+| `periodDate` | The date that should be used to calculate when a schedule should run |
+| `periodId` | How often a specified action should happen. |
+| `records` |  |
+| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | The ShieldConex template reference |
+| `updatedAt` | When this record was last updated |
+
+Operations: load, update, remove.
+
+API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}`
+
+#### ThreeDSecureBrowserAuthenticate
 
 | Field | Description |
 | --- | --- |
@@ -617,21 +619,6 @@ Operations: create.
 
 API path: `/api/v4/accounts/{accountId}/3DS/init-card-details`
 
-#### ThreeDSecureStatus
-
-| Field | Description |
-| --- | --- |
-| `error` |  |
-| `info` |  |
-| `serverTransactionID` | server transaction id |
-| `status` | 3DS Internal status |
-| `threeDSecure` |  |
-| `threeDSecureId` | 3DSecure transaction id |
-
-Operations: load.
-
-API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
-
 #### TransactionDetail
 
 | Field | Description |
@@ -647,13 +634,29 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 | `level3` |  |
 | `overrides` |  |
 | `shippingAddress` |  |
-| `status` | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
+| `status` | The status of the transaction \| Status \| Description \| \| ------------- \| --------------------------------------------- \| \| `APPROVED` \| The transaction was approved \| \| `DECLINED` \| The transaction was declined \| \| `FAILED` \| ??? |
 | `timestamp` |  |
 | `trace` |  |
 
 Operations: load, update.
 
 API path: `/api/v4/accounts/{accountId}/payments/{transactionId}`
+
+#### TransactionMeta
+
+| Field | Description |
+| --- | --- |
+| `customer` |  |
+| `description` |  |
+| `items` |  |
+| `level2` |  |
+| `level3` |  |
+| `shippingAddress` |  |
+| `trace` |  |
+
+Operations: create.
+
+API path: `/api/v4/accounts/{accountId}/payments/init`
 
 #### Webhook
 
@@ -663,7 +666,7 @@ API path: `/api/v4/accounts/{accountId}/payments/{transactionId}`
 | `id` |  |
 | `url` | Where we should sent a notification about updates |
 
-Operations: create, list, load, remove, update.
+Operations: list, load, create, update, remove.
 
 API path: `/api/v4/accounts/{accountId}/webhooks`
 
@@ -672,46 +675,15 @@ API path: `/api/v4/accounts/{accountId}/webhooks`
 ## Entities
 
 
-### AccountUpdater
+### Account
 
-Create an instance: `const account_updater = client.AccountUpdater()`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `remove(match)` | Remove the matching entity. |
-
-
-### AccountUpdaterSchedule
-
-Create an instance: `const account_updater_schedule = client.AccountUpdaterSchedule()`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `create(data)` | Create a new entity with the given data. |
+Create an instance: `const account = client.Account()`
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `enabled` | `boolean` | Whether the schedule is enabled or disabled |
-| `periodDate` | `string` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `string` | How often a specified action should happen. |
-| `responseFormat` | `string` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
-| `tokens` | `any[]` |  |
-
-#### Example: Create
-
-```ts
-const account_updater_schedule = await client.AccountUpdaterSchedule().create({
-  account_id: 'example_account_id',
-  periodId: 'example_periodId',
-  tokens: [],
-})
-```
+| `id` | `string` |  |
 
 
 ### AccountUpdaterScheduleWithResult
@@ -722,47 +694,25 @@ Create an instance: `const account_updater_schedule_with_result = client.Account
 
 | Method | Description |
 | --- | --- |
-| `create(data)` | Create a new entity with the given data. |
 | `list(match)` | List entities matching the criteria. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `cards` | `any[]` |  |
 | `createdAt` | `string` | When this record was created |
-| `enabled` | `boolean` | Whether the schedule is enabled or disabled |
+| `enabled` | `boolean` | Whether this record is enabled or not |
 | `expiry` | `string` | The card expiration of the record |
 | `id` | `string` | The ID of this record |
 | `mostRecentUpdate` | `Record<string, any>` |  |
-| `periodDate` | `string` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `string` | How often a specified action should happen. |
-| `responseFormat` | `string` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `token` | `string` | The token that can be used to fetch the real PAN to be updated |
-| `tokens` | `any[]` |  |
 | `type` | `string` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `updatedAt` | `string` | When this record was updated |
 
 #### Example: List
 
 ```ts
-const account_updater_schedule_with_results = await client.AccountUpdaterScheduleWithResult().list({ account_id: "example", schedule_id: "example" })
-```
-
-#### Example: Create
-
-```ts
-const account_updater_schedule_with_result = await client.AccountUpdaterScheduleWithResult().create({
-  account_id: 'example_account_id',
-  cards: [],
-  createdAt: 'example_createdAt',
-  id: 'example_id',
-  periodId: 'example_periodId',
-  token: 'example_token',
-  tokens: [],
-  type: 'example_type',
-  updatedAt: 'example_updatedAt',
-})
+const account_updater_schedule_with_resultList = await client.AccountUpdaterScheduleWithResult().list({ account_id: "example", schedule_id: "example" })
 ```
 
 
@@ -775,16 +725,12 @@ Create an instance: `const account_updater_subscription_with_result = client.Acc
 | Method | Description |
 | --- | --- |
 | `create(data)` | Create a new entity with the given data. |
-| `load(match)` | Load a single entity by match criteria. |
-| `update(data)` | Update an existing entity. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
 | `account_updater_pan_updates` | `any[]` | Details about the subscription to create |
-| `account_updater_shieldconex_updates` | `any[]` | Details about the records to add to the existing subscription |
-| `account_updater_token_updates` | `any[]` | Details about the subscription to create |
 | `createdAt` | `string` | When this schedule was created |
 | `enabled` | `boolean` | Whether this schedule is enabled or not |
 | `id` | `string` | The ID of the schedule |
@@ -794,12 +740,6 @@ Create an instance: `const account_updater_subscription_with_result = client.Acc
 | `responseFormat` | `string` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `templateRef` | `string` | The ShieldConex template reference |
 | `updatedAt` | `string` | When this record was last updated |
-
-#### Example: Load
-
-```ts
-const account_updater_subscription_with_result = await client.AccountUpdaterSubscriptionWithResult().load({ account_id: 'account_id', subscription_id: 'subscription_id' })
-```
 
 #### Example: Create
 
@@ -819,7 +759,7 @@ Create an instance: `const account_updater_update = client.AccountUpdaterUpdate(
 
 | Method | Description |
 | --- | --- |
-| `load(match)` | Load a single entity by match criteria. |
+| `list(match)` | List entities matching the criteria. |
 
 #### Fields
 
@@ -837,10 +777,10 @@ Create an instance: `const account_updater_update = client.AccountUpdaterUpdate(
 | `updateId` | `string` | The ID linking updates together |
 | `updatedAt` | `string` | The time that the record was updated at |
 
-#### Example: Load
+#### Example: List
 
 ```ts
-const account_updater_update = await client.AccountUpdaterUpdate().load({ id: 'account_updater_update_id', account_id: 'account_id' })
+const account_updater_updateList = await client.AccountUpdaterUpdate().list({ account_id: "example", update_id: "example" })
 ```
 
 
@@ -852,11 +792,11 @@ Create an instance: `const api_key = client.ApiKey()`
 
 | Method | Description |
 | --- | --- |
-| `create(data)` | Create a new entity with the given data. |
 | `list(match)` | List entities matching the criteria. |
 | `load(match)` | Load a single entity by match criteria. |
-| `remove(match)` | Remove the matching entity. |
+| `create(data)` | Create a new entity with the given data. |
 | `update(data)` | Update an existing entity. |
+| `remove(match)` | Remove the matching entity. |
 
 #### Fields
 
@@ -881,7 +821,7 @@ const api_key = await client.ApiKey().load({ id: 'api_key_id', account_id: 'acco
 #### Example: List
 
 ```ts
-const api_keys = await client.ApiKey().list({ account_id: "example" })
+const api_keyList = await client.ApiKey().list({ account_id: "example" })
 ```
 
 #### Example: Create
@@ -889,7 +829,36 @@ const api_keys = await client.ApiKey().list({ account_id: "example" })
 ```ts
 const api_key = await client.ApiKey().create({
   account_id: 'example_account_id',
+  label: 'example_label',
+  scopes: [],
 })
+```
+
+
+### ApiKeyScope
+
+Create an instance: `const api_key_scope = client.ApiKeyScope()`
+
+#### Operations
+
+| Method | Description |
+| --- | --- |
+| `list(match)` | List entities matching the criteria. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `category` | `string` | Scoped category |
+| `description` | `string` | A short description for the scope |
+| `enabled` | `boolean` | Indicates if the scope is enabled. |
+| `level` | `number` | The scopes level. |
+| `scope` | `string` | \| **Scope** \| **Description** \| \|---------------------------------------\|------------------------------------\| \| `pcx:account_updater:results:read` \|View Account Updater results \| \| `pcx:account_updater:schedules:create` \|Create an… |
+
+#### Example: List
+
+```ts
+const api_key_scopeList = await client.ApiKeyScope().list()
 ```
 
 
@@ -901,8 +870,8 @@ Create an instance: `const apple_pay_merchant_detail = client.ApplePayMerchantDe
 
 | Method | Description |
 | --- | --- |
+| `load(match)` | Load a single entity by match criteria. |
 | `create(data)` | Create a new entity with the given data. |
-| `list(match)` | List entities matching the criteria. |
 
 #### Fields
 
@@ -913,10 +882,10 @@ Create an instance: `const apple_pay_merchant_detail = client.ApplePayMerchantDe
 | `partnerMerchantName` | `string` | The display name of the merchant |
 | `payconexAccountId` | `string` | The Account ID of the account that made the request |
 
-#### Example: List
+#### Example: Load
 
 ```ts
-const apple_pay_merchant_details = await client.ApplePayMerchantDetail().list({ account_id: 1 })
+const apple_pay_merchant_detail = await client.ApplePayMerchantDetail().load({ account_id: 1 })
 ```
 
 #### Example: Create
@@ -925,8 +894,6 @@ const apple_pay_merchant_details = await client.ApplePayMerchantDetail().list({ 
 const apple_pay_merchant_detail = await client.ApplePayMerchantDetail().create({
   account_id: 1,
   domains: [],
-  merchantUrl: 'example_merchantUrl',
-  payconexAccountId: 'example_payconexAccountId',
 })
 ```
 
@@ -976,11 +943,11 @@ Create an instance: `const dynamic_descriptor = client.DynamicDescriptor()`
 
 | Method | Description |
 | --- | --- |
-| `create(data)` | Create a new entity with the given data. |
 | `list(match)` | List entities matching the criteria. |
 | `load(match)` | Load a single entity by match criteria. |
-| `remove(match)` | Remove the matching entity. |
+| `create(data)` | Create a new entity with the given data. |
 | `update(data)` | Update an existing entity. |
+| `remove(match)` | Remove the matching entity. |
 
 #### Fields
 
@@ -1001,7 +968,7 @@ const dynamic_descriptor = await client.DynamicDescriptor().load({ id: 'dynamic_
 #### Example: List
 
 ```ts
-const dynamic_descriptors = await client.DynamicDescriptor().list({ account_id: "example" })
+const dynamic_descriptorList = await client.DynamicDescriptor().list({ account_id: "example" })
 ```
 
 #### Example: Create
@@ -1009,65 +976,11 @@ const dynamic_descriptors = await client.DynamicDescriptor().list({ account_id: 
 ```ts
 const dynamic_descriptor = await client.DynamicDescriptor().create({
   account_id: 'example_account_id',
+  city: 'example_city',
+  descriptor: 'example_descriptor',
+  name: 'example_name',
+  state: 'example_state',
 })
-```
-
-
-### IFrameCreateInstance
-
-Create an instance: `const i_frame_create_instance = client.IFrameCreateInstance()`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `create(data)` | Create a new entity with the given data. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `amount` | `string` | The amount that the payment iFrame is for |
-| `currency` | `string` |  |
-| `customer` | `Record<string, any>` |  |
-| `initializeTransaction` | `boolean` | Make a tranaction init in the background |
-| `label` | `string` | A word or short phrase that describes the iframe instance. |
-| `language` | `string` |  |
-| `reference` | `string` | Merchant reference. |
-| `timeout` | `number` | timeout in seconds |
-| `tokens` | `any[]` |  |
-
-#### Example: Create
-
-```ts
-const i_frame_create_instance = await client.IFrameCreateInstance().create({
-  account_id: 'example_account_id',
-  payment_iframe_id: 'example_payment_iframe_id',
-  label: 'example_label',
-})
-```
-
-
-### IFrameInstance
-
-Create an instance: `const i_frame_instance = client.IFrameInstance()`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `load(match)` | Load a single entity by match criteria. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `id` | `string` |  |
-
-#### Example: Load
-
-```ts
-const i_frame_instance = await client.IFrameInstance().load({ id: 'i_frame_instance_id', account_id: 'account_id', payment_iframe_id: 'payment_iframe_id' })
 ```
 
 
@@ -1079,10 +992,11 @@ Create an instance: `const iframe = client.Iframe()`
 
 | Method | Description |
 | --- | --- |
-| `create(data)` | Create a new entity with the given data. |
 | `list(match)` | List entities matching the criteria. |
 | `load(match)` | Load a single entity by match criteria. |
+| `create(data)` | Create a new entity with the given data. |
 | `update(data)` | Update an existing entity. |
+| `remove(match)` | Remove the matching entity. |
 
 #### Fields
 
@@ -1108,7 +1022,7 @@ const iframe = await client.Iframe().load({ account_id: 'account_id', iframe_id:
 #### Example: List
 
 ```ts
-const iframes = await client.Iframe().list({ account_id: "example" })
+const iframeList = await client.Iframe().list({ account_id: "example" })
 ```
 
 #### Example: Create
@@ -1123,68 +1037,57 @@ const iframe = await client.Iframe().create({
 ```
 
 
-### Init
+### IframeInstance
 
-Create an instance: `const init = client.Init()`
+Create an instance: `const iframe_instance = client.IframeInstance()`
 
 #### Operations
 
 | Method | Description |
 | --- | --- |
+| `load(match)` | Load a single entity by match criteria. |
 | `create(data)` | Create a new entity with the given data. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `amount` | `string` | The amount that the payment iFrame is for |
+| `currency` | `string` |  |
 | `customer` | `Record<string, any>` |  |
-| `description` | `string` |  |
-| `items` | `any[]` |  |
-| `level2` | `Record<string, any>` |  |
-| `level3` | `Record<string, any>` |  |
-| `shippingAddress` | `Record<string, any>` |  |
-| `trace` | `Record<string, any>` |  |
+| `id` | `string` |  |
+| `initializeTransaction` | `boolean` | Make a tranaction init in the background |
+| `label` | `string` | A word or short phrase that describes the iframe instance. |
+| `language` | `string` |  |
+| `reference` | `string` | Merchant reference. |
+| `timeout` | `number` | timeout in seconds |
+| `tokens` | `any[]` |  |
+
+#### Example: Load
+
+```ts
+const iframe_instance = await client.IframeInstance().load({ id: 'iframe_instance_id', account_id: 'account_id', payment_iframe_id: 'payment_iframe_id' })
+```
 
 #### Example: Create
 
 ```ts
-const init = await client.Init().create({
+const iframe_instance = await client.IframeInstance().create({
   account_id: 'example_account_id',
-  shippingAddress: {},
+  payment_iframe_id: 'example_payment_iframe_id',
+  label: 'example_label',
 })
 ```
 
 
-### ListApiKeyScopesEntry
+### N3D
 
-Create an instance: `const list_api_key_scopes_entry = client.ListApiKeyScopesEntry()`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `list(match)` | List entities matching the criteria. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `category` | `string` | Scoped category |
-| `description` | `string` | A short description for the scope |
-| `enabled` | `boolean` | Indicates if the scope is enabled. |
-| `level` | `number` | The scopes level. |
-| `scope` | `string` | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
-
-#### Example: List
-
-```ts
-const list_api_key_scopes_entrys = await client.ListApiKeyScopesEntry().list()
-```
+Create an instance: `const n3_d = client.N3D()`
 
 
-### PaymentIframe
+### Record
 
-Create an instance: `const payment_iframe = client.PaymentIframe()`
+Create an instance: `const record = client.Record()`
 
 #### Operations
 
@@ -1199,9 +1102,42 @@ Create an instance: `const payment_iframe = client.PaymentIframe()`
 | `id` | `string` |  |
 
 
-### ThreeDSecureAuth
+### Subscription
 
-Create an instance: `const three_d_secure_auth = client.ThreeDSecureAuth()`
+Create an instance: `const subscription = client.Subscription()`
+
+#### Operations
+
+| Method | Description |
+| --- | --- |
+| `load(match)` | Load a single entity by match criteria. |
+| `update(data)` | Update an existing entity. |
+| `remove(match)` | Remove the matching entity. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `createdAt` | `string` | When this schedule was created |
+| `enabled` | `boolean` | Whether this schedule is enabled or not |
+| `id` | `string` | The ID of the schedule |
+| `periodDate` | `string` | The date that should be used to calculate when a schedule should run |
+| `periodId` | `string` | How often a specified action should happen. |
+| `records` | `any[]` |  |
+| `responseFormat` | `string` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | `string` | The ShieldConex template reference |
+| `updatedAt` | `string` | When this record was last updated |
+
+#### Example: Load
+
+```ts
+const subscription = await client.Subscription().load({ id: 'subscription_id', account_id: 'account_id' })
+```
+
+
+### ThreeDSecureBrowserAuthenticate
+
+Create an instance: `const three_d_secure_browser_authenticate = client.ThreeDSecureBrowserAuthenticate()`
 
 #### Operations
 
@@ -1216,7 +1152,7 @@ Create an instance: `const three_d_secure_auth = client.ThreeDSecureAuth()`
 | `browser` | `Record<string, any>` |  |
 | `card` | `Record<string, any>` |  |
 | `challenge` | `Record<string, any>` |  |
-| `customer` | `Record<string, any>` |  |
+| `customer` | `Record<string, any> \| null` |  |
 | `purchase` | `Record<string, any>` |  |
 | `serverTransactionID` | `string` | server transaction id |
 | `shipping` | `Record<string, any>` |  |
@@ -1228,13 +1164,9 @@ Create an instance: `const three_d_secure_auth = client.ThreeDSecureAuth()`
 #### Example: Create
 
 ```ts
-const three_d_secure_auth = await client.ThreeDSecureAuth().create({
+const three_d_secure_browser_authenticate = await client.ThreeDSecureBrowserAuthenticate().create({
   account_id: 'example_account_id',
   resource_id: 'example_resource_id',
-  browser: {},
-  card: {},
-  purchase: {},
-  shipping: {},
 })
 ```
 
@@ -1253,8 +1185,8 @@ Create an instance: `const three_d_secure_browser_init = client.ThreeDSecureBrow
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `acsResultUrl` | `string` | acs result checker url |
-| `acsUrl` | `string` | acs url |
+| `acsResultUrl` | `string \| null` | acs result checker url |
+| `acsUrl` | `string \| null` | acs url |
 | `cvv` | `string` |  |
 | `expiry` | `string` | The expiration date of the card |
 | `pan` | `string` |  |
@@ -1272,34 +1204,6 @@ const three_d_secure_browser_init = await client.ThreeDSecureBrowserInit().creat
   expiry: 'example_expiry',
   pan: 'example_pan',
 })
-```
-
-
-### ThreeDSecureStatus
-
-Create an instance: `const three_d_secure_status = client.ThreeDSecureStatus()`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `load(match)` | Load a single entity by match criteria. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `error` | `Record<string, any>` |  |
-| `info` | `Record<string, any>` |  |
-| `serverTransactionID` | `string` | server transaction id |
-| `status` | `string` | 3DS Internal status |
-| `threeDSecure` | `Record<string, any>` |  |
-| `threeDSecureId` | `string` | 3DSecure transaction id |
-
-#### Example: Load
-
-```ts
-const three_d_secure_status = await client.ThreeDSecureStatus().load({ account_id: 'account_id', resource_id: 'resource_id' })
 ```
 
 
@@ -1329,7 +1233,7 @@ Create an instance: `const transaction_detail = client.TransactionDetail()`
 | `level3` | `Record<string, any>` |  |
 | `overrides` | `Record<string, any>` |  |
 | `shippingAddress` | `Record<string, any>` |  |
-| `status` | `string` | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
+| `status` | `string` | The status of the transaction \| Status \| Description \| \| ------------- \| --------------------------------------------- \| \| `APPROVED` \| The transaction was approved \| \| `DECLINED` \| The transaction was declined \| \| `FAILED` \| ??? |
 | `timestamp` | `string` |  |
 | `trace` | `Record<string, any>` |  |
 
@@ -1337,6 +1241,37 @@ Create an instance: `const transaction_detail = client.TransactionDetail()`
 
 ```ts
 const transaction_detail = await client.TransactionDetail().load({ account_id: 'account_id', transaction_id: 'transaction_id' })
+```
+
+
+### TransactionMeta
+
+Create an instance: `const transaction_meta = client.TransactionMeta()`
+
+#### Operations
+
+| Method | Description |
+| --- | --- |
+| `create(data)` | Create a new entity with the given data. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `customer` | `Record<string, any>` |  |
+| `description` | `string` |  |
+| `items` | `any[]` |  |
+| `level2` | `Record<string, any>` |  |
+| `level3` | `Record<string, any>` |  |
+| `shippingAddress` | `Record<string, any>` |  |
+| `trace` | `Record<string, any>` |  |
+
+#### Example: Create
+
+```ts
+const transaction_meta = await client.TransactionMeta().create({
+  account_id: 'example_account_id',
+})
 ```
 
 
@@ -1348,11 +1283,11 @@ Create an instance: `const webhook = client.Webhook()`
 
 | Method | Description |
 | --- | --- |
-| `create(data)` | Create a new entity with the given data. |
 | `list(match)` | List entities matching the criteria. |
 | `load(match)` | Load a single entity by match criteria. |
-| `remove(match)` | Remove the matching entity. |
+| `create(data)` | Create a new entity with the given data. |
 | `update(data)` | Update an existing entity. |
+| `remove(match)` | Remove the matching entity. |
 
 #### Fields
 
@@ -1371,7 +1306,7 @@ const webhook = await client.Webhook().load({ id: 'webhook_id', account_id: 'acc
 #### Example: List
 
 ```ts
-const webhooks = await client.Webhook().list({ account_id: "example" })
+const webhookList = await client.Webhook().list({ account_id: "example" })
 ```
 
 #### Example: Create
@@ -1386,12 +1321,11 @@ const webhook = await client.Webhook().create({
 
 ## Features
 
-This SDK ships 12 optional features. Each is **inactive until you
-switch it on**, so an SDK you have not configured behaves exactly as if none of
-them existed — no retries, no cache, no logging, no measurable overhead.
+This SDK ships 12 optional features.
+Each is **inactive until you switch it on**, so an SDK you have not
+configured behaves exactly as if none of them existed, with no measurable overhead.
 
-Activate a feature by name in the client options, alongside the options shown
-above:
+Activate a feature by name in the `feature` client option:
 
 | Feature | What it does |
 |---|---|
@@ -1423,6 +1357,11 @@ Audit trail.
 | `actor` | `'anonymous'` |
 | `max` | `1000` |
 
+| Option | Type |
+|---|---|
+| `now` | function |
+| `sink` | function |
+
 Set `feature.audit.active` to enable it, then override any of the options above.
 
 ### clienttrack
@@ -1433,6 +1372,13 @@ Client tracking.
 |---|---|
 | `active` | `false` |
 | `clientVersion` | `'0.0.1'` |
+
+| Option | Type |
+|---|---|
+| `clientName` | string |
+| `headers` | map |
+| `idgen` | function |
+| `sessionId` | string |
 
 Set `feature.clienttrack.active` to enable it, then override any of the options above.
 
@@ -1445,6 +1391,12 @@ Debug capture.
 | `active` | `false` |
 | `max` | `100` |
 | `redact` | `['authorization', 'cookie', 'set-cookie', 'api-key', 'apikey', 'x-api-key', 'idempotency-key']` |
+| `trace` | `false` |
+
+| Option | Type |
+|---|---|
+| `now` | function |
+| `onEntry` | function |
 
 Set `feature.debug.active` to enable it, then override any of the options above.
 
@@ -1459,6 +1411,10 @@ Idempotency.
 | `methods` | `['POST', 'PUT', 'PATCH', 'DELETE']` |
 | `ops` | `['create', 'update', 'remove']` |
 
+| Option | Type |
+|---|---|
+| `keygen` | function |
+
 Set `feature.idempotency.active` to enable it, then override any of the options above.
 
 ### log
@@ -1467,7 +1423,12 @@ Logging.
 
 | Option | Default |
 |---|---|
-| `active` | `true` |
+| `active` | `false` |
+
+| Option | Type |
+|---|---|
+| `level` | string |
+| `logger` | any |
 
 Set `feature.log.active` to enable it, then override any of the options above.
 
@@ -1478,6 +1439,11 @@ Metrics.
 | Option | Default |
 |---|---|
 | `active` | `false` |
+
+| Option | Type |
+|---|---|
+| `now` | function |
+| `sink` | function |
 
 Set `feature.metrics.active` to enable it, then override any of the options above.
 
@@ -1492,8 +1458,14 @@ Paging.
 | `cursorParam` | `'cursor'` |
 | `firstVar` | `'first'` |
 | `limitParam` | `'limit'` |
+| `next` | `'auto'` |
 | `pageParam` | `'page'` |
 | `startPage` | `1` |
+
+| Option | Type |
+|---|---|
+| `limit` | number |
+| `ops` | list |
 
 Set `feature.paging.active` to enable it, then override any of the options above.
 
@@ -1504,8 +1476,13 @@ Rate limiting.
 | Option | Default |
 |---|---|
 | `active` | `false` |
-| `burst` | `5` |
 | `rate` | `5` |
+
+| Option | Type |
+|---|---|
+| `burst` | number |
+| `now` | function |
+| `sleep` | function |
 
 Set `feature.ratelimit.active` to enable it, then override any of the options above.
 
@@ -1526,6 +1503,11 @@ Retry.
 | `retries` | `2` |
 | `statuses` | `[408, 425, 429, 500, 502, 503, 504]` |
 
+| Option | Type |
+|---|---|
+| `jitter` | boolean |
+| `sleep` | function |
+
 Set `feature.retry.active` to enable it, then override any of the options above.
 
 `retry` wraps the transport, so its position among the other
@@ -1540,6 +1522,13 @@ Telemetry.
 |---|---|
 | `active` | `false` |
 
+| Option | Type |
+|---|---|
+| `exporter` | function |
+| `headers` | map |
+| `idgen` | function |
+| `now` | function |
+
 Set `feature.telemetry.active` to enable it, then override any of the options above.
 
 ### test
@@ -1549,6 +1538,11 @@ Test transport.
 | Option | Default |
 |---|---|
 | `active` | `false` |
+
+| Option | Type |
+|---|---|
+| `entity` | map |
+| `net` | map |
 
 Set `feature.test.active` to enable it, then override any of the options above.
 
@@ -1560,6 +1554,12 @@ Timeout.
 |---|---|
 | `active` | `false` |
 | `ms` | `30000` |
+
+| Option | Type |
+|---|---|
+| `clearTimer` | function |
+| `now` | function |
+| `setTimer` | function |
 
 Set `feature.timeout.active` to enable it, then override any of the options above.
 
@@ -1583,16 +1583,12 @@ feature hook before executing:
 PrePoint → PreSpec → PreRequest → PreResponse → PreResult → PreDone
 ```
 
-- **PrePoint**: Resolves which API endpoint to call based on the
-  operation name and entity configuration.
-- **PreSpec**: Builds the HTTP spec — URL, method, headers, body —
-  from the resolved point and the caller's parameters.
-- **PreRequest**: Sends the HTTP request. Features can intercept here
-  to replace the transport (as TestFeature does with mocks).
+- **PrePoint**: Resolves which API endpoint to call based on the operation name and entity configuration.
+- **PreSpec**: Builds the HTTP spec — URL, method, headers, body — from the resolved point and the caller's parameters.
+- **PreRequest**: Sends the HTTP request. Features can intercept here to replace the transport.
 - **PreResponse**: Parses the raw HTTP response.
 - **PreResult**: Extracts the business data from the parsed response.
-- **PreDone**: Final stage before returning to the caller. Entity
-  state (match, data) is updated here.
+- **PreDone**: Final stage before returning to the caller. Entity state (match, data) is updated here.
 
 If any stage errors, the pipeline short-circuits and the error surfaces
 to the caller — see [Error handling](#error-handling) for how that looks
@@ -1601,8 +1597,11 @@ in this language.
 ### Features and hooks
 
 Features are the extension mechanism. A feature is an object with a
-`hooks` map. Each hook key is a pipeline stage name, and the value is
-a function that receives the context.
+`name`, an `init` method, and a method named after each pipeline stage
+it hooks; each method receives the context. A feature passed in `extend`
+is installed, and its hooks fire, only while it is active:
+`feature.<name>.active` decides, and where the options do not set it, the
+feature's own `active` flag does.
 
 The SDK ships with built-in features:
 
@@ -1629,7 +1628,7 @@ bluefin-payconex/
 ├── src/
 │   ├── BluefinPayconexSDK.ts        # Main SDK class
 │   ├── entity/             # Entity implementations
-│   ├── feature/            # Built-in features (Base, Test, Log)
+│   ├── feature/            # Feature implementations
 │   └── utility/            # Utility functions
 ├── test/                   # Test suites
 └── dist/                   # Compiled output
@@ -1648,11 +1647,11 @@ stores the returned data and match criteria internally. Subsequent
 calls on the same instance can rely on this state.
 
 ```ts
-const threedsecurestatus = client.ThreeDSecureStatus()
-await threedsecurestatus.load({ account_id: "example", resource_id: "example" })
+const iframeinstance = client.IframeInstance()
+await iframeinstance.load({ account_id: "example", id: "example_id", payment_iframe_id: "example" })
 
-// threedsecurestatus.data() now returns the threedsecurestatus data from the last `load`
-// threedsecurestatus.match() returns the last match criteria
+// iframeinstance.data() now returns the iframeinstance data from the last `load`
+// iframeinstance.match() returns { id: "example_id" }
 ```
 
 Call `make()` to create a fresh instance with the same configuration
@@ -1661,7 +1660,8 @@ but no stored state.
 ### Direct vs entity access
 
 The entity interface handles URL construction, parameter placement,
-and response parsing automatically. Use it for standard CRUD operations.
+and response parsing automatically. Use it for the operations each
+entity declares.
 
 The `direct` method gives full control over the HTTP request. Use it
 for non-standard endpoints, bulk operations, or any path not modelled

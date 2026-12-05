@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test
 import voxgig.bluefinpayconexsdk.core.Helpers
 import voxgig.bluefinpayconexsdk.core.BluefinPayconexSDK
 import voxgig.bluefinpayconexsdk.utility.Json
+import voxgig.bluefinpayconexsdk.utility.struct.Struct
 
 @Suppress("UNCHECKED_CAST", "UNUSED_VARIABLE")
 class AccountUpdaterScheduleWithResultDirectTest {
@@ -39,6 +40,11 @@ class AccountUpdaterScheduleWithResultDirectTest {
       reason == null,
       if (reason == null || "" == reason) "skipped via sdk-test-control.json" else reason,
     )
+    if (setup.live && "TRUE" == System.getenv("VOXGIG_GETONLY_GUARD")
+        && setup.idmap["account01"] == null) {
+      println("LIVE STEP {\"id\":\"direct-list-account_updater_schedule_with_result\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives\"}")
+      Assumptions.assumeTrue(false, "Live coverage incomplete: direct-list-account_updater_schedule_with_result excluded (GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives)")
+    }
     if (setup.live) {
       for (liveKey in arrayOf<String>("account01", "schedule01")) {
         if (setup.idmap[liveKey] == null) {
@@ -46,9 +52,13 @@ class AccountUpdaterScheduleWithResultDirectTest {
         }
       }
     }
+    if (setup.live) {
+      RunnerSupport.livePace()
+    }
     val client = setup.client
 
     val params = linkedMapOf<String, Any?>()
+    val query = linkedMapOf<String, Any?>()
     if (setup.live) {
       params["account_id"] = setup.idmap["account01"]
     } else {
@@ -63,7 +73,8 @@ class AccountUpdaterScheduleWithResultDirectTest {
     val result = client.direct(jm(
         "path", "api/v4/accounts/{account_id}/account-updater/schedules/{schedule_id}/results",
         "method", "GET",
-        "params", params))
+        "params", params,
+        "query", query))
     if (setup.live) {
       if (!liveOk(result)) {
         RunnerSupport.liveMiss(LIVE_STRICT, "Live list failed: " + RunnerSupport.liveDescribe(result))
@@ -80,6 +91,7 @@ class AccountUpdaterScheduleWithResultDirectTest {
       assertTrue(result["data"] is List<*>,
           "expected data to be an array, got " + result["data"])
       assertEquals(2, (result["data"] as List<Any?>).size, "expected 2 items")
+      assertEquals(setup.body, result["text"], "expected text to be the body sent")
 
       assertEquals(1, setup.calls.size, "expected 1 call")
       val call = setup.calls[0]
@@ -111,6 +123,7 @@ class AccountUpdaterScheduleWithResultDirectTest {
       var calls: MutableList<MutableMap<String, Any?>> = mutableListOf()
       var live: Boolean = false
       var idmap: MutableMap<String, Any?> = linkedMapOf()
+      var body: String = ""
     }
 
     fun directSetup(mockres: Any?): DirectSetup {
@@ -121,7 +134,8 @@ class AccountUpdaterScheduleWithResultDirectTest {
       val envm = linkedMapOf<String, Any?>()
       envm["BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID"] = linkedMapOf<String, Any?>()
       envm["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE"
-      envm["BLUEFIN_PAYCONEX_APIKEY"] = "NONE"
+      envm["BLUEFIN_PAYCONEX_APIKEY"] = ""
+      envm["BLUEFIN_PAYCONEX_SECRET"] = ""
       val env = RunnerSupport.envOverride(envm)
 
       val live = "TRUE" == env["BLUEFIN_PAYCONEX_TEST_LIVE"]
@@ -130,8 +144,11 @@ class AccountUpdaterScheduleWithResultDirectTest {
       setup.calls = calls
 
       if (live) {
-        val mergedOpts = linkedMapOf<String, Any?>()
+        // sdk-test-control.json's test.client.options seeds the live
+        // client; the generated fields below overwrite anything they name.
+        val mergedOpts = RunnerSupport.liveClientOptions()
         mergedOpts["apikey"] = env["BLUEFIN_PAYCONEX_APIKEY"]
+        mergedOpts["secret"] = env["BLUEFIN_PAYCONEX_SECRET"]
         setup.client = BluefinPayconexSDK(mergedOpts)
         setup.live = true
 
@@ -145,25 +162,33 @@ class AccountUpdaterScheduleWithResultDirectTest {
         } else if (entidRaw is MutableMap<*, *>) {
           idmap = entidRaw as MutableMap<String, Any?>
         }
+        // A path parameter's example stands in for an id *_ENTID does not give.
+        idmap = LinkedHashMap(idmap)
+        if (idmap["account01"] == null) idmap["account01"] = 120615523104
+        if (idmap["schedule01"] == null) idmap["schedule01"] = "css_42ffe2fd59e74d719970f1c966430323"
         setup.idmap = idmap
         return setup
       }
 
       val mockdata: Any? = mockres ?: jm("id", "direct01")
+      val body = Struct.jsonify(mockdata)
       val mockFetch = BiFunction<String, MutableMap<String, Any?>, MutableMap<String, Any?>> { url, init ->
         calls.add(jm("url", url, "init", init))
         jm(
             "status", 200,
             "statusText", "OK",
             "headers", linkedMapOf<String, Any?>(),
-            "json", Supplier<Any?> { mockdata })
+            "json", Supplier<Any?> { mockdata },
+            "body", body)
       }
 
       setup.client = BluefinPayconexSDK(jm(
+          "auth", null,
           "base", "http://localhost:8080",
           "system", jm("fetch", mockFetch)))
       setup.live = false
       setup.idmap = linkedMapOf()
+      setup.body = body
       return setup
     }
   }

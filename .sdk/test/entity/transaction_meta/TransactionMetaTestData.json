@@ -1,0 +1,59 @@
+{
+  "existing": {
+    "transaction_meta": {
+      "TRANSACTION_META00": {
+        "customer": {},
+        "description": "s47",
+        "items": [],
+        "level2": {},
+        "level3": {},
+        "shippingAddress": {},
+        "trace": {},
+        "account_id": "ACCOUNT01",
+        "id": "TRANSACTION_META00"
+      },
+      "TRANSACTION_META01": {
+        "customer": {},
+        "description": "s8d",
+        "items": [],
+        "level2": {},
+        "level3": {},
+        "shippingAddress": {},
+        "trace": {},
+        "account_id": "ACCOUNT01",
+        "id": "TRANSACTION_META01"
+      },
+      "TRANSACTION_META02": {
+        "customer": {},
+        "description": "sd3",
+        "items": [],
+        "level2": {},
+        "level3": {},
+        "shippingAddress": {},
+        "trace": {},
+        "account_id": "ACCOUNT01",
+        "id": "TRANSACTION_META02"
+      }
+    }
+  },
+  "new": {
+    "transaction_meta": {
+      "transaction_meta_ref01": {
+        "customer": {},
+        "description": "s119",
+        "items": [],
+        "level2": {},
+        "level3": {},
+        "shippingAddress": {},
+        "trace": {}
+      }
+    }
+  },
+  "requests": {
+    "POST /api/v4/accounts/{accountId}/payments/init": {
+      "provenance": "operation-contract",
+      "version": 2,
+      "source": "openapi3"
+    }
+  }
+}

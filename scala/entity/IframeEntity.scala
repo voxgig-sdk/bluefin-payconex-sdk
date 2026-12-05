@@ -13,6 +13,8 @@ class IframeEntity(client0: SdkClient, entopts0: JMap[String, Object]) extends E
   }
 
 
+
+
   override def load(reqmatch: JMap[String, Object], ctrl: JMap[String, Object]): Object = {
     val ctxmap = new LinkedHashMap[String, Object]()
     ctxmap.put("opname", "load")
@@ -103,7 +105,28 @@ class IframeEntity(client0: SdkClient, entopts0: JMap[String, Object]) extends E
     throw Helpers.unsupportedOp("patch", this.name)
 
 
-  override def remove(req: java.util.Map[String, Object], ctrl: java.util.Map[String, Object]): Object =
-    throw Helpers.unsupportedOp("remove", this.name)
+
+  override def remove(reqmatch: JMap[String, Object], ctrl: JMap[String, Object]): Object = {
+    val ctxmap = new LinkedHashMap[String, Object]()
+    ctxmap.put("opname", "remove")
+    ctxmap.put("ctrl", ctrl)
+    ctxmap.put("match", this.matchState)
+    ctxmap.put("data", this.dataState)
+    ctxmap.put("reqmatch", reqmatch)
+    val ctx = this.utility.makeContext(ctxmap, this.entctx)
+
+    runOp(ctx, () => {
+      if (ctx.result != null) {
+        if (ctx.result.resmatch != null) this.matchState = ctx.result.resmatch
+        if (ctx.result.resdata != null) {
+          val d = Helpers.toMapAny(Struct.clone(ctx.result.resdata))
+          this.dataState = if (d == null) new LinkedHashMap[String, Object]() else d
+        }
+      }
+    })
+  }
+
 
 }
+
+

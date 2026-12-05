@@ -23,12 +23,28 @@ Create a new SDK client instance. `options` is a
 | --- | --- | --- |
 | `options` | `Dictionary` | SDK configuration options. |
 | `options["apikey"]` | `string` | API key for authentication. |
-| `options["base"]` | `string` | Base URL for API requests. |
-| `options["prefix"]` | `string` | URL prefix appended after base. |
-| `options["suffix"]` | `string` | URL suffix appended after path. |
-| `options["headers"]` | `Dictionary` | Custom headers for all requests. |
-| `options["feature"]` | `Dictionary` | Feature configuration. |
-| `options["system"]` | `Dictionary` | System overrides (e.g. custom fetch). |
+| `options["secret"]` | `string` | API secret for authentication. |
+| `options["base"]` | `string` | Base URL of the API server. |
+| `options["prefix"]` | `string` | URL path prefix prepended to all requests. |
+| `options["suffix"]` | `string` | URL path suffix appended to all requests. |
+| `options["headers"]` | `Dictionary` | Headers sent with every request. |
+| `options["params"]` | `Dictionary` | Defaults for the path and query parameters an operation declares, keyed by the model's name or the API's: used where the call and the entity give none, and for the placeholders of a direct request's path. A parameter no operation declares is never sent. |
+| `options["feature"]` | `Dictionary` | Feature activation flags. |
+| `options["extend"]` | `List` | Additional feature instances to load. |
+| `options["system"]` | `Dictionary` | System overrides, such as a custom fetch function. |
+| `options["tls"]` | `Dictionary` | Trust for the transport's TLS: `fingerprint`, the server certificate's SHA-256, bare or colon-paired, or `ca`, a PEM trusted as the authority. Verification stays on. |
+
+
+### Servers
+
+The API declares these servers. Pass a name from the table as the `server`
+option to send each request to that server's URL. A `base` option wins over
+it, and with neither the client uses the first server.
+
+| Name | URL |
+| --- | --- |
+| `prod` | `https://api.payconex.net/` |
+| `cert` | `https://api-cert.payconex.net` |
 
 
 ### Static Methods
@@ -44,105 +60,138 @@ var client = BluefinPayconexSDK.TestSDK(null, null);
 
 ### Instance Methods
 
-#### `AccountUpdater(entopts = null)`
+#### `Account(entopts = null)`
 
-Create a new `AccountUpdater` entity instance (returns
-`BluefinPayconexEntityBase`). Pass `null` for no initial options.
-
-#### `AccountUpdaterSchedule(entopts = null)`
-
-Create a new `AccountUpdaterSchedule` entity instance (returns
-`BluefinPayconexEntityBase`). Pass `null` for no initial options.
+Create a new `Account` entity instance (returns
+`BluefinPayconexEntityBase`). Pass `null` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `AccountUpdaterScheduleWithResult(entopts = null)`
 
 Create a new `AccountUpdaterScheduleWithResult` entity instance (returns
-`BluefinPayconexEntityBase`). Pass `null` for no initial options.
+`BluefinPayconexEntityBase`). Pass `null` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `AccountUpdaterSubscriptionWithResult(entopts = null)`
 
 Create a new `AccountUpdaterSubscriptionWithResult` entity instance (returns
-`BluefinPayconexEntityBase`). Pass `null` for no initial options.
+`BluefinPayconexEntityBase`). Pass `null` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `AccountUpdaterUpdate(entopts = null)`
 
 Create a new `AccountUpdaterUpdate` entity instance (returns
-`BluefinPayconexEntityBase`). Pass `null` for no initial options.
+`BluefinPayconexEntityBase`). Pass `null` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `ApiKey(entopts = null)`
 
 Create a new `ApiKey` entity instance (returns
-`BluefinPayconexEntityBase`). Pass `null` for no initial options.
+`BluefinPayconexEntityBase`). Pass `null` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
+
+#### `ApiKeyScope(entopts = null)`
+
+Create a new `ApiKeyScope` entity instance (returns
+`BluefinPayconexEntityBase`). Pass `null` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `ApplePayMerchantDetail(entopts = null)`
 
 Create a new `ApplePayMerchantDetail` entity instance (returns
-`BluefinPayconexEntityBase`). Pass `null` for no initial options.
+`BluefinPayconexEntityBase`). Pass `null` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `ApplePaySession(entopts = null)`
 
 Create a new `ApplePaySession` entity instance (returns
-`BluefinPayconexEntityBase`). Pass `null` for no initial options.
+`BluefinPayconexEntityBase`). Pass `null` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `DynamicDescriptor(entopts = null)`
 
 Create a new `DynamicDescriptor` entity instance (returns
-`BluefinPayconexEntityBase`). Pass `null` for no initial options.
-
-#### `IFrameCreateInstance(entopts = null)`
-
-Create a new `IFrameCreateInstance` entity instance (returns
-`BluefinPayconexEntityBase`). Pass `null` for no initial options.
-
-#### `IFrameInstance(entopts = null)`
-
-Create a new `IFrameInstance` entity instance (returns
-`BluefinPayconexEntityBase`). Pass `null` for no initial options.
+`BluefinPayconexEntityBase`). Pass `null` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `Iframe(entopts = null)`
 
 Create a new `Iframe` entity instance (returns
-`BluefinPayconexEntityBase`). Pass `null` for no initial options.
+`BluefinPayconexEntityBase`). Pass `null` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `Init(entopts = null)`
+#### `IframeInstance(entopts = null)`
 
-Create a new `Init` entity instance (returns
-`BluefinPayconexEntityBase`). Pass `null` for no initial options.
+Create a new `IframeInstance` entity instance (returns
+`BluefinPayconexEntityBase`). Pass `null` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `ListApiKeyScopesEntry(entopts = null)`
+#### `N3D(entopts = null)`
 
-Create a new `ListApiKeyScopesEntry` entity instance (returns
-`BluefinPayconexEntityBase`). Pass `null` for no initial options.
+Create a new `N3D` entity instance (returns
+`BluefinPayconexEntityBase`). Pass `null` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `PaymentIframe(entopts = null)`
+#### `Record(entopts = null)`
 
-Create a new `PaymentIframe` entity instance (returns
-`BluefinPayconexEntityBase`). Pass `null` for no initial options.
+Create a new `Record` entity instance (returns
+`BluefinPayconexEntityBase`). Pass `null` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `ThreeDSecureAuth(entopts = null)`
+#### `Subscription(entopts = null)`
 
-Create a new `ThreeDSecureAuth` entity instance (returns
-`BluefinPayconexEntityBase`). Pass `null` for no initial options.
+Create a new `Subscription` entity instance (returns
+`BluefinPayconexEntityBase`). Pass `null` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
+
+#### `ThreeDSecureBrowserAuthenticate(entopts = null)`
+
+Create a new `ThreeDSecureBrowserAuthenticate` entity instance (returns
+`BluefinPayconexEntityBase`). Pass `null` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `ThreeDSecureBrowserInit(entopts = null)`
 
 Create a new `ThreeDSecureBrowserInit` entity instance (returns
-`BluefinPayconexEntityBase`). Pass `null` for no initial options.
-
-#### `ThreeDSecureStatus(entopts = null)`
-
-Create a new `ThreeDSecureStatus` entity instance (returns
-`BluefinPayconexEntityBase`). Pass `null` for no initial options.
+`BluefinPayconexEntityBase`). Pass `null` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `TransactionDetail(entopts = null)`
 
 Create a new `TransactionDetail` entity instance (returns
-`BluefinPayconexEntityBase`). Pass `null` for no initial options.
+`BluefinPayconexEntityBase`). Pass `null` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
+
+#### `TransactionMeta(entopts = null)`
+
+Create a new `TransactionMeta` entity instance (returns
+`BluefinPayconexEntityBase`). Pass `null` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `Webhook(entopts = null)`
 
 Create a new `Webhook` entity instance (returns
-`BluefinPayconexEntityBase`). Pass `null` for no initial options.
+`BluefinPayconexEntityBase`). Pass `null` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `OptionsMap() -> Dictionary`
 
@@ -155,7 +204,7 @@ Return a copy of the SDK utility object.
 #### `Direct(fetchargs = null) -> Dictionary`
 
 Make a direct HTTP request to any API endpoint. Returns a result
-`Dictionary<string, object?>` with `ok`, `status`, `headers`, and `data`
+`Dictionary<string, object?>` with `ok`, `status`, `headers`, `data`, and `text`
 (or `err` on failure). This escape hatch never raises — branch on
 `result["ok"]`.
 
@@ -179,73 +228,17 @@ Prepare a fetch definition without sending. Returns the `fetchdef` and raises on
 
 ---
 
-## AccountUpdater
+## Account
 
 ```csharp
-var accountUpdater = client.AccountUpdater();
-```
-
-### Operations
-
-#### `Remove(reqmatch, ctrl = null) -> object?`
-
-Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
-
-```csharp
-var result = client.AccountUpdater().Remove(new Dictionary<string, object?> { ["account_id"] = "account_id", ["subscription_id"] = "subscription_id" });
-```
-
-### Common Methods
-
-#### `Data(newdata = null) -> object?`
-
-Get or set the entity data.
-
-#### `Match(newmatch = null) -> object?`
-
-Get or set the entity match criteria.
-
-#### `Make() -> IEntity`
-
-Create a new `AccountUpdater` entity instance with the same options.
-
-#### `GetName() -> string`
-
-Return the entity name.
-
-
----
-
-## AccountUpdaterSchedule
-
-```csharp
-var accountUpdaterSchedule = client.AccountUpdaterSchedule();
+var account = client.Account();
 ```
 
 ### Fields
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `enabled` | `bool` | No | Whether the schedule is enabled or disabled |
-| `periodDate` | `string` | No | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `string` | Yes | How often a specified action should happen. |
-| `responseFormat` | `string` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
-| `tokens` | `List<object?>` | Yes |  |
-
-### Operations
-
-#### `Create(reqdata, ctrl = null) -> object?`
-
-Create a new entity with the given data. Returns the created entity and raises on error.
-
-```csharp
-var result = client.AccountUpdaterSchedule().Create(new Dictionary<string, object?>
-{
-    ["account_id"] = "example_account_id",  // string
-    ["periodId"] = "example_periodId",  // string
-    ["tokens"] = new List<object?>(),  // List<object?>
-});
-```
+| `id` | `string` | No |  |
 
 ### Common Methods
 
@@ -259,7 +252,7 @@ Get or set the entity match criteria.
 
 #### `Make() -> IEntity`
 
-Create a new `AccountUpdaterSchedule` entity instance with the same options.
+Create a new `Account` entity instance with the same options.
 
 #### `GetName() -> string`
 
@@ -278,62 +271,20 @@ var accountUpdaterScheduleWithResult = client.AccountUpdaterScheduleWithResult()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `cards` | `List<object?>` | Yes |  |
 | `createdAt` | `string` | Yes | When this record was created |
-| `enabled` | `bool` | No | Whether the schedule is enabled or disabled |
+| `enabled` | `bool` | Yes | Whether this record is enabled or not |
 | `expiry` | `string` | No | The card expiration of the record |
 | `id` | `string` | Yes | The ID of this record |
 | `mostRecentUpdate` | `Dictionary<string, object?>` | No |  |
-| `periodDate` | `string` | No | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `string` | Yes | How often a specified action should happen. |
-| `responseFormat` | `string` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `token` | `string` | Yes | The token that can be used to fetch the real PAN to be updated |
-| `tokens` | `List<object?>` | Yes |  |
 | `type` | `string` | Yes | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `updatedAt` | `string` | Yes | When this record was updated |
 
-### Field Usage by Operation
-
-| Field | list | create |
-| --- | --- | --- |
-| `cards` | - | - |
-| `createdAt` | - | - |
-| `enabled` | Yes | - |
-| `expiry` | - | - |
-| `id` | - | - |
-| `mostRecentUpdate` | - | - |
-| `periodDate` | - | - |
-| `periodId` | - | - |
-| `responseFormat` | - | - |
-| `token` | - | - |
-| `tokens` | - | - |
-| `type` | - | - |
-| `updatedAt` | - | - |
-
 ### Operations
-
-#### `Create(reqdata, ctrl = null) -> object?`
-
-Create a new entity with the given data. Returns the created entity and raises on error.
-
-```csharp
-var result = client.AccountUpdaterScheduleWithResult().Create(new Dictionary<string, object?>
-{
-    ["account_id"] = "example_account_id",  // string
-    ["cards"] = new List<object?>(),  // List<object?>
-    ["createdAt"] = "example_createdAt",  // string
-    ["id"] = "example_id",  // string
-    ["periodId"] = "example_periodId",  // string
-    ["token"] = "example_token",  // string
-    ["tokens"] = new List<object?>(),  // List<object?>
-    ["type"] = "example_type",  // string
-    ["updatedAt"] = "example_updatedAt",  // string
-});
-```
 
 #### `List(reqmatch, ctrl = null) -> object?`
 
-List entities matching the given criteria. The match is optional — call `List(null)` to list all records. Returns a list of entities, one per record, and raises on error.
+List entities matching the given criteria. The match must include `account_id`, `schedule_id`. Returns a list of entities, one per record, and raises on error.
 
 ```csharp
 var results = (List<object?>)client.AccountUpdaterScheduleWithResult().List(new Dictionary<string, object?> { ["account_id"] = "example", ["schedule_id"] = "example" })!;
@@ -375,8 +326,6 @@ var accountUpdaterSubscriptionWithResult = client.AccountUpdaterSubscriptionWith
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `account_updater_pan_updates` | `List<object?>` | No | Details about the subscription to create |
-| `account_updater_shieldconex_updates` | `List<object?>` | No | Details about the records to add to the existing subscription |
-| `account_updater_token_updates` | `List<object?>` | No | Details about the subscription to create |
 | `createdAt` | `string` | No | When this schedule was created |
 | `enabled` | `bool` | No | Whether this schedule is enabled or not |
 | `id` | `string` | No | The ID of the schedule |
@@ -398,27 +347,6 @@ var result = client.AccountUpdaterSubscriptionWithResult().Create(new Dictionary
 {
     ["account_id"] = "example_account_id",  // string
     ["subscription_id"] = "example_subscription_id",  // string
-});
-```
-
-#### `Load(reqmatch, ctrl = null) -> object?`
-
-Load a single entity matching the given criteria. Returns the entity, whose record `Data()` reads, and raises on error.
-
-```csharp
-var result = client.AccountUpdaterSubscriptionWithResult().Load(new Dictionary<string, object?> { ["account_id"] = "account_id", ["subscription_id"] = "subscription_id" });
-```
-
-#### `Update(reqdata, ctrl = null) -> object?`
-
-Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
-
-```csharp
-var result = client.AccountUpdaterSubscriptionWithResult().Update(new Dictionary<string, object?>
-{
-    ["account_id"] = "account_id",
-    ["subscription_id"] = "subscription_id",
-    // Fields to update
 });
 ```
 
@@ -467,12 +395,16 @@ var accountUpdaterUpdate = client.AccountUpdaterUpdate();
 
 ### Operations
 
-#### `Load(reqmatch, ctrl = null) -> object?`
+#### `List(reqmatch, ctrl = null) -> object?`
 
-Load a single entity matching the given criteria. Returns the entity, whose record `Data()` reads, and raises on error.
+List entities matching the given criteria. The match must include `account_id`, `update_id`. Returns a list of entities, one per record, and raises on error.
 
 ```csharp
-var result = client.AccountUpdaterUpdate().Load(new Dictionary<string, object?> { ["id"] = "account_updater_update_id", ["account_id"] = "account_id" });
+var results = (List<object?>)client.AccountUpdaterUpdate().List(new Dictionary<string, object?> { ["account_id"] = "example", ["update_id"] = "example" })!;
+foreach (var item in results)
+{
+    Console.WriteLine(StructUtils.Jsonify(((IEntity)item!).Data()));
+}
 ```
 
 ### Common Methods
@@ -532,20 +464,9 @@ var apiKey = client.ApiKey();
 
 ### Operations
 
-#### `Create(reqdata, ctrl = null) -> object?`
-
-Create a new entity with the given data. Returns the created entity and raises on error.
-
-```csharp
-var result = client.ApiKey().Create(new Dictionary<string, object?>
-{
-    ["account_id"] = "example_account_id",  // string
-});
-```
-
 #### `List(reqmatch, ctrl = null) -> object?`
 
-List entities matching the given criteria. The match is optional — call `List(null)` to list all records. Returns a list of entities, one per record, and raises on error.
+List entities matching the given criteria. The match must include `account_id`. Returns a list of entities, one per record, and raises on error.
 
 ```csharp
 var results = (List<object?>)client.ApiKey().List(new Dictionary<string, object?> { ["account_id"] = "example" })!;
@@ -563,12 +484,17 @@ Load a single entity matching the given criteria. Returns the entity, whose reco
 var result = client.ApiKey().Load(new Dictionary<string, object?> { ["id"] = "api_key_id", ["account_id"] = "account_id" });
 ```
 
-#### `Remove(reqmatch, ctrl = null) -> object?`
+#### `Create(reqdata, ctrl = null) -> object?`
 
-Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```csharp
-var result = client.ApiKey().Remove(new Dictionary<string, object?> { ["id"] = "api_key_id", ["account_id"] = "account_id" });
+var result = client.ApiKey().Create(new Dictionary<string, object?>
+{
+    ["account_id"] = "example_account_id",  // string
+    ["label"] = "example_label",  // string
+    ["scopes"] = new List<object?>(),  // List<object?>
+});
 ```
 
 #### `Update(reqdata, ctrl = null) -> object?`
@@ -584,6 +510,14 @@ var result = client.ApiKey().Update(new Dictionary<string, object?>
 });
 ```
 
+#### `Remove(reqmatch, ctrl = null) -> object?`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
+
+```csharp
+var result = client.ApiKey().Remove(new Dictionary<string, object?> { ["id"] = "api_key_id", ["account_id"] = "account_id" });
+```
+
 ### Common Methods
 
 #### `Data(newdata = null) -> object?`
@@ -597,6 +531,57 @@ Get or set the entity match criteria.
 #### `Make() -> IEntity`
 
 Create a new `ApiKey` entity instance with the same options.
+
+#### `GetName() -> string`
+
+Return the entity name.
+
+
+---
+
+## ApiKeyScope
+
+```csharp
+var apiKeyScope = client.ApiKeyScope();
+```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `category` | `string` | No | Scoped category |
+| `description` | `string` | No | A short description for the scope |
+| `enabled` | `bool` | No | Indicates if the scope is enabled. |
+| `level` | `long` | No | The scopes level. |
+| `scope` | `string` | No | \| **Scope** \| **Description** \| \|---------------------------------------\|------------------------------------\| \| `pcx:account_updater:results:read` \|View Account Updater results \| \| `pcx:account_updater:schedules:create` \|Create an… |
+
+### Operations
+
+#### `List(reqmatch, ctrl = null) -> object?`
+
+List entities matching the given criteria. The match is optional — call `List(null)` to list all records. Returns a list of entities, one per record, and raises on error.
+
+```csharp
+var results = (List<object?>)client.ApiKeyScope().List(null)!;
+foreach (var item in results)
+{
+    Console.WriteLine(StructUtils.Jsonify(((IEntity)item!).Data()));
+}
+```
+
+### Common Methods
+
+#### `Data(newdata = null) -> object?`
+
+Get or set the entity data.
+
+#### `Match(newmatch = null) -> object?`
+
+Get or set the entity match criteria.
+
+#### `Make() -> IEntity`
+
+Create a new `ApiKeyScope` entity instance with the same options.
 
 #### `GetName() -> string`
 
@@ -622,7 +607,7 @@ var applePayMerchantDetail = client.ApplePayMerchantDetail();
 
 ### Field Usage by Operation
 
-| Field | list | create |
+| Field | load | create |
 | --- | --- | --- |
 | `domains` | - | - |
 | `merchantUrl` | - | Yes |
@@ -630,6 +615,14 @@ var applePayMerchantDetail = client.ApplePayMerchantDetail();
 | `payconexAccountId` | - | - |
 
 ### Operations
+
+#### `Load(reqmatch, ctrl = null) -> object?`
+
+Load a single entity matching the given criteria. Returns the entity, whose record `Data()` reads, and raises on error.
+
+```csharp
+var result = client.ApplePayMerchantDetail().Load(new Dictionary<string, object?> { ["account_id"] = 1L });
+```
 
 #### `Create(reqdata, ctrl = null) -> object?`
 
@@ -640,21 +633,7 @@ var result = client.ApplePayMerchantDetail().Create(new Dictionary<string, objec
 {
     ["account_id"] = 1L,  // long
     ["domains"] = new List<object?>(),  // List<object?>
-    ["merchantUrl"] = "example_merchantUrl",  // string
-    ["payconexAccountId"] = "example_payconexAccountId",  // string
 });
-```
-
-#### `List(reqmatch, ctrl = null) -> object?`
-
-List entities matching the given criteria. The match is optional — call `List(null)` to list all records. Returns a list of entities, one per record, and raises on error.
-
-```csharp
-var results = (List<object?>)client.ApplePayMerchantDetail().List(new Dictionary<string, object?> { ["account_id"] = 1L })!;
-foreach (var item in results)
-{
-    Console.WriteLine(StructUtils.Jsonify(((IEntity)item!).Data()));
-}
 ```
 
 ### Common Methods
@@ -764,20 +743,9 @@ var dynamicDescriptor = client.DynamicDescriptor();
 
 ### Operations
 
-#### `Create(reqdata, ctrl = null) -> object?`
-
-Create a new entity with the given data. Returns the created entity and raises on error.
-
-```csharp
-var result = client.DynamicDescriptor().Create(new Dictionary<string, object?>
-{
-    ["account_id"] = "example_account_id",  // string
-});
-```
-
 #### `List(reqmatch, ctrl = null) -> object?`
 
-List entities matching the given criteria. The match is optional — call `List(null)` to list all records. Returns a list of entities, one per record, and raises on error.
+List entities matching the given criteria. The match must include `account_id`. Returns a list of entities, one per record, and raises on error.
 
 ```csharp
 var results = (List<object?>)client.DynamicDescriptor().List(new Dictionary<string, object?> { ["account_id"] = "example" })!;
@@ -795,12 +763,19 @@ Load a single entity matching the given criteria. Returns the entity, whose reco
 var result = client.DynamicDescriptor().Load(new Dictionary<string, object?> { ["id"] = "dynamic_descriptor_id", ["account_id"] = "account_id" });
 ```
 
-#### `Remove(reqmatch, ctrl = null) -> object?`
+#### `Create(reqdata, ctrl = null) -> object?`
 
-Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```csharp
-var result = client.DynamicDescriptor().Remove(new Dictionary<string, object?> { ["id"] = "dynamic_descriptor_id", ["account_id"] = "account_id" });
+var result = client.DynamicDescriptor().Create(new Dictionary<string, object?>
+{
+    ["account_id"] = "example_account_id",  // string
+    ["city"] = "example_city",  // string
+    ["descriptor"] = "example_descriptor",  // string
+    ["name"] = "example_name",  // string
+    ["state"] = "example_state",  // string
+});
 ```
 
 #### `Update(reqdata, ctrl = null) -> object?`
@@ -816,6 +791,14 @@ var result = client.DynamicDescriptor().Update(new Dictionary<string, object?>
 });
 ```
 
+#### `Remove(reqmatch, ctrl = null) -> object?`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
+
+```csharp
+var result = client.DynamicDescriptor().Remove(new Dictionary<string, object?> { ["id"] = "dynamic_descriptor_id", ["account_id"] = "account_id" });
+```
+
 ### Common Methods
 
 #### `Data(newdata = null) -> object?`
@@ -829,105 +812,6 @@ Get or set the entity match criteria.
 #### `Make() -> IEntity`
 
 Create a new `DynamicDescriptor` entity instance with the same options.
-
-#### `GetName() -> string`
-
-Return the entity name.
-
-
----
-
-## IFrameCreateInstance
-
-```csharp
-var iFrameCreateInstance = client.IFrameCreateInstance();
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `amount` | `string` | No | The amount that the payment iFrame is for |
-| `currency` | `string` | No |  |
-| `customer` | `Dictionary<string, object?>` | No |  |
-| `initializeTransaction` | `bool` | No | Make a tranaction init in the background |
-| `label` | `string` | Yes | A word or short phrase that describes the iframe instance. |
-| `language` | `string` | No |  |
-| `reference` | `string` | No | Merchant reference. |
-| `timeout` | `double` | No | timeout in seconds |
-| `tokens` | `List<object?>` | No |  |
-
-### Operations
-
-#### `Create(reqdata, ctrl = null) -> object?`
-
-Create a new entity with the given data. Returns the created entity and raises on error.
-
-```csharp
-var result = client.IFrameCreateInstance().Create(new Dictionary<string, object?>
-{
-    ["account_id"] = "example_account_id",  // string
-    ["payment_iframe_id"] = "example_payment_iframe_id",  // string
-    ["label"] = "example_label",  // string
-});
-```
-
-### Common Methods
-
-#### `Data(newdata = null) -> object?`
-
-Get or set the entity data.
-
-#### `Match(newmatch = null) -> object?`
-
-Get or set the entity match criteria.
-
-#### `Make() -> IEntity`
-
-Create a new `IFrameCreateInstance` entity instance with the same options.
-
-#### `GetName() -> string`
-
-Return the entity name.
-
-
----
-
-## IFrameInstance
-
-```csharp
-var iFrameInstance = client.IFrameInstance();
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `id` | `string` | No |  |
-
-### Operations
-
-#### `Load(reqmatch, ctrl = null) -> object?`
-
-Load a single entity matching the given criteria. Returns the entity, whose record `Data()` reads, and raises on error.
-
-```csharp
-var result = client.IFrameInstance().Load(new Dictionary<string, object?> { ["id"] = "i_frame_instance_id", ["account_id"] = "account_id", ["payment_iframe_id"] = "payment_iframe_id" });
-```
-
-### Common Methods
-
-#### `Data(newdata = null) -> object?`
-
-Get or set the entity data.
-
-#### `Match(newmatch = null) -> object?`
-
-Get or set the entity match criteria.
-
-#### `Make() -> IEntity`
-
-Create a new `IFrameInstance` entity instance with the same options.
 
 #### `GetName() -> string`
 
@@ -959,38 +843,24 @@ var iframe = client.Iframe();
 
 ### Field Usage by Operation
 
-| Field | load | list | create | update |
-| --- | --- | --- | --- | --- |
-| `achSettings` | - | - | - | - |
-| `allowedParentDomains` | - | Yes | - | Yes |
-| `allowedPaymentMethods` | - | Yes | - | Yes |
-| `cardSettings` | - | - | - | - |
-| `clickToPaySettings` | - | - | - | - |
-| `currency` | - | - | - | - |
-| `id` | - | - | - | - |
-| `label` | - | Yes | - | Yes |
-| `language` | - | - | - | - |
-| `timeout` | - | - | - | - |
+| Field | load | list | create | update | remove |
+| --- | --- | --- | --- | --- | --- |
+| `achSettings` | - | - | - | - | - |
+| `allowedParentDomains` | - | Yes | - | Yes | - |
+| `allowedPaymentMethods` | - | Yes | - | Yes | - |
+| `cardSettings` | - | - | - | - | - |
+| `clickToPaySettings` | - | - | - | - | - |
+| `currency` | - | - | - | - | - |
+| `id` | - | - | - | - | - |
+| `label` | - | Yes | - | Yes | - |
+| `language` | - | - | - | - | - |
+| `timeout` | - | - | - | - | - |
 
 ### Operations
 
-#### `Create(reqdata, ctrl = null) -> object?`
-
-Create a new entity with the given data. Returns the created entity and raises on error.
-
-```csharp
-var result = client.Iframe().Create(new Dictionary<string, object?>
-{
-    ["account_id"] = "example_account_id",  // string
-    ["allowedParentDomains"] = new List<object?>(),  // List<object?>
-    ["allowedPaymentMethods"] = new List<object?>(),  // List<object?>
-    ["label"] = "example_label",  // string
-});
-```
-
 #### `List(reqmatch, ctrl = null) -> object?`
 
-List entities matching the given criteria. The match is optional — call `List(null)` to list all records. Returns a list of entities, one per record, and raises on error.
+List entities matching the given criteria. The match must include `account_id`. Returns a list of entities, one per record, and raises on error.
 
 ```csharp
 var results = (List<object?>)client.Iframe().List(new Dictionary<string, object?> { ["account_id"] = "example" })!;
@@ -1008,9 +878,23 @@ Load a single entity matching the given criteria. Returns the entity, whose reco
 var result = client.Iframe().Load(new Dictionary<string, object?> { ["account_id"] = "account_id", ["iframe_id"] = "iframe_id" });
 ```
 
+#### `Create(reqdata, ctrl = null) -> object?`
+
+Create a new entity with the given data. Returns the created entity and raises on error.
+
+```csharp
+var result = client.Iframe().Create(new Dictionary<string, object?>
+{
+    ["account_id"] = "example_account_id",  // string
+    ["allowedParentDomains"] = new List<object?>(),  // List<object?>
+    ["allowedPaymentMethods"] = new List<object?>(),  // List<object?>
+    ["label"] = "example_label",  // string
+});
+```
+
 #### `Update(reqdata, ctrl = null) -> object?`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
+Update an existing entity. Returns the updated entity and raises on error.
 
 ```csharp
 var result = client.Iframe().Update(new Dictionary<string, object?>
@@ -1019,6 +903,14 @@ var result = client.Iframe().Update(new Dictionary<string, object?>
     ["iframe_id"] = "iframe_id",
     // Fields to update
 });
+```
+
+#### `Remove(reqmatch, ctrl = null) -> object?`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
+
+```csharp
+var result = client.Iframe().Remove(new Dictionary<string, object?> { ["account_id"] = "account_id", ["iframe_id"] = "iframe_id" });
 ```
 
 ### Common Methods
@@ -1042,35 +934,47 @@ Return the entity name.
 
 ---
 
-## Init
+## IframeInstance
 
 ```csharp
-var init = client.Init();
+var iframeInstance = client.IframeInstance();
 ```
 
 ### Fields
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `amount` | `string` | No | The amount that the payment iFrame is for |
+| `currency` | `string` | No |  |
 | `customer` | `Dictionary<string, object?>` | No |  |
-| `description` | `string` | No |  |
-| `items` | `List<object?>` | No |  |
-| `level2` | `Dictionary<string, object?>` | No |  |
-| `level3` | `Dictionary<string, object?>` | No |  |
-| `shippingAddress` | `Dictionary<string, object?>` | Yes |  |
-| `trace` | `Dictionary<string, object?>` | No |  |
+| `id` | `string` | No |  |
+| `initializeTransaction` | `bool` | No | Make a tranaction init in the background |
+| `label` | `string` | Yes | A word or short phrase that describes the iframe instance. |
+| `language` | `string` | No |  |
+| `reference` | `string` | No | Merchant reference. |
+| `timeout` | `double` | No | timeout in seconds |
+| `tokens` | `List<object?>` | No |  |
 
 ### Operations
+
+#### `Load(reqmatch, ctrl = null) -> object?`
+
+Load a single entity matching the given criteria. Returns the entity, whose record `Data()` reads, and raises on error.
+
+```csharp
+var result = client.IframeInstance().Load(new Dictionary<string, object?> { ["id"] = "iframe_instance_id", ["account_id"] = "account_id", ["payment_iframe_id"] = "payment_iframe_id" });
+```
 
 #### `Create(reqdata, ctrl = null) -> object?`
 
 Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```csharp
-var result = client.Init().Create(new Dictionary<string, object?>
+var result = client.IframeInstance().Create(new Dictionary<string, object?>
 {
     ["account_id"] = "example_account_id",  // string
-    ["shippingAddress"] = new Dictionary<string, object?>(),  // Dictionary<string, object?>
+    ["payment_iframe_id"] = "example_payment_iframe_id",  // string
+    ["label"] = "example_label",  // string
 });
 ```
 
@@ -1086,7 +990,7 @@ Get or set the entity match criteria.
 
 #### `Make() -> IEntity`
 
-Create a new `Init` entity instance with the same options.
+Create a new `IframeInstance` entity instance with the same options.
 
 #### `GetName() -> string`
 
@@ -1095,34 +999,10 @@ Return the entity name.
 
 ---
 
-## ListApiKeyScopesEntry
+## N3D
 
 ```csharp
-var listApiKeyScopesEntry = client.ListApiKeyScopesEntry();
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `category` | `string` | No | Scoped category |
-| `description` | `string` | No | A short description for the scope |
-| `enabled` | `bool` | No | Indicates if the scope is enabled. |
-| `level` | `long` | No | The scopes level. |
-| `scope` | `string` | No | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
-
-### Operations
-
-#### `List(reqmatch, ctrl = null) -> object?`
-
-List entities matching the given criteria. The match is optional — call `List(null)` to list all records. Returns a list of entities, one per record, and raises on error.
-
-```csharp
-var results = (List<object?>)client.ListApiKeyScopesEntry().List(null)!;
-foreach (var item in results)
-{
-    Console.WriteLine(StructUtils.Jsonify(((IEntity)item!).Data()));
-}
+var n3D = client.N3D();
 ```
 
 ### Common Methods
@@ -1137,7 +1017,7 @@ Get or set the entity match criteria.
 
 #### `Make() -> IEntity`
 
-Create a new `ListApiKeyScopesEntry` entity instance with the same options.
+Create a new `N3D` entity instance with the same options.
 
 #### `GetName() -> string`
 
@@ -1146,10 +1026,10 @@ Return the entity name.
 
 ---
 
-## PaymentIframe
+## Record
 
 ```csharp
-var paymentIframe = client.PaymentIframe();
+var record = client.Record();
 ```
 
 ### Fields
@@ -1165,7 +1045,7 @@ var paymentIframe = client.PaymentIframe();
 Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```csharp
-var result = client.PaymentIframe().Remove(new Dictionary<string, object?> { ["id"] = "payment_iframe_id", ["account_id"] = "account_id" });
+var result = client.Record().Remove(new Dictionary<string, object?> { ["id"] = "record_id", ["account_id"] = "account_id", ["subscription_id"] = "subscription_id" });
 ```
 
 ### Common Methods
@@ -1180,7 +1060,7 @@ Get or set the entity match criteria.
 
 #### `Make() -> IEntity`
 
-Create a new `PaymentIframe` entity instance with the same options.
+Create a new `Record` entity instance with the same options.
 
 #### `GetName() -> string`
 
@@ -1189,23 +1069,95 @@ Return the entity name.
 
 ---
 
-## ThreeDSecureAuth
+## Subscription
 
 ```csharp
-var threeDSecureAuth = client.ThreeDSecureAuth();
+var subscription = client.Subscription();
 ```
 
 ### Fields
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `browser` | `Dictionary<string, object?>` | Yes |  |
-| `card` | `Dictionary<string, object?>` | Yes |  |
+| `createdAt` | `string` | No | When this schedule was created |
+| `enabled` | `bool` | No | Whether this schedule is enabled or not |
+| `id` | `string` | No | The ID of the schedule |
+| `periodDate` | `string` | No | The date that should be used to calculate when a schedule should run |
+| `periodId` | `string` | No | How often a specified action should happen. |
+| `records` | `List<object?>` | No |  |
+| `responseFormat` | `string` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | `string` | No | The ShieldConex template reference |
+| `updatedAt` | `string` | No | When this record was last updated |
+
+### Operations
+
+#### `Load(reqmatch, ctrl = null) -> object?`
+
+Load a single entity matching the given criteria. Returns the entity, whose record `Data()` reads, and raises on error.
+
+```csharp
+var result = client.Subscription().Load(new Dictionary<string, object?> { ["id"] = "subscription_id", ["account_id"] = "account_id" });
+```
+
+#### `Update(reqdata, ctrl = null) -> object?`
+
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
+
+```csharp
+var result = client.Subscription().Update(new Dictionary<string, object?>
+{
+    ["id"] = "subscription_id",
+    ["account_id"] = "account_id",
+    // Fields to update
+});
+```
+
+#### `Remove(reqmatch, ctrl = null) -> object?`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
+
+```csharp
+var result = client.Subscription().Remove(new Dictionary<string, object?> { ["id"] = "subscription_id", ["account_id"] = "account_id" });
+```
+
+### Common Methods
+
+#### `Data(newdata = null) -> object?`
+
+Get or set the entity data.
+
+#### `Match(newmatch = null) -> object?`
+
+Get or set the entity match criteria.
+
+#### `Make() -> IEntity`
+
+Create a new `Subscription` entity instance with the same options.
+
+#### `GetName() -> string`
+
+Return the entity name.
+
+
+---
+
+## ThreeDSecureBrowserAuthenticate
+
+```csharp
+var threeDSecureBrowserAuthenticate = client.ThreeDSecureBrowserAuthenticate();
+```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `browser` | `Dictionary<string, object?>` | No |  |
+| `card` | `Dictionary<string, object?>` | No |  |
 | `challenge` | `Dictionary<string, object?>` | No |  |
-| `customer` | `Dictionary<string, object?>` | No |  |
-| `purchase` | `Dictionary<string, object?>` | Yes |  |
+| `customer` | `object?` | No |  |
+| `purchase` | `Dictionary<string, object?>` | No |  |
 | `serverTransactionID` | `string` | No | server transaction id |
-| `shipping` | `Dictionary<string, object?>` | Yes |  |
+| `shipping` | `Dictionary<string, object?>` | No |  |
 | `status` | `string` | No | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `string` | No |  |
 | `threeDSecureId` | `string` | No | 3DSecure transaction id |
@@ -1218,14 +1170,10 @@ var threeDSecureAuth = client.ThreeDSecureAuth();
 Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```csharp
-var result = client.ThreeDSecureAuth().Create(new Dictionary<string, object?>
+var result = client.ThreeDSecureBrowserAuthenticate().Create(new Dictionary<string, object?>
 {
     ["account_id"] = "example_account_id",  // string
     ["resource_id"] = "example_resource_id",  // string
-    ["browser"] = new Dictionary<string, object?>(),  // Dictionary<string, object?>
-    ["card"] = new Dictionary<string, object?>(),  // Dictionary<string, object?>
-    ["purchase"] = new Dictionary<string, object?>(),  // Dictionary<string, object?>
-    ["shipping"] = new Dictionary<string, object?>(),  // Dictionary<string, object?>
 });
 ```
 
@@ -1241,7 +1189,7 @@ Get or set the entity match criteria.
 
 #### `Make() -> IEntity`
 
-Create a new `ThreeDSecureAuth` entity instance with the same options.
+Create a new `ThreeDSecureBrowserAuthenticate` entity instance with the same options.
 
 #### `GetName() -> string`
 
@@ -1260,8 +1208,8 @@ var threeDSecureBrowserInit = client.ThreeDSecureBrowserInit();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acsResultUrl` | `string` | No | acs result checker url |
-| `acsUrl` | `string` | No | acs url |
+| `acsResultUrl` | `object?` | No | acs result checker url |
+| `acsUrl` | `object?` | No | acs url |
 | `cvv` | `string` | No |  |
 | `expiry` | `string` | Yes | The expiration date of the card |
 | `pan` | `string` | Yes |  |
@@ -1307,54 +1255,6 @@ Return the entity name.
 
 ---
 
-## ThreeDSecureStatus
-
-```csharp
-var threeDSecureStatus = client.ThreeDSecureStatus();
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `error` | `Dictionary<string, object?>` | No |  |
-| `info` | `Dictionary<string, object?>` | No |  |
-| `serverTransactionID` | `string` | No | server transaction id |
-| `status` | `string` | No | 3DS Internal status |
-| `threeDSecure` | `Dictionary<string, object?>` | No |  |
-| `threeDSecureId` | `string` | No | 3DSecure transaction id |
-
-### Operations
-
-#### `Load(reqmatch, ctrl = null) -> object?`
-
-Load a single entity matching the given criteria. Returns the entity, whose record `Data()` reads, and raises on error.
-
-```csharp
-var result = client.ThreeDSecureStatus().Load(new Dictionary<string, object?> { ["account_id"] = "account_id", ["resource_id"] = "resource_id" });
-```
-
-### Common Methods
-
-#### `Data(newdata = null) -> object?`
-
-Get or set the entity data.
-
-#### `Match(newmatch = null) -> object?`
-
-Get or set the entity match criteria.
-
-#### `Make() -> IEntity`
-
-Create a new `ThreeDSecureStatus` entity instance with the same options.
-
-#### `GetName() -> string`
-
-Return the entity name.
-
-
----
-
 ## TransactionDetail
 
 ```csharp
@@ -1365,8 +1265,8 @@ var transactionDetail = client.TransactionDetail();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amounts` | `Dictionary<string, object?>` | Yes |  |
-| `auth` | `Dictionary<string, object?>` | Yes |  |
+| `amounts` | `Dictionary<string, object?>` | No |  |
+| `auth` | `Dictionary<string, object?>` | No |  |
 | `card` | `Dictionary<string, object?>` | No | Details about the card used for the transaction |
 | `customer` | `Dictionary<string, object?>` | No |  |
 | `description` | `string` | No |  |
@@ -1375,29 +1275,10 @@ var transactionDetail = client.TransactionDetail();
 | `level2` | `Dictionary<string, object?>` | No |  |
 | `level3` | `Dictionary<string, object?>` | No |  |
 | `overrides` | `Dictionary<string, object?>` | No |  |
-| `shippingAddress` | `Dictionary<string, object?>` | Yes |  |
-| `status` | `string` | Yes | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
+| `shippingAddress` | `Dictionary<string, object?>` | No |  |
+| `status` | `string` | Yes | The status of the transaction \| Status \| Description \| \| ------------- \| --------------------------------------------- \| \| `APPROVED` \| The transaction was approved \| \| `DECLINED` \| The transaction was declined \| \| `FAILED` \| ??? |
 | `timestamp` | `string` | No |  |
 | `trace` | `Dictionary<string, object?>` | No |  |
-
-### Field Usage by Operation
-
-| Field | load | update |
-| --- | --- | --- |
-| `amounts` | - | - |
-| `auth` | - | - |
-| `card` | - | - |
-| `customer` | - | - |
-| `description` | - | - |
-| `id` | - | - |
-| `items` | - | - |
-| `level2` | - | - |
-| `level3` | - | - |
-| `overrides` | - | - |
-| `shippingAddress` | - | Yes |
-| `status` | - | - |
-| `timestamp` | - | - |
-| `trace` | - | - |
 
 ### Operations
 
@@ -1411,7 +1292,7 @@ var result = client.TransactionDetail().Load(new Dictionary<string, object?> { [
 
 #### `Update(reqdata, ctrl = null) -> object?`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
+Update an existing entity. Returns the updated entity and raises on error.
 
 ```csharp
 var result = client.TransactionDetail().Update(new Dictionary<string, object?>
@@ -1443,6 +1324,58 @@ Return the entity name.
 
 ---
 
+## TransactionMeta
+
+```csharp
+var transactionMeta = client.TransactionMeta();
+```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `customer` | `Dictionary<string, object?>` | No |  |
+| `description` | `string` | No |  |
+| `items` | `List<object?>` | No |  |
+| `level2` | `Dictionary<string, object?>` | No |  |
+| `level3` | `Dictionary<string, object?>` | No |  |
+| `shippingAddress` | `Dictionary<string, object?>` | No |  |
+| `trace` | `Dictionary<string, object?>` | No |  |
+
+### Operations
+
+#### `Create(reqdata, ctrl = null) -> object?`
+
+Create a new entity with the given data. Returns the created entity and raises on error.
+
+```csharp
+var result = client.TransactionMeta().Create(new Dictionary<string, object?>
+{
+    ["account_id"] = "example_account_id",  // string
+});
+```
+
+### Common Methods
+
+#### `Data(newdata = null) -> object?`
+
+Get or set the entity data.
+
+#### `Match(newmatch = null) -> object?`
+
+Get or set the entity match criteria.
+
+#### `Make() -> IEntity`
+
+Create a new `TransactionMeta` entity instance with the same options.
+
+#### `GetName() -> string`
+
+Return the entity name.
+
+
+---
+
 ## Webhook
 
 ```csharp
@@ -1459,22 +1392,9 @@ var webhook = client.Webhook();
 
 ### Operations
 
-#### `Create(reqdata, ctrl = null) -> object?`
-
-Create a new entity with the given data. Returns the created entity and raises on error.
-
-```csharp
-var result = client.Webhook().Create(new Dictionary<string, object?>
-{
-    ["account_id"] = "example_account_id",  // string
-    ["event"] = "example_event",  // string
-    ["url"] = "example_url",  // string
-});
-```
-
 #### `List(reqmatch, ctrl = null) -> object?`
 
-List entities matching the given criteria. The match is optional — call `List(null)` to list all records. Returns a list of entities, one per record, and raises on error.
+List entities matching the given criteria. The match must include `account_id`. Returns a list of entities, one per record, and raises on error.
 
 ```csharp
 var results = (List<object?>)client.Webhook().List(new Dictionary<string, object?> { ["account_id"] = "example" })!;
@@ -1492,12 +1412,17 @@ Load a single entity matching the given criteria. Returns the entity, whose reco
 var result = client.Webhook().Load(new Dictionary<string, object?> { ["id"] = "webhook_id", ["account_id"] = "account_id" });
 ```
 
-#### `Remove(reqmatch, ctrl = null) -> object?`
+#### `Create(reqdata, ctrl = null) -> object?`
 
-Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```csharp
-var result = client.Webhook().Remove(new Dictionary<string, object?> { ["id"] = "webhook_id", ["account_id"] = "account_id" });
+var result = client.Webhook().Create(new Dictionary<string, object?>
+{
+    ["account_id"] = "example_account_id",  // string
+    ["event"] = "example_event",  // string
+    ["url"] = "example_url",  // string
+});
 ```
 
 #### `Update(reqdata, ctrl = null) -> object?`
@@ -1511,6 +1436,14 @@ var result = client.Webhook().Update(new Dictionary<string, object?>
     ["account_id"] = "account_id",
     // Fields to update
 });
+```
+
+#### `Remove(reqmatch, ctrl = null) -> object?`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
+
+```csharp
+var result = client.Webhook().Remove(new Dictionary<string, object?> { ["id"] = "webhook_id", ["account_id"] = "account_id" });
 ```
 
 ### Common Methods
@@ -1530,6 +1463,52 @@ Create a new `Webhook` entity instance with the same options.
 #### `GetName() -> string`
 
 Return the entity name.
+
+
+---
+
+## Client options
+
+A client takes these options when it is created. Where you leave one out, it
+starts from the default shown: the SDK's own configuration where it sets one,
+else the option schema's.
+A dotted name is a key inside a block, so `allow.method` is the
+`method` key of `allow`.
+A credential's default is never printed.
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `allow.method` | string | `'GET,PUT,POST,PATCH,DELETE,OPTIONS'` | The HTTP methods the client may send, comma-separated. |
+| `allow.op` | string | `'create,update,patch,load,list,remove,command,direct,graphql'` | The operations the client may call, comma-separated, each an operation key such as `load` or `<entity>.<op>`. |
+| `apikey` | string | none | The API key the client authenticates with. |
+| `auth` | map | `{basic: true, in: '', name: '', prefix: 'Basic', scheme: ''}` | How the client sends its credential, set key by key in the `auth.*` rows. Null sends no credential, so a client that calls only endpoints needing none is created without one. |
+| `auth.basic` | boolean | `true` | Whether the API key is sent as an HTTP Basic credential. |
+| `auth.in` | string | `''` | Where the credential is sent: `header`, `query` or `cookie`. Empty is the header. |
+| `auth.name` | string | `''` | The header, query parameter or cookie that carries the credential. Empty is the name the API declares. |
+| `auth.prefix` | string | `'Basic'` | The scheme word sent before the credential, such as `Bearer`. Empty sends the credential alone. |
+| `base` | string | `'https://api.payconex.net/'` | The base URL every request path is joined to. |
+| `clean.active` | boolean | `true` | Whether the client masks credentials in everything it emits. |
+| `clean.hint` | string | `'0'` | How many trailing characters of a masked value stay visible. |
+| `clean.keys` | string | `'key,secret,token,refresh,password,passwd,authorization,cookie,credential,signature'` | Field names whose values are masked, comma-separated, matched by containment ignoring case, `-` and `_`. |
+| `clean.mask` | string | `'[redacted]'` | The text that replaces a masked value. |
+| `clean.min` | string | `'4'` | The length of the shortest value the client registers for masking. |
+| `clean.values` | string | `''` | Further values to mask wherever they appear, comma-separated. |
+| `entity` | map | none | Settings per entity, keyed by entity name. |
+| `extend` | any | none | Feature instances to add to the client, beside those its options switch on. |
+| `feature` | map | none | Settings per feature, keyed by feature name. Each feature lists its own options. |
+| `headers` | map | `{content-type: 'application/json'}` | Headers sent with every request, keyed by header name. |
+| `maxBuffer` | number \| nil | none | The most bytes a response body read into memory may hold. Unset, the client allows 16 MiB. |
+| `params` | map | none | Default values for path and query parameters, keyed by parameter name. A value given on the call or the entity wins, and an operation never receives a parameter it does not declare. |
+| `prefix` | string | `''` | A path added before every request path. |
+| `secret` | string | none | The API secret: the password sent with the API key as an HTTP Basic credential, or the key a signing scheme signs each request with. |
+| `server` | string \| map \| nil | none | The name of a declared server, or values for the variables in the base URL keyed by variable name. A non-empty `base` wins. |
+| `suffix` | string | `''` | A path added after every request path. |
+| `system.fetch` | any | none | A transport function the client sends every request through, in place of its own. |
+| `test.active` | boolean | `false` | Whether the client is in test mode. |
+| `test.entity` | map | none | Test-mode settings, keyed by entity name. |
+| `tls.ca` | string | `''` | A PEM certificate authority, trusted in place of the system's. |
+| `tls.fingerprint` | string | `''` | The SHA-256 fingerprint of the one server certificate to trust. |
+| `utility` | map | none | Utilities to use in place of the client's own, keyed by utility name. |
 
 
 ---
@@ -1579,10 +1558,10 @@ var client = new BluefinPayconexSDK(new Dictionary<string, object?>
 ### Configuring features
 
 Each feature is inactive until switched on, and an SDK with no feature
-configured does no feature work at all. Every option below keeps its default
-unless you name it.
+configured does no feature work at all.
+Every option below keeps its default unless you name it.
 
-The array form of \`feature\` is significant: several features wrap the
+The array form of `feature` is significant: several features wrap the
 transport, and the order you list them in is the order they nest.
 
 #### Ordering
@@ -1593,10 +1572,10 @@ a feature activated later sits OUTSIDE one activated earlier, and sees the call
 first.
 
 That decides behaviour, not just sequence: a feature that short-circuits the
-call, such as a cache serving a hit, stops every feature nested inside it from
+call stops every feature nested inside it from
 ever seeing that call.
 
-`audit`, `clienttrack`, `debug`, `idempotency`, `log`, `metrics`, `paging`, `telemetry`, `test` attach to pipeline hooks
+`audit`, `clienttrack`, `debug`, `idempotency`, `log`, `metrics`, `paging`, `telemetry` attach to pipeline hooks
 rather than the transport, so their order does not affect what they observe.
 
 #### `audit`
@@ -1673,6 +1652,7 @@ Debug capture.
 | `active` | `false` |
 | `max` | `100` |
 | `redact` | `['authorization', 'cookie', 'set-cookie', 'api-key', 'apikey', 'x-api-key', 'idempotency-key']` |
+| `trace` | `false` |
 
 | Option | Type |
 |---|---|
@@ -1732,7 +1712,7 @@ Logging.
 
 | Option | Default |
 |---|---|
-| `active` | `true` |
+| `active` | `false` |
 
 | Option | Type |
 |---|---|
@@ -1766,6 +1746,7 @@ Metrics.
 | Option | Type |
 |---|---|
 | `now` | function |
+| `sink` | function |
 
 These take no default: the feature behaves one way when you supply them and
 another when you do not.
@@ -1794,6 +1775,7 @@ Paging.
 | `cursorParam` | `'cursor'` |
 | `firstVar` | `'first'` |
 | `limitParam` | `'limit'` |
+| `next` | `'auto'` |
 | `pageParam` | `'page'` |
 | `startPage` | `1` |
 
@@ -1825,11 +1807,11 @@ Rate limiting.
 | Option | Default |
 |---|---|
 | `active` | `false` |
-| `burst` | `5` |
 | `rate` | `5` |
 
 | Option | Type |
 |---|---|
+| `burst` | number |
 | `now` | function |
 | `sleep` | function |
 
@@ -1937,10 +1919,9 @@ its default unless you name it.
 
 **Considerations**
 
-- Attaches to pipeline hooks, not the transport, so activation order does
-  not change what it observes.
 - Installs the BASE transport that the wrapping features wrap, so it must be
   activated before them.
+- Also attaches to pipeline hooks.
 - Inactive by default: leaving it out costs nothing at runtime.
 
 #### `timeout`

@@ -1,7 +1,14 @@
 # BluefinPayconex SDK utility: make_response
 
+from __future__ import annotations
+from typing import TYPE_CHECKING, Any
 
-def make_response_util(ctx):
+if TYPE_CHECKING:
+    from bluefinpayconex_sdk.core.context import BluefinPayconexContext
+    from bluefinpayconex_sdk.core.response import BluefinPayconexResponse
+
+
+def make_response_util(ctx: BluefinPayconexContext) -> tuple[BluefinPayconexResponse | None, Any]:
     pre = ctx.out.get("response")
     if pre is not None:
         # A feature hook may short-circuit with an error (see make_point).

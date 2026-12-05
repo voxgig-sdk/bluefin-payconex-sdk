@@ -1,6 +1,7 @@
 # AccountUpdaterScheduleWithResult direct test
 
 import json
+import os
 import pytest
 
 from bluefinpayconex_sdk.utility.voxgig_struct import voxgig_struct as vs
@@ -32,14 +33,21 @@ class TestAccountUpdaterScheduleWithResultDirect:
         if _skip:
             pytest.skip(_reason or "skipped via sdk-test-control.json")
             return
+        if setup["live"] and os.environ.get("VOXGIG_GETONLY_GUARD") == "TRUE" and setup["idmap"].get("account01") is None:
+            print("LIVE STEP {\"id\":\"direct-list-account_updater_schedule_with_result\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives\"}")
+            pytest.skip("Live coverage incomplete: direct-list-account_updater_schedule_with_result excluded (GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives)")
+
         if setup["live"]:
             for _live_key in ["account01", "schedule01"]:
                 if setup["idmap"].get(_live_key) is None:
                     runner.live_miss(LIVE_STRICT, f"Live test blocked: needs {_live_key} via BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID")
 
+        if setup["live"]:
+            runner.live_pace()
         client = setup["client"]
 
         params = {}
+        query = {}
         if setup["live"]:
             params["account_id"] = setup["idmap"].get("account01")
         else:
@@ -53,6 +61,7 @@ class TestAccountUpdaterScheduleWithResultDirect:
             "path": "api/v4/accounts/{account_id}/account-updater/schedules/{schedule_id}/results",
             "method": "GET",
             "params": params,
+            "query": query,
         })
         if setup["live"]:
             if not _live_ok(result):
@@ -64,6 +73,7 @@ class TestAccountUpdaterScheduleWithResultDirect:
             assert helpers.to_int(result["status"]) == 200
             assert isinstance(result["data"], list)
             assert len(result["data"]) == 2
+            assert result["text"] == setup["body"]
             assert len(setup["calls"]) == 1
 
 
@@ -77,6 +87,7 @@ def _account_updater_schedule_with_result_direct_setup(mockres):
         "BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID": {},
         "BLUEFIN_PAYCONEX_TEST_LIVE": "FALSE",
         "BLUEFIN_PAYCONEX_APIKEY": "",
+        "BLUEFIN_PAYCONEX_SECRET": "",
     })
 
     live = env.get("BLUEFIN_PAYCONEX_TEST_LIVE") == "TRUE"
@@ -87,9 +98,13 @@ def _account_updater_schedule_with_result_direct_setup(mockres):
         merged_opts = dict(runner.live_client_options())
         merged_opts.update({
             "apikey": env.get("BLUEFIN_PAYCONEX_APIKEY"),
+            "secret": env.get("BLUEFIN_PAYCONEX_SECRET"),
         })
         client = BluefinPayconexSDK(merged_opts)
         idmap = env.get("BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID")
+        # A path parameter's example stands in for an id *_ENTID does not give.
+        idmap = {"account01": 120615523104, "schedule01": "css_42ffe2fd59e74d719970f1c966430323",
+                 **(idmap if isinstance(idmap, dict) else {})}
         return {
             "client": client,
             "calls": calls,
@@ -97,17 +112,22 @@ def _account_updater_schedule_with_result_direct_setup(mockres):
             "idmap": idmap if isinstance(idmap, dict) else {},
         }
 
+    if mockres is None:
+        mockres = {"id": "direct01"}
+    body = json.dumps(mockres)
+
     def mock_fetch(url, init):
         calls.append({"url": url, "init": init})
         return {
             "status": 200,
             "statusText": "OK",
             "headers": {},
-            "json": lambda: mockres if mockres is not None else {"id": "direct01"},
-            "body": "mock",
+            "json": lambda: mockres,
+            "body": body,
         }, None
 
     client = BluefinPayconexSDK({
+        "auth": None,
         "base": "http://localhost:8080",
         "system": {
             "fetch": mock_fetch,
@@ -119,4 +139,5 @@ def _account_updater_schedule_with_result_direct_setup(mockres):
         "calls": calls,
         "live": False,
         "idmap": {},
+        "body": body,
     }

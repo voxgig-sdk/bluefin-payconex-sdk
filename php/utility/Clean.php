@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 // BluefinPayconex SDK utility: clean
 
+require_once __DIR__ . '/Media.php';
+
 // Everything that leaves the pipeline passes through clean: the error, the
 // explain record, the printed context, and whatever a feature emits. Two
 // layers: every registered secret VALUE (and its encoded forms) is replaced
@@ -15,9 +17,17 @@ class BluefinPayconexClean
     private const MAXDEPTH = 32;
     private const CIRCULAR = '[circular]';
 
+    // The key of what stands in for a body of bytes; its value is the kind.
+    private const BINARY = 'binary$';
+
     // Clean a value on its way out. A string is redacted; a Throwable is
     // redacted IN PLACE (it is about to be thrown, and its identity matters
     // to the caller); anything else comes back as a masked plain-data copy.
+    /**
+     * @param ?BluefinPayconexContext $ctx
+     * @param mixed $val
+     * @return mixed a cleaned plain-data copy
+     */
     public static function call(?BluefinPayconexContext $ctx, mixed $val): mixed
     {
         $cfg = self::config_of($ctx);
@@ -30,17 +40,24 @@ class BluefinPayconexClean
             return self::clean_string($cfg, $val);
         }
 
+        $bin = self::binary_bodies($ctx);
+
         if ($val instanceof \Throwable) {
-            self::clean_throwable($cfg, $val);
+            self::clean_throwable($cfg, $bin, $val);
             return $val;
         }
 
         $seen = [];
-        return self::snapshot($cfg, $val, null, 0, $seen);
+        return self::snapshot($cfg, $bin, $val, null, 0, $seen);
     }
 
     // Register a secret value (clean_add). Idempotent; shorter than `min` is
     // not a secret the SDK can mask without blanking ordinary text.
+    /**
+     * @param ?BluefinPayconexContext $ctx
+     * @param mixed $value
+     * @return void
+     */
     public static function add(?BluefinPayconexContext $ctx, mixed $value): void
     {
         $cfg = self::config_of($ctx);
@@ -64,6 +81,11 @@ class BluefinPayconexClean
     // Every scalar under a sensitive name, at any depth and of any shape: a
     // credential mistyped as a map or a number is still a credential, and
     // the validation error that rejects it quotes it.
+    /**
+     * @param ?BluefinPayconexContext $ctx
+     * @param mixed $val
+     * @return void
+     */
     public static function add_sensitive(?BluefinPayconexContext $ctx, mixed $val): void
     {
         $seen = [];
@@ -101,6 +123,11 @@ class BluefinPayconexClean
     // its settings count, so `secrets` does not make every setting a secret.
     // Entity blocks (per-entity settings, seeded records) hold no credential,
     // and nor do rbac's rules, keyed by entity and operation names.
+    /**
+     * @param ?BluefinPayconexContext $ctx
+     * @param array<string, mixed> $opts
+     * @return void
+     */
     public static function add_options(?BluefinPayconexContext $ctx, array $opts): void
     {
         $feature = $opts['feature'] ?? null;
@@ -128,7 +155,22 @@ class BluefinPayconexClean
         return $block;
     }
 
+    // Whether `call` cleans for this context: off, it returns what it is given.
+    /**
+     * @param ?BluefinPayconexContext $ctx
+     * @return bool
+     */
+    public static function active(?BluefinPayconexContext $ctx): bool
+    {
+        return false !== self::config_of($ctx)->active;
+    }
+
     // Is this key name sensitive under the context's clean configuration?
+    /**
+     * @param ?BluefinPayconexContext $ctx
+     * @param mixed $key
+     * @return bool
+     */
     public static function key(?BluefinPayconexContext $ctx, mixed $key): bool
     {
         return self::sensitive_key(self::config_of($ctx), $key);
@@ -138,6 +180,10 @@ class BluefinPayconexClean
     // OBJECT, deliberately: every context copies the options array, and the
     // registry must be one shared, mutable thing for a feature to add to
     // after construction.
+    /**
+     * @param array<string, mixed>|\stdClass|null $cleanopts
+     * @return \stdClass
+     */
     public static function config(mixed $cleanopts): \stdClass
     {
         $opts = is_object($cleanopts) ? get_object_vars($cleanopts)
@@ -154,6 +200,10 @@ class BluefinPayconexClean
 
     // The comma-separated literal values a caller registers; a list is taken
     // as-is for a caller that has one.
+    /**
+     * @param mixed $values
+     * @return list<string>
+     */
     public static function splitvalues(mixed $values): array
     {
         if (is_array($values)) {
@@ -165,20 +215,13 @@ class BluefinPayconexClean
         }));
     }
 
-    // A context without options (make_error is reached with a bare one)
+    // A context without a registry (make_error is reached with a bare one)
     // falls back to the schema defaults, so nothing leaves raw for want of a
     // constructor.
     private static function config_of(?BluefinPayconexContext $ctx): \stdClass
     {
-        $derived = null;
-        if (null !== $ctx && is_array($ctx->options)) {
-            $derived = $ctx->options['__derived__']['clean'] ?? null;
-        }
-        if ($derived instanceof \stdClass) {
-            return $derived;
-        }
-        if (is_array($derived)) {
-            return (object)$derived;
+        if (null !== $ctx && $ctx->cleancfg instanceof \stdClass) {
+            return $ctx->cleancfg;
         }
         require_once __DIR__ . '/../schema.php';
         return self::config(\Voxgig\Struct\Struct::getprop(BluefinPayconexSchema::optspec(), 'clean'));
@@ -265,19 +308,106 @@ class BluefinPayconexClean
         return false;
     }
 
+    // The request body of a point the model marks binary, an encoded body
+    // that carries a file, and a response body that is bytes, each with its
+    // type. A response read as text does
+    // not say how many bytes it was, so it is not sized.
+    private static function binary_bodies(?BluefinPayconexContext $ctx): array
+    {
+        if (null === $ctx) {
+            return [];
+        }
+        // A string shorter than the registry accepts is not told from
+        // ordinary text.
+        $min = self::config_of($ctx)->min;
+        $known = fn (array $vals): array => array_values(array_filter($vals,
+            fn (mixed $v): bool => null !== $v && (!is_string($v) || $min <= strlen($v))));
+        $bodies = [];
+
+        $body = $ctx->point['body'] ?? null;
+        if (is_array($body) && 'raw' === ($body['kind'] ?? null) && true === ($body['binary'] ?? null)) {
+            $media = $body['media'] ?? null;
+            $raw = $ctx->sources[BluefinPayconexMedia::RAW_BODY] ?? $ctx->reqdata[BluefinPayconexMedia::RAW_BODY] ?? null;
+            $bodies[] = [
+                'live' => $known([$ctx->spec?->body, $raw,
+                    $raw instanceof BluefinPayconexBinarySource ? $raw->data : null]),
+                'type' => is_string($media) ? $media : null,
+                'sized' => true,
+            ];
+        }
+
+        // An encoded multipart body, and a form body that carries a file.
+        $kind = is_array($body) ? ($body['kind'] ?? null) : null;
+        $files = is_array($body) && is_array($body['fields'] ?? null) && 0 < count(array_filter($body['fields'],
+            fn (mixed $f): bool => is_array($f) && true === ($f['binary'] ?? null)));
+        if ('multipart' === $kind || ('form' === $kind && $files)) {
+            $type = BluefinPayconexMedia::headerValue($ctx->spec?->headers, 'content-type');
+            $bodies[] = [
+                'live' => $known([$ctx->spec?->body]),
+                'type' => '' === $type ? null : $type,
+                'sized' => true,
+            ];
+        }
+
+        $response = $ctx->response ?? null;
+        $type = BluefinPayconexMedia::headerValue($response?->headers, 'content-type');
+        if (null !== $response && BluefinPayconexMedia::isBinaryResponse($ctx->point ?? null, $type)) {
+            $text = $ctx->result?->text ?? null;
+            $bodies[] = ['live' => $known([$response->body, $text]), 'type' => '' === $type ? null : $type,
+                'sized' => false];
+        }
+
+        return array_values(array_filter($bodies, fn (array $bin): bool => 0 < count($bin['live'])));
+    }
+
+    // A closed stream is a stream still, which is_resource denies.
+    private static function is_stream(mixed $val): bool
+    {
+        return is_resource($val) || 'resource (closed)' === gettype($val);
+    }
+
+    // Bytes are described, never copied (ADR-006): the kind, and the size and
+    // media type where they are known. A string is bytes only as a live
+    // body; a resource is read once, so a stream.
+    private static function describe_binary(mixed $val, array $bins): ?array
+    {
+        $bin = null;
+        foreach ($bins as $b) {
+            if (in_array($val, $b['live'], true)) {
+                $bin = $b;
+                break;
+            }
+        }
+        $desc = null;
+        if (is_string($val)) {
+            if (null !== $bin) {
+                $desc = $bin['sized'] ? [self::BINARY => 'bytes', 'size' => strlen($val)] : [self::BINARY => 'bytes'];
+            }
+        } elseif (self::is_stream($val)) {
+            $desc = [self::BINARY => 'stream'];
+        }
+        if (null !== $desc && null !== $bin && null !== $bin['type']) {
+            $desc['type'] = $bin['type'];
+        }
+        return $desc;
+    }
+
     // A plain-data copy of what is about to leave: jsonSerialize is honoured
     // (a context serialises as its record), closures are dropped, cycles are
     // cut, and no live object is shared with the copy - masking the copy
     // must never mask the pipeline's own spec.
-    private static function snapshot(\stdClass $cfg, mixed $val, mixed $key, int $depth, array &$seen): mixed
-    {
+    private static function snapshot(
+        \stdClass $cfg, array $bin, mixed $val, mixed $key, int $depth, array &$seen
+    ): mixed {
         if (null === $val) {
             return null;
         }
 
         if (is_string($val)) {
-            return self::sensitive_key($cfg, $key)
-                ? self::mask_value($cfg, $val) : self::clean_string($cfg, $val);
+            if (self::sensitive_key($cfg, $key)) {
+                return self::mask_value($cfg, $val);
+            }
+            return self::describe_binary($val, $bin) ?? self::clean_string($cfg, $val);
         }
 
         if ($val instanceof \Closure) {
@@ -285,7 +415,10 @@ class BluefinPayconexClean
         }
 
         if (!is_array($val) && !is_object($val)) {
-            return self::sensitive_key($cfg, $key) ? $cfg->mask : $val;
+            if (self::sensitive_key($cfg, $key)) {
+                return $cfg->mask;
+            }
+            return self::describe_binary($val, $bin) ?? $val;
         }
 
         if (self::MAXDEPTH <= $depth) {
@@ -297,7 +430,7 @@ class BluefinPayconexClean
         }
 
         if (is_array($val)) {
-            return self::plain($cfg, $val, $depth, $seen);
+            return self::plain($cfg, $bin, $val, $depth, $seen);
         }
 
         $id = spl_object_id($val);
@@ -314,7 +447,8 @@ class BluefinPayconexClean
                 ];
                 foreach (get_object_vars($val) as $k => $v) {
                     if (!($v instanceof \Closure)) {
-                        $out[self::clean_name($cfg, $out, $k)] = self::snapshot($cfg, $v, $k, $depth + 1, $seen);
+                        $out[self::clean_name($cfg, $out, $k)] =
+                            self::snapshot($cfg, $bin, $v, $k, $depth + 1, $seen);
                     }
                 }
                 return $out;
@@ -323,22 +457,22 @@ class BluefinPayconexClean
             if ($val instanceof \JsonSerializable) {
                 $json = $val->jsonSerialize();
                 return $json === $val
-                    ? self::plain($cfg, get_object_vars($val), $depth, $seen)
-                    : self::snapshot($cfg, $json, $key, $depth + 1, $seen);
+                    ? self::plain($cfg, $bin, get_object_vars($val), $depth, $seen)
+                    : self::snapshot($cfg, $bin, $json, $key, $depth + 1, $seen);
             }
 
-            return self::plain($cfg, get_object_vars($val), $depth, $seen);
+            return self::plain($cfg, $bin, get_object_vars($val), $depth, $seen);
         } finally {
             array_pop($seen);
         }
     }
 
-    private static function plain(\stdClass $cfg, array $val, int $depth, array &$seen): array
+    private static function plain(\stdClass $cfg, array $bin, array $val, int $depth, array &$seen): array
     {
         $out = [];
         foreach ($val as $k => $v) {
             if (!($v instanceof \Closure)) {
-                $out[self::clean_name($cfg, $out, $k)] = self::snapshot($cfg, $v, $k, $depth + 1, $seen);
+                $out[self::clean_name($cfg, $out, $k)] = self::snapshot($cfg, $bin, $v, $k, $depth + 1, $seen);
             }
         }
         return $out;
@@ -366,17 +500,17 @@ class BluefinPayconexClean
     // In place: the message, the public fields, and the trace arguments,
     // which hold every context the failing frames were handed. The previous
     // chain too, since var_export walks it.
-    private static function clean_throwable(\stdClass $cfg, \Throwable $top): void
+    private static function clean_throwable(\stdClass $cfg, array $bin, \Throwable $top): void
     {
         $seen = [];
         for ($err = $top; null !== $err && !in_array(spl_object_id($err), $seen, true);
              $err = $err->getPrevious()) {
             $seen[] = spl_object_id($err);
-            self::clean_one($cfg, $err);
+            self::clean_one($cfg, $bin, $err);
         }
     }
 
-    private static function clean_one(\stdClass $cfg, \Throwable $err): void
+    private static function clean_one(\stdClass $cfg, array $bin, \Throwable $err): void
     {
         $msg = self::clean_string($cfg, $err->getMessage());
         if ($msg !== $err->getMessage()) {
@@ -413,9 +547,9 @@ class BluefinPayconexClean
             if (is_string($v)) {
                 $v = self::sensitive_key($cfg, $k)
                     ? self::mask_value($cfg, $v) : self::clean_string($cfg, $v);
-            } elseif ((is_array($v) || is_object($v)) && !($v instanceof \Closure)) {
+            } elseif ((is_array($v) || is_object($v) || self::is_stream($v)) && !($v instanceof \Closure)) {
                 $seen = [];
-                $v = self::snapshot($cfg, $v, $k, 1, $seen);
+                $v = self::snapshot($cfg, $bin, $v, $k, 1, $seen);
             }
             $name = is_string($k) ? self::clean_string($cfg, $k) : $k;
             if ($name === $k) {
@@ -449,5 +583,30 @@ class BluefinPayconexClean
         $owner = $err instanceof \Exception ? \Exception::class : \Error::class;
         $rp = new \ReflectionProperty($owner, $prop);
         $rp->setValue($err, $value);
+    }
+
+    // Whether a named value is a secret (clean_secret): by its name, or by a
+    // registered value it holds. Answered with clean off too: a redirect
+    // asks, not a diagnostic.
+    /**
+     * @param ?BluefinPayconexContext $ctx
+     * @param mixed $key
+     * @param mixed $value
+     * @return bool
+     */
+    public static function secret(?BluefinPayconexContext $ctx, mixed $key, mixed $value): bool
+    {
+        $cfg = self::config_of($ctx);
+        if (self::sensitive_key($cfg, $key)) {
+            return true;
+        }
+        if (is_string($value)) {
+            foreach ($cfg->values as $v) {
+                if (is_string($v) && '' !== $v && str_contains($value, $v)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 }

@@ -7,6 +7,7 @@ use Test::More;
 use FindBin;
 use lib "$FindBin::Bin/../lib";
 use Cwd ();
+use JSON::PP ();
 
 use BluefinPayconexSDK;
 require(Cwd::abs_path("$FindBin::Bin/runner.pm"));
@@ -32,6 +33,7 @@ DIRECT_LOAD: {
     pass('direct-load-transaction_detail: skipped via sdk-test-control.json');
     last DIRECT_LOAD;
   }
+  BluefinPayconexTestRunner::live_pace() if $setup->{live};
   my $client = $setup->{client};
 
   my $params = {};
@@ -70,6 +72,7 @@ DIRECT_LOAD: {
     if (Voxgig::Struct::ismap($result->{data})) {
       is($result->{data}{id}, 'direct01', 'direct-load-transaction_detail: id');
     }
+    is($result->{text}, $setup->{body}, 'direct-load-transaction_detail: text is the body sent');
     is(scalar @{ $setup->{calls} }, 1, 'direct-load-transaction_detail: 1 call');
   }
 }
@@ -85,6 +88,7 @@ sub transaction_detail_direct_setup {
     'BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID' => {},
     'BLUEFIN_PAYCONEX_TEST_LIVE' => 'FALSE',
     'BLUEFIN_PAYCONEX_APIKEY' => '',
+    'BLUEFIN_PAYCONEX_SECRET' => '',
   });
 
   my $live = ((($env->{'BLUEFIN_PAYCONEX_TEST_LIVE'}) || '') eq 'TRUE') ? 1 : 0;
@@ -96,8 +100,12 @@ sub transaction_detail_direct_setup {
     my $client = BluefinPayconexSDK->new({
       %{ BluefinPayconexTestRunner::live_client_options() },
       'apikey' => $env->{'BLUEFIN_PAYCONEX_APIKEY'},
+      'secret' => $env->{'BLUEFIN_PAYCONEX_SECRET'},
     });
     my $idmap = $env->{'BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID'};
+    # A path parameter's example stands in for an id *_ENTID does not give.
+    $idmap = { 'account01' => '120615523104', 'transaction01' => 1861,
+      %{ ref $idmap eq 'HASH' ? $idmap : {} } };
     return {
       'client' => $client,
       'calls' => $calls,
@@ -106,6 +114,9 @@ sub transaction_detail_direct_setup {
     };
   }
 
+  $mockres = { 'id' => 'direct01' } unless defined $mockres;
+  my $body = JSON::PP->new->canonical->encode($mockres);
+
   my $mock_fetch = sub {
     my ($url, $init) = @_;
     push @$calls, { 'url' => $url, 'init' => $init };
@@ -113,14 +124,13 @@ sub transaction_detail_direct_setup {
       'status' => 200,
       'statusText' => 'OK',
       'headers' => {},
-      'json' => sub {
-        return defined $mockres ? $mockres : { 'id' => 'direct01' };
-      },
-      'body' => 'mock',
+      'json' => sub { return $mockres; },
+      'body' => $body,
     }, undef);
   };
 
   my $client = BluefinPayconexSDK->new({
+    'auth' => undef,
     'base' => 'http://localhost:8080',
     'system' => {
       'fetch' => $mock_fetch,
@@ -132,6 +142,7 @@ sub transaction_detail_direct_setup {
     'calls' => $calls,
     'live' => 0,
     'idmap' => {},
+    'body' => $body,
   };
 }
 

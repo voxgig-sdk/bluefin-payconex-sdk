@@ -16,6 +16,7 @@ public class TransactionDetailEntity : BluefinPayconexEntityBase
         return new TransactionDetailEntity(client, CloneOpts());
     }
 
+
     public override object? Load(Dictionary<string, object?>? reqmatch,
         Dictionary<string, object?>? ctrl = null)
     {

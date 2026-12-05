@@ -16,14 +16,25 @@ class BluefinPayconexEntityBase {
     _match;
     _entctx;
     _deleted;
-    constructor(client, entopts) {
-        entopts = entopts || {};
+    // `active` is the one entity option; any other member of the accessor's
+    // argument starts the match, so `client.Moon({ planet_id })` names the parent.
+    constructor(client, entarg) {
+        const entopts = {};
+        const match = {};
+        for (const [key, val] of Object.entries(entarg || {})) {
+            if ('active' === key) {
+                entopts[key] = val;
+            }
+            else {
+                match[key] = val;
+            }
+        }
         entopts.active = false !== entopts.active;
         this._client = client;
         this._entopts = entopts;
         this._utility = client.utility();
         this._data = {};
-        this._match = {};
+        this._match = this._utility.struct.clone(match);
         this._deleted = false;
         const makeContext = this._utility.makeContext;
         this._entctx = makeContext({
@@ -33,9 +44,9 @@ class BluefinPayconexEntityBase {
         const featureHook = this._utility.featureHook;
         featureHook(this._entctx, 'PostConstructEntity');
     }
-    // True once `remove` has succeeded on this instance. `remove` resolves to
-    // the entity like every other operation, so this is how a caller tells a
-    // removed record from a live one.
+    // True once a remove has marked this instance deleted. A remove resolves
+    // to the entity like every other operation, so this is how a caller tells
+    // a removed record from a live one.
     markDeleted() {
         this._deleted = true;
     }
@@ -88,15 +99,16 @@ class BluefinPayconexEntityBase {
             data: this._data,
             ...(args || {}),
         }, this._entctx);
-        // Outbound: expose the caller's async-iterable payload so the request
-        // builder / transport can stream it as the request body.
-        if (null != callopts.body) {
-            ;
-            ctx.reqdata = { ...(ctx.reqdata || {}), body$: callopts.body };
-            ctx.stream_out = callopts.body;
-        }
+        let predone = false;
         try {
             const failed = await this._streamSteps(ctx);
+            if (null == failed) {
+                predone = true;
+                const fres = featureHook(ctx, 'PreDone');
+                if (fres instanceof Promise) {
+                    await fres;
+                }
+            }
             const result = ctx.result;
             // Inbound: prefer the streaming feature's incremental iterator; else
             // fall back to the materialised items so `stream` always yields.
@@ -125,9 +137,11 @@ class BluefinPayconexEntityBase {
         catch (err) {
             // What a hook throws here must not escape the cleaning below.
             try {
-                const fres = featureHook(ctx, 'PreUnexpected');
-                if (fres instanceof Promise) {
-                    await fres;
+                if (!ctx.unexpectedFired) {
+                    const fres = featureHook(ctx, 'PreUnexpected');
+                    if (fres instanceof Promise) {
+                        await fres;
+                    }
                 }
             }
             catch (hookerr) {
@@ -139,8 +153,13 @@ class BluefinPayconexEntityBase {
                 throw e;
             }
         }
+        finally {
+            if (!predone) {
+                await this._lateDone(ctx);
+            }
+        }
     }
-    // The steps an operation runs, with their hooks; the first that fails
+    // The steps before PreDone, with their hooks; the first that fails
     // hands back its error.
     async _streamSteps(ctx) {
         const { featureHook, makePoint, makeSpec, makeRequest, makeResponse, makeResult, } = this._utility;
@@ -185,9 +204,21 @@ class BluefinPayconexEntityBase {
         if (ctx.out.result instanceof Error) {
             return ctx.out.result;
         }
-        fres = featureHook(ctx, 'PreDone');
-        if (fres instanceof Promise) {
-            await fres;
+    }
+    // PreDone on an exit that left before it. What the hook throws leaves
+    // cleaned, in place of the error already on its way out.
+    async _lateDone(ctx) {
+        try {
+            const fres = this._utility.featureHook(ctx, 'PreDone');
+            if (fres instanceof Promise) {
+                await fres;
+            }
+        }
+        catch (err) {
+            const e = this._unexpected(ctx, err);
+            if (e) {
+                throw e;
+            }
         }
     }
     toJSON() {

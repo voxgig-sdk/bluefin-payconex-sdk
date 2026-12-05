@@ -23,6 +23,8 @@ public class ApplePaySessionEntity extends EntityBase {
     return new ApplePaySessionEntity(this.client, opts);
   }
 
+
+
   @Override
   public Object load(Map<String, Object> req, Map<String, Object> ctrl) {
     throw Helpers.unsupportedOp("load", this.name);

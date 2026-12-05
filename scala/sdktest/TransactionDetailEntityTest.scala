@@ -48,6 +48,9 @@ object TransactionDetailEntityTest {
       idmap.put("transaction_detail01", "TRANSACTION_DETAIL01")
       idmap.put("transaction_detail02", "TRANSACTION_DETAIL02")
       idmap.put("transaction_detail03", "TRANSACTION_DETAIL03")
+      idmap.put("account01", "ACCOUNT01")
+      idmap.put("account02", "ACCOUNT02")
+      idmap.put("account03", "ACCOUNT03")
       val now = System.currentTimeMillis()
     }
   }

@@ -3,8 +3,8 @@
 boru-driven command-line client **and** interactive REPL for the BluefinPayconex
 SDK. Each command line is parsed as a single [boru](https://github.com/boru-lang/boru)
 expression and evaluated against the live API; run it with no arguments to drop
-into a REPL. Built on `github.com/boru-lang/boru/eng/go` and the sibling Go SDK
-at `../go`.
+into a REPL. Built on `github.com/boru-lang/boru/eng/go` and
+the sibling Go SDK at `../go`.
 
 ## Examples
 
@@ -16,10 +16,11 @@ make build
 ./bluefin-payconex-cli --help
 
 # 3. Provide credentials once, via the environment
-export BLUEFIN_PAYCONEX_APIKEY=sk_live_xxx
+export BLUEFIN_PAYCONEX_APIKEY=apikey_xxx
+export BLUEFIN_PAYCONEX_SECRET=secret_xxx
 
 # 4. Each command line is ONE boru expression, run against the API:
-./bluefin-payconex-cli list account_updater_schedule_with_result
+./bluefin-payconex-cli list '{account_id:"example",schedule_id:"example"}' account_updater_schedule_with_result
 
 # 5. Override the API base URL for a single call
 BLUEFIN_PAYCONEX_BASE=https://api.example.com ./bluefin-payconex-cli --help
@@ -42,10 +43,11 @@ bluefin-payconex> /quit
    make build          # -> dist/<os>-<arch>/bluefin-payconex-cli
    ```
 
-2. **Set your API key** (read from the environment):
+2. **Set your API key and secret** (read from the environment):
 
    ```sh
-   export BLUEFIN_PAYCONEX_APIKEY=sk_live_xxx
+   export BLUEFIN_PAYCONEX_APIKEY=apikey_xxx
+   export BLUEFIN_PAYCONEX_SECRET=secret_xxx
    ```
 
 3. **Run a query.** Evaluate an boru expression against the API (or run with no
@@ -67,12 +69,13 @@ That is the whole loop: *build → set key → evaluate boru expressions*.
 Configuration is read from the environment — nothing is written to disk:
 
 ```sh
-export BLUEFIN_PAYCONEX_APIKEY=sk_live_xxx            # API key
+export BLUEFIN_PAYCONEX_APIKEY=apikey_xxx             # API key
+export BLUEFIN_PAYCONEX_SECRET=secret_xxx             # API secret
 export BLUEFIN_PAYCONEX_BASE=https://api.example.com  # optional: override the API base URL
 ./bluefin-payconex-cli --help
 ```
 
-Both are injectable by a secrets vault, so the key never has to be typed inline.
+Each is injectable by a secrets vault, so the key never has to be typed inline.
 
 ### Explore interactively with the REPL
 
@@ -94,8 +97,19 @@ make build-all   # linux/darwin/windows x amd64/arm64, under dist/<os>-<arch>/
 
 ### Discover the available entities
 
-`/help` in the REPL prints the full entity list, or see [Entities](#entities)
-below — this SDK exposes 20 entities.
+`/help` in the REPL lists the entities a word runs on, as [Entities](#entities)
+below does — this SDK exposes 19 entities.
+
+### Install with go install
+
+Once this module's release tag is on its repository, Go builds and installs the
+binary without a clone:
+
+```sh
+go install github.com/voxgig-sdk/bluefin-payconex-sdk/go-cli@latest   # -> $(go env GOPATH)/bin/go-cli
+```
+
+The binary takes the module's last path element as its name, `go-cli`.
 
 ## Reference
 
@@ -109,15 +123,16 @@ The CLI registers these boru words, each bound to the SDK:
 | `load`   | `load <entity>` · `load <query> <entity>`     | A single record                |
 | `update` | `update <query> <entity>`                     | Update a record, return it     |
 
-- `<entity>` is a bareword, auto-quoted as an boru atom (e.g. `account_updater`).
-- `<query>` is either a **Map** (`{id:1}`) or a **Scalar** (`1`, treated as
-  `{id:1}`). A scalar is always wrapped as `{id:<value>}`.
+- `<entity>` is a bareword, auto-quoted as an boru atom (e.g. `account`).
+- `<query>` is either a **Map** naming the record, or a **Scalar**, which is
+  always wrapped as `{id:<value>}`.
 
 ### Environment variables
 
 | Variable | Purpose |
 |----------|---------|
 | `BLUEFIN_PAYCONEX_APIKEY` | API key sent with every request. |
+| `BLUEFIN_PAYCONEX_SECRET` | Secret sent with the API key, as HTTP Basic credentials. |
 | `BLUEFIN_PAYCONEX_BASE` | Optional override of the API base URL. |
 
 Unset variables fall back to the SDK's built-in defaults.
@@ -150,9 +165,23 @@ Meta-commands use the `/` prefix (everything else on a line is evaluated as boru
 
 ### Entities
 
-The 20 entities this SDK exposes (any is valid as `<entity>`):
+The entities a word runs on, each with its words:
 
-account_updater account_updater_schedule account_updater_schedule_with_result account_updater_subscription_with_result account_updater_update api_key apple_pay_merchant_detail apple_pay_session dynamic_descriptor i_frame_create_instance i_frame_instance iframe init list_api_key_scopes_entry payment_iframe three_d_secure_auth three_d_secure_browser_init three_d_secure_status transaction_detail webhook
+| Entity | Words |
+|--------|-------|
+| `account_updater_schedule_with_result` | `list` |
+| `account_updater_update` | `list` |
+| `api_key` | `list`, `load`, `update` |
+| `api_key_scope` | `list` |
+| `apple_pay_merchant_detail` | `load` |
+| `dynamic_descriptor` | `list`, `load`, `update` |
+| `iframe` | `list`, `load`, `update` |
+| `iframe_instance` | `load` |
+| `subscription` | `load`, `update` |
+| `transaction_detail` | `load`, `update` |
+| `webhook` | `list`, `load`, `update` |
+
+The SDK's other entities, `account`, `account_updater_subscription_with_result`, `apple_pay_session`, `n3_d`, `record`, `three_d_secure_browser_authenticate`, `three_d_secure_browser_init` and `transaction_meta`, have no list, load or update.
 
 ## Explanation
 
@@ -171,6 +200,15 @@ boru registry, and `words.go` registers `list` / `load` / `update` as native
 words that dispatch on the entity atom and call the sibling Go SDK at `../go`.
 Results are unwrapped from their `Entity` wrappers to plain data before being
 printed.
+
+### How the SDK is resolved
+
+`go.mod` requires `github.com/voxgig-sdk/bluefin-payconex-sdk/go` at `v0.1.1`, the SDK's own release
+tag, with no `replace`, so `go install` and the Go module proxy can resolve it.
+`make build` first writes a `go.work`, which git ignores, that replaces the SDK
+with the sibling Go SDK at `../go`, so a local build reads the SDK
+checkout instead of the release. The release tag of this module is cut
+only once the SDK's own `v0.1.1` tag is on the repository.
 
 ### Output format
 

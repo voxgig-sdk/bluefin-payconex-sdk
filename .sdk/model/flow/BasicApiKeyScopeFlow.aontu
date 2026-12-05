@@ -1,0 +1,22 @@
+# BasicApiKeyScopeFlow
+
+main: kit: flow: BasicApiKeyScopeFlow:
+{
+  entity: "api_key_scope",
+  kind: "basic",
+  name: "BasicApiKeyScopeFlow",
+  step: [
+    {
+      o: "list",
+      v: [
+        {
+          apply: "ItemExists",
+          def: {
+            ref: "api_key_scope_ref01"
+          }
+        }
+      ]
+    }
+  ],
+  "key$": "BasicApiKeyScopeFlow"
+}

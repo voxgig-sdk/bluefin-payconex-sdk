@@ -10,26 +10,30 @@ struct TransactionDetailDirectSetup {
   std::shared_ptr<BluefinPayconexSDK> client;
   Value calls;
   bool live = false;
+  std::string body;
 };
 
 static TransactionDetailDirectSetup transaction_detail_direct_setup(const Value& mockres) {
   Value calls = vlist();
   Value cshared = calls;
+  Value data = is_nullish(mockres) ? vmap({{"id", Value("direct01")}}) : mockres;
+  std::string body = Struct::jsonify(data);
 
-  vs::Injector mock_fetch = [cshared, mockres](vs::Injection&, const Value& args, const std::string&, const Value&) -> Value {
+  vs::Injector mock_fetch = [cshared, data, body](vs::Injection&, const Value& args, const std::string&, const Value&) -> Value {
     Value url = vs::getelem(args, Value(int64_t(0)));
     Value init = vs::getelem(args, Value(int64_t(1)));
     cshared.as_list()->push_back(vmap({{"url", url}, {"init", init}}));
-    Value data = is_nullish(mockres) ? vmap({{"id", Value("direct01")}}) : mockres;
     Value out = vmap();
     map_put(out, "status", Value(200));
     map_put(out, "statusText", Value("OK"));
     map_put(out, "headers", vmap());
     map_put(out, "json", json_thunk(data));
+    map_put(out, "body", Value(body));
     return out;
   };
 
   Value opts = vmap({
+    {"auth", Value(nullptr)},
     {"base", Value("http://localhost:8080")},
     {"system", vmap({{"fetch", Value(mock_fetch)}})}
   });
@@ -39,6 +43,7 @@ static TransactionDetailDirectSetup transaction_detail_direct_setup(const Value&
   s.client = client;
   s.calls = calls;
   s.live = false;
+  s.body = body;
   return s;
 }
 
@@ -66,9 +71,12 @@ static void transaction_detail_direct_load() {
     if (data.is_map()) {
       ASSERT_EQ_VAL(getp(data, "id"), Value("direct01"), "expected data.id to be direct01");
     }
+    ASSERT_EQ_VAL(getp(result, "text"), Value(setup.body), "expected text to be the body sent");
     ASSERT_EQ((int)setup.calls.as_list()->size(), 1, "expected 1 call");
     Value call = (*setup.calls.as_list())[0];
     ASSERT_EQ_VAL(getp(getp(call, "init"), "method"), Value("GET"), "expected method GET");
+    ASSERT_EQ_VAL(getp(getp(getp(call, "init"), "headers"), "accept"), Value("application/json"),
+      "expected accept application/json");
     std::string url = as_str(getp(call, "url"));
     ASSERT_TRUE(url.find("direct01") != std::string::npos, "expected url to contain direct01");
     ASSERT_TRUE(url.find("direct02") != std::string::npos, "expected url to contain direct02");

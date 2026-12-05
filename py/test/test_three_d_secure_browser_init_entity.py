@@ -40,6 +40,20 @@ class TestThreeDSecureBrowserInitEntity:
             client.ThreeDSecureBrowserInit(None).create({"account_id": 1, "expiry": "x", "pan": "x"}, None)
         assert "validate_failed" == getattr(err.value, "code", None)
 
+    def test_should_take_create_route_params(self):
+        client = BluefinPayconexSDK.test(None, None)
+        dflt = BluefinPayconexSDK.test(None, {"params": {"account_id": "route101"}})
+        for ent, data in [(client.ThreeDSecureBrowserInit({"account_id": "route101"}), {}), (client.ThreeDSecureBrowserInit(None), {"account_id": "route101"}),
+                          (dflt.ThreeDSecureBrowserInit(None), {})]:
+            assert ent.create(data, None) is ent
+
+    def test_should_take_direct_route_params(self):
+        given = {"account_id": "route101"}
+        fetchdef = BluefinPayconexSDK.test(None, {"params": given}).prepare(
+            {"path": "/api/v4/accounts/{accountId}/3DS/init-card-details", "method": "GET"})
+        for val in given.values():
+            assert str(val) in fetchdef["url"], fetchdef["url"]
+
     def test_should_run_basic_flow(self):
         setup = _three_d_secure_browser_init_basic_setup(None)
         # Per-op sdk-test-control.json skip — basic test exercises a flow with
@@ -51,12 +65,18 @@ class TestThreeDSecureBrowserInitEntity:
             if _skip:
                 pytest.skip(_reason or "skipped via sdk-test-control.json")
                 return
+        if setup["live"] and os.environ.get("VOXGIG_GETONLY_GUARD") == "TRUE":
+            print("LIVE STEP {\"id\":\"three_d_secure_browser_init.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{accountId}/3DS/init-card-details\"}")
+            pytest.skip("Live coverage incomplete: three_d_secure_browser_init.create.0 excluded (GET-only live run: needs POST /api/v4/accounts/{accountId}/3DS/init-card-details)")
+
         if setup["live"]:
             for _live_key in ["account01"]:
                 if setup.get("synthetic_only") or setup["idmap"].get(_live_key) is None:
                     runner.live_miss(LIVE_STRICT, f"Live entity test blocked: needs {_live_key} via BLUEFIN_PAYCONEX_TEST_THREE_D_SECURE_BROWSER_INIT_ENTID")
         client = setup["client"]
 
+        if setup["live"]:
+            runner.live_pace()
         # CREATE
         three_d_secure_browser_init_ref01_ent = client.ThreeDSecureBrowserInit(None)
         three_d_secure_browser_init_ref01_data = helpers.to_map(vs.getprop(
@@ -84,7 +104,7 @@ def _three_d_secure_browser_init_basic_setup(extra):
 
     # Generate idmap via transform.
     idmap = vs.transform(
-        ["three_d_secure_browser_init01", "three_d_secure_browser_init02", "three_d_secure_browser_init03", "account01"],
+        ["three_d_secure_browser_init01", "three_d_secure_browser_init02", "three_d_secure_browser_init03", "account01", "account02", "account03"],
         {
             "`$PACK`": ["", {
                 "`$KEY`": "`$COPY`",
@@ -104,6 +124,7 @@ def _three_d_secure_browser_init_basic_setup(extra):
         "BLUEFIN_PAYCONEX_TEST_LIVE": "FALSE",
         "BLUEFIN_PAYCONEX_TEST_EXPLAIN": "FALSE",
         "BLUEFIN_PAYCONEX_APIKEY": "",
+        "BLUEFIN_PAYCONEX_SECRET": "",
     })
 
     idmap_resolved = helpers.to_map(
@@ -119,6 +140,7 @@ def _three_d_secure_browser_init_basic_setup(extra):
             runner.live_client_options(),
             {
                 "apikey": env.get("BLUEFIN_PAYCONEX_APIKEY"),
+                "secret": env.get("BLUEFIN_PAYCONEX_SECRET"),
             },
             extra or {},
         ])

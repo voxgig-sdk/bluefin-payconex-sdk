@@ -1,5 +1,8 @@
 # BluefinPayconex SDK utility: feature_hook
 module BluefinPayconexUtilities
+  # @param ctx [BluefinPayconexContext]
+  # @param name [String]
+  # @return [void]
   FeatureHook = ->(ctx, name) {
     return unless ctx.client
     features = ctx.client.features

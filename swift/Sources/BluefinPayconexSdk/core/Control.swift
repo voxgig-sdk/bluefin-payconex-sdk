@@ -10,11 +10,17 @@ public final class Control {
   public var explain: VMap? = nil
   public var actor: String = ""
   public var paging: VMap? = nil
+  // Set by an entity's binary handle: the slot, the direction its bytes
+  // move, and the bytes a read leaves.
+  public var transfer: VMap? = nil
 
-  // Outbound streaming marker: the entity `stream` method sets this to the
-  // caller-supplied streamable payload so the request builder / transport can
-  // stream it as the request body.
-  public var streamOut: Value? = nil
+  // Cancels the request: true once cancelled. A Task bridges its own cancel
+  // to it with withTaskCancellationHandler.
+  public var signal: (() -> Bool)? = nil
+
+  public var cancelled: Bool { signal?() == true }
+  // One of the point's declared response types, sent as Accept.
+  public var accept: String? = nil
 
   public init() {}
 }

@@ -7,6 +7,7 @@ require_relative 'core/helpers'
 
 # Load utility registration
 require_relative 'utility/register'
+require_relative 'utility/binary'
 
 # Load config and features
 require_relative 'config'
@@ -40,7 +41,7 @@ class BluefinPayconexSDK
 
     @options = utility.make_options.call(@_rootctx)
 
-    if VoxgigStruct.getpath(@options, "feature.test.active") == true
+    if BluefinPayconexStruct.getpath(@options, "feature.test.active") == true
       @mode = "test"
     end
 
@@ -48,34 +49,59 @@ class BluefinPayconexSDK
 
     # Add features in the resolved order (make_options puts an explicit array
     # order first, else defaults to test-first). Ordering matters: the `test`
-    # feature installs the base mock transport and the transport features
-    # (retry/cache/netsim/proxy/ratelimit) wrap whatever is current, so `test`
+    # feature installs the base mock transport and the features whose model
+    # declares `transport: 'wrap'` wrap whatever is current, so `test`
     # must be added before them to sit at the base of the chain.
-    feature_opts = BluefinPayconexHelpers.to_map(VoxgigStruct.getprop(@options, "feature"))
+    feature_opts = BluefinPayconexHelpers.to_map(BluefinPayconexStruct.getprop(@options, "feature"))
+    active = lambda do |fname|
+      fopts = feature_opts && BluefinPayconexHelpers.to_map(feature_opts[fname])
+      !fopts.nil? && fopts["active"] == true
+    end
+    extend_val = BluefinPayconexStruct.getprop(@options, "extend")
+    extend_list = (extend_val.is_a?(Array) ? extend_val : []).select { |f| f.respond_to?(:get_name) }
+    placed = []
     if feature_opts
-      featureorder = VoxgigStruct.getpath(@options, "__derived__.featureorder")
+      featureorder = BluefinPayconexStruct.getpath(@options, "__derived__.featureorder")
       if featureorder.is_a?(Array)
         featureorder.each do |fname|
-          fopts = BluefinPayconexHelpers.to_map(feature_opts[fname])
-          if fopts && fopts["active"] == true
-            utility.feature_add.call(@_rootctx, BluefinPayconexFeatures.make_feature(fname))
+          next unless active.call(fname)
+          gen = BluefinPayconexFeatures.make_feature(fname)
+          # An active name with no generated class is legal when an
+          # extend-supplied instance carries that name (station's adopt
+          # path): the instance takes the slot the order gives its name.
+          carried = gen.get_name == fname ? nil : extend_list.find { |f| f.get_name == fname }
+          if carried
+            placed << carried
+            utility.feature_add.call(@_rootctx, carried)
+          else
+            utility.feature_add.call(@_rootctx, gen)
           end
         end
       end
     end
 
-    # Add extension features.
-    extend_val = VoxgigStruct.getprop(@options, "extend")
-    if extend_val.is_a?(Array)
-      extend_val.each do |f|
-        if f.respond_to?(:get_name)
-          utility.feature_add.call(@_rootctx, f)
-        end
-      end
+    # An extend feature is active by its option, else by its own flag.
+    ext_active = lambda do |f|
+      fopts = feature_opts && BluefinPayconexHelpers.to_map(feature_opts[f.get_name])
+      next fopts["active"] == true if fopts && !fopts["active"].nil?
+      f.respond_to?(:get_active) && f.get_active == true
+    end
+    extend_list.each do |f|
+      next if placed.any? { |p| p.equal?(f) } || !ext_active.call(f)
+      utility.feature_add.call(@_rootctx, f)
     end
 
-    # Initialize features.
-    @features.each do |f|
+    # A signer wraps the base transport wherever it sits in the order: it
+    # inits after the last base feature and before every wrapping one.
+    role = ->(f) {
+      name = f.respond_to?(:get_name) ? f.get_name : nil
+      name.nil? ? nil : BluefinPayconexStruct.getpath(config, ["feature", name, "transport"])
+    }
+    rest = @features.reject { |f| role.(f) == "sign" }
+    last = rest.rindex { |f| role.(f) == "base" }
+    at = last.nil? ? 0 : last + 1
+    signers = @features.select { |f| role.(f) == "sign" }
+    (rest[0...at] + signers + rest[at..]).each do |f|
       utility.feature_init.call(@_rootctx, f)
     end
 
@@ -83,7 +109,7 @@ class BluefinPayconexSDK
   end
 
   def options_map
-    out = VoxgigStruct.clone(@options)
+    out = BluefinPayconexStruct.clone(@options)
     out.is_a?(Hash) ? out : {}
   end
 
@@ -95,11 +121,16 @@ class BluefinPayconexSDK
     @_rootctx
   end
 
+  # Builds the file sources a binary field or a raw body takes.
+  def binary
+    BluefinPayconexBinary
+  end
+
   # The options and the root context both hold the credential, so the
   # client's printed form is its name alone; `options_map` is the
   # documented way to read them back.
   def to_s
-    "BluefinPayconex " + VoxgigStruct.jsonify({ "name" => "BluefinPayconex" })
+    "BluefinPayconex " + BluefinPayconexStruct.jsonify({ "name" => "BluefinPayconex" })
   end
 
   def inspect
@@ -110,7 +141,7 @@ class BluefinPayconexSDK
     utility = @_utility
     fetchargs ||= {}
 
-    ctrl = BluefinPayconexHelpers.to_map(VoxgigStruct.getprop(fetchargs, "ctrl")) || {}
+    ctrl = BluefinPayconexHelpers.to_map(BluefinPayconexStruct.getprop(fetchargs, "ctrl")) || {}
 
     ctx = utility.make_context.call({
       "opname" => "prepare",
@@ -118,39 +149,47 @@ class BluefinPayconexSDK
     }, @_rootctx)
 
     opts = @options
-    path = VoxgigStruct.getprop(fetchargs, "path") || ""
+    path = BluefinPayconexStruct.getprop(fetchargs, "path") || ""
     path = "" unless path.is_a?(String)
-    method_val = VoxgigStruct.getprop(fetchargs, "method") || "GET"
+    method_val = BluefinPayconexStruct.getprop(fetchargs, "method") || "GET"
     method_val = "GET" unless method_val.is_a?(String) && "" != method_val
     method_val = method_val.upcase
-    allow_method = VoxgigStruct.getpath(opts, "allow.method")
+    allow_method = BluefinPayconexStruct.getpath(opts, "allow.method")
     unless BluefinPayconexUtilities.allowed(allow_method, method_val)
       raise ctx.make_error("spec_method_allow",
         "Method \"#{method_val}\" not allowed by SDK option allow.method value: \"#{allow_method}\"")
     end
-    params = BluefinPayconexHelpers.to_map(VoxgigStruct.getprop(fetchargs, "params")) || {}
-    query = BluefinPayconexHelpers.to_map(VoxgigStruct.getprop(fetchargs, "query")) || {}
+    params = BluefinPayconexUtilities.direct_params(ctx, path,
+      BluefinPayconexHelpers.to_map(BluefinPayconexStruct.getprop(fetchargs, "params")))
+    query = BluefinPayconexHelpers.to_map(BluefinPayconexStruct.getprop(fetchargs, "query")) || {}
     headers = utility.prepare_headers.call(ctx)
 
-    base = VoxgigStruct.getprop(opts, "base") || ""
+    base = BluefinPayconexStruct.getprop(opts, "base") || ""
     base = "" unless base.is_a?(String)
-    prefix = VoxgigStruct.getprop(opts, "prefix") || ""
+    prefix = BluefinPayconexStruct.getprop(opts, "prefix") || ""
     prefix = "" unless prefix.is_a?(String)
-    suffix = VoxgigStruct.getprop(opts, "suffix") || ""
+    suffix = BluefinPayconexStruct.getprop(opts, "suffix") || ""
     suffix = "" unless suffix.is_a?(String)
 
     ctx.spec = BluefinPayconexSpec.new({
       "base" => base, "prefix" => prefix, "suffix" => suffix,
       "path" => path, "method" => method_val,
       "params" => params, "query" => query, "headers" => headers,
-      "body" => VoxgigStruct.getprop(fetchargs, "body"),
+      "body" => BluefinPayconexStruct.getprop(fetchargs, "body"),
       "step" => "start",
     })
 
     # Merge user-provided headers.
-    uh = VoxgigStruct.getprop(fetchargs, "headers")
+    uh = BluefinPayconexStruct.getprop(fetchargs, "headers")
     if uh.is_a?(Hash)
       uh.each { |k, v| ctx.spec.headers[k] = v }
+    end
+
+    # A raw request has no point to declare its response type, so it asks
+    # for the JSON it reads: an API that negotiates on Accept otherwise
+    # answers in its own default format. A caller's own accept wins.
+    unless ctx.spec.headers.keys.any? { |k| k.to_s.downcase == "accept" }
+      ctx.spec.headers["accept"] = "application/json"
     end
 
     _, err = utility.prepare_auth.call(ctx)
@@ -177,17 +216,17 @@ class BluefinPayconexSDK
 
   # Is this raw-access op permitted by the SDK's allow.op option?
   def op_allowed?(op)
-    BluefinPayconexUtilities.allowed(VoxgigStruct.getpath(@options, "allow.op"), op)
+    BluefinPayconexUtilities.allowed(BluefinPayconexStruct.getpath(@options, "allow.op"), op)
   end
 
   def op_denied(op)
-    allow_op = VoxgigStruct.getpath(@options, "allow.op")
+    allow_op = BluefinPayconexStruct.getpath(@options, "allow.op")
     {
       "ok" => false,
       "err" => BluefinPayconexError.new(
-        "#{op}_allow",
         "BluefinPayconexSDK: #{op}: operation not allowed by" \
-        " SDK option allow.op value: \"#{allow_op}\""),
+        " SDK option allow.op value: \"#{allow_op}\"",
+        code: "#{op}_allow"),
     }
   end
 
@@ -208,7 +247,7 @@ class BluefinPayconexSDK
     end
 
     fetchargs ||= {}
-    ctrl = BluefinPayconexHelpers.to_map(VoxgigStruct.getprop(fetchargs, "ctrl")) || {}
+    ctrl = BluefinPayconexHelpers.to_map(BluefinPayconexStruct.getprop(fetchargs, "ctrl")) || {}
 
     ctx = utility.make_context.call({
       "opname" => "direct",
@@ -228,8 +267,8 @@ class BluefinPayconexSDK
     end
 
     if fetched.is_a?(Hash)
-      status = BluefinPayconexHelpers.to_int(VoxgigStruct.getprop(fetched, "status"))
-      headers = VoxgigStruct.getprop(fetched, "headers") || {}
+      status = BluefinPayconexHelpers.to_int(BluefinPayconexStruct.getprop(fetched, "status"))
+      headers = BluefinPayconexStruct.getprop(fetched, "headers") || {}
 
       # No-body responses (204, 304) and explicit zero content-length must
       # skip JSON parsing — calling json() on an empty body errors.
@@ -239,7 +278,7 @@ class BluefinPayconexSDK
       json_data = nil
       body_err = nil
       unless no_body
-        jf = VoxgigStruct.getprop(fetched, "json")
+        jf = BluefinPayconexStruct.getprop(fetched, "json")
         if jf.is_a?(Proc)
           begin
             json_data = jf.call
@@ -248,11 +287,11 @@ class BluefinPayconexSDK
             json_data = nil
           end
         end
-        if true == VoxgigStruct.getprop(fetched, "unreadable")
+        if true == BluefinPayconexStruct.getprop(fetched, "unreadable")
           failed = status >= 200 && status < 300 ? nil : ctx.make_error("request_status",
-            "request: #{status}: #{VoxgigStruct.getprop(fetched, 'statusText')}")
+            "request: #{status}: #{BluefinPayconexStruct.getprop(fetched, 'statusText')}")
           body_err = BluefinPayconexUtilities::UnreadableBody.call(ctx, status, headers,
-            VoxgigStruct.getprop(fetched, "body"), fetchdef["headers"], failed)
+            BluefinPayconexStruct.getprop(fetched, "body"), fetchdef["headers"], failed)
         end
       end
 
@@ -262,6 +301,12 @@ class BluefinPayconexSDK
         "headers" => headers,
         "data" => json_data,
       }
+      # Bytes are not text: decoding them would invent characters.
+      text = no_body ? "" : BluefinPayconexStruct.getprop(fetched, "body")
+      if text.is_a?(String) &&
+          !BluefinPayconexUtilities.binary_response?(nil, BluefinPayconexUtilities.header_value(headers, "content-type"))
+        out["text"] = text
+      end
       out["err"] = utility.clean.call(ctx, body_err) unless body_err.nil?
       return out
     end
@@ -281,8 +326,8 @@ class BluefinPayconexSDK
   # as a top-level `errors` array, so status alone would report a failed
   # query as ok.
   #
-  # NOTE: like direct, this bypasses the feature pipeline — no retry,
-  # ratelimit or paging features apply.
+  # NOTE: like direct, this bypasses the feature pipeline: no feature
+  # hook runs on this path.
   def graphql(query, variables = nil, ctrl = nil)
     return op_denied("graphql") unless op_allowed?("graphql")
 
@@ -298,7 +343,7 @@ class BluefinPayconexSDK
     # body, and the raw path represents a non-2xx as ok:false with no err —
     # so returning early on status would discard the server's own
     # diagnostics, which are the only useful part of that response.
-    errors = VoxgigStruct.getpath(res, "data.errors")
+    errors = BluefinPayconexStruct.getpath(res, "data.errors")
 
     if errors.is_a?(Array) && !errors.empty?
       first = errors[0].is_a?(Hash) ? errors[0] : {}
@@ -306,7 +351,7 @@ class BluefinPayconexSDK
       msg = "graphql error" if msg.nil? || msg.to_s.empty?
       res["ok"] = false
       res["err"] = BluefinPayconexError.new(
-        "graphql_error", "BluefinPayconexSDK: graphql: #{msg}")
+        "BluefinPayconexSDK: graphql: #{msg}", code: "graphql_error")
       res["graphql"] = errors
     end
 
@@ -314,158 +359,151 @@ class BluefinPayconexSDK
   end
 
 
-  # Canonical facade: client.AccountUpdater.list / client.AccountUpdater.load({ "id" => ... })
-  def AccountUpdater(data = nil)
-    require_relative 'entity/account_updater_entity'
-    AccountUpdaterEntity.new(self, data)
-  end
-
-
-  # Canonical facade: client.AccountUpdaterSchedule.list / client.AccountUpdaterSchedule.load({ "id" => ... })
-  def AccountUpdaterSchedule(data = nil)
-    require_relative 'entity/account_updater_schedule_entity'
-    AccountUpdaterScheduleEntity.new(self, data)
+  # Canonical facade: client.Account.list / client.Account.load({ "id" => ... })
+  def Account(data = nil)
+    require_relative 'entity/account_entity'
+    BluefinPayconex::AccountEntity.new(self, data)
   end
 
 
   # Canonical facade: client.AccountUpdaterScheduleWithResult.list / client.AccountUpdaterScheduleWithResult.load({ "id" => ... })
   def AccountUpdaterScheduleWithResult(data = nil)
     require_relative 'entity/account_updater_schedule_with_result_entity'
-    AccountUpdaterScheduleWithResultEntity.new(self, data)
+    BluefinPayconex::AccountUpdaterScheduleWithResultEntity.new(self, data)
   end
 
 
   # Canonical facade: client.AccountUpdaterSubscriptionWithResult.list / client.AccountUpdaterSubscriptionWithResult.load({ "id" => ... })
   def AccountUpdaterSubscriptionWithResult(data = nil)
     require_relative 'entity/account_updater_subscription_with_result_entity'
-    AccountUpdaterSubscriptionWithResultEntity.new(self, data)
+    BluefinPayconex::AccountUpdaterSubscriptionWithResultEntity.new(self, data)
   end
 
 
   # Canonical facade: client.AccountUpdaterUpdate.list / client.AccountUpdaterUpdate.load({ "id" => ... })
   def AccountUpdaterUpdate(data = nil)
     require_relative 'entity/account_updater_update_entity'
-    AccountUpdaterUpdateEntity.new(self, data)
+    BluefinPayconex::AccountUpdaterUpdateEntity.new(self, data)
   end
 
 
   # Canonical facade: client.ApiKey.list / client.ApiKey.load({ "id" => ... })
   def ApiKey(data = nil)
     require_relative 'entity/api_key_entity'
-    ApiKeyEntity.new(self, data)
+    BluefinPayconex::ApiKeyEntity.new(self, data)
+  end
+
+
+  # Canonical facade: client.ApiKeyScope.list / client.ApiKeyScope.load({ "id" => ... })
+  def ApiKeyScope(data = nil)
+    require_relative 'entity/api_key_scope_entity'
+    BluefinPayconex::ApiKeyScopeEntity.new(self, data)
   end
 
 
   # Canonical facade: client.ApplePayMerchantDetail.list / client.ApplePayMerchantDetail.load({ "id" => ... })
   def ApplePayMerchantDetail(data = nil)
     require_relative 'entity/apple_pay_merchant_detail_entity'
-    ApplePayMerchantDetailEntity.new(self, data)
+    BluefinPayconex::ApplePayMerchantDetailEntity.new(self, data)
   end
 
 
   # Canonical facade: client.ApplePaySession.list / client.ApplePaySession.load({ "id" => ... })
   def ApplePaySession(data = nil)
     require_relative 'entity/apple_pay_session_entity'
-    ApplePaySessionEntity.new(self, data)
+    BluefinPayconex::ApplePaySessionEntity.new(self, data)
   end
 
 
   # Canonical facade: client.DynamicDescriptor.list / client.DynamicDescriptor.load({ "id" => ... })
   def DynamicDescriptor(data = nil)
     require_relative 'entity/dynamic_descriptor_entity'
-    DynamicDescriptorEntity.new(self, data)
-  end
-
-
-  # Canonical facade: client.IFrameCreateInstance.list / client.IFrameCreateInstance.load({ "id" => ... })
-  def IFrameCreateInstance(data = nil)
-    require_relative 'entity/i_frame_create_instance_entity'
-    IFrameCreateInstanceEntity.new(self, data)
-  end
-
-
-  # Canonical facade: client.IFrameInstance.list / client.IFrameInstance.load({ "id" => ... })
-  def IFrameInstance(data = nil)
-    require_relative 'entity/i_frame_instance_entity'
-    IFrameInstanceEntity.new(self, data)
+    BluefinPayconex::DynamicDescriptorEntity.new(self, data)
   end
 
 
   # Canonical facade: client.Iframe.list / client.Iframe.load({ "id" => ... })
   def Iframe(data = nil)
     require_relative 'entity/iframe_entity'
-    IframeEntity.new(self, data)
+    BluefinPayconex::IframeEntity.new(self, data)
   end
 
 
-  # Canonical facade: client.Init.list / client.Init.load({ "id" => ... })
-  def Init(data = nil)
-    require_relative 'entity/init_entity'
-    InitEntity.new(self, data)
+  # Canonical facade: client.IframeInstance.list / client.IframeInstance.load({ "id" => ... })
+  def IframeInstance(data = nil)
+    require_relative 'entity/iframe_instance_entity'
+    BluefinPayconex::IframeInstanceEntity.new(self, data)
   end
 
 
-  # Canonical facade: client.ListApiKeyScopesEntry.list / client.ListApiKeyScopesEntry.load({ "id" => ... })
-  def ListApiKeyScopesEntry(data = nil)
-    require_relative 'entity/list_api_key_scopes_entry_entity'
-    ListApiKeyScopesEntryEntity.new(self, data)
+  # Canonical facade: client.N3D.list / client.N3D.load({ "id" => ... })
+  def N3D(data = nil)
+    require_relative 'entity/n3_d_entity'
+    BluefinPayconex::N3DEntity.new(self, data)
   end
 
 
-  # Canonical facade: client.PaymentIframe.list / client.PaymentIframe.load({ "id" => ... })
-  def PaymentIframe(data = nil)
-    require_relative 'entity/payment_iframe_entity'
-    PaymentIframeEntity.new(self, data)
+  # Canonical facade: client.Record.list / client.Record.load({ "id" => ... })
+  def Record(data = nil)
+    require_relative 'entity/record_entity'
+    BluefinPayconex::RecordEntity.new(self, data)
   end
 
 
-  # Canonical facade: client.ThreeDSecureAuth.list / client.ThreeDSecureAuth.load({ "id" => ... })
-  def ThreeDSecureAuth(data = nil)
-    require_relative 'entity/three_d_secure_auth_entity'
-    ThreeDSecureAuthEntity.new(self, data)
+  # Canonical facade: client.Subscription.list / client.Subscription.load({ "id" => ... })
+  def Subscription(data = nil)
+    require_relative 'entity/subscription_entity'
+    BluefinPayconex::SubscriptionEntity.new(self, data)
+  end
+
+
+  # Canonical facade: client.ThreeDSecureBrowserAuthenticate.list / client.ThreeDSecureBrowserAuthenticate.load({ "id" => ... })
+  def ThreeDSecureBrowserAuthenticate(data = nil)
+    require_relative 'entity/three_d_secure_browser_authenticate_entity'
+    BluefinPayconex::ThreeDSecureBrowserAuthenticateEntity.new(self, data)
   end
 
 
   # Canonical facade: client.ThreeDSecureBrowserInit.list / client.ThreeDSecureBrowserInit.load({ "id" => ... })
   def ThreeDSecureBrowserInit(data = nil)
     require_relative 'entity/three_d_secure_browser_init_entity'
-    ThreeDSecureBrowserInitEntity.new(self, data)
-  end
-
-
-  # Canonical facade: client.ThreeDSecureStatus.list / client.ThreeDSecureStatus.load({ "id" => ... })
-  def ThreeDSecureStatus(data = nil)
-    require_relative 'entity/three_d_secure_status_entity'
-    ThreeDSecureStatusEntity.new(self, data)
+    BluefinPayconex::ThreeDSecureBrowserInitEntity.new(self, data)
   end
 
 
   # Canonical facade: client.TransactionDetail.list / client.TransactionDetail.load({ "id" => ... })
   def TransactionDetail(data = nil)
     require_relative 'entity/transaction_detail_entity'
-    TransactionDetailEntity.new(self, data)
+    BluefinPayconex::TransactionDetailEntity.new(self, data)
+  end
+
+
+  # Canonical facade: client.TransactionMeta.list / client.TransactionMeta.load({ "id" => ... })
+  def TransactionMeta(data = nil)
+    require_relative 'entity/transaction_meta_entity'
+    BluefinPayconex::TransactionMetaEntity.new(self, data)
   end
 
 
   # Canonical facade: client.Webhook.list / client.Webhook.load({ "id" => ... })
   def Webhook(data = nil)
     require_relative 'entity/webhook_entity'
-    WebhookEntity.new(self, data)
+    BluefinPayconex::WebhookEntity.new(self, data)
   end
 
 
 
   def self.test(testopts = nil, sdkopts = nil)
     sdkopts = sdkopts || {}
-    sdkopts = VoxgigStruct.clone(sdkopts)
+    sdkopts = BluefinPayconexStruct.clone(sdkopts)
     sdkopts = {} unless sdkopts.is_a?(Hash)
 
     testopts = testopts || {}
-    testopts = VoxgigStruct.clone(testopts)
+    testopts = BluefinPayconexStruct.clone(testopts)
     testopts = {} unless testopts.is_a?(Hash)
     testopts["active"] = true
 
-    VoxgigStruct.setpath(sdkopts, "feature.test", testopts)
+    BluefinPayconexStruct.setpath(sdkopts, "feature.test", testopts)
 
     sdk = BluefinPayconexSDK.new(sdkopts)
     sdk.mode = "test"

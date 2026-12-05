@@ -51,6 +51,13 @@ class TestTransactionDetailEntity:
             if _skip:
                 pytest.skip(_reason or "skipped via sdk-test-control.json")
                 return
+        if setup["live"] and os.environ.get("VOXGIG_GETONLY_GUARD") == "TRUE":
+            print("LIVE STEP {\"id\":\"transaction_detail.update.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs PATCH /api/v4/accounts/{accountId}/payments/{transactionId}\"}")
+            pytest.skip("Live coverage incomplete: transaction_detail.update.0 excluded (GET-only live run: needs PATCH /api/v4/accounts/{accountId}/payments/{transactionId})")
+
+        if setup["live"]:
+            pytest.skip("Live coverage incomplete: the flow has no step to run")
+
         client = setup["client"]
 
         # Bootstrap entity data from existing test data.
@@ -78,7 +85,7 @@ def _transaction_detail_basic_setup(extra):
 
     # Generate idmap via transform.
     idmap = vs.transform(
-        ["transaction_detail01", "transaction_detail02", "transaction_detail03"],
+        ["transaction_detail01", "transaction_detail02", "transaction_detail03", "account01", "account02", "account03"],
         {
             "`$PACK`": ["", {
                 "`$KEY`": "`$COPY`",
@@ -98,6 +105,7 @@ def _transaction_detail_basic_setup(extra):
         "BLUEFIN_PAYCONEX_TEST_LIVE": "FALSE",
         "BLUEFIN_PAYCONEX_TEST_EXPLAIN": "FALSE",
         "BLUEFIN_PAYCONEX_APIKEY": "",
+        "BLUEFIN_PAYCONEX_SECRET": "",
     })
 
     idmap_resolved = helpers.to_map(
@@ -113,6 +121,7 @@ def _transaction_detail_basic_setup(extra):
             runner.live_client_options(),
             {
                 "apikey": env.get("BLUEFIN_PAYCONEX_APIKEY"),
+                "secret": env.get("BLUEFIN_PAYCONEX_SECRET"),
             },
             extra or {},
         ])

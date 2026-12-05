@@ -15,14 +15,17 @@ class BluefinPayconexContext
   OPMAP_LOCK = Mutex.new
 
   attr_accessor :id, :out, :client, :utility, :ctrl, :meta, :config,
-                :entopts, :options, :entity, :shared, :opmap,
+                :entopts, :options, :cleancfg, :entity, :shared, :opmap,
                 :data, :reqdata, :match, :reqmatch, :point,
-                :spec, :result, :response, :op
+                :spec, :result, :response, :op, :unexpected_fired, :sources
 
   def initialize(ctxmap = {}, basectx = nil)
     ctxmap ||= {}
     @id = "C#{rand(10000000..99999999)}"
     @out = {}
+    # Set by make_error as it fires PreUnexpected, which fires once per
+    # operation.
+    @unexpected_fired = false
 
     @client = BluefinPayconexHelpers.get_ctx_prop(ctxmap, "client") || basectx&.client
     @utility = BluefinPayconexHelpers.get_ctx_prop(ctxmap, "utility") || basectx&.utility
@@ -34,6 +37,9 @@ class BluefinPayconexContext
       @ctrl.explain = ctrl_raw["explain"] if ctrl_raw["explain"].is_a?(Hash)
       @ctrl.actor = ctrl_raw["actor"] if ctrl_raw.key?("actor")
       @ctrl.paging = ctrl_raw["paging"] if ctrl_raw["paging"].is_a?(Hash)
+      @ctrl.transfer = ctrl_raw["transfer"] if ctrl_raw["transfer"].is_a?(Hash)
+      @ctrl.signal = ctrl_raw["signal"] if ctrl_raw.key?("signal")
+      @ctrl.accept = ctrl_raw["accept"] if ctrl_raw["accept"].is_a?(String)
     elsif basectx&.ctrl && BluefinPayconexHelpers.get_ctx_prop(ctxmap, "opname").nil?
       @ctrl = basectx.ctrl
     end
@@ -50,6 +56,9 @@ class BluefinPayconexContext
     o = BluefinPayconexHelpers.get_ctx_prop(ctxmap, "options")
     @options = o.is_a?(Hash) ? o : basectx&.options
 
+    # The clean registry, beside the options rather than in them.
+    @cleancfg = BluefinPayconexHelpers.get_ctx_prop(ctxmap, "cleancfg") || basectx&.cleancfg
+
     e = BluefinPayconexHelpers.get_ctx_prop(ctxmap, "entity")
     @entity = e || basectx&.entity
 
@@ -63,6 +72,8 @@ class BluefinPayconexContext
     @reqdata = BluefinPayconexHelpers.to_map(BluefinPayconexHelpers.get_ctx_prop(ctxmap, "reqdata")) || {}
     @match = BluefinPayconexHelpers.to_map(BluefinPayconexHelpers.get_ctx_prop(ctxmap, "match")) || {}
     @reqmatch = BluefinPayconexHelpers.to_map(BluefinPayconexHelpers.get_ctx_prop(ctxmap, "reqmatch")) || {}
+    # The values of the point's binary fields, lifted out of reqdata.
+    @sources = nil
 
     pt = BluefinPayconexHelpers.get_ctx_prop(ctxmap, "point")
     @point = pt.is_a?(Hash) ? pt : basectx&.point
@@ -91,13 +102,13 @@ class BluefinPayconexContext
     return cached if cached
     return BluefinPayconexOperation.new({}) if opname.empty?
 
-    opcfg = VoxgigStruct.getpath(@config, "entity.#{entname}.op.#{opname}")
+    opcfg = BluefinPayconexStruct.getpath(@config, "entity.#{entname}.op.#{opname}")
 
     input = (opname == "update" || opname == "create" || opname == "patch") ? "data" : "match"
 
     points = []
     if opcfg.is_a?(Hash)
-      t = VoxgigStruct.getprop(opcfg, "points")
+      t = BluefinPayconexStruct.getprop(opcfg, "points")
       points = t if t.is_a?(Array)
     end
 
@@ -112,7 +123,7 @@ class BluefinPayconexContext
   end
 
   def make_error(code, msg)
-    BluefinPayconexError.new(code, msg, self)
+    BluefinPayconexError.new(msg, code: code, ctx: self)
   end
 
   # The serialised context leaves the pipeline (a logger, an error dump), so
@@ -136,7 +147,7 @@ class BluefinPayconexContext
   end
 
   def to_s
-    "Context " + VoxgigStruct.jsonify(to_h)
+    "Context " + BluefinPayconexStruct.jsonify(to_h)
   end
 
   def inspect

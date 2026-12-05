@@ -1,13 +1,18 @@
 # BluefinPayconex SDK utility: make_spec
 
 from __future__ import annotations
+from typing import TYPE_CHECKING, Any
 from bluefinpayconex_sdk.utility.voxgig_struct import voxgig_struct as vs
 from bluefinpayconex_sdk.core.spec import BluefinPayconexSpec
 from bluefinpayconex_sdk.utility.graphql import GRAPHQL_CONTENT_TYPE
 from bluefinpayconex_sdk.utility.prepare_method import allowed
+from bluefinpayconex_sdk.utility.media import chosen_media, declared_media
+
+if TYPE_CHECKING:
+    from bluefinpayconex_sdk.core.context import BluefinPayconexContext
 
 
-def make_spec_util(ctx):
+def make_spec_util(ctx: BluefinPayconexContext) -> tuple[BluefinPayconexSpec | None, Any]:
     pre = ctx.out.get("spec")
     if pre is not None:
         # A feature hook may short-circuit with an error (see make_point).
@@ -35,7 +40,7 @@ def make_spec_util(ctx):
     if isinstance(s, str):
         suffix = s
 
-    parts = []
+    parts: list[Any] = []
     if point is not None:
         pt = vs.getprop(point, "parts")
         if isinstance(pt, list):
@@ -61,10 +66,25 @@ def make_spec_util(ctx):
     ctx.spec.query = utility.prepare_query(ctx)
     ctx.spec.headers = utility.prepare_headers(ctx)
 
+    # A call's accept names one declared response type, and wins over the client's.
+    want = getattr(ctx.ctrl, "accept", None) if ctx.ctrl is not None else None
+    if want is not None:
+        accept = chosen_media(point, want)
+        if accept is None:
+            return None, ctx.make_error("spec_accept_undeclared",
+                'Accept "' + str(want) + '" is not a response type operation "' +
+                ctx.op.name + '" declares (declared: ' +
+                (", ".join(declared_media(point)) or "none") + ').')
+        headers = ctx.spec.headers if isinstance(ctx.spec.headers, dict) else {}
+        for key in [k for k in headers if "accept" == str(k).lower()]:
+            del headers[key]
+        headers["accept"] = accept
+        ctx.spec.headers = headers
+
     if "graphql" == vs.getprop(point, "kind"):
         # GraphQL addresses one endpoint: no path parts, no query string,
         # and the body carries the operation. prepare_body is skipped
-        # deliberately — it only emits a body for data-input ops, whereas
+        # deliberately — it builds only a REST body, whereas
         # every GraphQL op posts one, including load/list/remove.
         ctx.spec.body = utility.graphql_body(ctx)
         ctx.spec.path = ""

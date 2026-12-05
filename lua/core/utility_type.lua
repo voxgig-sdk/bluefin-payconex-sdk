@@ -11,6 +11,7 @@ function Utility.new()
   -- All utility functions are set by the register module
   self.clean = nil
   self.clean_add = nil
+  self.clean_secret = nil
   self.clean_explain = nil
   self.done = nil
   self.make_error = nil
@@ -54,6 +55,7 @@ function Utility.copy(src)
   local u = Utility.new()
   u.clean = src.clean
   u.clean_add = src.clean_add
+  u.clean_secret = src.clean_secret
   u.clean_explain = src.clean_explain
   u.done = src.done
   u.make_error = src.make_error
@@ -83,6 +85,8 @@ function Utility.copy(src)
   u.result_headers = src.result_headers
   u.transform_request = src.transform_request
   u.transform_response = src.transform_response
+  u.codec = src.codec
+  u.multipart_boundary = src.multipart_boundary
   u.custom = {}
   for k, v in pairs(src.custom) do
     u.custom[k] = v

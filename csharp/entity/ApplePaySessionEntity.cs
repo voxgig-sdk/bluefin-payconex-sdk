@@ -16,6 +16,7 @@ public class ApplePaySessionEntity : BluefinPayconexEntityBase
         return new ApplePaySessionEntity(client, CloneOpts());
     }
 
+
     // (load not defined by this API - base class throws UnsupportedOp)
 
     // (list not defined by this API - base class throws UnsupportedOp)

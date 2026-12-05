@@ -16,19 +16,23 @@ public class ApplePayMerchantDetailDirectTest
     private const bool LIVE_STRICT = true;
 
     [Fact]
-    public void DirectList()
+    public void DirectLoad()
     {
-        var setup = ApplePayMerchantDetailDirectSetup(new List<object?>
-        {
-            new Dictionary<string, object?> { ["id"] = "direct01" },
-            new Dictionary<string, object?> { ["id"] = "direct02" },
-        });
+        var setup = ApplePayMerchantDetailDirectSetup(
+            new Dictionary<string, object?> { ["id"] = "direct01" });
         var _mode = setup.Live ? "live" : "unit";
         var (_shouldSkip, _) = TestRunner.IsControlSkipped(
-            "direct", "direct-list-apple_pay_merchant_detail", _mode);
+            "direct", "direct-load-apple_pay_merchant_detail", _mode);
         if (_shouldSkip)
         {
             return; // skipped via sdk-test-control.json
+        }
+        if (setup.Live && Environment.GetEnvironmentVariable("VOXGIG_GETONLY_GUARD") == "TRUE"
+            && StructUtils.GetProp(setup.Idmap, "account01") == null)
+        {
+            Console.WriteLine("LIVE STEP {\"id\":\"direct-load-apple_pay_merchant_detail\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives\"}");
+            Console.WriteLine("skip: Live coverage incomplete: direct-load-apple_pay_merchant_detail excluded (GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives)");
+            return;
         }
         if (setup.Live)
         {
@@ -41,12 +45,17 @@ public class ApplePayMerchantDetailDirectTest
                 }
             }
         }
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
+        }
         var client = setup.Client;
 
         var pathParams = new Dictionary<string, object?>();
+        var query = new Dictionary<string, object?>();
         if (setup.Live)
         {
-            pathParams["account_id"] = setup.Idmap["account01"];
+            pathParams["account_id"] = StructUtils.GetProp(setup.Idmap, "account01");
         }
         else
         {
@@ -58,17 +67,18 @@ public class ApplePayMerchantDetailDirectTest
             ["path"] = "api/v4/accounts/{account_id}/applePay/enrollment",
             ["method"] = "GET",
             ["params"] = pathParams,
+            ["query"] = query,
         });
         if (setup.Live)
         {
             if (!TestRunner.LiveOk(result))
             {
-                TestRunner.LiveMiss(LIVE_STRICT, "Live list failed: " + TestRunner.LiveDescribe(result));
+                TestRunner.LiveMiss(LIVE_STRICT, "Live load failed: " + TestRunner.LiveDescribe(result));
                 return;
             }
-            if (TestRunner.LiveList(result["data"]) == null)
+            if (result["data"] == null)
             {
-                TestRunner.LiveMiss(LIVE_STRICT, "Live list returned no list: " + TestRunner.LiveDescribe(result));
+                TestRunner.LiveMiss(LIVE_STRICT, "Live load returned no data: " + TestRunner.LiveDescribe(result));
                 return;
             }
         }
@@ -77,13 +87,17 @@ public class ApplePayMerchantDetailDirectTest
             Assert.True(Equals(result["ok"], true),
                 $"expected ok to be true, got {result.GetValueOrDefault("err")}");
             Assert.Equal(200, Helpers.ToInt(result["status"]));
+            Assert.NotNull(result["data"]);
         }
 
         if (!setup.Live)
         {
-            var dataList = result["data"] as List<object?>;
-            Assert.True(dataList != null, "expected data to be a list");
-            Assert.Equal(2, dataList!.Count);
+            if (result["data"] is Dictionary<string, object?> dataMap)
+            {
+                Assert.True(Equals(dataMap["id"], "direct01"),
+                    $"expected data.id to be direct01, got {dataMap["id"]}");
+            }
+            Assert.Equal(setup.Body, result.GetValueOrDefault("text") as string);
 
             Assert.True(setup.Calls.Count == 1,
                 $"expected 1 call, got {setup.Calls.Count}");
@@ -101,6 +115,7 @@ public class ApplePayMerchantDetailDirectTest
         public List<Dictionary<string, object?>> Calls = new();
         public bool Live;
         public Dictionary<string, object?> Idmap = new();
+        public string Body = "";
     }
 
     private static ApplePayMerchantDetailDirectSetupResult ApplePayMerchantDetailDirectSetup(object? mockres)
@@ -114,6 +129,7 @@ public class ApplePayMerchantDetailDirectTest
             ["BLUEFIN_PAYCONEX_TEST_APPLE_PAY_MERCHANT_DETAIL_ENTID"] = new Dictionary<string, object?>(),
             ["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE",
             ["BLUEFIN_PAYCONEX_APIKEY"] = "",
+            ["BLUEFIN_PAYCONEX_SECRET"] = "",
         });
 
         var live = Equals(env["BLUEFIN_PAYCONEX_TEST_LIVE"], "TRUE");
@@ -127,6 +143,7 @@ public class ApplePayMerchantDetailDirectTest
             foreach (var _kv in new Dictionary<string, object?>
             {
                 ["apikey"] = env["BLUEFIN_PAYCONEX_APIKEY"],
+                ["secret"] = env["BLUEFIN_PAYCONEX_SECRET"],
             })
             {
                 liveOpts[_kv.Key] = _kv.Value;
@@ -161,6 +178,9 @@ public class ApplePayMerchantDetailDirectTest
             };
         }
 
+        var mockdata = mockres ?? new Dictionary<string, object?> { ["id"] = "direct01" };
+        var body = JsonSerializer.Serialize(mockdata);
+
         Func<string, Dictionary<string, object?>, Dictionary<string, object?>> mockFetch =
             (url, init) =>
             {
@@ -174,13 +194,14 @@ public class ApplePayMerchantDetailDirectTest
                     ["status"] = 200,
                     ["statusText"] = "OK",
                     ["headers"] = new Dictionary<string, object?>(),
-                    ["json"] = (Func<object?>)(() =>
-                        mockres ?? new Dictionary<string, object?> { ["id"] = "direct01" }),
+                    ["json"] = (Func<object?>)(() => mockdata),
+                    ["body"] = body,
                 };
             };
 
         var client = new BluefinPayconexSDK(new Dictionary<string, object?>
         {
+            ["auth"] = null,
             ["base"] = "http://localhost:8080",
             ["system"] = new Dictionary<string, object?>
             {
@@ -194,6 +215,7 @@ public class ApplePayMerchantDetailDirectTest
             Calls = calls,
             Live = false,
             Idmap = new Dictionary<string, object?>(),
+            Body = body,
         };
     }
 }

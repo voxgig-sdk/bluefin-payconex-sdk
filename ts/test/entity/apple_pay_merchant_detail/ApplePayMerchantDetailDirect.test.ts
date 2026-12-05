@@ -20,7 +20,7 @@ import {
 } from '../../utility'
 
 
-loadEnvLocal(__dirname + '/../../../.env.local')
+loadEnvLocal(__dirname + '/../../../../.env.local')
 
 
 describe('ApplePayMerchantDetailDirect', async () => {
@@ -31,6 +31,7 @@ describe('ApplePayMerchantDetailDirect', async () => {
 
   test('direct-exists', async () => {
     const sdk = new BluefinPayconexSDK({
+      auth: null,
       base: 'http://localhost:8080',
       system: { fetch: async () => ({}) }
     })
@@ -39,10 +40,15 @@ describe('ApplePayMerchantDetailDirect', async () => {
   })
 
 
-  test('direct-list-apple_pay_merchant_detail', async (t: any) => {
+  test('direct-load-apple_pay_merchant_detail', async (t: any) => {
     if (liveScenariosActive()) { t.skip('Covered by live operation scenarios'); return }
-    const setup = directSetup([{ id: 'direct01' }, { id: 'direct02' }])
-    if (maybeSkipControl(t, 'direct', 'direct-list-apple_pay_merchant_detail', setup.live)) return
+    const setup = directSetup({ id: 'direct01' })
+    if (maybeSkipControl(t, 'direct', 'direct-load-apple_pay_merchant_detail', setup.live)) return
+    if (setup.live && 'TRUE' === process.env.VOXGIG_GETONLY_GUARD && null == setup.idmap?.["account01"]) {
+      console.log("LIVE STEP {\"id\":\"direct-load-apple_pay_merchant_detail\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives\"}")
+      t.skip("Live coverage incomplete: direct-load-apple_pay_merchant_detail excluded (GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives)")
+      return
+    }
     if (skipIfMissingIds(t, setup, ["account01"], LIVE_STRICT)) return
     const { client, calls } = setup
 
@@ -63,18 +69,17 @@ describe('ApplePayMerchantDetailDirect', async () => {
 
     if (setup.live) {
       if (!result.ok || result.status < 200 || result.status >= 300) {
-        return void liveMiss(t, LIVE_STRICT, 'Live list failed: ' + describeLive(result))
+        return void liveMiss(t, LIVE_STRICT, 'Live load failed: ' + describeLive(result))
       }
-      if (!(Array.isArray(unwrapListData(result.data)))) {
-        return void liveMiss(t, LIVE_STRICT, 'Live list returned no list: ' + describeLive(result))
+      if (!(null != result.data)) {
+        return void liveMiss(t, LIVE_STRICT, 'Live load returned no data: ' + describeLive(result))
       }
     } else {
       assert(result.ok === true)
       assert(result.status === 200)
       assert(null != result.data)
-      const listArr = unwrapListData(result.data)
-      assert(Array.isArray(listArr))
-      assert(listArr!.length === 2)
+      assert(result.data.id === 'direct01')
+      assert(result.text === setup.body)
       assert(calls.length === 1)
       assert(calls[0].init.method === 'GET')
       assert(calls[0].url.includes('direct01'))
@@ -122,22 +127,24 @@ function directSetup(mockres?: any) {
     return { client, calls, live, idmap, transport }
   }
 
+  const body = JSON.stringify(null != mockres ? mockres : { id: 'direct01' })
   const mockFetch = async (url: string, init: any) => {
     calls.push({ url, init })
     return {
       status: 200,
       statusText: 'OK',
       headers: {},
-      json: async () => (null != mockres ? mockres : { id: 'direct01' }),
+      text: async () => body,
     }
   }
 
   const client = new BluefinPayconexSDK({
+    auth: null,
     base: 'http://localhost:8080',
     system: { fetch: mockFetch },
   })
 
-  return { client, calls, live, idmap: {} as any }
+  return { client, calls, live, idmap: {} as any, body }
 }
 
 // direct() returns the raw response body. List endpoints often wrap the

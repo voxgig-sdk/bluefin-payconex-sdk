@@ -5,8 +5,8 @@ use crate::core::error::BluefinPayconexError;
 use crate::core::helpers::{get_bool, get_str, getp, setp, to_int};
 use crate::utility::voxgigstruct::Value;
 
-/// Stream producer attached by the streaming feature: yields the result
-/// items (or chunked batches) with configured pacing applied.
+/// Stream producer, attached by the streaming feature when it is active: it
+/// yields the result items (or chunked batches) at the configured pace.
 pub type StreamFn = Rc<dyn Fn() -> Vec<Value>>;
 
 pub struct SdkResult {
@@ -15,12 +15,14 @@ pub struct SdkResult {
     pub status_text: String,
     pub headers: Value,
     pub body: Value,
+    // The body verbatim, where the transport read it as text.
+    pub text: Value,
     pub err: Option<BluefinPayconexError>,
     pub resdata: Value,
     pub resmatch: Value,
 
-    // Feature extensions: pagination signals (paging feature) and the
-    // incremental item iterator (streaming feature).
+    // Feature extensions, set only while their feature is active: pagination
+    // signals (paging) and the incremental item iterator (streaming).
     pub paging: Value,
     pub streaming: bool,
     pub stream: Option<StreamFn>,
@@ -51,6 +53,10 @@ impl SdkResult {
             status_text,
             headers,
             body,
+            text: match getp(resmap, "text") {
+                Value::Str(s) => Value::Str(s),
+                _ => Value::Noval,
+            },
             err: None,
             resdata,
             resmatch,
@@ -69,6 +75,9 @@ impl SdkResult {
         setp(&out, "headers", self.headers.clone());
         if !self.body.is_noval() {
             setp(&out, "body", self.body.clone());
+        }
+        if !self.text.is_noval() {
+            setp(&out, "text", self.text.clone());
         }
         if let Some(e) = &self.err {
             let em = Value::empty_map();

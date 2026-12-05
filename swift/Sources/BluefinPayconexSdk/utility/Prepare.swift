@@ -125,12 +125,11 @@ func prepareParamsUtil(_ ctx: Context) -> VMap {
   }
 
   let prepared = VMap()
-  for pd in paramdefs.items {
+  for pv in paramdefs.items {
+    guard let pdm = pv.asMap else { continue }
+    let pd = ParamDef(pdm)
     let val = utility.param(ctx, pd)
-    if !isNil(val), let pdm = pd.asMap {
-      let name = gp(pdm, "name").asString ?? ""
-      if name != "" { prepared.entries[name] = val }
-    }
+    if !isNil(val) && pd.name != "" { prepared.entries[pd.name] = val }
   }
   return prepared
 }
@@ -148,7 +147,9 @@ func prepareQueryUtil(_ ctx: Context) -> VMap {
     }
   }
   // A header or cookie parameter travels in the headers, which prepareHeaders
-  // fills, unless a query parameter shares its name: then both are sent.
+  // fills, and a field the point's body declares travels in the body, which
+  // prepareBody fills, unless a query parameter shares its name: then both
+  // are sent.
   var declared: [Value] = []
   if let dql = gpath(ctx.point, "args", "query").asList {
     for qd in dql.items {
@@ -162,6 +163,11 @@ func prepareQueryUtil(_ ctx: Context) -> VMap {
       if let s = name.asString, !containsStr(declared, s) {
         paramnames.append(name)
       }
+    }
+  }
+  for name in gp(ctx.point, "fields").asList?.items ?? [] {
+    if let s = name.asString, !containsStr(declared, s) {
+      paramnames.append(name)
     }
   }
 
@@ -185,9 +191,14 @@ func prepareQueryUtil(_ ctx: Context) -> VMap {
     }
   }
 
-  // A create or update passes its query arguments in its data.
-  for arg in callArgs(ctx, "query") where !isNil(arg.val) && !containsStr(paramnames, arg.name) {
-    query.entries[arg.wire] = arg.val
+  // A create or update passes its query arguments in its data, and the
+  // client's params option gives one the call does not.
+  for arg in callArgs(ctx, "query") where !containsStr(paramnames, arg.name) {
+    var val = arg.val
+    if isNil(val) && isNil(query.entries[arg.wire] ?? .noval) {
+      val = paramDefault(ctx, arg.name, arg.wire)
+    }
+    if !isNil(val) { query.entries[arg.wire] = val }
   }
   return query
 }
@@ -196,13 +207,65 @@ private func containsStr(_ list: [Value], _ s: String) -> Bool {
   return list.contains { $0.asString == s }
 }
 
-func prepareBodyUtil(_ ctx: Context) -> Value {
+func prepareBodyUtil(_ ctx: Context) throws -> Value {
   let op = ctx.op!
   if op.input == "data" {
-    if isRawRequest(ctx.point) { return rawBodyOf(ctx.reqdata) }
-    return ctx.utility!.transformRequest(ctx)
+    try liftSources(ctx)
+    if isRawRequest(ctx.point) { return rawBodyOf(ctx.sources ?? VMap()) }
+    let body = ctx.utility!.transformRequest(ctx)
+    if let kind = gpath(ctx.point, "body", "kind").asString, kind == "form" || kind == "multipart" {
+      return try encodeBody(ctx, kind, body)
+    }
+    return body
+  }
+  if let fields = gp(ctx.point, "fields").asList, !fields.items.isEmpty {
+    return .map(matchBody(ctx, fields))
   }
   return .noval
+}
+
+// The encoded body, with its content type replacing any the headers carry: a
+// multipart boundary is the encoder's alone to choose.
+private func encodeBody(_ ctx: Context, _ kind: String, _ data: Value) throws -> Value {
+  guard let encode = ctx.utility?.codec[kind] as? Utility.BodyEncoder else {
+    throw ctx.makeError("body_codec_missing", "This SDK was generated without a \(kind) encoder.")
+  }
+
+  let encoded = try encode(ctx, data, ctx.sources ?? VMap())
+
+  if let headers = ctx.spec?.headers {
+    for k in headers.entries.keys where k.lowercased() == "content-type" {
+      _ = headers.entries.removeValue(forKey: k)
+    }
+    headers.entries["content-type"] = .string(encoded.media)
+  }
+
+  return encoded.body
+}
+
+// A list, load or remove routed to a method with a body sends the match
+// fields that body declares, never a path parameter, and never a header,
+// cookie or query argument the body does not also declare as a field.
+private func matchBody(_ ctx: Context, _ fields: VList) -> VMap {
+  var routed: [Value] = gp(ctx.point, "params").asList?.items ?? []
+  for pd in gpath(ctx.point, "args", "params").asList?.items ?? [] {
+    routed.append(gp(pd, "name"))
+  }
+  for kind in ["header", "cookie", "query"] {
+    for ad in gpath(ctx.point, "args", kind).asList?.items ?? [] where gp(ad, "field").asBool != true {
+      routed.append(gp(ad, "name"))
+    }
+  }
+
+  let body = VMap()
+  for field in fields.items {
+    guard let name = field.asString else { continue }
+    let val = gp(ctx.reqmatch, name)
+    if !isNil(val) && "$action" != name && !containsStr(routed, name) {
+      body.entries[name] = val
+    }
+  }
+  return body
 }
 
 // prepareAuth IS NOT HERE. It was, and it hardcoded
@@ -225,15 +288,8 @@ func prepareBodyUtil(_ ctx: Context) -> Value {
 // The seven functions above and paramUtil below do not depend on the model,
 // so they stay templated, and so does the lookup it shares with makePoint.
 
-func paramUtil(_ ctx: Context, _ paramdef: Value) -> Value {
-  let pt = typify(paramdef)
-
-  let key: String
-  if 0 < (T_string & pt) {
-    key = paramdef.asString ?? ""
-  } else {
-    key = gp(paramdef, "name").asString ?? ""
-  }
+func paramUtil(_ ctx: Context, _ paramdef: ParamDef) -> Value {
+  let key = paramdef.name
 
   let akey = paramAlias(ctx.point, key)
   if let sp = ctx.spec, akey != "", isNil(gp(ctx.reqmatch, key)), isNil(gp(ctx.match, key)) {
@@ -252,7 +308,7 @@ private func paramAlias(_ point: VMap?, _ key: String) -> String {
 }
 
 // The value the call or its entity gives a point's parameter, under its name
-// or the point's alias for it.
+// or the point's alias for it, else the client's default for a declared one.
 func paramValue(_ ctx: Context, _ point: VMap?, _ key: String) -> Value {
   let akey = paramAlias(point, key)
 
@@ -267,5 +323,84 @@ func paramValue(_ ctx: Context, _ point: VMap?, _ key: String) -> Value {
     if isNil(val) { val = gp(ctx.data, akey) }
   }
 
+  if isNil(val), let pl = gpath(point, "args", "params").asList,
+    let pd = pl.items.first(where: { gp($0, "name").asString == key }) {
+    val = paramDefault(ctx, key, gp(pd, "orig").asString)
+  }
+
   return val
+}
+
+// The client's params option for a parameter, under the model's name for it,
+// else the API's.
+func paramDefault(_ ctx: Context, _ name: String, _ orig: String? = nil) -> Value {
+  let params = gp(ctx.options, "params")
+
+  var val = gp(params, name)
+  if isNil(val), let orig = orig, !orig.isEmpty { val = gp(params, orig) }
+
+  return val
+}
+
+// A model-names table beside the config it came from.
+private let modelNamesLock = NSLock()
+private var modelNamesLast: (config: VMap, names: [String: [String]])?
+
+private func valuesOf(_ v: Value) -> [Value] { v.asMap.map { Array($0.entries.values) } ?? [] }
+
+// The model's names for each name the API gives a path parameter, sorted,
+// from every point the config declares. Derived once per config.
+private func modelNames(_ config: VMap?) -> [String: [String]] {
+  modelNamesLock.lock()
+  defer { modelNamesLock.unlock() }
+  if let config = config, let last = modelNamesLast, last.config === config {
+    return last.names
+  }
+
+  var found: [String: Set<String>] = [:]
+  for entity in valuesOf(gp(config, "entity")) {
+    for op in valuesOf(gp(entity, "op")) {
+      for point in gp(op, "points").asList?.items ?? [] {
+        for pd in gpath(point, "args", "params").asList?.items ?? [] {
+          if let name = gp(pd, "name").asString, !name.isEmpty,
+            let orig = gp(pd, "orig").asString, !orig.isEmpty {
+            found[orig, default: []].insert(name)
+          }
+        }
+      }
+    }
+  }
+
+  let names = found.mapValues { $0.sorted() }
+  if let config = config {
+    modelNamesLast = (config, names)
+  }
+  return names
+}
+
+// The client's params option for a placeholder of a direct call's path, which
+// has no point to name its parameter: under the first model name the API's
+// name stands for, in sorted order, that the option holds, else the API's.
+private func directDefault(_ ctx: Context, _ name: String) -> Value {
+  for model in modelNames(ctx.config)[name] ?? [] {
+    let val = paramDefault(ctx, model)
+    if !isNil(val) { return val }
+  }
+  return paramDefault(ctx, name)
+}
+
+// A direct call's path parameters: the call's own, and the client's params
+// option for each other placeholder its path names.
+func directParams(_ ctx: Context, _ path: String, _ params: VMap?) -> VMap {
+  let out = VMap(params?.entries ?? [:])
+
+  for placeholder in pathPlaceholders(path) {
+    let name = String(placeholder.dropFirst().dropLast())
+    if isNil(out.entries[name] ?? .noval) {
+      let val = directDefault(ctx, name)
+      if !isNil(val) { out.entries[name] = val }
+    }
+  }
+
+  return out
 }

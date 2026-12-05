@@ -36,12 +36,54 @@ func TestDynamicDescriptorEntity(t *testing.T) {
 		if !fhHasFeature("validate") {
 			t.Skip("feature not present in this SDK: validate")
 		}
+		called := 0
+		onInvalid := func(map[string]any) { called++; panic("onInvalid failure") }
 		client := sdk.TestSDK(nil, map[string]any{
-			"feature": map[string]any{"validate": map[string]any{"active": true}},
+			"feature": map[string]any{"validate": map[string]any{"active": true, "onInvalid": onInvalid}},
 		})
 		_, err := client.DynamicDescriptor(nil).List(map[string]any{"account_id": 1}, nil)
 		if sdkerr, ok := err.(*core.BluefinPayconexError); !ok || "validate_failed" != sdkerr.Code {
 			t.Fatalf("expected validate_failed, got %v", err)
+		}
+		if 1 != called {
+			t.Fatalf("expected onInvalid once, got %d call(s)", called)
+		}
+	})
+
+	t.Run("create-route", func(t *testing.T) {
+		client := sdk.TestSDK(nil, nil)
+		given := func() map[string]any { return map[string]any{"account_id": "route101"} }
+		dflt := sdk.TestSDK(nil, map[string]any{"params": given()})
+		for i, call := range []struct {
+			ent  core.BluefinPayconexEntityBase
+			data map[string]any
+		}{{client.DynamicDescriptor(given()), map[string]any{}}, {client.DynamicDescriptor(nil), given()},
+			{dflt.DynamicDescriptor(nil), map[string]any{}}} {
+			explain := map[string]any{}
+			if _, err := call.ent.Create(call.data, map[string]any{"explain": explain}); err != nil {
+				t.Fatalf("create %d: %v", i, err)
+			}
+			fetchdef, _ := explain["fetchdef"].(map[string]any)
+			url, _ := fetchdef["url"].(string)
+			for _, val := range []string{"route101"} {
+				if !strings.Contains(url, val) {
+					t.Fatalf("create %d: %q lacks %q", i, url, val)
+				}
+			}
+		}
+	})
+
+	t.Run("direct-route", func(t *testing.T) {
+		dflt := sdk.TestSDK(nil, map[string]any{"params": map[string]any{"account_id": "route101"}})
+		fetchdef, err := dflt.Prepare(map[string]any{"path": "/api/v4/accounts/{accountId}/dynamic_descriptors", "method": "GET"})
+		if err != nil {
+			t.Fatalf("prepare: %v", err)
+		}
+		url, _ := fetchdef["url"].(string)
+		for _, val := range []string{"route101"} {
+			if !strings.Contains(url, val) {
+				t.Fatalf("%q lacks %q", url, val)
+			}
 		}
 	})
 
@@ -63,6 +105,90 @@ func TestDynamicDescriptorEntity(t *testing.T) {
 				return
 			}
 		}
+		if setup.live && os.Getenv("VOXGIG_GETONLY_GUARD") == "TRUE" {
+			t.Log("LIVE STEP {\"id\":\"dynamic_descriptor.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{accountId}/dynamic_descriptors\"}")
+			t.Log("LIVE STEP {\"id\":\"dynamic_descriptor.update.2\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs PATCH /api/v4/accounts/{accountId}/dynamic_descriptors/{id}\"}")
+			t.Log("LIVE STEP {\"id\":\"dynamic_descriptor.remove.4\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs DELETE /api/v4/accounts/{accountId}/dynamic_descriptors/{id}\"}")
+			t.Log("LIVE STEP {\"id\":\"dynamic_descriptor.list.5\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: checks a removal this run does not make\"}")
+		if setup.live {
+			for _liveKey, _liveEx := range map[string]any{"account01": float64(180000027666)} {
+				if setup.syntheticOnly || setup.idmap[_liveKey] == nil {
+					setup.idmap[_liveKey] = _liveEx
+				}
+			}
+		}
+		client := setup.client
+		_ = client
+		if setup.live {
+			var _liveId any
+			if !setup.syntheticOnly {
+				_liveId = setup.idmap["dynamic_descriptor01"]
+			}
+			if _liveId == nil {
+				_liveId = "ddesc_1669911404412ae74cd5eef8f463495d6b"
+			}
+			livePace()
+			liveExisting(t, dynamic_descriptorEntityLiveStrict, setup.data, "dynamic_descriptor", "id", _liveId,
+				func() (any, error) {
+					return client.DynamicDescriptor(nil).List(map[string]any{"account_id": setup.idmap["account01"]}, nil)
+				})
+		}
+
+		// Bootstrap entity data from existing test data (no create step in flow).
+		dynamicDescriptorRef01DataRaw := vs.Items(core.ToMapAny(vs.GetPath(setup.data, "existing.dynamic_descriptor")))
+		var dynamicDescriptorRef01Data map[string]any
+		if len(dynamicDescriptorRef01DataRaw) > 0 {
+			dynamicDescriptorRef01Data = core.ToMapAny(dynamicDescriptorRef01DataRaw[0][1])
+		}
+		// Discard guards against Go's unused-var check when the flow's steps
+		// happen not to consume the bootstrap data (e.g. list-only flows).
+		_ = dynamicDescriptorRef01Data
+
+		if setup.live {
+			livePace()
+		}
+		// LIST
+		dynamicDescriptorRef01Ent := client.DynamicDescriptor(nil)
+		dynamicDescriptorRef01Match := map[string]any{
+			"account_id": setup.idmap["account01"],
+		}
+
+		dynamicDescriptorRef01ListResult, err := dynamicDescriptorRef01Ent.List(dynamicDescriptorRef01Match, nil)
+		if err != nil {
+			t.Fatalf("list failed: %v", err)
+		}
+		_, dynamicDescriptorRef01ListOk := dynamicDescriptorRef01ListResult.([]any)
+		if !dynamicDescriptorRef01ListOk {
+			t.Fatalf("expected list result to be an array, got %T", dynamicDescriptorRef01ListResult)
+		}
+
+		if setup.live {
+			livePace()
+		}
+		// LOAD
+		dynamicDescriptorRef01MatchDt0 := map[string]any{
+			"id": dynamicDescriptorRef01Data["id"],
+		}
+		if v := setup.idmap["account_id"]; v != nil {
+			dynamicDescriptorRef01MatchDt0["account_id"] = v
+		} else {
+			dynamicDescriptorRef01MatchDt0["account_id"] = setup.idmap["account01"]
+		}
+		dynamicDescriptorRef01DataDt0Loaded, err := dynamicDescriptorRef01Ent.Load(dynamicDescriptorRef01MatchDt0, nil)
+		if err != nil {
+			t.Fatalf("load failed: %v", err)
+		}
+		dynamicDescriptorRef01DataDt0LoadResult := core.ToMapAny(entityData(dynamicDescriptorRef01DataDt0Loaded))
+		if dynamicDescriptorRef01DataDt0LoadResult == nil {
+			t.Fatal("expected load result to be a map")
+		}
+		if !liveSameId(dynamicDescriptorRef01DataDt0LoadResult["id"], dynamicDescriptorRef01Data["id"]) {
+			t.Fatal("expected load result id to match")
+		}
+
+		return
+		}
+
 		if setup.live {
 			for _, _liveKey := range []string{"account01"} {
 				if setup.syntheticOnly || setup.idmap[_liveKey] == nil {
@@ -73,6 +199,9 @@ func TestDynamicDescriptorEntity(t *testing.T) {
 		client := setup.client
 		_ = client
 
+		if setup.live {
+			livePace()
+		}
 		// CREATE
 		dynamicDescriptorRef01Ent := client.DynamicDescriptor(nil)
 		dynamicDescriptorRef01Data := core.ToMapAny(vs.GetProp(
@@ -91,6 +220,9 @@ func TestDynamicDescriptorEntity(t *testing.T) {
 			t.Fatal("expected created entity to have an id")
 		}
 
+		if setup.live {
+			livePace()
+		}
 		// LIST
 		dynamicDescriptorRef01Match := map[string]any{
 			"account_id": setup.idmap["account01"],
@@ -110,6 +242,9 @@ func TestDynamicDescriptorEntity(t *testing.T) {
 			t.Fatal("expected to find created entity in list")
 		}
 
+		if setup.live {
+			livePace()
+		}
 		// UPDATE
 		dynamicDescriptorRef01DataUp0Up := map[string]any{
 			"id": dynamicDescriptorRef01Data["id"],
@@ -128,13 +263,16 @@ func TestDynamicDescriptorEntity(t *testing.T) {
 		if dynamicDescriptorRef01ResdataUp0 == nil {
 			t.Fatal("expected update result to be a map")
 		}
-		if dynamicDescriptorRef01ResdataUp0["id"] != dynamicDescriptorRef01DataUp0Up["id"] {
+		if !liveSameId(dynamicDescriptorRef01ResdataUp0["id"], dynamicDescriptorRef01DataUp0Up["id"]) {
 			t.Fatal("expected update result id to match")
 		}
 		if dynamicDescriptorRef01ResdataUp0[dynamicDescriptorRef01MarkdefUp0Name] != dynamicDescriptorRef01MarkdefUp0Value {
 			t.Fatalf("expected %s to be updated, got %v", dynamicDescriptorRef01MarkdefUp0Name, dynamicDescriptorRef01ResdataUp0[dynamicDescriptorRef01MarkdefUp0Name])
 		}
 
+		if setup.live {
+			livePace()
+		}
 		// LOAD
 		dynamicDescriptorRef01MatchDt0 := map[string]any{
 			"id": dynamicDescriptorRef01Data["id"],
@@ -152,10 +290,13 @@ func TestDynamicDescriptorEntity(t *testing.T) {
 		if dynamicDescriptorRef01DataDt0LoadResult == nil {
 			t.Fatal("expected load result to be a map")
 		}
-		if dynamicDescriptorRef01DataDt0LoadResult["id"] != dynamicDescriptorRef01Data["id"] {
+		if !liveSameId(dynamicDescriptorRef01DataDt0LoadResult["id"], dynamicDescriptorRef01Data["id"]) {
 			t.Fatal("expected load result id to match")
 		}
 
+		if setup.live {
+			livePace()
+		}
 		// REMOVE
 		dynamicDescriptorRef01MatchRm0 := map[string]any{
 			"id": dynamicDescriptorRef01Data["id"],
@@ -170,6 +311,9 @@ func TestDynamicDescriptorEntity(t *testing.T) {
 			t.Fatalf("remove failed: %v", err)
 		}
 
+		if setup.live {
+			livePace()
+		}
 		// LIST
 		dynamicDescriptorRef01MatchRt0 := map[string]any{
 			"account_id": setup.idmap["account01"],
@@ -217,7 +361,7 @@ func dynamic_descriptorBasicSetup(extra map[string]any) *entityTestSetup {
 
 	// Generate idmap via transform, matching TS pattern.
 	idmap, _ := vs.Transform(
-		[]any{"dynamic_descriptor01", "dynamic_descriptor02", "dynamic_descriptor03", "account01"},
+		[]any{"dynamic_descriptor01", "dynamic_descriptor02", "dynamic_descriptor03", "account01", "account02", "account03"},
 		map[string]any{
 			"`$PACK`": []any{"", map[string]any{
 				"`$KEY`": "`$COPY`",
@@ -236,6 +380,7 @@ func dynamic_descriptorBasicSetup(extra map[string]any) *entityTestSetup {
 		"BLUEFIN_PAYCONEX_TEST_LIVE":      "FALSE",
 		"BLUEFIN_PAYCONEX_TEST_EXPLAIN":   "FALSE",
 		"BLUEFIN_PAYCONEX_APIKEY":         "",
+		"BLUEFIN_PAYCONEX_SECRET":         "",
 	})
 
 	idmapResolved := core.ToMapAny(env["BLUEFIN_PAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID"])
@@ -263,10 +408,11 @@ func dynamic_descriptorBasicSetup(extra map[string]any) *entityTestSetup {
 			liveClientOptions(),
 			map[string]any{
 				"apikey": env["BLUEFIN_PAYCONEX_APIKEY"],
+				"secret": env["BLUEFIN_PAYCONEX_SECRET"],
 			},
 			extraOpts,
 		})
-		client = sdk.NewBluefinPayconexSDK(core.ToMapAny(mergedOpts))
+		client = newClient(core.ToMapAny(mergedOpts))
 	}
 
 	live := env["BLUEFIN_PAYCONEX_TEST_LIVE"] == "TRUE"

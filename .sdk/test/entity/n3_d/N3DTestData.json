@@ -1,0 +1,33 @@
+{
+  "existing": {
+    "n3_d": {
+      "N3_D00": {
+        "account_id": "ACCOUNT01",
+        "resource_id": "RESOURCE01",
+        "id": "N3_D00"
+      },
+      "N3_D01": {
+        "account_id": "ACCOUNT01",
+        "resource_id": "RESOURCE01",
+        "id": "N3_D01"
+      },
+      "N3_D02": {
+        "account_id": "ACCOUNT01",
+        "resource_id": "RESOURCE01",
+        "id": "N3_D02"
+      }
+    }
+  },
+  "new": {
+    "n3_d": {
+      "n3_d_ref01": {}
+    }
+  },
+  "requests": {
+    "GET /api/v4/accounts/{accountId}/3DS/{resourceId}/status": {
+      "provenance": "operation-contract",
+      "version": 2,
+      "source": "openapi3"
+    }
+  }
+}

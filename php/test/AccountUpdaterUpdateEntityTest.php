@@ -33,7 +33,7 @@ class AccountUpdaterUpdateEntityTest extends TestCase
         $client = BluefinPayconexSDK::test(null, ["feature" => ["validate" => ["active" => true]]]);
         $err = null;
         try {
-            $client->AccountUpdaterUpdate(null)->load(["account_id" => 1, "id" => 'x'], null);
+            $client->AccountUpdaterUpdate(null)->list(["account_id" => 1, "update_id" => 'x'], null);
         } catch (\Throwable $e) {
             $err = $e;
         }
@@ -45,7 +45,7 @@ class AccountUpdaterUpdateEntityTest extends TestCase
         $setup = account_updater_update_basic_setup(null);
         // Per-op sdk-test-control.json skip.
         $_live = !empty($setup["live"]);
-        foreach (["load"] as $_op) {
+        foreach (["list"] as $_op) {
             [$_shouldSkip, $_reason] = Runner::is_control_skipped("entityOp", "account_updater_update." . $_op, $_live ? "live" : "unit");
             if ($_shouldSkip) {
                 $this->markTestSkipped($_reason ?? "skipped via sdk-test-control.json");
@@ -53,7 +53,11 @@ class AccountUpdaterUpdateEntityTest extends TestCase
             }
         }
         if (!empty($setup["live"])) {
-            Runner::live_miss(self::LIVE_STRICT, "Live entity test blocked: " . "the flow loads a account_updater_update record it has no list to find");
+            foreach (["account01" => 120615523104, "update01" => 120615523104] as $_liveKey => $_liveEx) {
+                if (!empty($setup["synthetic_only"]) || null === ($setup["idmap"][$_liveKey] ?? null)) {
+                    $setup["idmap"][$_liveKey] = $_liveEx;
+                }
+            }
         }
         $client = $setup["client"];
 
@@ -65,16 +69,18 @@ class AccountUpdaterUpdateEntityTest extends TestCase
             $account_updater_update_ref01_data = Helpers::to_map($account_updater_update_ref01_data_raw[0][1]);
         }
 
-        // LOAD
+        if (!empty($setup["live"])) {
+            Runner::live_pace();
+        }
+        // LIST
         $account_updater_update_ref01_ent = $client->AccountUpdaterUpdate(null);
-        $account_updater_update_ref01_match_dt0 = [
-            "id" => $account_updater_update_ref01_data["id"],
+        $account_updater_update_ref01_match = [
+            "account_id" => $setup["idmap"]["account01"],
+            "update_id" => $setup["idmap"]["update01"],
         ];
-        $account_updater_update_ref01_match_dt0["account_id"] = $setup["idmap"]["account_id"] ?? $setup["idmap"]["account01"] ?? null;
-        $account_updater_update_ref01_data_dt0_loaded = $account_updater_update_ref01_ent->load($account_updater_update_ref01_match_dt0, null);
-        $account_updater_update_ref01_data_dt0_load_result = Helpers::to_map(is_object($account_updater_update_ref01_data_dt0_loaded) && method_exists($account_updater_update_ref01_data_dt0_loaded, 'data_get') ? $account_updater_update_ref01_data_dt0_loaded->data_get() : $account_updater_update_ref01_data_dt0_loaded);
-        $this->assertNotNull($account_updater_update_ref01_data_dt0_load_result);
-        $this->assertEquals($account_updater_update_ref01_data_dt0_load_result["id"], $account_updater_update_ref01_data["id"]);
+
+        $account_updater_update_ref01_list_result = $account_updater_update_ref01_ent->list($account_updater_update_ref01_match, null);
+        $this->assertIsArray($account_updater_update_ref01_list_result);
 
     }
 }
@@ -94,7 +100,7 @@ function account_updater_update_basic_setup($extra)
 
     // Generate idmap.
     $idmap = [];
-    foreach (["account_updater_update01", "account_updater_update02", "account_updater_update03", "account01"] as $k) {
+    foreach (["account_updater_update01", "account_updater_update02", "account_updater_update03", "account01", "account02", "account03", "update01"] as $k) {
         $idmap[$k] = strtoupper($k);
     }
 
@@ -108,6 +114,7 @@ function account_updater_update_basic_setup($extra)
         "BLUEFIN_PAYCONEX_TEST_LIVE" => "FALSE",
         "BLUEFIN_PAYCONEX_TEST_EXPLAIN" => "FALSE",
         "BLUEFIN_PAYCONEX_APIKEY" => "",
+        "BLUEFIN_PAYCONEX_SECRET" => "",
     ]);
 
     $idmap_resolved = Helpers::to_map(
@@ -123,6 +130,7 @@ function account_updater_update_basic_setup($extra)
             Runner::live_client_options(),
             [
                 "apikey" => $env["BLUEFIN_PAYCONEX_APIKEY"],
+                "secret" => $env["BLUEFIN_PAYCONEX_SECRET"],
             ],
             // ismap, not a plain "?? []" default: an empty PHP array is a
             // LIST, and a non-map later entry REPLACES the accumulated map in

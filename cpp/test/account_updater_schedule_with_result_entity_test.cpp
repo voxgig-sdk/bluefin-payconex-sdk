@@ -27,7 +27,7 @@ static AccountUpdaterScheduleWithResultSetup account_updater_schedule_with_resul
 
   // idmap via transform (upper-cased id name synthetics), matching the donors.
   Value idmap = Struct::transform(
-      vlist({Value("account_updater_schedule_with_result01"), Value("account_updater_schedule_with_result02"), Value("account_updater_schedule_with_result03"), Value("account01"), Value("schedule01")}),
+      vlist({Value("account_updater_schedule_with_result01"), Value("account_updater_schedule_with_result02"), Value("account_updater_schedule_with_result03"), Value("account01"), Value("account02"), Value("account03"), Value("schedule01")}),
       vmap({{"`$PACK`", vlist({
         Value(""),
         vmap({
@@ -40,13 +40,24 @@ static AccountUpdaterScheduleWithResultSetup account_updater_schedule_with_resul
   Value env = env_override(vmap({
     {"BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID", idmap},
     {"BLUEFIN_PAYCONEX_TEST_LIVE", Value("FALSE")},
-    {"BLUEFIN_PAYCONEX_TEST_EXPLAIN", Value("FALSE")}
+    {"BLUEFIN_PAYCONEX_TEST_EXPLAIN", Value("FALSE")},
+    {"BLUEFIN_PAYCONEX_APIKEY", Value("")},
+    {"BLUEFIN_PAYCONEX_SECRET", Value("")}
   }));
 
   Value idmap_resolved = Helpers::toMapAny(getp(env, "BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID"));
   if (!idmap_resolved.is_map()) idmap_resolved = idmap;
 
   bool live = getp(env, "BLUEFIN_PAYCONEX_TEST_LIVE") == Value("TRUE");
+  if (live) {
+    // sdk-test-control.json's test.client.options seeds the live client; the
+    // generated fields below overwrite anything they name.
+    Value liveopts = live_client_options();
+    map_put(liveopts, "apikey", getp(env, "BLUEFIN_PAYCONEX_APIKEY"));
+    map_put(liveopts, "secret", getp(env, "BLUEFIN_PAYCONEX_SECRET"));
+    client = std::make_shared<BluefinPayconexSDK>(
+        Struct::merge(vlist({liveopts, extra.is_map() ? extra : vmap()})));
+  }
 
   AccountUpdaterScheduleWithResultSetup s;
   s.client = client;
@@ -90,26 +101,25 @@ static void account_updater_schedule_with_result_entity_validate() {
 static void account_updater_schedule_with_result_entity_basic() {
   auto setup = account_updater_schedule_with_result_basic_setup(Value::undef());
   std::string mode = setup.live ? "live" : "unit";
-  for (const std::string& op : std::vector<std::string>{"create", "list"}) {
+  for (const std::string& op : std::vector<std::string>{"list"}) {
     auto sk = is_control_skipped("entityOp", std::string("account_updater_schedule_with_result.") + op, mode);
     if (sk.first) { std::cerr << "skip: " << (sk.second.empty()? "sdk-test-control.json" : sk.second) << "\n"; return; }
   }
   auto client = setup.client;
-  // CREATE
-  auto account_updater_schedule_with_result_ref01_ent = client->account_updater_schedule_with_result();
-  Value account_updater_schedule_with_result_ref01_data = Helpers::toMapAny(getp(Struct::getpath(setup.data, {"new", "account_updater_schedule_with_result"}), "account_updater_schedule_with_result_ref01"));
-  if (!account_updater_schedule_with_result_ref01_data.is_map()) account_updater_schedule_with_result_ref01_data = vmap();
-  setp(account_updater_schedule_with_result_ref01_data, "account_id", getp(setup.idmap, "account01"));
-  setp(account_updater_schedule_with_result_ref01_data, "schedule_id", getp(setup.idmap, "schedule01"));
-  {
-    Value account_updater_schedule_with_result_ref01_data_result = account_updater_schedule_with_result_ref01_ent->create(Struct::clone(account_updater_schedule_with_result_ref01_data), Value::undef())->data();
-    account_updater_schedule_with_result_ref01_data = Helpers::toMapAny(account_updater_schedule_with_result_ref01_data_result);
-    if (!account_updater_schedule_with_result_ref01_data.is_map()) account_updater_schedule_with_result_ref01_data = vmap();
-    ASSERT_TRUE(account_updater_schedule_with_result_ref01_data.is_map(), "expected create result to be a map");
-    ASSERT_TRUE(!getp(account_updater_schedule_with_result_ref01_data, "id").is_undef(), "expected created entity to have an id");
-  }
 
+  // Bootstrap entity data from existing test data (no create step in flow).
+  // Declare _data at FUNCTION scope (later load/update steps reference it);
+  // only _data_raw was declared, so the block-local assignment left _data
+  // undeclared ("was not declared in this scope").
+  Value account_updater_schedule_with_result_ref01_data_raw = Helpers::toMapAny(Struct::getpath(setup.data, {"existing", "account_updater_schedule_with_result"}));
+  Value account_updater_schedule_with_result_ref01_data = vmap();
+  {
+    std::vector<Value> its = Struct::items(account_updater_schedule_with_result_ref01_data_raw);
+    account_updater_schedule_with_result_ref01_data = its.empty() ? vmap() : Helpers::toMapAny(pair_val(its[0]));
+    if (!account_updater_schedule_with_result_ref01_data.is_map()) account_updater_schedule_with_result_ref01_data = vmap();
+  }
   // LIST
+  auto account_updater_schedule_with_result_ref01_ent = client->account_updater_schedule_with_result();
   Value account_updater_schedule_with_result_ref01_match = vmap();
   setp(account_updater_schedule_with_result_ref01_match, "account_id", getp(setup.idmap, "account01"));
   setp(account_updater_schedule_with_result_ref01_match, "schedule_id", getp(setup.idmap, "schedule01"));
@@ -118,10 +128,6 @@ static void account_updater_schedule_with_result_entity_basic() {
   Value account_updater_schedule_with_result_ref01_list = vlist();
   for (const auto& e : account_updater_schedule_with_result_ref01_list_ents) { account_updater_schedule_with_result_ref01_list.as_list()->push_back(e->data()); }
   ASSERT_TRUE(account_updater_schedule_with_result_ref01_list.is_list(), "expected list result to be an array");
-  {
-    std::vector<Value> found = Struct::select(entity_list_to_data(account_updater_schedule_with_result_ref01_list), vmap({{"id", getp(account_updater_schedule_with_result_ref01_data, "id")}}));
-    ASSERT_TRUE(!found.empty(), "expected to find created entity in list");
-  }
 
 }
 

@@ -29,7 +29,7 @@ describe("ApplePayMerchantDetailEntity", function()
       return
     end
     local client = sdk.test(nil, { feature = { validate = { active = true } } })
-    local _, err = client:ApplePayMerchantDetail(nil):list({ ["account_id"] = "x" }, nil)
+    local _, err = client:ApplePayMerchantDetail(nil):load({ ["account_id"] = "x" }, nil)
     assert.are.equal("validate_failed", type(err) == "table" and err.code or nil)
   end)
 
@@ -37,13 +37,38 @@ describe("ApplePayMerchantDetailEntity", function()
     local setup = apple_pay_merchant_detail_basic_setup(nil)
     -- Per-op sdk-test-control.json skip.
     local _live = setup.live or false
-    for _, _op in ipairs({"create", "list"}) do
+    for _, _op in ipairs({"create", "load"}) do
       local _should_skip, _reason = runner.is_control_skipped("entityOp", "apple_pay_merchant_detail." .. _op, _live and "live" or "unit")
       if _should_skip then
         pending(_reason or "skipped via sdk-test-control.json")
         return
       end
     end
+    if setup.live and os.getenv("VOXGIG_GETONLY_GUARD") == "TRUE" then
+      print("LIVE STEP {\"id\":\"apple_pay_merchant_detail.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{accountId}/applePay/enrollment\"}")
+    local client = setup.client
+
+    -- Bootstrap entity data from existing test data.
+    local apple_pay_merchant_detail_ref01_data_raw = vs.items(helpers.to_map(
+      vs.getpath(setup.data, "existing.apple_pay_merchant_detail")))
+    local apple_pay_merchant_detail_ref01_data = nil
+    if #apple_pay_merchant_detail_ref01_data_raw > 0 then
+      apple_pay_merchant_detail_ref01_data = helpers.to_map(apple_pay_merchant_detail_ref01_data_raw[1][2])
+    end
+
+    if setup.live then
+      runner.live_pace()
+    end
+    -- LOAD
+    local apple_pay_merchant_detail_ref01_ent = client:ApplePayMerchantDetail(nil)
+    local apple_pay_merchant_detail_ref01_match_dt0 = {}
+    local apple_pay_merchant_detail_ref01_data_dt0_loaded, err = apple_pay_merchant_detail_ref01_ent:load(apple_pay_merchant_detail_ref01_match_dt0, nil)
+    assert.is_nil(err)
+    assert.is_not_nil(apple_pay_merchant_detail_ref01_data_dt0_loaded)
+
+      return
+    end
+
     if setup.live then
       for _, _live_key in ipairs({"account01"}) do
         if setup.synthetic_only or setup.idmap[_live_key] == nil then
@@ -53,6 +78,9 @@ describe("ApplePayMerchantDetailEntity", function()
     end
     local client = setup.client
 
+    if setup.live then
+      runner.live_pace()
+    end
     -- CREATE
     local apple_pay_merchant_detail_ref01_ent = client:ApplePayMerchantDetail(nil)
     local apple_pay_merchant_detail_ref01_data = helpers.to_map(vs.getprop(
@@ -64,14 +92,14 @@ describe("ApplePayMerchantDetailEntity", function()
     apple_pay_merchant_detail_ref01_data = helpers.to_map(type(apple_pay_merchant_detail_ref01_data_result) == 'table' and apple_pay_merchant_detail_ref01_data_result.data_get and apple_pay_merchant_detail_ref01_data_result:data_get() or apple_pay_merchant_detail_ref01_data_result)
     assert.is_not_nil(apple_pay_merchant_detail_ref01_data)
 
-    -- LIST
-    local apple_pay_merchant_detail_ref01_match = {
-      ["account_id"] = setup.idmap["account01"],
-    }
-
-    local apple_pay_merchant_detail_ref01_list_result, err = apple_pay_merchant_detail_ref01_ent:list(apple_pay_merchant_detail_ref01_match, nil)
+    if setup.live then
+      runner.live_pace()
+    end
+    -- LOAD
+    local apple_pay_merchant_detail_ref01_match_dt0 = {}
+    local apple_pay_merchant_detail_ref01_data_dt0_loaded, err = apple_pay_merchant_detail_ref01_ent:load(apple_pay_merchant_detail_ref01_match_dt0, nil)
     assert.is_nil(err)
-    assert.is_table(apple_pay_merchant_detail_ref01_list_result)
+    assert.is_not_nil(apple_pay_merchant_detail_ref01_data_dt0_loaded)
 
   end)
 end)
@@ -96,7 +124,7 @@ function apple_pay_merchant_detail_basic_setup(extra)
 
   -- Generate idmap via transform.
   local idmap = vs.transform(
-    { "apple_pay_merchant_detail01", "apple_pay_merchant_detail02", "apple_pay_merchant_detail03", "account01" },
+    { "apple_pay_merchant_detail01", "apple_pay_merchant_detail02", "apple_pay_merchant_detail03", "account01", "account02", "account03" },
     {
       ["`$PACK`"] = { "", {
         ["`$KEY`"] = "`$COPY`",
@@ -115,6 +143,7 @@ function apple_pay_merchant_detail_basic_setup(extra)
     ["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE",
     ["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] = "FALSE",
     ["BLUEFIN_PAYCONEX_APIKEY"] = "",
+    ["BLUEFIN_PAYCONEX_SECRET"] = "",
   })
 
   local idmap_resolved = helpers.to_map(
@@ -130,6 +159,7 @@ function apple_pay_merchant_detail_basic_setup(extra)
       runner.live_client_options(),
       {
         apikey = env["BLUEFIN_PAYCONEX_APIKEY"],
+        secret = env["BLUEFIN_PAYCONEX_SECRET"],
       },
       extra or {},
     })

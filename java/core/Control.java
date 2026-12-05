@@ -16,8 +16,16 @@ public class Control {
 
   public Map<String, Object> paging;
 
-  // Outbound streaming marker: the entity `stream` method sets this to the
-  // caller-supplied streamable payload so the request builder / transport
-  // can stream it as the request body.
-  public Object streamOut;
+  // Set by an entity's binary handle: the slot, the direction its bytes move
+  // (`read` or `write`), and after a read the bytes themselves.
+  public Map<String, Object> transfer;
+
+  // Cancels the request: done, by cancel or completion, cancels the call.
+  public java.util.concurrent.Future<?> signal;
+
+  public boolean cancelled() {
+    return signal != null && signal.isDone();
+  }
+  // One of the point's declared response types, sent as Accept.
+  public String accept;
 }

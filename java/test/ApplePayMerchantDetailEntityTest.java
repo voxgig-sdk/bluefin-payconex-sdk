@@ -49,12 +49,34 @@ public class ApplePayMerchantDetailEntityTest {
     // Per-op sdk-test-control.json skip — basic test exercises a flow
     // with multiple ops; skipping any op skips the whole flow.
     String mode = setup.live ? "live" : "unit";
-    for (String op : new String[] { "create", "list" }) {
+    for (String op : new String[] { "create", "load" }) {
       String reason = RunnerSupport.skipReason("entityOp", "apple_pay_merchant_detail." + op, mode);
       Assumptions.assumeTrue(reason == null,
           reason == null || "".equals(reason)
               ? "skipped via sdk-test-control.json" : reason);
     }
+    if (setup.live && "TRUE".equals(System.getenv("VOXGIG_GETONLY_GUARD"))) {
+      System.out.println("LIVE STEP {\"id\":\"apple_pay_merchant_detail.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{accountId}/applePay/enrollment\"}");
+    BluefinPayconexSDK client = setup.client;
+
+    // Bootstrap entity data from existing test data (no create step in flow).
+    List<List<Object>> applePayMerchantDetailRef01DataRaw = Struct.items(Helpers.toMapAny(
+        Struct.getpath(setup.data, "existing.apple_pay_merchant_detail")));
+    Map<String, Object> applePayMerchantDetailRef01Data = applePayMerchantDetailRef01DataRaw.isEmpty()
+        ? null : Helpers.toMapAny(applePayMerchantDetailRef01DataRaw.get(0).get(1));
+
+    if (setup.live) {
+      RunnerSupport.livePace();
+    }
+    // LOAD
+    SdkEntity applePayMerchantDetailRef01Ent = client.applePayMerchantDetail(null);
+    Map<String, Object> applePayMerchantDetailRef01MatchDt0 = new LinkedHashMap<>();
+    Object applePayMerchantDetailRef01DataDt0Loaded = applePayMerchantDetailRef01Ent.load(applePayMerchantDetailRef01MatchDt0, null);
+    assertNotNull(applePayMerchantDetailRef01DataDt0Loaded, "expected load result to be non-null");
+
+      return;
+    }
+
     if (setup.live) {
       for (String liveKey : new String[] { "account01" }) {
         if (setup.syntheticOnly || setup.idmap.get(liveKey) == null) {
@@ -64,6 +86,9 @@ public class ApplePayMerchantDetailEntityTest {
     }
     BluefinPayconexSDK client = setup.client;
 
+    if (setup.live) {
+      RunnerSupport.livePace();
+    }
     // CREATE
     SdkEntity applePayMerchantDetailRef01Ent = client.applePayMerchantDetail(null);
     Map<String, Object> applePayMerchantDetailRef01Data = Helpers.toMapAny(Struct.getprop(
@@ -74,19 +99,13 @@ public class ApplePayMerchantDetailEntityTest {
     applePayMerchantDetailRef01Data = Helpers.toMapAny(applePayMerchantDetailRef01DataResult instanceof SdkEntity ? ((SdkEntity) applePayMerchantDetailRef01DataResult).data() : applePayMerchantDetailRef01DataResult);
     assertNotNull(applePayMerchantDetailRef01Data, "expected create result to be a map");
 
-    // LIST
-    Map<String, Object> applePayMerchantDetailRef01Match = new LinkedHashMap<>();
-    applePayMerchantDetailRef01Match.put("account_id", setup.idmap.get("account01"));
-
-    Object applePayMerchantDetailRef01ListResult = applePayMerchantDetailRef01Ent.list(applePayMerchantDetailRef01Match, null);
-    assertTrue(applePayMerchantDetailRef01ListResult instanceof List,
-        "expected list result to be an array, got " + applePayMerchantDetailRef01ListResult);
-    List<Object> applePayMerchantDetailRef01List = (List<Object>) applePayMerchantDetailRef01ListResult;
-
-    List<Object> foundItem = Struct.select(
-        RunnerSupport.entityListToData(applePayMerchantDetailRef01List),
-        Struct.jm("id", applePayMerchantDetailRef01Data.get("id")));
-    assertFalse(Struct.isempty(foundItem), "expected to find created entity in list");
+    if (setup.live) {
+      RunnerSupport.livePace();
+    }
+    // LOAD
+    Map<String, Object> applePayMerchantDetailRef01MatchDt0 = new LinkedHashMap<>();
+    Object applePayMerchantDetailRef01DataDt0Loaded = applePayMerchantDetailRef01Ent.load(applePayMerchantDetailRef01MatchDt0, null);
+    assertNotNull(applePayMerchantDetailRef01DataDt0Loaded, "expected load result to be non-null");
 
   }
 
@@ -101,8 +120,30 @@ public class ApplePayMerchantDetailEntityTest {
     BluefinPayconexSDK client = BluefinPayconexSDK.testSDK(null,
         Struct.jm("feature", Struct.jm("validate", Struct.jm("active", true))));
     SdkError err = assertThrows(SdkError.class, () ->
-        client.applePayMerchantDetail(null).list(Struct.jm("account_id", "x"), null));
+        client.applePayMerchantDetail(null).load(Struct.jm("account_id", "x"), null));
     assertEquals("validate_failed", err.code);
+  }
+
+  @Test
+  public void createRoute() {
+    BluefinPayconexSDK client = BluefinPayconexSDK.testSDK();
+    SdkEntity onEntity = client.applePayMerchantDetail(Struct.jm("account_id", 101));
+    assertTrue(onEntity == onEntity.create(Struct.jm(), null));
+    SdkEntity inData = client.applePayMerchantDetail(null);
+    assertTrue(inData == inData.create(Struct.jm("account_id", 101), null));
+    SdkEntity byOption = BluefinPayconexSDK.testSDK(null, Struct.jm("params", Struct.jm("account_id", 101))).applePayMerchantDetail(null);
+    assertTrue(byOption == byOption.create(Struct.jm(), null));
+  }
+
+  @Test
+  public void directRoute() {
+    Map<String, Object> given = Struct.jm("account_id", 101);
+    Map<String, Object> fetchdef = BluefinPayconexSDK.testSDK(null, Struct.jm("params", given))
+        .prepare(Struct.jm("path", "/api/v4/accounts/{accountId}/applePay/enrollment", "method", "GET"));
+    String url = String.valueOf(fetchdef.get("url"));
+    for (Object val : given.values()) {
+      assertTrue(url.contains(String.valueOf(val)), url);
+    }
   }
 
   static RunnerSupport.EntityTestSetup applePayMerchantDetailBasicSetup(Map<String, Object> extra) {
@@ -129,6 +170,8 @@ public class ApplePayMerchantDetailEntityTest {
     idnames.add("apple_pay_merchant_detail02");
     idnames.add("apple_pay_merchant_detail03");
     idnames.add("account01");
+    idnames.add("account02");
+    idnames.add("account03");
     Object idmap = Struct.transform(idnames, Json.parse(
         "{\"`$PACK`\": [\"\", {"
         + "\"`$KEY`\": \"`$COPY`\","
@@ -146,6 +189,7 @@ public class ApplePayMerchantDetailEntityTest {
     envm.put("BLUEFIN_PAYCONEX_TEST_LIVE", "FALSE");
     envm.put("BLUEFIN_PAYCONEX_TEST_EXPLAIN", "FALSE");
     envm.put("BLUEFIN_PAYCONEX_APIKEY", "");
+    envm.put("BLUEFIN_PAYCONEX_SECRET", "");
     Map<String, Object> env = RunnerSupport.envOverride(envm);
 
     Map<String, Object> idmapResolved = Helpers.toMapAny(env.get("BLUEFIN_PAYCONEX_TEST_APPLE_PAY_MERCHANT_DETAIL_ENTID"));
@@ -160,6 +204,7 @@ public class ApplePayMerchantDetailEntityTest {
       Map<String, Object> liveOpts =
           new LinkedHashMap<>(RunnerSupport.liveClientOptions());
       liveOpts.put("apikey", env.get("BLUEFIN_PAYCONEX_APIKEY"));
+      liveOpts.put("secret", env.get("BLUEFIN_PAYCONEX_SECRET"));
       // An empty map, not a null one: merge answers null when its last
       // entry is null, and basicSetup is normally called with no extras -
       // so a bare null silently discarded the apikey and server values

@@ -1,0 +1,138 @@
+package voxgig.bluefinpayconexsdk.sdktest
+
+import java.nio.file.Files
+import java.nio.file.Paths
+
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assumptions
+import org.junit.jupiter.api.Test
+
+import voxgig.bluefinpayconexsdk.core.Config
+import voxgig.bluefinpayconexsdk.core.Context
+import voxgig.bluefinpayconexsdk.core.Helpers
+import voxgig.bluefinpayconexsdk.core.SdkEntity
+import voxgig.bluefinpayconexsdk.core.SdkError
+import voxgig.bluefinpayconexsdk.core.BluefinPayconexSDK
+import voxgig.bluefinpayconexsdk.feature.BaseFeature
+import voxgig.bluefinpayconexsdk.utility.Json
+import voxgig.bluefinpayconexsdk.utility.struct.Struct
+
+@Suppress("UNCHECKED_CAST", "UNUSED_VARIABLE", "UNUSED_VALUE")
+class N3DEntityTest {
+
+  // main.kit.test.live.strict is true (the default is true): a live
+  // request that fails, or a live test missing an input it needs,
+  // fails the test.
+  // An account with no record for a test to read skips it either way.
+  private val LIVE_STRICT = true
+
+  @Test
+  fun instance() {
+    val testsdk = BluefinPayconexSDK.testSDK()
+    val ent = testsdk.n3D(null)
+    assertNotNull(ent, "expected non-null n3_d entity")
+  }
+
+  @Test
+  fun basic() {
+    val setup = n3DBasicSetup(null)
+    // Per-op sdk-test-control.json skip.
+    val mode = if (setup.live) "live" else "unit"
+    for (op in arrayOf<String>()) {
+      val reason = RunnerSupport.skipReason("entityOp", "n3_d.$op", mode)
+      Assumptions.assumeTrue(
+        reason == null,
+        if (reason == null || "" == reason) "skipped via sdk-test-control.json" else reason,
+      )
+    }
+    if (setup.live) {
+      Assumptions.assumeTrue(false, "Live coverage incomplete: the flow has no step to run")
+      return
+    }
+
+    // Bootstrap entity data from existing test data (no create step in flow).
+    val n3DRef01DataRaw = Struct.items(Helpers.toMapAny(
+        Struct.getpath(setup.data, "existing.n3_d")))
+    val n3DRef01Data: MutableMap<String, Any?> = if (n3DRef01DataRaw.isEmpty())
+        linkedMapOf() else (Helpers.toMapAny(n3DRef01DataRaw[0][1]) ?: linkedMapOf())
+
+  }
+
+  companion object {
+    fun n3DBasicSetup(extra: MutableMap<String, Any?>?): RunnerSupport.EntityTestSetup {
+      RunnerSupport.loadEnvLocal()
+
+      val entityData: MutableMap<String, Any?>
+      try {
+        val entityDataSource = Files.readString(Paths.get(
+            "..", ".sdk", "test", "entity", "n3_d", "N3DTestData.json"))
+        entityData = Helpers.toMapAny(Json.parse(entityDataSource)) ?: linkedMapOf()
+      } catch (e: Exception) {
+        throw AssertionError("failed to read n3_d test data: " + e.message, e)
+      }
+
+      val options = linkedMapOf<String, Any?>()
+      options["entity"] = entityData["existing"]
+
+      var client = BluefinPayconexSDK.testSDK(options, extra)
+
+      // Generate idmap via transform, matching TS pattern.
+      val idnames = mutableListOf<Any?>()
+      idnames.add("n3_d01")
+      idnames.add("n3_d02")
+      idnames.add("n3_d03")
+      idnames.add("account01")
+      idnames.add("account02")
+      idnames.add("account03")
+      val idmap = Struct.transform(idnames, Json.parse(
+          "{\"`\$PACK`\": [\"\", {" +
+          "\"`\$KEY`\": \"`\$COPY`\"," +
+          "\"`\$VAL`\": [\"`\$FORMAT`\", \"upper\", \"`\$COPY`\"]" +
+          "}]}"))
+
+      // Whether *_ENTID supplied the idmap, read before envOverride consumes it.
+      val entidEnvRaw = RunnerSupport.getenv("BLUEFIN_PAYCONEX_TEST_N3_D_ENTID")
+      val idmapOverridden = entidEnvRaw != null && entidEnvRaw.trim().startsWith("{")
+
+      val envm = linkedMapOf<String, Any?>()
+      envm["BLUEFIN_PAYCONEX_TEST_N3_D_ENTID"] = idmap
+      envm["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE"
+      envm["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] = "FALSE"
+      envm["BLUEFIN_PAYCONEX_APIKEY"] = ""
+      envm["BLUEFIN_PAYCONEX_SECRET"] = ""
+      val env = RunnerSupport.envOverride(envm)
+
+      var idmapResolved = Helpers.toMapAny(env["BLUEFIN_PAYCONEX_TEST_N3_D_ENTID"])
+      if (idmapResolved == null) {
+        idmapResolved = Helpers.toMapAny(idmap) ?: linkedMapOf()
+      }
+
+      val live = "TRUE" == env["BLUEFIN_PAYCONEX_TEST_LIVE"]
+      if (live) {
+        // sdk-test-control.json's test.client.options seeds the live
+        // client; the generated fields below overwrite anything they name.
+        val liveOpts = RunnerSupport.liveClientOptions()
+        liveOpts["apikey"] = env["BLUEFIN_PAYCONEX_APIKEY"]
+        liveOpts["secret"] = env["BLUEFIN_PAYCONEX_SECRET"]
+        // An empty map, not null: merge answers null when its last entry is null.
+        val mergedOpts = Struct.merge(Struct.jt(liveOpts, extra ?: linkedMapOf<String, Any?>()))
+        client = BluefinPayconexSDK(Helpers.toMapAny(mergedOpts))
+      }
+
+      val setup = RunnerSupport.EntityTestSetup()
+      setup.client = client
+      setup.data = entityData
+      setup.idmap = idmapResolved
+      setup.env = env
+      setup.explain = "TRUE" == env["BLUEFIN_PAYCONEX_TEST_EXPLAIN"]
+      setup.live = live
+      setup.syntheticOnly = live && !idmapOverridden
+      setup.now = System.currentTimeMillis()
+      return setup
+    }
+  }
+}

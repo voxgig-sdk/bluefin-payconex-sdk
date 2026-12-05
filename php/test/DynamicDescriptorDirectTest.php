@@ -33,6 +33,10 @@ class DynamicDescriptorDirectTest extends TestCase
             $this->markTestSkipped($_reason ?? "skipped via sdk-test-control.json");
             return;
         }
+        if (!empty($setup["live"]) && getenv('VOXGIG_GETONLY_GUARD') === "TRUE" && null === ($setup["idmap"]['account01'] ?? null)) {
+            fwrite(STDOUT, 'LIVE STEP {"id":"direct-list-dynamic_descriptor","state":"excluded","attempted":false,"reason":"GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives"}' . "\n");
+            $this->markTestSkipped('Live coverage incomplete: direct-list-dynamic_descriptor excluded (GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives)');
+        }
         if ($setup["live"]) {
             foreach (["account01"] as $_liveKey) {
                 if (null === ($setup["idmap"][$_liveKey] ?? null)) {
@@ -40,15 +44,20 @@ class DynamicDescriptorDirectTest extends TestCase
                 }
             }
         }
+        if (!empty($setup["live"])) {
+            Runner::live_pace();
+        }
         $client = $setup["client"];
 
         $params = [];
+        $query = [];
         $params["account_id"] = $setup["live"] ? ($setup["idmap"]["account01"] ?? null) : "direct01";
 
         $result = $client->direct([
             "path" => "api/v4/accounts/{account_id}/dynamic_descriptors",
             "method" => "GET",
             "params" => $params,
+            "query" => $query,
         ]);
         if ($setup["live"]) {
             if (!self::liveOk($result)) {
@@ -64,6 +73,7 @@ class DynamicDescriptorDirectTest extends TestCase
             $this->assertEquals(200, Helpers::to_int($result["status"]));
             $this->assertIsArray($result["data"]);
             $this->assertCount(2, $result["data"]);
+            $this->assertSame($setup["body"], $result["text"]);
             $this->assertCount(1, $setup["calls"]);
         }
     }
@@ -75,6 +85,9 @@ class DynamicDescriptorDirectTest extends TestCase
         if ($_shouldSkip) {
             $this->markTestSkipped($_reason ?? "skipped via sdk-test-control.json");
             return;
+        }
+        if (!empty($setup["live"])) {
+            Runner::live_pace();
         }
         $client = $setup["client"];
 
@@ -110,6 +123,7 @@ class DynamicDescriptorDirectTest extends TestCase
             if (is_array($result["data"]) && isset($result["data"]["id"])) {
                 $this->assertEquals("direct01", $result["data"]["id"]);
             }
+            $this->assertSame($setup["body"], $result["text"]);
             $this->assertCount(1, $setup["calls"]);
         }
     }
@@ -127,6 +141,7 @@ function dynamic_descriptor_direct_setup($mockres)
         "BLUEFIN_PAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID" => [],
         "BLUEFIN_PAYCONEX_TEST_LIVE" => "FALSE",
         "BLUEFIN_PAYCONEX_APIKEY" => "",
+        "BLUEFIN_PAYCONEX_SECRET" => "",
     ]);
 
     $live = $env["BLUEFIN_PAYCONEX_TEST_LIVE"] === "TRUE";
@@ -136,9 +151,13 @@ function dynamic_descriptor_direct_setup($mockres)
         // test.client.options adds to the live client, it does not redirect it.
         $merged_opts = array_merge(Runner::live_client_options(), [
             "apikey" => $env["BLUEFIN_PAYCONEX_APIKEY"],
+            "secret" => $env["BLUEFIN_PAYCONEX_SECRET"],
         ]);
         $client = new BluefinPayconexSDK($merged_opts);
         $idmap = $env["BLUEFIN_PAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID"] ?? [];
+        // A path parameter's example stands in for an id *_ENTID does not give.
+        $idmap = array_merge(["account01" => 180000027666, "dynamic_descriptor01" => 'ddesc_1669911404412ae74cd5eef8f463495d6b'],
+            is_array($idmap) ? $idmap : []);
         return [
             "client" => $client,
             "calls" => $calls,
@@ -147,7 +166,10 @@ function dynamic_descriptor_direct_setup($mockres)
         ];
     }
 
-    $mock_fetch = function ($url, $init) use ($calls, $mockres) {
+    $mockres = $mockres ?? ["id" => "direct01"];
+    $body = json_encode($mockres);
+
+    $mock_fetch = function ($url, $init) use ($calls, $mockres, $body) {
         $calls[] = ["url" => $url, "init" => $init];
         return [
             [
@@ -155,18 +177,16 @@ function dynamic_descriptor_direct_setup($mockres)
                 "statusText" => "OK",
                 "headers" => [],
                 "json" => function () use ($mockres) {
-                    if ($mockres !== null) {
-                        return $mockres;
-                    }
-                    return ["id" => "direct01"];
+                    return $mockres;
                 },
-                "body" => "mock",
+                "body" => $body,
             ],
             null,
         ];
     };
 
     $client = new BluefinPayconexSDK([
+        "auth" => null,
         "base" => "http://localhost:8080",
         "system" => [
             "fetch" => $mock_fetch,
@@ -178,5 +198,6 @@ function dynamic_descriptor_direct_setup($mockres)
         "calls" => $calls,
         "live" => false,
         "idmap" => [],
+        "body" => $body,
     ];
 }

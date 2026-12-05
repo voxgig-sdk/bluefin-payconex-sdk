@@ -14,15 +14,24 @@ type ApplePayMerchantDetailEntity struct {
 	client  *core.BluefinPayconexSDK
 	utility *core.Utility
 	entopts map[string]any
-	data    map[string]any
+	data    any
 	match   map[string]any
 	entctx  *core.Context
 	deleted bool
 }
 
-func NewApplePayMerchantDetailEntity(client *core.BluefinPayconexSDK, entopts map[string]any) *ApplePayMerchantDetailEntity {
-	if entopts == nil {
-		entopts = map[string]any{}
+// `active` is the one entity option; any other member of the accessor's
+// argument starts the match, so `client.Moon(map[string]any{"planet_id": ...})`
+// names the parent.
+func NewApplePayMerchantDetailEntity(client *core.BluefinPayconexSDK, entarg map[string]any) *ApplePayMerchantDetailEntity {
+	entopts := map[string]any{}
+	match := map[string]any{}
+	for k, v := range entarg {
+		if k == "active" {
+			entopts[k] = v
+		} else {
+			match[k] = v
+		}
 	}
 	if _, ok := entopts["active"]; !ok {
 		entopts["active"] = true
@@ -38,7 +47,10 @@ func NewApplePayMerchantDetailEntity(client *core.BluefinPayconexSDK, entopts ma
 		utility: client.GetUtility(),
 		entopts: entopts,
 		data:    map[string]any{},
-		match:   map[string]any{},
+		match:   match,
+	}
+	if cloned := core.ToMapAny(vs.Clone(match)); cloned != nil {
+		e.match = cloned
 	}
 
 	e.entctx = e.utility.MakeContext(map[string]any{
@@ -64,8 +76,12 @@ func (e *ApplePayMerchantDetailEntity) GoString() string {
 }
 
 func (e *ApplePayMerchantDetailEntity) MarshalJSON() ([]byte, error) {
+	data, ok := e.data.(map[string]any)
+	if !ok {
+		return json.Marshal(e.data)
+	}
 	out := map[string]any{}
-	for k, v := range e.data {
+	for k, v := range data {
 		out[k] = v
 	}
 	out["voxgig$entity"] = "ApplePayMerchantDetail"
@@ -77,7 +93,7 @@ func (e *ApplePayMerchantDetailEntity) MarkDeleted() {
 }
 
 
-// Deleted reports whether a successful Remove has resolved on this instance.
+// Deleted reports whether a remove has marked this instance deleted.
 func (e *ApplePayMerchantDetailEntity) Deleted() bool {
 	return e.deleted
 }
@@ -91,12 +107,10 @@ func (e *ApplePayMerchantDetailEntity) Make() core.Entity {
 	return NewApplePayMerchantDetailEntity(e.client, opts)
 }
 
+
 func (e *ApplePayMerchantDetailEntity) Data(args ...any) any {
 	if len(args) > 0 && args[0] != nil {
-		e.data = core.ToMapAny(vs.Clone(args[0]))
-		if e.data == nil {
-			e.data = map[string]any{}
-		}
+		e.data = vs.Clone(args[0])
 		e.utility.FeatureHook(e.entctx, "SetData")
 	}
 
@@ -176,13 +190,6 @@ func (e *ApplePayMerchantDetailEntity) Stream(action string, args map[string]any
 	ctx := utility.MakeContext(ctxmap, e.entctx)
 	ctx.Meta["stream"] = callopts
 
-	// Outbound: expose the caller's payload so the request builder / transport
-	// can stream it as the request body.
-	if body := callopts["body"]; body != nil {
-		ctx.Reqdata["body$"] = body
-		ctx.Meta["stream_out"] = body
-	}
-
 	send := func(item core.StreamItem) bool {
 		select {
 		case <-signal:
@@ -216,11 +223,18 @@ func (e *ApplePayMerchantDetailEntity) Stream(action string, args map[string]any
 	go func() {
 		defer close(out)
 
+		predone := false
+
 		// A panicking hook or stream function leaves through MakeError, as
 		// runOp's does. A goroutine the stream function starts is out of reach.
 		defer func() {
 			if r := recover(); r != nil {
 				sendData(e.recovered(ctx, r))
+			}
+			if !predone {
+				if herr := e.lateDone(ctx); herr != nil {
+					send(core.StreamItem{Err: herr})
+				}
 			}
 		}()
 
@@ -229,6 +243,9 @@ func (e *ApplePayMerchantDetailEntity) Stream(action string, args map[string]any
 			sendData(utility.MakeError(ctx, err))
 			return
 		}
+
+		predone = true
+		utility.FeatureHook(ctx, "PreDone")
 
 		// Inbound: prefer the streaming feature's incremental iterator; else
 		// fall back to the materialised items so Stream always yields.
@@ -249,7 +266,7 @@ func (e *ApplePayMerchantDetailEntity) Stream(action string, args map[string]any
 	return out
 }
 
-// The steps an operation runs, with their hooks; the first that fails hands
+// The steps before PreDone, with their hooks; the first that fails hands
 // back its error.
 func (e *ApplePayMerchantDetailEntity) streamSteps(ctx *core.Context) error {
 	utility := e.utility
@@ -289,20 +306,14 @@ func (e *ApplePayMerchantDetailEntity) streamSteps(ctx *core.Context) error {
 		return err
 	}
 
-	utility.FeatureHook(ctx, "PreDone")
 	return nil
 }
 
-func (e *ApplePayMerchantDetailEntity) Load(_ map[string]any, _ map[string]any) (any, error) {
-	return core.UnsupportedOp("load", e.name)
-}
 
-
-
-func (e *ApplePayMerchantDetailEntity) List(reqmatch map[string]any, ctrl map[string]any) (any, error) {
+func (e *ApplePayMerchantDetailEntity) Load(reqmatch map[string]any, ctrl map[string]any) (any, error) {
 	utility := e.utility
 	ctx := utility.MakeContext(map[string]any{
-		"opname":   "list",
+		"opname":   "load",
 		"ctrl":     ctrl,
 		"match":    e.match,
 		"data":     e.data,
@@ -314,21 +325,32 @@ func (e *ApplePayMerchantDetailEntity) List(reqmatch map[string]any, ctrl map[st
 			if ctx.Result.Resmatch != nil {
 				e.match = ctx.Result.Resmatch
 			}
+			if ctx.Result.Resdata != nil {
+				e.data = map[string]any{}
+				if data := core.ToMapAny(vs.Clone(ctx.Result.Resdata)); data != nil {
+					e.data = data
+				}
+			}
 		}
 	})
 }
 
-// ListTyped is the statically-typed variant of List: it takes an
-// ApplePayMerchantDetailListMatch and returns []ApplePayMerchantDetail. It delegates to the untyped
-// List (identical runtime) and converts at the typed boundary.
-func (e *ApplePayMerchantDetailEntity) ListTyped(reqmatch ApplePayMerchantDetailListMatch, ctrl map[string]any) ([]ApplePayMerchantDetail, error) {
-	res, err := e.List(asMap(reqmatch), ctrl)
+// LoadTyped is the statically-typed variant of Load: it takes an
+// ApplePayMerchantDetailLoadMatch and returns an ApplePayMerchantDetail. It delegates to the untyped
+// Load (identical runtime) and converts at the typed boundary.
+func (e *ApplePayMerchantDetailEntity) LoadTyped(reqmatch ApplePayMerchantDetailLoadMatch, ctrl map[string]any) (ApplePayMerchantDetail, error) {
+	res, err := e.Load(asMap(reqmatch), ctrl)
 	if err != nil {
-		return nil, err
+		return ApplePayMerchantDetail{}, err
 	}
-	return typedSliceFrom[ApplePayMerchantDetail](res), nil
+	return typedFrom[ApplePayMerchantDetail](res), nil
 }
 
+
+
+func (e *ApplePayMerchantDetailEntity) List(_ map[string]any, _ map[string]any) (any, error) {
+	return core.UnsupportedOp("list", e.name)
+}
 
 
 
@@ -345,9 +367,9 @@ func (e *ApplePayMerchantDetailEntity) Create(reqdata map[string]any, ctrl map[s
 	return e.runOp(ctx, func() {
 		if ctx.Result != nil {
 			if ctx.Result.Resdata != nil {
-				e.data = core.ToMapAny(vs.Clone(ctx.Result.Resdata))
-				if e.data == nil {
-					e.data = map[string]any{}
+				e.data = map[string]any{}
+				if data := core.ToMapAny(vs.Clone(ctx.Result.Resdata)); data != nil {
+					e.data = data
 				}
 			}
 		}
@@ -385,9 +407,17 @@ func (e *ApplePayMerchantDetailEntity) Remove(_ map[string]any, _ map[string]any
 func (e *ApplePayMerchantDetailEntity) runOp(ctx *core.Context, postDone func()) (out any, err error) {
 	utility := e.utility
 
+	predone := false
+
 	defer func() {
 		if r := recover(); r != nil {
 			out, err = e.recovered(ctx, r)
+		}
+		// A refusal, a failed step or a panic left before PreDone.
+		if !predone {
+			if herr := e.lateDone(ctx); herr != nil {
+				out, err = nil, herr
+			}
 		}
 	}()
 
@@ -426,6 +456,7 @@ func (e *ApplePayMerchantDetailEntity) runOp(ctx *core.Context, postDone func())
 		return utility.MakeError(ctx, err)
 	}
 
+	predone = true
 	utility.FeatureHook(ctx, "PreDone")
 	postDone()
 
@@ -447,6 +478,28 @@ func (e *ApplePayMerchantDetailEntity) runOp(ctx *core.Context, postDone func())
 	}
 
 	return out, nil
+}
+
+// PreDone on an exit that left before it. What the hook panics with leaves
+// cleaned, in place of the error already on its way out; nil under
+// `throw: false`.
+func (e *ApplePayMerchantDetailEntity) lateDone(ctx *core.Context) (herr error) {
+	defer func() {
+		if r := recover(); r != nil {
+			var ok bool
+			if herr, ok = r.(error); !ok {
+				herr = fmt.Errorf("%v", r)
+			}
+			if cerr, ok := e.utility.Clean(ctx, herr).(error); ok {
+				herr = cerr
+			}
+			if ctx.Ctrl.Throw != nil && !*ctx.Ctrl.Throw {
+				herr = nil
+			}
+		}
+	}()
+	e.utility.FeatureHook(ctx, "PreDone")
+	return nil
 }
 
 // A hook, fetcher or parser that panics never reached MakeError, and its

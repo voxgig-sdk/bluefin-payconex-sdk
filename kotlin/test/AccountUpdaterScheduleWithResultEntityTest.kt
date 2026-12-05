@@ -42,35 +42,32 @@ class AccountUpdaterScheduleWithResultEntityTest {
     val setup = accountUpdaterScheduleWithResultBasicSetup(null)
     // Per-op sdk-test-control.json skip.
     val mode = if (setup.live) "live" else "unit"
-    for (op in arrayOf<String>("create", "list")) {
+    for (op in arrayOf<String>("list")) {
       val reason = RunnerSupport.skipReason("entityOp", "account_updater_schedule_with_result.$op", mode)
       Assumptions.assumeTrue(
         reason == null,
         if (reason == null || "" == reason) "skipped via sdk-test-control.json" else reason,
       )
     }
-    if (setup.live) {
-      for (liveKey in arrayOf<String>("account01", "schedule01")) {
-        if (setup.syntheticOnly || setup.idmap?.get(liveKey) == null) {
-          RunnerSupport.liveMiss(LIVE_STRICT, "Live entity test blocked: needs " + liveKey + " via BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID")
-        }
-      }
+    if (setup.live && (setup.syntheticOnly || setup.idmap?.get("account01") == null)) {
+      setup.idmap?.put("account01", 120615523104L)
+    }
+    if (setup.live && (setup.syntheticOnly || setup.idmap?.get("schedule01") == null)) {
+      setup.idmap?.put("schedule01", "css_42ffe2fd59e74d719970f1c966430323")
     }
     val client = setup.client
 
-    // CREATE
-    val accountUpdaterScheduleWithResultRef01Ent = client.accountUpdaterScheduleWithResult(null)
-    var accountUpdaterScheduleWithResultRef01Data: MutableMap<String, Any?> = (Helpers.toMapAny(Struct.getprop(
-        Struct.getpath(setup.data, "new.account_updater_schedule_with_result"), "account_updater_schedule_with_result_ref01")) ?: linkedMapOf())
-    accountUpdaterScheduleWithResultRef01Data["account_id"] = setup.idmap!!["account01"]
-    accountUpdaterScheduleWithResultRef01Data["schedule_id"] = setup.idmap!!["schedule01"]
+    // Bootstrap entity data from existing test data (no create step in flow).
+    val accountUpdaterScheduleWithResultRef01DataRaw = Struct.items(Helpers.toMapAny(
+        Struct.getpath(setup.data, "existing.account_updater_schedule_with_result")))
+    val accountUpdaterScheduleWithResultRef01Data: MutableMap<String, Any?> = if (accountUpdaterScheduleWithResultRef01DataRaw.isEmpty())
+        linkedMapOf() else (Helpers.toMapAny(accountUpdaterScheduleWithResultRef01DataRaw[0][1]) ?: linkedMapOf())
 
-    val accountUpdaterScheduleWithResultRef01DataResult = accountUpdaterScheduleWithResultRef01Ent.create(accountUpdaterScheduleWithResultRef01Data, null)
-    accountUpdaterScheduleWithResultRef01Data = Helpers.toMapAny(if (accountUpdaterScheduleWithResultRef01DataResult is SdkEntity) accountUpdaterScheduleWithResultRef01DataResult.data() else accountUpdaterScheduleWithResultRef01DataResult) ?: linkedMapOf()
-    assertNotNull(accountUpdaterScheduleWithResultRef01Data, "expected create result to be a map")
-    assertNotNull(accountUpdaterScheduleWithResultRef01Data["id"], "expected created entity to have an id")
-
+    if (setup.live) {
+      RunnerSupport.livePace()
+    }
     // LIST
+    val accountUpdaterScheduleWithResultRef01Ent = client.accountUpdaterScheduleWithResult(null)
     val accountUpdaterScheduleWithResultRef01Match = linkedMapOf<String, Any?>()
     accountUpdaterScheduleWithResultRef01Match["account_id"] = setup.idmap!!["account01"]
     accountUpdaterScheduleWithResultRef01Match["schedule_id"] = setup.idmap!!["schedule01"]
@@ -78,12 +75,6 @@ class AccountUpdaterScheduleWithResultEntityTest {
     val accountUpdaterScheduleWithResultRef01ListResult = accountUpdaterScheduleWithResultRef01Ent.list(accountUpdaterScheduleWithResultRef01Match, null)
     assertTrue(accountUpdaterScheduleWithResultRef01ListResult is List<*>,
         "expected list result to be an array, got " + accountUpdaterScheduleWithResultRef01ListResult)
-    val accountUpdaterScheduleWithResultRef01List = accountUpdaterScheduleWithResultRef01ListResult as List<Any?>
-
-    val foundItem = Struct.select(
-        RunnerSupport.entityListToData(accountUpdaterScheduleWithResultRef01List),
-        Struct.jm("id", accountUpdaterScheduleWithResultRef01Data["id"]))
-    assertFalse(Struct.isempty(foundItem), "expected to find created entity in list")
 
   }
 
@@ -128,6 +119,8 @@ class AccountUpdaterScheduleWithResultEntityTest {
       idnames.add("account_updater_schedule_with_result02")
       idnames.add("account_updater_schedule_with_result03")
       idnames.add("account01")
+      idnames.add("account02")
+      idnames.add("account03")
       idnames.add("schedule01")
       val idmap = Struct.transform(idnames, Json.parse(
           "{\"`\$PACK`\": [\"\", {" +
@@ -143,7 +136,8 @@ class AccountUpdaterScheduleWithResultEntityTest {
       envm["BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID"] = idmap
       envm["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE"
       envm["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] = "FALSE"
-      envm["BLUEFIN_PAYCONEX_APIKEY"] = "NONE"
+      envm["BLUEFIN_PAYCONEX_APIKEY"] = ""
+      envm["BLUEFIN_PAYCONEX_SECRET"] = ""
       val env = RunnerSupport.envOverride(envm)
 
       var idmapResolved = Helpers.toMapAny(env["BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID"])
@@ -153,9 +147,13 @@ class AccountUpdaterScheduleWithResultEntityTest {
 
       val live = "TRUE" == env["BLUEFIN_PAYCONEX_TEST_LIVE"]
       if (live) {
-        val liveOpts = linkedMapOf<String, Any?>()
+        // sdk-test-control.json's test.client.options seeds the live
+        // client; the generated fields below overwrite anything they name.
+        val liveOpts = RunnerSupport.liveClientOptions()
         liveOpts["apikey"] = env["BLUEFIN_PAYCONEX_APIKEY"]
-        val mergedOpts = Struct.merge(Struct.jt(liveOpts, extra))
+        liveOpts["secret"] = env["BLUEFIN_PAYCONEX_SECRET"]
+        // An empty map, not null: merge answers null when its last entry is null.
+        val mergedOpts = Struct.merge(Struct.jt(liveOpts, extra ?: linkedMapOf<String, Any?>()))
         client = BluefinPayconexSDK(Helpers.toMapAny(mergedOpts))
       }
 

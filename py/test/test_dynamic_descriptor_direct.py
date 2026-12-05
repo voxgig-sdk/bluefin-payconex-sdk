@@ -1,6 +1,7 @@
 # DynamicDescriptor direct test
 
 import json
+import os
 import pytest
 
 from bluefinpayconex_sdk.utility.voxgig_struct import voxgig_struct as vs
@@ -32,14 +33,21 @@ class TestDynamicDescriptorDirect:
         if _skip:
             pytest.skip(_reason or "skipped via sdk-test-control.json")
             return
+        if setup["live"] and os.environ.get("VOXGIG_GETONLY_GUARD") == "TRUE" and setup["idmap"].get("account01") is None:
+            print("LIVE STEP {\"id\":\"direct-list-dynamic_descriptor\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives\"}")
+            pytest.skip("Live coverage incomplete: direct-list-dynamic_descriptor excluded (GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives)")
+
         if setup["live"]:
             for _live_key in ["account01"]:
                 if setup["idmap"].get(_live_key) is None:
                     runner.live_miss(LIVE_STRICT, f"Live test blocked: needs {_live_key} via BLUEFIN_PAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID")
 
+        if setup["live"]:
+            runner.live_pace()
         client = setup["client"]
 
         params = {}
+        query = {}
         if setup["live"]:
             params["account_id"] = setup["idmap"].get("account01")
         else:
@@ -49,6 +57,7 @@ class TestDynamicDescriptorDirect:
             "path": "api/v4/accounts/{account_id}/dynamic_descriptors",
             "method": "GET",
             "params": params,
+            "query": query,
         })
         if setup["live"]:
             if not _live_ok(result):
@@ -60,6 +69,7 @@ class TestDynamicDescriptorDirect:
             assert helpers.to_int(result["status"]) == 200
             assert isinstance(result["data"], list)
             assert len(result["data"]) == 2
+            assert result["text"] == setup["body"]
             assert len(setup["calls"]) == 1
 
     def test_should_direct_load_dynamic_descriptor(self):
@@ -68,6 +78,8 @@ class TestDynamicDescriptorDirect:
         if _skip:
             pytest.skip(_reason or "skipped via sdk-test-control.json")
             return
+        if setup["live"]:
+            runner.live_pace()
         client = setup["client"]
 
         params = {}
@@ -98,6 +110,7 @@ class TestDynamicDescriptorDirect:
             assert result["data"] is not None
             if isinstance(result["data"], dict):
                 assert result["data"]["id"] == "direct01"
+            assert result["text"] == setup["body"]
             assert len(setup["calls"]) == 1
 
 
@@ -111,6 +124,7 @@ def _dynamic_descriptor_direct_setup(mockres):
         "BLUEFIN_PAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID": {},
         "BLUEFIN_PAYCONEX_TEST_LIVE": "FALSE",
         "BLUEFIN_PAYCONEX_APIKEY": "",
+        "BLUEFIN_PAYCONEX_SECRET": "",
     })
 
     live = env.get("BLUEFIN_PAYCONEX_TEST_LIVE") == "TRUE"
@@ -121,9 +135,13 @@ def _dynamic_descriptor_direct_setup(mockres):
         merged_opts = dict(runner.live_client_options())
         merged_opts.update({
             "apikey": env.get("BLUEFIN_PAYCONEX_APIKEY"),
+            "secret": env.get("BLUEFIN_PAYCONEX_SECRET"),
         })
         client = BluefinPayconexSDK(merged_opts)
         idmap = env.get("BLUEFIN_PAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID")
+        # A path parameter's example stands in for an id *_ENTID does not give.
+        idmap = {"account01": 180000027666, "dynamic_descriptor01": "ddesc_1669911404412ae74cd5eef8f463495d6b",
+                 **(idmap if isinstance(idmap, dict) else {})}
         return {
             "client": client,
             "calls": calls,
@@ -131,17 +149,22 @@ def _dynamic_descriptor_direct_setup(mockres):
             "idmap": idmap if isinstance(idmap, dict) else {},
         }
 
+    if mockres is None:
+        mockres = {"id": "direct01"}
+    body = json.dumps(mockres)
+
     def mock_fetch(url, init):
         calls.append({"url": url, "init": init})
         return {
             "status": 200,
             "statusText": "OK",
             "headers": {},
-            "json": lambda: mockres if mockres is not None else {"id": "direct01"},
-            "body": "mock",
+            "json": lambda: mockres,
+            "body": body,
         }, None
 
     client = BluefinPayconexSDK({
+        "auth": None,
         "base": "http://localhost:8080",
         "system": {
             "fetch": mock_fetch,
@@ -153,4 +176,5 @@ def _dynamic_descriptor_direct_setup(mockres):
         "calls": calls,
         "live": False,
         "idmap": {},
+        "body": body,
     }

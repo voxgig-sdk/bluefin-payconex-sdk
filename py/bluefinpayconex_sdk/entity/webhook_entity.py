@@ -14,11 +14,19 @@ from bluefinpayconex_sdk.bluefinpayconex_types import (
 )
 
 
+
 class WebhookEntity:
 
-    def __init__(self, client, entopts=None):
-        if entopts is None:
-            entopts = {}
+    # `active` is the one entity option; any other member of the accessor's
+    # argument starts the match, so `client.Moon({"planet_id": ...})` names the parent.
+    def __init__(self, client, entarg=None):
+        entopts = {}
+        match = {}
+        for k, v in (entarg or {}).items():
+            if "active" == k:
+                entopts[k] = v
+            else:
+                match[k] = v
         if "active" not in entopts:
             entopts["active"] = True
         elif entopts["active"] is False:
@@ -32,7 +40,7 @@ class WebhookEntity:
         self._entopts = entopts
         self._data = {}
         self._deleted = False
-        self._match = {}
+        self._match = vs.clone(match)
 
         self._entctx = self._utility.make_context({
             "entity": self,
@@ -44,9 +52,9 @@ class WebhookEntity:
     def get_name(self):
         return self._name
 
-    # Every operation resolves to the entity; `remove` additionally marks
-    # it. The instance KEEPS the data it held — a caller can still read what
-    # was deleted — but it is no longer a live record. See AGENTS.md.
+    # Every operation resolves to the entity; a remove additionally marks it
+    # deleted. The instance KEEPS the data it held — a caller can still read
+    # what was deleted — but it is no longer a live record.
     def mark_deleted(self):
         self._deleted = True
 
@@ -60,9 +68,11 @@ class WebhookEntity:
             opts[k] = v
         return WebhookEntity(self._client, opts)
 
+
+
     def data_set(self, args=None):
         if args is not None:
-            self._data = helpers.to_map(vs.clone(args)) or {}
+            self._data = vs.clone(args)
             self._utility.feature_hook(self._entctx, "SetData")
 
     def data_get(self) -> Webhook:
@@ -79,14 +89,13 @@ class WebhookEntity:
         return vs.clone(self._match)
 
     def stream(self, action, args=None, callopts=None):
-        # Feature #4: run `action` through the full pipeline and yield result
-        # items, so the `streaming` feature's incremental output is reachable
-        # from a generated entity (a normal op call materialises the whole
-        # result). `callopts` parameterises the call:
+        # Run `action` through the full pipeline and yield result
+        # items, so the `streaming` feature's incremental output, when that
+        # feature is active, is reachable from a generated entity (a normal
+        # op call materialises the whole result). `callopts` parameterises
+        # the call:
         #   - inbound (download): yield items/chunks (from the streaming
         #     feature when active, else the materialised items);
-        #   - outbound (upload): an iterable `body` in callopts is attached to
-        #     the request so the transport can stream the payload;
         #   - `ctrl` (pipeline control) and `signal` (cancellation) honoured.
         utility = self._utility
 
@@ -109,14 +118,6 @@ class WebhookEntity:
 
         ctx = utility.make_context(ctxmap, self._entctx)
 
-        # Outbound: expose the caller's iterable payload so the request builder
-        # / transport can stream it as the request body.
-        body = callopts.get("body")
-        if body is not None:
-            ctx.reqdata = dict(ctx.reqdata or {})
-            ctx.reqdata["body$"] = body
-            ctx.meta["stream_out"] = body
-
         def aborted():
             if signal is None:
                 return False
@@ -124,10 +125,15 @@ class WebhookEntity:
                 return bool(signal())
             return bool(getattr(signal, "aborted", False))
 
+        predone = False
+
         # The pipeline runs as the caller iterates, so its errors leave
         # through the same catch path as an operation's.
         try:
             failed = self._stream_steps(ctx)
+            if failed is None:
+                predone = True
+                utility.feature_hook(ctx, "PreDone")
             result = ctx.result
 
             # Inbound: prefer the streaming feature's incremental generator;
@@ -158,13 +164,17 @@ class WebhookEntity:
         except Exception as err:
             # What a hook raises here must not escape the cleaning below.
             try:
-                utility.feature_hook(ctx, "PreUnexpected")
+                if not ctx.unexpected_fired:
+                    utility.feature_hook(ctx, "PreUnexpected")
             except Exception as hookerr:
                 err = hookerr
             if self._unexpected(ctx, err) is not None:
                 raise err from None
+        finally:
+            if not predone:
+                self._late_done(ctx)
 
-    # The steps an operation runs, with their hooks; the first that fails
+    # The steps before PreDone, with their hooks; the first that fails
     # hands back its error.
     def _stream_steps(self, ctx):
         utility = self._utility
@@ -199,7 +209,6 @@ class WebhookEntity:
         if err is not None:
             return err
 
-        utility.feature_hook(ctx, "PreDone")
         return None
 
     
@@ -326,6 +335,7 @@ class WebhookEntity:
 
     def _run_op(self, ctx, post_done):
         utility = self._utility
+        predone = False
 
         try:
             utility.feature_hook(ctx, "PrePoint")
@@ -363,6 +373,7 @@ class WebhookEntity:
             if err is not None:
                 return utility.make_error(ctx, err)
 
+            predone = True
             utility.feature_hook(ctx, "PreDone")
 
             post_done()
@@ -374,9 +385,9 @@ class WebhookEntity:
     # instance, and the caller reaches the record through data(). Two
     # structural exceptions: `list` resolves to the ARRAY of entity
     # instances make_result built, and a failed op with throwing disabled
-    # hands back the error payload unchanged. `remove` additionally marks
+    # hands back the error payload unchanged. A remove additionally marks
     # the entity deleted; it KEEPS its data, so a caller can still read
-    # what was removed. See AGENTS.md "Entity operations return ENTITIES".
+    # what was removed.
             opname = None if ctx.op is None else ctx.op.name
 
             if ctx.result is not None and ctx.result.ok and opname != "list":
@@ -389,12 +400,28 @@ class WebhookEntity:
         except Exception as err:
             # What a hook raises here must not escape the cleaning below.
             try:
-                utility.feature_hook(ctx, "PreUnexpected")
+                # Once per operation: make_error fires it for its own error.
+                if not ctx.unexpected_fired:
+                    utility.feature_hook(ctx, "PreUnexpected")
             except Exception as hookerr:
                 err = hookerr
             if self._unexpected(ctx, err) is None:
                 return None
             raise err from None
+
+        finally:
+            # A refusal, a failed step or a raise left before PreDone.
+            if not predone:
+                self._late_done(ctx)
+
+    # PreDone on an exit that left before it. What the hook raises leaves
+    # cleaned, in place of the error already on its way out.
+    def _late_done(self, ctx):
+        try:
+            self._utility.feature_hook(ctx, "PreDone")
+        except Exception as err:
+            if self._unexpected(ctx, err) is not None:
+                raise err from None
 
     # An error a hook raised never passed through make_error: it is cleaned,
     # and so is the explain record it interrupted. None when the caller

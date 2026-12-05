@@ -19,12 +19,34 @@ void tests() {
 
 
 
+test('PreDone and PreUnexpected fire once on every exit', (t) async {
+      for (final refuse in [true, false]) {
+        final probe = HookProbe(refuse);
+        final testsdk = BluefinPayconexSDK.test(null, {
+          'extend': [probe]
+        });
+        dynamic failed;
+        try {
+          await testsdk.AccountUpdaterScheduleWithResult().list(<String, dynamic>{});
+        } catch (err) {
+          failed = err;
+        }
+        equal(1, probe.count('PreDone'), 'refuse: $refuse');
+        equal(null == failed ? 0 : 1, probe.count('PreUnexpected'),
+            'refuse: $refuse');
+        if (refuse) {
+          equal('probe_refused', (failed as dynamic).code);
+        }
+      }
+    });
+
+
 
 
     test('basic', (t) async {
 
       final live = 'TRUE' == Platform.environment['BLUEFIN_PAYCONEX_TEST_LIVE'];
-      for (final op in ['create', 'list']) {
+      for (final op in ['list']) {
         if (maybeSkipControl(t, 'entityOp', 'account_updater_schedule_with_result.' + op, live)) {
           return;
         }
@@ -44,27 +66,16 @@ void tests() {
       final isempty = struct.isempty;
       final select = struct.select;
 
-
-      // CREATE
-      final account_updater_schedule_with_result_ref01_ent = client.AccountUpdaterScheduleWithResult();
-      dynamic account_updater_schedule_with_result_ref01_data = setup['data']['new']['account_updater_schedule_with_result']['account_updater_schedule_with_result_ref01'];
-      account_updater_schedule_with_result_ref01_data['account_id'] = setup['idmap']['account01'];
-      account_updater_schedule_with_result_ref01_data['schedule_id'] = setup['idmap']['schedule01'];
-
-      account_updater_schedule_with_result_ref01_data = (await account_updater_schedule_with_result_ref01_ent.create(account_updater_schedule_with_result_ref01_data)).data();
-      ok(null != account_updater_schedule_with_result_ref01_data['id']);
-
+      final account_updater_schedule_with_result_ref01_data =
+          (setup['data']['existing']['account_updater_schedule_with_result'] as Map).values.first;
 
       // LIST
+      final account_updater_schedule_with_result_ref01_ent = client.AccountUpdaterScheduleWithResult();
       final account_updater_schedule_with_result_ref01_match = <String, dynamic>{};
       account_updater_schedule_with_result_ref01_match['account_id'] = setup['idmap']['account01'];
       account_updater_schedule_with_result_ref01_match['schedule_id'] = setup['idmap']['schedule01'];
 
       final account_updater_schedule_with_result_ref01_list = (await account_updater_schedule_with_result_ref01_ent.list(account_updater_schedule_with_result_ref01_match)).map((e) => e.data()).toList();
-
-      ok(!isempty(select(
-          account_updater_schedule_with_result_ref01_list,
-          {'id': account_updater_schedule_with_result_ref01_data['id']})));
 
 
     });
@@ -90,7 +101,7 @@ Map<String, dynamic> basicSetup([dynamic extra]) {
   final transform = struct.transform;
 
   dynamic idmap = transform(
-      <dynamic>['account_updater_schedule_with_result01', 'account_updater_schedule_with_result02', 'account_updater_schedule_with_result03', 'account01', 'schedule01'],
+      <dynamic>['account_updater_schedule_with_result01', 'account_updater_schedule_with_result02', 'account_updater_schedule_with_result03', 'account01', 'account02', 'account03', 'schedule01'],
       <String, dynamic>{
         '`\$PACK`': <dynamic>[
           '',
@@ -115,6 +126,7 @@ Map<String, dynamic> basicSetup([dynamic extra]) {
     'BLUEFIN_PAYCONEX_TEST_LIVE': 'FALSE',
     'BLUEFIN_PAYCONEX_TEST_EXPLAIN': 'FALSE',
     'BLUEFIN_PAYCONEX_APIKEY': '',
+    'BLUEFIN_PAYCONEX_SECRET': '',
   });
 
   idmap = env['BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID'];
@@ -128,6 +140,7 @@ Map<String, dynamic> basicSetup([dynamic extra]) {
       liveClientOptions(),
       <String, dynamic>{
         'apikey': env['BLUEFIN_PAYCONEX_APIKEY'],
+        'secret': env['BLUEFIN_PAYCONEX_SECRET'],
       },
       // 'extra ?? {}', not a bare 'extra': merge returns null when the last
       // entry is null, and basicSetup is normally called with no argument at

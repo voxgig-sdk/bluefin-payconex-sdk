@@ -5,7 +5,7 @@ require "json"
 require_relative "../BluefinPayconex_sdk"
 require_relative "runner"
 
-class ApplePaySessionEntityTest < Minitest::Test
+class BluefinPayconex::ApplePaySessionEntityTest < Minitest::Test
   # main.kit.test.live.strict is true (the default is true): a live
   # request that fails, or a live test missing an input it needs,
   # fails the test.
@@ -30,6 +30,22 @@ class ApplePaySessionEntityTest < Minitest::Test
     assert_equal "validate_failed", err.code
   end
 
+  def test_create_route
+    client = BluefinPayconexSDK.test(nil, nil)
+    dflt = BluefinPayconexSDK.test(nil, { "params" => { "account_id" => 101 } })
+    [[client.ApplePaySession({ "account_id" => 101 }), {}], [client.ApplePaySession(nil), { "account_id" => 101 }],
+     [dflt.ApplePaySession(nil), {}]].each do |ent, data|
+      assert_same ent, ent.create(data, nil)
+    end
+  end
+
+  def test_direct_route
+    given = { "account_id" => 101 }
+    fetchdef = BluefinPayconexSDK.test(nil, { "params" => given })
+      .prepare({ "path" => "/api/v4/accounts/{accountId}/applePay/session", "method" => "GET" })
+    given.each_value { |val| assert_includes fetchdef["url"], val.to_s }
+  end
+
   def test_basic_flow
     setup = apple_pay_session_basic_setup(nil)
     # Per-op sdk-test-control.json skip.
@@ -41,6 +57,11 @@ class ApplePaySessionEntityTest < Minitest::Test
         return
       end
     end
+    if setup[:live] && ENV["VOXGIG_GETONLY_GUARD"] == "TRUE"
+      puts "LIVE STEP {\"id\":\"apple_pay_session.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{accountId}/applePay/session\"}"
+      skip("Live coverage incomplete: apple_pay_session.create.0 excluded (GET-only live run: needs POST /api/v4/accounts/{accountId}/applePay/session)")
+    end
+
     if setup[:live]
       ["account01"].each do |_live_key|
         if setup[:synthetic_only] || setup[:idmap][_live_key].nil?
@@ -50,6 +71,7 @@ class ApplePaySessionEntityTest < Minitest::Test
     end
     client = setup[:client]
 
+    Runner.live_pace if setup[:live]
     # CREATE
     apple_pay_session_ref01_ent = client.ApplePaySession(nil)
     apple_pay_session_ref01_data = Helpers.to_map(Vs.getprop(
@@ -77,7 +99,7 @@ def apple_pay_session_basic_setup(extra)
 
   # Generate idmap via transform.
   idmap = Vs.transform(
-    ["apple_pay_session01", "apple_pay_session02", "apple_pay_session03", "account01"],
+    ["apple_pay_session01", "apple_pay_session02", "apple_pay_session03", "account01", "account02", "account03"],
     {
       "`$PACK`" => ["", {
         "`$KEY`" => "`$COPY`",
@@ -96,6 +118,7 @@ def apple_pay_session_basic_setup(extra)
     "BLUEFIN_PAYCONEX_TEST_LIVE" => "FALSE",
     "BLUEFIN_PAYCONEX_TEST_EXPLAIN" => "FALSE",
     "BLUEFIN_PAYCONEX_APIKEY" => "",
+    "BLUEFIN_PAYCONEX_SECRET" => "",
   })
 
   idmap_resolved = Helpers.to_map(
@@ -111,6 +134,7 @@ def apple_pay_session_basic_setup(extra)
       Runner.live_client_options,
       {
         "apikey" => env["BLUEFIN_PAYCONEX_APIKEY"],
+        "secret" => env["BLUEFIN_PAYCONEX_SECRET"],
       },
       extra || {},
     ])

@@ -35,12 +35,54 @@ func TestApplePaySessionEntity(t *testing.T) {
 		if !fhHasFeature("validate") {
 			t.Skip("feature not present in this SDK: validate")
 		}
+		called := 0
+		onInvalid := func(map[string]any) { called++; panic("onInvalid failure") }
 		client := sdk.TestSDK(nil, map[string]any{
-			"feature": map[string]any{"validate": map[string]any{"active": true}},
+			"feature": map[string]any{"validate": map[string]any{"active": true, "onInvalid": onInvalid}},
 		})
 		_, err := client.ApplePaySession(nil).Create(map[string]any{"account_id": "x", "referrer": "x"}, nil)
 		if sdkerr, ok := err.(*core.BluefinPayconexError); !ok || "validate_failed" != sdkerr.Code {
 			t.Fatalf("expected validate_failed, got %v", err)
+		}
+		if 1 != called {
+			t.Fatalf("expected onInvalid once, got %d call(s)", called)
+		}
+	})
+
+	t.Run("create-route", func(t *testing.T) {
+		client := sdk.TestSDK(nil, nil)
+		given := func() map[string]any { return map[string]any{"account_id": 101} }
+		dflt := sdk.TestSDK(nil, map[string]any{"params": given()})
+		for i, call := range []struct {
+			ent  core.BluefinPayconexEntityBase
+			data map[string]any
+		}{{client.ApplePaySession(given()), map[string]any{}}, {client.ApplePaySession(nil), given()},
+			{dflt.ApplePaySession(nil), map[string]any{}}} {
+			explain := map[string]any{}
+			if _, err := call.ent.Create(call.data, map[string]any{"explain": explain}); err != nil {
+				t.Fatalf("create %d: %v", i, err)
+			}
+			fetchdef, _ := explain["fetchdef"].(map[string]any)
+			url, _ := fetchdef["url"].(string)
+			for _, val := range []string{"101"} {
+				if !strings.Contains(url, val) {
+					t.Fatalf("create %d: %q lacks %q", i, url, val)
+				}
+			}
+		}
+	})
+
+	t.Run("direct-route", func(t *testing.T) {
+		dflt := sdk.TestSDK(nil, map[string]any{"params": map[string]any{"account_id": 101}})
+		fetchdef, err := dflt.Prepare(map[string]any{"path": "/api/v4/accounts/{accountId}/applePay/session", "method": "GET"})
+		if err != nil {
+			t.Fatalf("prepare: %v", err)
+		}
+		url, _ := fetchdef["url"].(string)
+		for _, val := range []string{"101"} {
+			if !strings.Contains(url, val) {
+				t.Fatalf("%q lacks %q", url, val)
+			}
 		}
 	})
 
@@ -62,6 +104,12 @@ func TestApplePaySessionEntity(t *testing.T) {
 				return
 			}
 		}
+		if setup.live && os.Getenv("VOXGIG_GETONLY_GUARD") == "TRUE" {
+			t.Log("LIVE STEP {\"id\":\"apple_pay_session.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{accountId}/applePay/session\"}")
+			t.Skip("Live coverage incomplete: apple_pay_session.create.0 excluded (GET-only live run: needs POST /api/v4/accounts/{accountId}/applePay/session)")
+			return
+		}
+
 		if setup.live {
 			for _, _liveKey := range []string{"account01"} {
 				if setup.syntheticOnly || setup.idmap[_liveKey] == nil {
@@ -72,6 +120,9 @@ func TestApplePaySessionEntity(t *testing.T) {
 		client := setup.client
 		_ = client
 
+		if setup.live {
+			livePace()
+		}
 		// CREATE
 		applePaySessionRef01Ent := client.ApplePaySession(nil)
 		applePaySessionRef01Data := core.ToMapAny(vs.GetProp(
@@ -115,7 +166,7 @@ func apple_pay_sessionBasicSetup(extra map[string]any) *entityTestSetup {
 
 	// Generate idmap via transform, matching TS pattern.
 	idmap, _ := vs.Transform(
-		[]any{"apple_pay_session01", "apple_pay_session02", "apple_pay_session03", "account01"},
+		[]any{"apple_pay_session01", "apple_pay_session02", "apple_pay_session03", "account01", "account02", "account03"},
 		map[string]any{
 			"`$PACK`": []any{"", map[string]any{
 				"`$KEY`": "`$COPY`",
@@ -134,6 +185,7 @@ func apple_pay_sessionBasicSetup(extra map[string]any) *entityTestSetup {
 		"BLUEFIN_PAYCONEX_TEST_LIVE":      "FALSE",
 		"BLUEFIN_PAYCONEX_TEST_EXPLAIN":   "FALSE",
 		"BLUEFIN_PAYCONEX_APIKEY":         "",
+		"BLUEFIN_PAYCONEX_SECRET":         "",
 	})
 
 	idmapResolved := core.ToMapAny(env["BLUEFIN_PAYCONEX_TEST_APPLE_PAY_SESSION_ENTID"])
@@ -157,10 +209,11 @@ func apple_pay_sessionBasicSetup(extra map[string]any) *entityTestSetup {
 			liveClientOptions(),
 			map[string]any{
 				"apikey": env["BLUEFIN_PAYCONEX_APIKEY"],
+				"secret": env["BLUEFIN_PAYCONEX_SECRET"],
 			},
 			extraOpts,
 		})
-		client = sdk.NewBluefinPayconexSDK(core.ToMapAny(mergedOpts))
+		client = newClient(core.ToMapAny(mergedOpts))
 	}
 
 	live := env["BLUEFIN_PAYCONEX_TEST_LIVE"] == "TRUE"

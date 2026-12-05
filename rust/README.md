@@ -4,7 +4,7 @@
 
 The Rust SDK for the BluefinPayconex API — an entity-oriented client following idiomatic Rust conventions.
 
-The SDK exposes the API as capitalised, semantic **Entities** — for example `client.account_updater(Value::Noval)` — each
+The SDK exposes the API as semantic **Entities** — for example `client.account(Value::Noval)` — each
 carrying a small, uniform set of operations (`list`, `load`, `create`, `update`, `remove`) instead of raw URL
 paths and query strings. You work with named resources and verbs, which
 keeps the cognitive load low.
@@ -14,82 +14,98 @@ keeps the cognitive load low.
 
 
 ## Install
-This crate is not yet published to crates.io. Depend on it from the GitHub
+This package is not yet published to crates.io. Depend on it from the GitHub
 release tag (`rust/vX.Y.Z`, see [Tags](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags)) or
 from a source checkout by adding it to your `Cargo.toml`:
 
 ```toml
 [dependencies]
 # From a source checkout:
-voxgig-bluefin-payconex-sdk = { path = "../rust" }
+voxgig-bluefin-payconex-sdk = { path = "../bluefin-payconex-sdk/rust" }
 
 # Or from the git release tag:
-# voxgig-bluefin-payconex-sdk = { git = "<repo-url>", tag = "rust/vX.Y.Z" }
+# voxgig-bluefin-payconex-sdk = { git = "https://github.com/voxgig-sdk/bluefin-payconex-sdk", tag = "rust/vX.Y.Z" }
+```
+
+
+### On Windows
+
+The Makefile's `publish` recipe runs Unix shell commands: on Windows, run
+it from Git Bash or WSL. Its other recipes call the toolchain
+directly and run from any shell, and each one names the command it runs.
+
+## Set up with a coding agent
+
+To add this SDK to a project with a coding agent, paste this prompt into
+the agent in that project:
+
+```text
+Add the PayConex 4 SDK for Rust to this project.
+Install it from the release tag at https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags. Its test client is `test_sdk(Value::Noval, Value::Noval)`.
+Write one test that builds the test client, which answers from an
+in-memory mock with no network or credentials, calls one entity
+operation and checks the result. Entity operations return the entity,
+not plain data. Run the test until it passes.
+Then show me how to build the live client with my API key.
 ```
 
 
 ## Tutorial: your first API call
 
-This tutorial walks through creating a client, listing entities, and
-loading a specific record.
+This tutorial walks through creating a client.
 
 ### 1. Create a client
 
 ```rust
-use bluefin_payconex_sdk::{getp, jo, BluefinPayconexEntity, BluefinPayconexSDK, Entity, Value};
+use bluefin_payconex_sdk::{getp, jo, BluefinPayconexEntityBase, BluefinPayconexSDK, Entity, Value};
 
 let client = BluefinPayconexSDK::new(jo(vec![
     ("apikey", Value::str(std::env::var("BLUEFIN_PAYCONEX_APIKEY").unwrap_or_default())),
-]));
+    ("secret", Value::str(std::env::var("BLUEFIN_PAYCONEX_SECRET").unwrap_or_default())),
+])).expect("valid client options");
 ```
 
-### 3. Load an iframeinstance
+### 2. Load an apikey
 
-IFrameInstance is nested under account, so provide the `account_id`.
+ApiKey is nested under account, so provide the `account_id`.
 `load()` returns the entity, and `Err` on failure; `data(None)` reads its
 record.
 
 ```rust
-match client.i_frame_instance(Value::Noval).load(jo(vec![("account_id", Value::str("example_account_id")), ("payment_iframe_id", Value::str("example_payment_iframe_id")), ("id", Value::str("example_id"))]), Value::Noval) {
-    Ok(i_frame_instance) => println!("{:?}", i_frame_instance.data(None)),
+match client.api_key(Value::Noval).load(jo(vec![("account_id", Value::str("example_account_id")), ("id", Value::str("example_id"))]), Value::Noval) {
+    Ok(api_key) => println!("{:?}", api_key.data(None)),
     Err(err) => eprintln!("load failed: {}", err),
 }
-```
-
-### 4. Create, update, and remove
-
-```rust
-// Remove
-client.account_updater(Value::Noval).remove(jo(vec![("account_id", Value::str("example_account_id")), ("subscription_id", Value::str("example_subscription_id"))]), Value::Noval).unwrap();
 ```
 
 
 ## Error handling
 
-Entity operations reject on failure, so wrap them in `try` / `catch`:
+Entity operations return a `Result`, so match on `Ok` and `Err`:
 
-```ts
-try {
-  const threedsecurestatus = await client.ThreeDSecureStatus().load({ account_id: "example", resource_id: "example" })
-  console.log(threedsecurestatus.data())
-} catch (err) {
-  console.error('load failed:', err)
+```rust
+match client.iframe_instance(Value::Noval).load(jo(vec![("account_id", Value::str("example")), ("id", Value::str("example_id")), ("payment_iframe_id", Value::str("example"))]), Value::Noval) {
+    Ok(iframe_instance) => println!("{:?}", iframe_instance.data(None)),
+    Err(err) => eprintln!("load failed: {}", err),
 }
 ```
 
-The low-level `direct()` method does **not** throw — it returns the
-result envelope. Branch on `ok`; on failure `status` holds the HTTP status
-(for error responses) and `err` holds the error:
+`direct()` does **not** return `Err` for an error response — it
+returns `Ok` with the result map. Branch on `ok`; on failure `status` holds the HTTP
+status (for error responses) and `err` holds a transport error:
 
-```ts
-const result = await client.direct({
-  path: '/api/resource/{id}',
-  method: 'GET',
-  params: { id: 'example_id' },
-})
-
-if (!result.ok) {
-  console.error('request failed:', result.status, result.err)
+```rust
+match client.direct(jo(vec![
+    ("path", Value::str("/api/v4/accounts/{accountId}/account-updater/pan/subscribe")),
+    ("method", Value::str("POST")),
+    ("params", jo(vec![("accountId", Value::str("example_id"))])),
+])) {
+    Ok(result) => {
+        if getp(&result, "ok") != Value::Bool(true) {
+            eprintln!("request failed: {:?} {:?}", getp(&result, "status"), getp(&result, "err"));
+        }
+    }
+    Err(err) => eprintln!("request failed: {}", err),
 }
 ```
 
@@ -102,9 +118,9 @@ For endpoints not covered by entity methods:
 
 ```rust
 let result = client.direct(jo(vec![
-    ("path", Value::str("/api/resource/{id}")),
-    ("method", Value::str("GET")),
-    ("params", jo(vec![("id", Value::str("example"))])),
+    ("path", Value::str("/api/v4/accounts/{accountId}/account-updater/pan/subscribe")),
+    ("method", Value::str("POST")),
+    ("params", jo(vec![("accountId", Value::str("example"))])),
 ])).unwrap();
 
 if getp(&result, "ok") == Value::Bool(true) {
@@ -122,9 +138,9 @@ if getp(&result, "ok") == Value::Bool(true) {
 ```rust
 // prepare() returns the fetch definition on Ok and Err on failure.
 let fetchdef = client.prepare(jo(vec![
-    ("path", Value::str("/api/resource/{id}")),
-    ("method", Value::str("DELETE")),
-    ("params", jo(vec![("id", Value::str("example"))])),
+    ("path", Value::str("/api/v4/accounts/{accountId}/account-updater/pan/subscribe")),
+    ("method", Value::str("POST")),
+    ("params", jo(vec![("accountId", Value::str("example"))])),
 ])).unwrap();
 
 println!("{:?}", getp(&fetchdef, "url"));
@@ -137,13 +153,13 @@ println!("{:?}", getp(&fetchdef, "headers"));
 Create a mock client for unit testing — no server required:
 
 ```rust
-use bluefin_payconex_sdk::{jo, test_sdk, BluefinPayconexEntity, Entity, Value};
+use bluefin_payconex_sdk::{jo, test_sdk, BluefinPayconexEntityBase, Entity, Value};
 
 let client = test_sdk(Value::Noval, Value::Noval);
 
 // Entity ops return the entity on Ok and Err on failure.
-let three_d_secure_status = client.three_d_secure_status(Value::Noval).load(Value::Noval, Value::Noval).unwrap();
-// three_d_secure_status.data(None) is the mock response record
+let iframe_instance = client.iframe_instance(Value::Noval).load(jo(vec![("id", Value::str("test01")), ("account_id", Value::str("example")), ("payment_iframe_id", Value::str("example"))]), Value::Noval).unwrap();
+// iframe_instance.data(None) is the mock response record
 ```
 
 ### Point at a different server
@@ -153,17 +169,23 @@ Override the base URL to reach a local or staging server:
 ```rust
 let client = BluefinPayconexSDK::new(jo(vec![
     ("base", Value::str("http://localhost:8080")),
-]));
+]))
+.expect("valid client options");
 ```
 
 ### Run live tests
 
-Create a `.env.local` file at the crate root:
+Create a `.env.local` file at the project root:
 
 ```
 BLUEFIN_PAYCONEX_TEST_LIVE=TRUE
 BLUEFIN_PAYCONEX_APIKEY=<your-key>
+BLUEFIN_PAYCONEX_SECRET=<your-secret>
 ```
+
+Each entity's tests also read `BLUEFIN_PAYCONEX_TEST_<ENTITY>_ENTID`, with the
+entity's name in capitals: a JSON object of the ids of existing records, for
+the tests that do not create their own.
 
 Then run:
 
@@ -179,7 +201,7 @@ cd rust && cargo test
 ```rust
 use bluefin_payconex_sdk::{BluefinPayconexSDK, Value};
 
-let client = BluefinPayconexSDK::new(options);
+let client = BluefinPayconexSDK::new(options).expect("valid client options");
 ```
 
 Creates a new SDK client. `options` is a `Value` map (`Value::Noval` for
@@ -188,11 +210,15 @@ none) carrying any of the following keys:
 | Option | Value type | Description |
 | --- | --- | --- |
 | `apikey` | `string` | API key for authentication. |
+| `secret` | `string` | API secret for authentication. |
 | `base` | `string` | Base URL of the API server. |
 | `prefix` | `string` | URL path prefix prepended to all requests. |
 | `suffix` | `string` | URL path suffix appended to all requests. |
+| `headers` | `map` | Headers sent with every request. |
+| `params` | `map` | Defaults for the path and query parameters an operation declares, keyed by the model's name or the API's: used where the call and the entity give none, and for the placeholders of a direct request's path. A parameter no operation declares is never sent. |
 | `feature` | `map` | Feature activation flags. |
-| `system` | `map` | System overrides (e.g. a custom fetcher). |
+| `system` | `map` | System overrides, such as a custom fetch function. |
+| `tls` | `map` | Trust for the transport's TLS: `fingerprint`, the server certificate's SHA-256, bare or colon-paired, or `ca`, a PEM trusted as the authority. Verification stays on. |
 
 ### test_sdk
 
@@ -213,30 +239,29 @@ Creates a test-mode client with mock transport. Both arguments may be
 | `get_utility` | `() -> Rc<Utility>` | Copy of the SDK utility object. |
 | `prepare` | `(fetchargs: Value) -> Result<Value, BluefinPayconexError>` | Build an HTTP request definition without sending. |
 | `direct` | `(fetchargs: Value) -> Result<Value, BluefinPayconexError>` | Build and send an HTTP request. `Ok` is a result map (branch on `ok`). |
-| `account_updater` | `(entopts: Value) -> Rc<AccountUpdaterEntity>` | Create an AccountUpdater entity instance. |
-| `account_updater_schedule` | `(entopts: Value) -> Rc<AccountUpdaterScheduleEntity>` | Create an AccountUpdaterSchedule entity instance. |
+| `account` | `(entopts: Value) -> Rc<AccountEntity>` | Create an Account entity instance. |
 | `account_updater_schedule_with_result` | `(entopts: Value) -> Rc<AccountUpdaterScheduleWithResultEntity>` | Create an AccountUpdaterScheduleWithResult entity instance. |
 | `account_updater_subscription_with_result` | `(entopts: Value) -> Rc<AccountUpdaterSubscriptionWithResultEntity>` | Create an AccountUpdaterSubscriptionWithResult entity instance. |
 | `account_updater_update` | `(entopts: Value) -> Rc<AccountUpdaterUpdateEntity>` | Create an AccountUpdaterUpdate entity instance. |
 | `api_key` | `(entopts: Value) -> Rc<ApiKeyEntity>` | Create an ApiKey entity instance. |
+| `api_key_scope` | `(entopts: Value) -> Rc<ApiKeyScopeEntity>` | Create an ApiKeyScope entity instance. |
 | `apple_pay_merchant_detail` | `(entopts: Value) -> Rc<ApplePayMerchantDetailEntity>` | Create an ApplePayMerchantDetail entity instance. |
 | `apple_pay_session` | `(entopts: Value) -> Rc<ApplePaySessionEntity>` | Create an ApplePaySession entity instance. |
 | `dynamic_descriptor` | `(entopts: Value) -> Rc<DynamicDescriptorEntity>` | Create a DynamicDescriptor entity instance. |
-| `i_frame_create_instance` | `(entopts: Value) -> Rc<IFrameCreateInstanceEntity>` | Create an IFrameCreateInstance entity instance. |
-| `i_frame_instance` | `(entopts: Value) -> Rc<IFrameInstanceEntity>` | Create an IFrameInstance entity instance. |
 | `iframe` | `(entopts: Value) -> Rc<IframeEntity>` | Create an Iframe entity instance. |
-| `init` | `(entopts: Value) -> Rc<InitEntity>` | Create an Init entity instance. |
-| `list_api_key_scopes_entry` | `(entopts: Value) -> Rc<ListApiKeyScopesEntryEntity>` | Create a ListApiKeyScopesEntry entity instance. |
-| `payment_iframe` | `(entopts: Value) -> Rc<PaymentIframeEntity>` | Create a PaymentIframe entity instance. |
-| `three_d_secure_auth` | `(entopts: Value) -> Rc<ThreeDSecureAuthEntity>` | Create a ThreeDSecureAuth entity instance. |
+| `iframe_instance` | `(entopts: Value) -> Rc<IframeInstanceEntity>` | Create an IframeInstance entity instance. |
+| `n3_d` | `(entopts: Value) -> Rc<N3DEntity>` | Create a N3D entity instance. |
+| `record` | `(entopts: Value) -> Rc<RecordEntity>` | Create a Record entity instance. |
+| `subscription` | `(entopts: Value) -> Rc<SubscriptionEntity>` | Create a Subscription entity instance. |
+| `three_d_secure_browser_authenticate` | `(entopts: Value) -> Rc<ThreeDSecureBrowserAuthenticateEntity>` | Create a ThreeDSecureBrowserAuthenticate entity instance. |
 | `three_d_secure_browser_init` | `(entopts: Value) -> Rc<ThreeDSecureBrowserInitEntity>` | Create a ThreeDSecureBrowserInit entity instance. |
-| `three_d_secure_status` | `(entopts: Value) -> Rc<ThreeDSecureStatusEntity>` | Create a ThreeDSecureStatus entity instance. |
 | `transaction_detail` | `(entopts: Value) -> Rc<TransactionDetailEntity>` | Create a TransactionDetail entity instance. |
+| `transaction_meta` | `(entopts: Value) -> Rc<TransactionMetaEntity>` | Create a TransactionMeta entity instance. |
 | `webhook` | `(entopts: Value) -> Rc<WebhookEntity>` | Create a Webhook entity instance. |
 
 ### Entity interface
 
-All entities share the same interface.
+Each entity has only the operations its model declares; see its section below.
 
 | Method | Signature | Description |
 | --- | --- | --- |
@@ -255,7 +280,7 @@ All entities share the same interface.
 Entity operations return the entity on `Ok`, and `list` a `Vec` of
 entities, one per record; `data(None)` reads an entity's record. `Err` is
 the branded error. The operations are methods of the
-`BluefinPayconexEntity` trait and `data` of the `Entity` trait, so
+`BluefinPayconexEntityBase` trait and `data` of the `Entity` trait, so
 import both.
 
 The `direct()` escape hatch resolves to `Ok` even on a non-2xx response —
@@ -267,63 +292,44 @@ it returns a result `Value::Map` you branch on via `getp(&result, "ok")`:
 | `status` | `number` | HTTP status code. |
 | `headers` | `map` | Response headers. |
 | `data` | `any` | Parsed JSON response body. |
+| `text` | `string` | Response body as received, before parsing. |
 
+`text` is empty when the response has no body, and absent when the body is
+bytes rather than text or the client is in test mode.
 On error, `ok` is `false` and `err` carries the error value.
 
 ### Entities
 
-#### AccountUpdater
+#### Account
 
 | Field | Description |
 | --- | --- |
+| `id` |  |
 
-Operations: Remove.
-
-API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}`
-
-#### AccountUpdaterSchedule
-
-| Field | Description |
-| --- | --- |
-| `enabled` | Whether the schedule is enabled or disabled |
-| `periodDate` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | How often a specified action should happen. |
-| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
-| `tokens` |  |
-
-Operations: Create.
-
-API path: `/api/v4/accounts/{accountId}/account-updater/payconex/subscribe`
+API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 #### AccountUpdaterScheduleWithResult
 
 | Field | Description |
 | --- | --- |
-| `cards` |  |
 | `createdAt` | When this record was created |
-| `enabled` | Whether the schedule is enabled or disabled |
+| `enabled` | Whether this record is enabled or not |
 | `expiry` | The card expiration of the record |
 | `id` | The ID of this record |
 | `mostRecentUpdate` |  |
-| `periodDate` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | How often a specified action should happen. |
-| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `token` | The token that can be used to fetch the real PAN to be updated |
-| `tokens` |  |
 | `type` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `updatedAt` | When this record was updated |
 
-Operations: Create, List.
+Operations: list.
 
-API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
+API path: `/api/v4/accounts/{account}/account-updater/schedules/{scheduleId}/results`
 
 #### AccountUpdaterSubscriptionWithResult
 
 | Field | Description |
 | --- | --- |
 | `account_updater_pan_updates` | Details about the subscription to create |
-| `account_updater_shieldconex_updates` | Details about the records to add to the existing subscription |
-| `account_updater_token_updates` | Details about the subscription to create |
 | `createdAt` | When this schedule was created |
 | `enabled` | Whether this schedule is enabled or not |
 | `id` | The ID of the schedule |
@@ -334,7 +340,7 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 | `templateRef` | The ShieldConex template reference |
 | `updatedAt` | When this record was last updated |
 
-Operations: Create, Load, Update.
+Operations: create.
 
 API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan`
 
@@ -354,7 +360,7 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 | `updateId` | The ID linking updates together |
 | `updatedAt` | The time that the record was updated at |
 
-Operations: Load.
+Operations: list.
 
 API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 
@@ -372,9 +378,23 @@ API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 | `scopes` |  |
 | `secret` | Secret Key. |
 
-Operations: Create, List, Load, Remove, Update.
+Operations: list, load, create, update, remove.
 
 API path: `/api/v4/accounts/{accountId}/api-keys`
+
+#### ApiKeyScope
+
+| Field | Description |
+| --- | --- |
+| `category` | Scoped category |
+| `description` | A short description for the scope |
+| `enabled` | Indicates if the scope is enabled. |
+| `level` | The scopes level. |
+| `scope` | \| **Scope** \| **Description** \| \|---------------------------------------\|------------------------------------\| \| `pcx:account_updater:results:read` \|View Account Updater results \| \| `pcx:account_updater:schedules:create` \|Create an… |
+
+Operations: list.
+
+API path: `/api/v4/api-key-scopes`
 
 #### ApplePayMerchantDetail
 
@@ -385,7 +405,7 @@ API path: `/api/v4/accounts/{accountId}/api-keys`
 | `partnerMerchantName` | The display name of the merchant |
 | `payconexAccountId` | The Account ID of the account that made the request |
 
-Operations: Create, List.
+Operations: load, create.
 
 API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 
@@ -406,7 +426,7 @@ API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 | `retries` | The number of retries |
 | `signature` | The signature returned by Apple |
 
-Operations: Create.
+Operations: create.
 
 API path: `/api/v4/accounts/{accountId}/applePay/session`
 
@@ -420,37 +440,9 @@ API path: `/api/v4/accounts/{accountId}/applePay/session`
 | `name` | Name of the dynamic descriptor |
 | `state` |  |
 
-Operations: Create, List, Load, Remove, Update.
+Operations: list, load, create, update, remove.
 
 API path: `/api/v4/accounts/{accountId}/dynamic_descriptors`
-
-#### IFrameCreateInstance
-
-| Field | Description |
-| --- | --- |
-| `amount` | The amount that the payment iFrame is for |
-| `currency` |  |
-| `customer` |  |
-| `initializeTransaction` | Make a tranaction init in the background |
-| `label` | A word or short phrase that describes the iframe instance. |
-| `language` |  |
-| `reference` | Merchant reference. |
-| `timeout` | timeout in seconds |
-| `tokens` |  |
-
-Operations: Create.
-
-API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init`
-
-#### IFrameInstance
-
-| Field | Description |
-| --- | --- |
-| `id` |  |
-
-Operations: Load.
-
-API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}`
 
 #### Iframe
 
@@ -467,51 +459,63 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{ifra
 | `language` | The language to render the payment form in |
 | `timeout` | timeout in seconds |
 
-Operations: Create, List, Load, Update.
+Operations: list, load, create, update, remove.
 
 API path: `/api/v4/accounts/{accountId}/payment-iframe`
 
-#### Init
+#### IframeInstance
 
 | Field | Description |
 | --- | --- |
+| `amount` | The amount that the payment iFrame is for |
+| `currency` |  |
 | `customer` |  |
-| `description` |  |
-| `items` |  |
-| `level2` |  |
-| `level3` |  |
-| `shippingAddress` |  |
-| `trace` |  |
+| `id` |  |
+| `initializeTransaction` | Make a tranaction init in the background |
+| `label` | A word or short phrase that describes the iframe instance. |
+| `language` |  |
+| `reference` | Merchant reference. |
+| `timeout` | timeout in seconds |
+| `tokens` |  |
 
-Operations: Create.
+Operations: load, create.
 
-API path: `/api/v4/accounts/{accountId}/payments/init`
+API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}`
 
-#### ListApiKeyScopesEntry
+#### N3D
 
-| Field | Description |
-| --- | --- |
-| `category` | Scoped category |
-| `description` | A short description for the scope |
-| `enabled` | Indicates if the scope is enabled. |
-| `level` | The scopes level. |
-| `scope` | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
 
-Operations: List.
+API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 
-API path: `/api/v4/api-key-scopes`
-
-#### PaymentIframe
+#### Record
 
 | Field | Description |
 | --- | --- |
 | `id` |  |
 
-Operations: Remove.
+Operations: remove.
 
-API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
+API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}`
 
-#### ThreeDSecureAuth
+#### Subscription
+
+| Field | Description |
+| --- | --- |
+| `createdAt` | When this schedule was created |
+| `enabled` | Whether this schedule is enabled or not |
+| `id` | The ID of the schedule |
+| `periodDate` | The date that should be used to calculate when a schedule should run |
+| `periodId` | How often a specified action should happen. |
+| `records` |  |
+| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | The ShieldConex template reference |
+| `updatedAt` | When this record was last updated |
+
+Operations: load, update, remove.
+
+API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}`
+
+#### ThreeDSecureBrowserAuthenticate
 
 | Field | Description |
 | --- | --- |
@@ -527,7 +531,7 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | `threeDSecureId` | 3DSecure transaction id |
 | `trace` |  |
 
-Operations: Create.
+Operations: create.
 
 API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 
@@ -546,24 +550,9 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 | `threeDSecureData` | Acs method base 64 encoded url and token |
 | `threeDSecureId` | 3DSecure transaction id |
 
-Operations: Create.
+Operations: create.
 
 API path: `/api/v4/accounts/{accountId}/3DS/init-card-details`
-
-#### ThreeDSecureStatus
-
-| Field | Description |
-| --- | --- |
-| `error` |  |
-| `info` |  |
-| `serverTransactionID` | server transaction id |
-| `status` | 3DS Internal status |
-| `threeDSecure` |  |
-| `threeDSecureId` | 3DSecure transaction id |
-
-Operations: Load.
-
-API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 
 #### TransactionDetail
 
@@ -580,13 +569,29 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 | `level3` |  |
 | `overrides` |  |
 | `shippingAddress` |  |
-| `status` | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
+| `status` | The status of the transaction \| Status \| Description \| \| ------------- \| --------------------------------------------- \| \| `APPROVED` \| The transaction was approved \| \| `DECLINED` \| The transaction was declined \| \| `FAILED` \| ??? |
 | `timestamp` |  |
 | `trace` |  |
 
-Operations: Load, Update.
+Operations: load, update.
 
 API path: `/api/v4/accounts/{accountId}/payments/{transactionId}`
+
+#### TransactionMeta
+
+| Field | Description |
+| --- | --- |
+| `customer` |  |
+| `description` |  |
+| `items` |  |
+| `level2` |  |
+| `level3` |  |
+| `shippingAddress` |  |
+| `trace` |  |
+
+Operations: create.
+
+API path: `/api/v4/accounts/{accountId}/payments/init`
 
 #### Webhook
 
@@ -596,7 +601,7 @@ API path: `/api/v4/accounts/{accountId}/payments/{transactionId}`
 | `id` |  |
 | `url` | Where we should sent a notification about updates |
 
-Operations: Create, List, Load, Remove, Update.
+Operations: list, load, create, update, remove.
 
 API path: `/api/v4/accounts/{accountId}/webhooks`
 
@@ -605,46 +610,15 @@ API path: `/api/v4/accounts/{accountId}/webhooks`
 ## Entities
 
 
-### AccountUpdater
+### Account
 
-Create an instance: `let account_updater = client.account_updater(Value::Noval);`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `remove(reqmatch, ctrl)` | Remove the matching entity. `Ok` is the entity, marked as deleted. |
-
-
-### AccountUpdaterSchedule
-
-Create an instance: `let account_updater_schedule = client.account_updater_schedule(Value::Noval);`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `create(reqdata, ctrl)` | Create a new entity with the given data. `Ok` is the entity. |
+Create an instance: `let account = client.account(Value::Noval);`
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `enabled` | `bool` | Whether the schedule is enabled or disabled |
-| `periodDate` | `String` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `String` | How often a specified action should happen. |
-| `responseFormat` | `String` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
-| `tokens` | `Vec<Value>` |  |
-
-#### Example: Create
-
-```rust
-let account_updater_schedule = client.account_updater_schedule(Value::Noval).create(jo(vec![
-    ("account_id", Value::str("example_account_id")),  // String
-    ("periodId", Value::str("example_periodId")),  // String
-    ("tokens", Value::empty_list()),  // Vec<Value>
-]), Value::Noval).unwrap();
-```
+| `id` | `String` |  |
 
 
 ### AccountUpdaterScheduleWithResult
@@ -655,50 +629,28 @@ Create an instance: `let account_updater_schedule_with_result = client.account_u
 
 | Method | Description |
 | --- | --- |
-| `create(reqdata, ctrl)` | Create a new entity with the given data. `Ok` is the entity. |
 | `list(reqmatch, ctrl)` | List entities, optionally matching the given criteria. `Ok` is a `Vec` of entities, one per record. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `cards` | `Vec<Value>` |  |
 | `createdAt` | `String` | When this record was created |
-| `enabled` | `bool` | Whether the schedule is enabled or disabled |
+| `enabled` | `bool` | Whether this record is enabled or not |
 | `expiry` | `String` | The card expiration of the record |
 | `id` | `String` | The ID of this record |
 | `mostRecentUpdate` | `std::collections::HashMap<String, Value>` |  |
-| `periodDate` | `String` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `String` | How often a specified action should happen. |
-| `responseFormat` | `String` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `token` | `String` | The token that can be used to fetch the real PAN to be updated |
-| `tokens` | `Vec<Value>` |  |
 | `type` | `String` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `updatedAt` | `String` | When this record was updated |
 
 #### Example: List
 
 ```rust
-let account_updater_schedule_with_results = client.account_updater_schedule_with_result(Value::Noval).list(jo(vec![("account_id", Value::str("example")), ("schedule_id", Value::str("example"))]), Value::Noval).unwrap();
-for account_updater_schedule_with_result in &account_updater_schedule_with_results {
+let account_updater_schedule_with_result_list = client.account_updater_schedule_with_result(Value::Noval).list(jo(vec![("account_id", Value::str("example")), ("schedule_id", Value::str("example"))]), Value::Noval).unwrap();
+for account_updater_schedule_with_result in &account_updater_schedule_with_result_list {
     println!("{:?}", account_updater_schedule_with_result.data(None));
 }
-```
-
-#### Example: Create
-
-```rust
-let account_updater_schedule_with_result = client.account_updater_schedule_with_result(Value::Noval).create(jo(vec![
-    ("account_id", Value::str("example_account_id")),  // String
-    ("cards", Value::empty_list()),  // Vec<Value>
-    ("createdAt", Value::str("example_createdAt")),  // String
-    ("id", Value::str("example_id")),  // String
-    ("periodId", Value::str("example_periodId")),  // String
-    ("token", Value::str("example_token")),  // String
-    ("tokens", Value::empty_list()),  // Vec<Value>
-    ("type", Value::str("example_type")),  // String
-    ("updatedAt", Value::str("example_updatedAt")),  // String
-]), Value::Noval).unwrap();
 ```
 
 
@@ -711,16 +663,12 @@ Create an instance: `let account_updater_subscription_with_result = client.accou
 | Method | Description |
 | --- | --- |
 | `create(reqdata, ctrl)` | Create a new entity with the given data. `Ok` is the entity. |
-| `load(reqmatch, ctrl)` | Load a single entity by match criteria. `Ok` is the entity. |
-| `update(reqdata, ctrl)` | Update an existing entity. `Ok` is the entity. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
 | `account_updater_pan_updates` | `Vec<Value>` | Details about the subscription to create |
-| `account_updater_shieldconex_updates` | `Vec<Value>` | Details about the records to add to the existing subscription |
-| `account_updater_token_updates` | `Vec<Value>` | Details about the subscription to create |
 | `createdAt` | `String` | When this schedule was created |
 | `enabled` | `bool` | Whether this schedule is enabled or not |
 | `id` | `String` | The ID of the schedule |
@@ -730,13 +678,6 @@ Create an instance: `let account_updater_subscription_with_result = client.accou
 | `responseFormat` | `String` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `templateRef` | `String` | The ShieldConex template reference |
 | `updatedAt` | `String` | When this record was last updated |
-
-#### Example: Load
-
-```rust
-let account_updater_subscription_with_result = client.account_updater_subscription_with_result(Value::Noval).load(jo(vec![("account_id", Value::str("account_id")), ("subscription_id", Value::str("subscription_id"))]), Value::Noval).unwrap();
-println!("{:?}", account_updater_subscription_with_result.data(None));
-```
 
 #### Example: Create
 
@@ -756,7 +697,7 @@ Create an instance: `let account_updater_update = client.account_updater_update(
 
 | Method | Description |
 | --- | --- |
-| `load(reqmatch, ctrl)` | Load a single entity by match criteria. `Ok` is the entity. |
+| `list(reqmatch, ctrl)` | List entities, optionally matching the given criteria. `Ok` is a `Vec` of entities, one per record. |
 
 #### Fields
 
@@ -774,11 +715,13 @@ Create an instance: `let account_updater_update = client.account_updater_update(
 | `updateId` | `String` | The ID linking updates together |
 | `updatedAt` | `String` | The time that the record was updated at |
 
-#### Example: Load
+#### Example: List
 
 ```rust
-let account_updater_update = client.account_updater_update(Value::Noval).load(jo(vec![("id", Value::str("account_updater_update_id")), ("account_id", Value::str("account_id"))]), Value::Noval).unwrap();
-println!("{:?}", account_updater_update.data(None));
+let account_updater_update_list = client.account_updater_update(Value::Noval).list(jo(vec![("account_id", Value::str("example")), ("update_id", Value::str("example"))]), Value::Noval).unwrap();
+for account_updater_update in &account_updater_update_list {
+    println!("{:?}", account_updater_update.data(None));
+}
 ```
 
 
@@ -790,11 +733,11 @@ Create an instance: `let api_key = client.api_key(Value::Noval);`
 
 | Method | Description |
 | --- | --- |
-| `create(reqdata, ctrl)` | Create a new entity with the given data. `Ok` is the entity. |
 | `list(reqmatch, ctrl)` | List entities, optionally matching the given criteria. `Ok` is a `Vec` of entities, one per record. |
 | `load(reqmatch, ctrl)` | Load a single entity by match criteria. `Ok` is the entity. |
-| `remove(reqmatch, ctrl)` | Remove the matching entity. `Ok` is the entity, marked as deleted. |
+| `create(reqdata, ctrl)` | Create a new entity with the given data. `Ok` is the entity. |
 | `update(reqdata, ctrl)` | Update an existing entity. `Ok` is the entity. |
+| `remove(reqmatch, ctrl)` | Remove the matching entity. `Ok` is the entity, marked as deleted. |
 
 #### Fields
 
@@ -820,8 +763,8 @@ println!("{:?}", api_key.data(None));
 #### Example: List
 
 ```rust
-let api_keys = client.api_key(Value::Noval).list(jo(vec![("account_id", Value::str("example"))]), Value::Noval).unwrap();
-for api_key in &api_keys {
+let api_key_list = client.api_key(Value::Noval).list(jo(vec![("account_id", Value::str("example"))]), Value::Noval).unwrap();
+for api_key in &api_key_list {
     println!("{:?}", api_key.data(None));
 }
 ```
@@ -831,7 +774,39 @@ for api_key in &api_keys {
 ```rust
 let api_key = client.api_key(Value::Noval).create(jo(vec![
     ("account_id", Value::str("example_account_id")),  // String
+    ("label", Value::str("example_label")),  // String
+    ("scopes", Value::empty_list()),  // Vec<Value>
 ]), Value::Noval).unwrap();
+```
+
+
+### ApiKeyScope
+
+Create an instance: `let api_key_scope = client.api_key_scope(Value::Noval);`
+
+#### Operations
+
+| Method | Description |
+| --- | --- |
+| `list(reqmatch, ctrl)` | List entities, optionally matching the given criteria. `Ok` is a `Vec` of entities, one per record. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `category` | `String` | Scoped category |
+| `description` | `String` | A short description for the scope |
+| `enabled` | `bool` | Indicates if the scope is enabled. |
+| `level` | `i64` | The scopes level. |
+| `scope` | `String` | \| **Scope** \| **Description** \| \|---------------------------------------\|------------------------------------\| \| `pcx:account_updater:results:read` \|View Account Updater results \| \| `pcx:account_updater:schedules:create` \|Create an… |
+
+#### Example: List
+
+```rust
+let api_key_scope_list = client.api_key_scope(Value::Noval).list(Value::Noval, Value::Noval).unwrap();
+for api_key_scope in &api_key_scope_list {
+    println!("{:?}", api_key_scope.data(None));
+}
 ```
 
 
@@ -843,8 +818,8 @@ Create an instance: `let apple_pay_merchant_detail = client.apple_pay_merchant_d
 
 | Method | Description |
 | --- | --- |
+| `load(reqmatch, ctrl)` | Load a single entity by match criteria. `Ok` is the entity. |
 | `create(reqdata, ctrl)` | Create a new entity with the given data. `Ok` is the entity. |
-| `list(reqmatch, ctrl)` | List entities, optionally matching the given criteria. `Ok` is a `Vec` of entities, one per record. |
 
 #### Fields
 
@@ -855,13 +830,11 @@ Create an instance: `let apple_pay_merchant_detail = client.apple_pay_merchant_d
 | `partnerMerchantName` | `String` | The display name of the merchant |
 | `payconexAccountId` | `String` | The Account ID of the account that made the request |
 
-#### Example: List
+#### Example: Load
 
 ```rust
-let apple_pay_merchant_details = client.apple_pay_merchant_detail(Value::Noval).list(jo(vec![("account_id", Value::Num(1.0))]), Value::Noval).unwrap();
-for apple_pay_merchant_detail in &apple_pay_merchant_details {
-    println!("{:?}", apple_pay_merchant_detail.data(None));
-}
+let apple_pay_merchant_detail = client.apple_pay_merchant_detail(Value::Noval).load(jo(vec![("account_id", Value::Num(1.0))]), Value::Noval).unwrap();
+println!("{:?}", apple_pay_merchant_detail.data(None));
 ```
 
 #### Example: Create
@@ -870,8 +843,6 @@ for apple_pay_merchant_detail in &apple_pay_merchant_details {
 let apple_pay_merchant_detail = client.apple_pay_merchant_detail(Value::Noval).create(jo(vec![
     ("account_id", Value::Num(1.0)),  // i64
     ("domains", Value::empty_list()),  // Vec<Value>
-    ("merchantUrl", Value::str("example_merchantUrl")),  // String
-    ("payconexAccountId", Value::str("example_payconexAccountId")),  // String
 ]), Value::Noval).unwrap();
 ```
 
@@ -921,11 +892,11 @@ Create an instance: `let dynamic_descriptor = client.dynamic_descriptor(Value::N
 
 | Method | Description |
 | --- | --- |
-| `create(reqdata, ctrl)` | Create a new entity with the given data. `Ok` is the entity. |
 | `list(reqmatch, ctrl)` | List entities, optionally matching the given criteria. `Ok` is a `Vec` of entities, one per record. |
 | `load(reqmatch, ctrl)` | Load a single entity by match criteria. `Ok` is the entity. |
-| `remove(reqmatch, ctrl)` | Remove the matching entity. `Ok` is the entity, marked as deleted. |
+| `create(reqdata, ctrl)` | Create a new entity with the given data. `Ok` is the entity. |
 | `update(reqdata, ctrl)` | Update an existing entity. `Ok` is the entity. |
+| `remove(reqmatch, ctrl)` | Remove the matching entity. `Ok` is the entity, marked as deleted. |
 
 #### Fields
 
@@ -947,8 +918,8 @@ println!("{:?}", dynamic_descriptor.data(None));
 #### Example: List
 
 ```rust
-let dynamic_descriptors = client.dynamic_descriptor(Value::Noval).list(jo(vec![("account_id", Value::str("example"))]), Value::Noval).unwrap();
-for dynamic_descriptor in &dynamic_descriptors {
+let dynamic_descriptor_list = client.dynamic_descriptor(Value::Noval).list(jo(vec![("account_id", Value::str("example"))]), Value::Noval).unwrap();
+for dynamic_descriptor in &dynamic_descriptor_list {
     println!("{:?}", dynamic_descriptor.data(None));
 }
 ```
@@ -958,66 +929,11 @@ for dynamic_descriptor in &dynamic_descriptors {
 ```rust
 let dynamic_descriptor = client.dynamic_descriptor(Value::Noval).create(jo(vec![
     ("account_id", Value::str("example_account_id")),  // String
+    ("city", Value::str("example_city")),  // String
+    ("descriptor", Value::str("example_descriptor")),  // String
+    ("name", Value::str("example_name")),  // String
+    ("state", Value::str("example_state")),  // String
 ]), Value::Noval).unwrap();
-```
-
-
-### IFrameCreateInstance
-
-Create an instance: `let i_frame_create_instance = client.i_frame_create_instance(Value::Noval);`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `create(reqdata, ctrl)` | Create a new entity with the given data. `Ok` is the entity. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `amount` | `String` | The amount that the payment iFrame is for |
-| `currency` | `String` |  |
-| `customer` | `std::collections::HashMap<String, Value>` |  |
-| `initializeTransaction` | `bool` | Make a tranaction init in the background |
-| `label` | `String` | A word or short phrase that describes the iframe instance. |
-| `language` | `String` |  |
-| `reference` | `String` | Merchant reference. |
-| `timeout` | `f64` | timeout in seconds |
-| `tokens` | `Vec<Value>` |  |
-
-#### Example: Create
-
-```rust
-let i_frame_create_instance = client.i_frame_create_instance(Value::Noval).create(jo(vec![
-    ("account_id", Value::str("example_account_id")),  // String
-    ("payment_iframe_id", Value::str("example_payment_iframe_id")),  // String
-    ("label", Value::str("example_label")),  // String
-]), Value::Noval).unwrap();
-```
-
-
-### IFrameInstance
-
-Create an instance: `let i_frame_instance = client.i_frame_instance(Value::Noval);`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `load(reqmatch, ctrl)` | Load a single entity by match criteria. `Ok` is the entity. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `id` | `String` |  |
-
-#### Example: Load
-
-```rust
-let i_frame_instance = client.i_frame_instance(Value::Noval).load(jo(vec![("id", Value::str("i_frame_instance_id")), ("account_id", Value::str("account_id")), ("payment_iframe_id", Value::str("payment_iframe_id"))]), Value::Noval).unwrap();
-println!("{:?}", i_frame_instance.data(None));
 ```
 
 
@@ -1029,10 +945,11 @@ Create an instance: `let iframe = client.iframe(Value::Noval);`
 
 | Method | Description |
 | --- | --- |
-| `create(reqdata, ctrl)` | Create a new entity with the given data. `Ok` is the entity. |
 | `list(reqmatch, ctrl)` | List entities, optionally matching the given criteria. `Ok` is a `Vec` of entities, one per record. |
 | `load(reqmatch, ctrl)` | Load a single entity by match criteria. `Ok` is the entity. |
+| `create(reqdata, ctrl)` | Create a new entity with the given data. `Ok` is the entity. |
 | `update(reqdata, ctrl)` | Update an existing entity. `Ok` is the entity. |
+| `remove(reqmatch, ctrl)` | Remove the matching entity. `Ok` is the entity, marked as deleted. |
 
 #### Fields
 
@@ -1059,8 +976,8 @@ println!("{:?}", iframe.data(None));
 #### Example: List
 
 ```rust
-let iframes = client.iframe(Value::Noval).list(jo(vec![("account_id", Value::str("example"))]), Value::Noval).unwrap();
-for iframe in &iframes {
+let iframe_list = client.iframe(Value::Noval).list(jo(vec![("account_id", Value::str("example"))]), Value::Noval).unwrap();
+for iframe in &iframe_list {
     println!("{:?}", iframe.data(None));
 }
 ```
@@ -1077,71 +994,58 @@ let iframe = client.iframe(Value::Noval).create(jo(vec![
 ```
 
 
-### Init
+### IframeInstance
 
-Create an instance: `let init = client.init(Value::Noval);`
+Create an instance: `let iframe_instance = client.iframe_instance(Value::Noval);`
 
 #### Operations
 
 | Method | Description |
 | --- | --- |
+| `load(reqmatch, ctrl)` | Load a single entity by match criteria. `Ok` is the entity. |
 | `create(reqdata, ctrl)` | Create a new entity with the given data. `Ok` is the entity. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `amount` | `String` | The amount that the payment iFrame is for |
+| `currency` | `String` |  |
 | `customer` | `std::collections::HashMap<String, Value>` |  |
-| `description` | `String` |  |
-| `items` | `Vec<Value>` |  |
-| `level2` | `std::collections::HashMap<String, Value>` |  |
-| `level3` | `std::collections::HashMap<String, Value>` |  |
-| `shippingAddress` | `std::collections::HashMap<String, Value>` |  |
-| `trace` | `std::collections::HashMap<String, Value>` |  |
+| `id` | `String` |  |
+| `initializeTransaction` | `bool` | Make a tranaction init in the background |
+| `label` | `String` | A word or short phrase that describes the iframe instance. |
+| `language` | `String` |  |
+| `reference` | `String` | Merchant reference. |
+| `timeout` | `f64` | timeout in seconds |
+| `tokens` | `Vec<Value>` |  |
+
+#### Example: Load
+
+```rust
+let iframe_instance = client.iframe_instance(Value::Noval).load(jo(vec![("id", Value::str("iframe_instance_id")), ("account_id", Value::str("account_id")), ("payment_iframe_id", Value::str("payment_iframe_id"))]), Value::Noval).unwrap();
+println!("{:?}", iframe_instance.data(None));
+```
 
 #### Example: Create
 
 ```rust
-let init = client.init(Value::Noval).create(jo(vec![
+let iframe_instance = client.iframe_instance(Value::Noval).create(jo(vec![
     ("account_id", Value::str("example_account_id")),  // String
-    ("shippingAddress", Value::empty_map()),  // std::collections::HashMap<String, Value>
+    ("payment_iframe_id", Value::str("example_payment_iframe_id")),  // String
+    ("label", Value::str("example_label")),  // String
 ]), Value::Noval).unwrap();
 ```
 
 
-### ListApiKeyScopesEntry
+### N3D
 
-Create an instance: `let list_api_key_scopes_entry = client.list_api_key_scopes_entry(Value::Noval);`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `list(reqmatch, ctrl)` | List entities, optionally matching the given criteria. `Ok` is a `Vec` of entities, one per record. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `category` | `String` | Scoped category |
-| `description` | `String` | A short description for the scope |
-| `enabled` | `bool` | Indicates if the scope is enabled. |
-| `level` | `i64` | The scopes level. |
-| `scope` | `String` | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
-
-#### Example: List
-
-```rust
-let list_api_key_scopes_entrys = client.list_api_key_scopes_entry(Value::Noval).list(Value::Noval, Value::Noval).unwrap();
-for list_api_key_scopes_entry in &list_api_key_scopes_entrys {
-    println!("{:?}", list_api_key_scopes_entry.data(None));
-}
-```
+Create an instance: `let n3_d = client.n3_d(Value::Noval);`
 
 
-### PaymentIframe
+### Record
 
-Create an instance: `let payment_iframe = client.payment_iframe(Value::Noval);`
+Create an instance: `let record = client.record(Value::Noval);`
 
 #### Operations
 
@@ -1156,9 +1060,43 @@ Create an instance: `let payment_iframe = client.payment_iframe(Value::Noval);`
 | `id` | `String` |  |
 
 
-### ThreeDSecureAuth
+### Subscription
 
-Create an instance: `let three_d_secure_auth = client.three_d_secure_auth(Value::Noval);`
+Create an instance: `let subscription = client.subscription(Value::Noval);`
+
+#### Operations
+
+| Method | Description |
+| --- | --- |
+| `load(reqmatch, ctrl)` | Load a single entity by match criteria. `Ok` is the entity. |
+| `update(reqdata, ctrl)` | Update an existing entity. `Ok` is the entity. |
+| `remove(reqmatch, ctrl)` | Remove the matching entity. `Ok` is the entity, marked as deleted. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `createdAt` | `String` | When this schedule was created |
+| `enabled` | `bool` | Whether this schedule is enabled or not |
+| `id` | `String` | The ID of the schedule |
+| `periodDate` | `String` | The date that should be used to calculate when a schedule should run |
+| `periodId` | `String` | How often a specified action should happen. |
+| `records` | `Vec<Value>` |  |
+| `responseFormat` | `String` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | `String` | The ShieldConex template reference |
+| `updatedAt` | `String` | When this record was last updated |
+
+#### Example: Load
+
+```rust
+let subscription = client.subscription(Value::Noval).load(jo(vec![("id", Value::str("subscription_id")), ("account_id", Value::str("account_id"))]), Value::Noval).unwrap();
+println!("{:?}", subscription.data(None));
+```
+
+
+### ThreeDSecureBrowserAuthenticate
+
+Create an instance: `let three_d_secure_browser_authenticate = client.three_d_secure_browser_authenticate(Value::Noval);`
 
 #### Operations
 
@@ -1173,7 +1111,7 @@ Create an instance: `let three_d_secure_auth = client.three_d_secure_auth(Value:
 | `browser` | `std::collections::HashMap<String, Value>` |  |
 | `card` | `std::collections::HashMap<String, Value>` |  |
 | `challenge` | `std::collections::HashMap<String, Value>` |  |
-| `customer` | `std::collections::HashMap<String, Value>` |  |
+| `customer` | `Value` |  |
 | `purchase` | `std::collections::HashMap<String, Value>` |  |
 | `serverTransactionID` | `String` | server transaction id |
 | `shipping` | `std::collections::HashMap<String, Value>` |  |
@@ -1185,13 +1123,9 @@ Create an instance: `let three_d_secure_auth = client.three_d_secure_auth(Value:
 #### Example: Create
 
 ```rust
-let three_d_secure_auth = client.three_d_secure_auth(Value::Noval).create(jo(vec![
+let three_d_secure_browser_authenticate = client.three_d_secure_browser_authenticate(Value::Noval).create(jo(vec![
     ("account_id", Value::str("example_account_id")),  // String
     ("resource_id", Value::str("example_resource_id")),  // String
-    ("browser", Value::empty_map()),  // std::collections::HashMap<String, Value>
-    ("card", Value::empty_map()),  // std::collections::HashMap<String, Value>
-    ("purchase", Value::empty_map()),  // std::collections::HashMap<String, Value>
-    ("shipping", Value::empty_map()),  // std::collections::HashMap<String, Value>
 ]), Value::Noval).unwrap();
 ```
 
@@ -1210,8 +1144,8 @@ Create an instance: `let three_d_secure_browser_init = client.three_d_secure_bro
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `acsResultUrl` | `String` | acs result checker url |
-| `acsUrl` | `String` | acs url |
+| `acsResultUrl` | `Value` | acs result checker url |
+| `acsUrl` | `Value` | acs url |
 | `cvv` | `String` |  |
 | `expiry` | `String` | The expiration date of the card |
 | `pan` | `String` |  |
@@ -1229,35 +1163,6 @@ let three_d_secure_browser_init = client.three_d_secure_browser_init(Value::Nova
     ("expiry", Value::str("example_expiry")),  // String
     ("pan", Value::str("example_pan")),  // String
 ]), Value::Noval).unwrap();
-```
-
-
-### ThreeDSecureStatus
-
-Create an instance: `let three_d_secure_status = client.three_d_secure_status(Value::Noval);`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `load(reqmatch, ctrl)` | Load a single entity by match criteria. `Ok` is the entity. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `error` | `std::collections::HashMap<String, Value>` |  |
-| `info` | `std::collections::HashMap<String, Value>` |  |
-| `serverTransactionID` | `String` | server transaction id |
-| `status` | `String` | 3DS Internal status |
-| `threeDSecure` | `std::collections::HashMap<String, Value>` |  |
-| `threeDSecureId` | `String` | 3DSecure transaction id |
-
-#### Example: Load
-
-```rust
-let three_d_secure_status = client.three_d_secure_status(Value::Noval).load(jo(vec![("account_id", Value::str("account_id")), ("resource_id", Value::str("resource_id"))]), Value::Noval).unwrap();
-println!("{:?}", three_d_secure_status.data(None));
 ```
 
 
@@ -1287,7 +1192,7 @@ Create an instance: `let transaction_detail = client.transaction_detail(Value::N
 | `level3` | `std::collections::HashMap<String, Value>` |  |
 | `overrides` | `std::collections::HashMap<String, Value>` |  |
 | `shippingAddress` | `std::collections::HashMap<String, Value>` |  |
-| `status` | `String` | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
+| `status` | `String` | The status of the transaction \| Status \| Description \| \| ------------- \| --------------------------------------------- \| \| `APPROVED` \| The transaction was approved \| \| `DECLINED` \| The transaction was declined \| \| `FAILED` \| ??? |
 | `timestamp` | `String` |  |
 | `trace` | `std::collections::HashMap<String, Value>` |  |
 
@@ -1299,6 +1204,37 @@ println!("{:?}", transaction_detail.data(None));
 ```
 
 
+### TransactionMeta
+
+Create an instance: `let transaction_meta = client.transaction_meta(Value::Noval);`
+
+#### Operations
+
+| Method | Description |
+| --- | --- |
+| `create(reqdata, ctrl)` | Create a new entity with the given data. `Ok` is the entity. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `customer` | `std::collections::HashMap<String, Value>` |  |
+| `description` | `String` |  |
+| `items` | `Vec<Value>` |  |
+| `level2` | `std::collections::HashMap<String, Value>` |  |
+| `level3` | `std::collections::HashMap<String, Value>` |  |
+| `shippingAddress` | `std::collections::HashMap<String, Value>` |  |
+| `trace` | `std::collections::HashMap<String, Value>` |  |
+
+#### Example: Create
+
+```rust
+let transaction_meta = client.transaction_meta(Value::Noval).create(jo(vec![
+    ("account_id", Value::str("example_account_id")),  // String
+]), Value::Noval).unwrap();
+```
+
+
 ### Webhook
 
 Create an instance: `let webhook = client.webhook(Value::Noval);`
@@ -1307,11 +1243,11 @@ Create an instance: `let webhook = client.webhook(Value::Noval);`
 
 | Method | Description |
 | --- | --- |
-| `create(reqdata, ctrl)` | Create a new entity with the given data. `Ok` is the entity. |
 | `list(reqmatch, ctrl)` | List entities, optionally matching the given criteria. `Ok` is a `Vec` of entities, one per record. |
 | `load(reqmatch, ctrl)` | Load a single entity by match criteria. `Ok` is the entity. |
-| `remove(reqmatch, ctrl)` | Remove the matching entity. `Ok` is the entity, marked as deleted. |
+| `create(reqdata, ctrl)` | Create a new entity with the given data. `Ok` is the entity. |
 | `update(reqdata, ctrl)` | Update an existing entity. `Ok` is the entity. |
+| `remove(reqmatch, ctrl)` | Remove the matching entity. `Ok` is the entity, marked as deleted. |
 
 #### Fields
 
@@ -1331,8 +1267,8 @@ println!("{:?}", webhook.data(None));
 #### Example: List
 
 ```rust
-let webhooks = client.webhook(Value::Noval).list(jo(vec![("account_id", Value::str("example"))]), Value::Noval).unwrap();
-for webhook in &webhooks {
+let webhook_list = client.webhook(Value::Noval).list(jo(vec![("account_id", Value::str("example"))]), Value::Noval).unwrap();
+for webhook in &webhook_list {
     println!("{:?}", webhook.data(None));
 }
 ```
@@ -1349,12 +1285,11 @@ let webhook = client.webhook(Value::Noval).create(jo(vec![
 
 ## Features
 
-This SDK ships 12 optional features. Each is **inactive until you
-switch it on**, so an SDK you have not configured behaves exactly as if none of
-them existed — no retries, no cache, no logging, no measurable overhead.
+This SDK ships 12 optional features.
+Each is **inactive until you switch it on**, so an SDK you have not
+configured behaves exactly as if none of them existed, with no measurable overhead.
 
-Activate a feature by name in the client options, alongside the options shown
-above:
+Activate a feature by name in the `feature` client option:
 
 | Feature | What it does |
 |---|---|
@@ -1386,6 +1321,11 @@ Audit trail.
 | `actor` | `'anonymous'` |
 | `max` | `1000` |
 
+| Option | Type |
+|---|---|
+| `now` | function |
+| `sink` | function |
+
 Set `feature.audit.active` to enable it, then override any of the options above.
 
 ### clienttrack
@@ -1396,6 +1336,13 @@ Client tracking.
 |---|---|
 | `active` | `false` |
 | `clientVersion` | `'0.0.1'` |
+
+| Option | Type |
+|---|---|
+| `clientName` | string |
+| `headers` | map |
+| `idgen` | function |
+| `sessionId` | string |
 
 Set `feature.clienttrack.active` to enable it, then override any of the options above.
 
@@ -1408,6 +1355,12 @@ Debug capture.
 | `active` | `false` |
 | `max` | `100` |
 | `redact` | `['authorization', 'cookie', 'set-cookie', 'api-key', 'apikey', 'x-api-key', 'idempotency-key']` |
+| `trace` | `false` |
+
+| Option | Type |
+|---|---|
+| `now` | function |
+| `onEntry` | function |
 
 Set `feature.debug.active` to enable it, then override any of the options above.
 
@@ -1422,6 +1375,10 @@ Idempotency.
 | `methods` | `['POST', 'PUT', 'PATCH', 'DELETE']` |
 | `ops` | `['create', 'update', 'remove']` |
 
+| Option | Type |
+|---|---|
+| `keygen` | function |
+
 Set `feature.idempotency.active` to enable it, then override any of the options above.
 
 ### log
@@ -1430,7 +1387,12 @@ Logging.
 
 | Option | Default |
 |---|---|
-| `active` | `true` |
+| `active` | `false` |
+
+| Option | Type |
+|---|---|
+| `level` | string |
+| `logger` | any |
 
 Set `feature.log.active` to enable it, then override any of the options above.
 
@@ -1441,6 +1403,11 @@ Metrics.
 | Option | Default |
 |---|---|
 | `active` | `false` |
+
+| Option | Type |
+|---|---|
+| `now` | function |
+| `sink` | function |
 
 Set `feature.metrics.active` to enable it, then override any of the options above.
 
@@ -1455,8 +1422,14 @@ Paging.
 | `cursorParam` | `'cursor'` |
 | `firstVar` | `'first'` |
 | `limitParam` | `'limit'` |
+| `next` | `'auto'` |
 | `pageParam` | `'page'` |
 | `startPage` | `1` |
+
+| Option | Type |
+|---|---|
+| `limit` | number |
+| `ops` | list |
 
 Set `feature.paging.active` to enable it, then override any of the options above.
 
@@ -1467,8 +1440,13 @@ Rate limiting.
 | Option | Default |
 |---|---|
 | `active` | `false` |
-| `burst` | `5` |
 | `rate` | `5` |
+
+| Option | Type |
+|---|---|
+| `burst` | number |
+| `now` | function |
+| `sleep` | function |
 
 Set `feature.ratelimit.active` to enable it, then override any of the options above.
 
@@ -1489,6 +1467,11 @@ Retry.
 | `retries` | `2` |
 | `statuses` | `[408, 425, 429, 500, 502, 503, 504]` |
 
+| Option | Type |
+|---|---|
+| `jitter` | boolean |
+| `sleep` | function |
+
 Set `feature.retry.active` to enable it, then override any of the options above.
 
 `retry` wraps the transport, so its position among the other
@@ -1503,6 +1486,13 @@ Telemetry.
 |---|---|
 | `active` | `false` |
 
+| Option | Type |
+|---|---|
+| `exporter` | function |
+| `headers` | map |
+| `idgen` | function |
+| `now` | function |
+
 Set `feature.telemetry.active` to enable it, then override any of the options above.
 
 ### test
@@ -1512,6 +1502,11 @@ Test transport.
 | Option | Default |
 |---|---|
 | `active` | `false` |
+
+| Option | Type |
+|---|---|
+| `entity` | map |
+| `net` | map |
 
 Set `feature.test.active` to enable it, then override any of the options above.
 
@@ -1523,6 +1518,12 @@ Timeout.
 |---|---|
 | `active` | `false` |
 | `ms` | `30000` |
+
+| Option | Type |
+|---|---|
+| `clearTimer` | function |
+| `now` | function |
+| `setTimer` | function |
 
 Set `feature.timeout.active` to enable it, then override any of the options above.
 
@@ -1546,16 +1547,12 @@ feature hook before executing:
 PrePoint → PreSpec → PreRequest → PreResponse → PreResult → PreDone
 ```
 
-- **PrePoint**: Resolves which API endpoint to call based on the
-  operation name and entity configuration.
-- **PreSpec**: Builds the HTTP spec — URL, method, headers, body —
-  from the resolved point and the caller's parameters.
-- **PreRequest**: Sends the HTTP request. Features can intercept here
-  to replace the transport (as TestFeature does with mocks).
+- **PrePoint**: Resolves which API endpoint to call based on the operation name and entity configuration.
+- **PreSpec**: Builds the HTTP spec — URL, method, headers, body — from the resolved point and the caller's parameters.
+- **PreRequest**: Sends the HTTP request. Features can intercept here to replace the transport.
 - **PreResponse**: Parses the raw HTTP response.
 - **PreResult**: Extracts the business data from the parsed response.
-- **PreDone**: Final stage before returning to the caller. Entity
-  state (match, data) is updated here.
+- **PreDone**: Final stage before returning to the caller. Entity state (match, data) is updated here.
 
 If any stage errors, the pipeline short-circuits and the error surfaces
 to the caller — see [Error handling](#error-handling) for how that looks
@@ -1563,9 +1560,9 @@ in this language.
 
 ### Features and hooks
 
-Features are the extension mechanism. A feature is an object with a
-`hooks` map. Each hook key is a pipeline stage name, and the value is
-a function that receives the context.
+Features are the extension mechanism. A feature implements the `Feature`
+trait, which has a method per pipeline stage (e.g. `pre_point`,
+`pre_spec`). Each method receives the context.
 
 The SDK ships with built-in features:
 
@@ -1591,7 +1588,9 @@ The Rust SDK uses a single dynamic `Value` type throughout rather than a
 typed struct per entity. `Value` is the vendored voxgig struct port (a
 JSON-shaped enum: `Str`, `Num`, `Bool`, `List`, `Map`, `Null`,
 `Noval`). This mirrors the dynamic nature of the API and keeps the SDK
-flexible — no code generation is needed when the API schema changes.
+flexible: code that works with `Value` needs no regeneration when the
+API schema changes. The typed models in `entity/types.rs` follow the
+schema only when the SDK is regenerated.
 
 Build request maps with the `jo` / `ja` helpers and read fields back with
 `getp`; use `to_map` to safely coerce a value to a map.
@@ -1603,7 +1602,7 @@ rust/
 ├── lib.rs                       -- Crate root (module decls + re-exports)
 ├── core/                        -- Pipeline types, config, client (sdk.rs)
 ├── entity/                      -- Per-entity clients (one module each)
-├── feature/                     -- Built-in features (base, test, log)
+├── feature/                     -- Feature implementations
 └── utility/                     -- Utilities + the vendored voxgig struct port
 ```
 
@@ -1614,15 +1613,14 @@ directly. Import entity or utility modules only when needed.
 ### Entity state
 
 Entity instances are stateful. After a successful `load`, the entity
-stores the returned data and match criteria internally. Subsequent
-calls on the same instance can rely on this state.
+stores the returned data and match criteria internally.
 
-```ts
-const threedsecurestatus = client.ThreeDSecureStatus()
-await threedsecurestatus.load({ account_id: "example", resource_id: "example" })
+```rust
+let iframe_instance = client.iframe_instance(Value::Noval);
+let _ = iframe_instance.load(jo(vec![("account_id", Value::str("example")), ("id", Value::str("example_id")), ("payment_iframe_id", Value::str("example"))]), Value::Noval);
 
-// threedsecurestatus.data() now returns the threedsecurestatus data from the last `load`
-// threedsecurestatus.match() returns the last match criteria
+// iframe_instance.data(None) now returns the iframe_instance data from the last load
+// iframe_instance.matchv(None) returns the last match criteria
 ```
 
 Call `make()` to create a fresh instance with the same configuration
@@ -1631,12 +1629,13 @@ but no stored state.
 ### Direct vs entity access
 
 The entity interface handles URL construction, parameter placement,
-and response parsing automatically. Use it for standard CRUD operations.
+and response parsing automatically. Use it for the operations each
+entity declares.
 
-The `direct` method gives full control over the HTTP request. Use it
-for non-standard endpoints, bulk operations, or any path not modelled
-as an entity. The `prepare` method is useful for debugging — it
-shows exactly what `direct` would send.
+`direct()` gives full control over the HTTP request. Use it for
+non-standard endpoints, bulk operations, or any path not modelled as
+an entity. `prepare()` builds the request without sending it — useful
+for debugging or custom transport.
 
 
 ## Full Reference

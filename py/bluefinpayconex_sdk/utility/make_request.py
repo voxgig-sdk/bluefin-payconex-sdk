@@ -1,11 +1,16 @@
 # BluefinPayconex SDK utility: make_request
 
 from __future__ import annotations
+from typing import TYPE_CHECKING, Any
+from bluefinpayconex_sdk.core.control import signal_set
 from bluefinpayconex_sdk.core.response import BluefinPayconexResponse
 from bluefinpayconex_sdk.core.result import BluefinPayconexResult
 
+if TYPE_CHECKING:
+    from bluefinpayconex_sdk.core.context import BluefinPayconexContext
 
-def make_request_util(ctx):
+
+def make_request_util(ctx: BluefinPayconexContext) -> tuple[BluefinPayconexResponse | None, Any]:
     pre = ctx.out.get("request")
     if pre is not None:
         # A feature hook may short-circuit with an error (see make_point).
@@ -34,12 +39,23 @@ def make_request_util(ctx):
     if ctx.ctrl.explain is not None:
         ctx.ctrl.explain["fetchdef"] = fetchdef
 
+    # What the transport is handed, for the hooks after this step.
+    ctx.out["fetchdef"] = fetchdef
+
     spec.step = "prerequest"
 
     url = fetchdef.get("url", "")
-    fetched, fetch_err = utility.fetcher(ctx, url, fetchdef)
+    signal = getattr(ctx.ctrl, "signal", None)
+    if signal_set(signal):
+        fetched, fetch_err = None, True
+    else:
+        fetched, fetch_err = utility.fetcher(ctx, url, fetchdef)
 
-    if fetch_err is not None:
+    # The transport runs to its end: a request whose signal was set meanwhile
+    # is cancelled, whatever the transport returned for it.
+    if signal_set(signal):
+        response.err = ctx.make_error("request_aborted", "request aborted")
+    elif fetch_err is not None:
         response.err = fetch_err
     elif fetched is None:
         response = BluefinPayconexResponse({

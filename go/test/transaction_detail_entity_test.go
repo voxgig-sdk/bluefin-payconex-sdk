@@ -35,12 +35,17 @@ func TestTransactionDetailEntity(t *testing.T) {
 		if !fhHasFeature("validate") {
 			t.Skip("feature not present in this SDK: validate")
 		}
+		called := 0
+		onInvalid := func(map[string]any) { called++; panic("onInvalid failure") }
 		client := sdk.TestSDK(nil, map[string]any{
-			"feature": map[string]any{"validate": map[string]any{"active": true}},
+			"feature": map[string]any{"validate": map[string]any{"active": true, "onInvalid": onInvalid}},
 		})
 		_, err := client.TransactionDetail(nil).Load(map[string]any{"account_id": 1, "transaction_id": "x"}, nil)
 		if sdkerr, ok := err.(*core.BluefinPayconexError); !ok || "validate_failed" != sdkerr.Code {
 			t.Fatalf("expected validate_failed, got %v", err)
+		}
+		if 1 != called {
+			t.Fatalf("expected onInvalid once, got %d call(s)", called)
 		}
 	})
 
@@ -62,6 +67,17 @@ func TestTransactionDetailEntity(t *testing.T) {
 				return
 			}
 		}
+		if setup.live && os.Getenv("VOXGIG_GETONLY_GUARD") == "TRUE" {
+			t.Log("LIVE STEP {\"id\":\"transaction_detail.update.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs PATCH /api/v4/accounts/{accountId}/payments/{transactionId}\"}")
+			t.Skip("Live coverage incomplete: transaction_detail.update.0 excluded (GET-only live run: needs PATCH /api/v4/accounts/{accountId}/payments/{transactionId})")
+			return
+		}
+
+		if setup.live {
+			t.Skip("Live coverage incomplete: the flow has no step to run")
+			return
+		}
+
 		// Bootstrap entity data from existing test data (no create step in flow).
 		transactionDetailRef01DataRaw := vs.Items(core.ToMapAny(vs.GetPath(setup.data, "existing.transaction_detail")))
 		var transactionDetailRef01Data map[string]any
@@ -100,7 +116,7 @@ func transaction_detailBasicSetup(extra map[string]any) *entityTestSetup {
 
 	// Generate idmap via transform, matching TS pattern.
 	idmap, _ := vs.Transform(
-		[]any{"transaction_detail01", "transaction_detail02", "transaction_detail03"},
+		[]any{"transaction_detail01", "transaction_detail02", "transaction_detail03", "account01", "account02", "account03"},
 		map[string]any{
 			"`$PACK`": []any{"", map[string]any{
 				"`$KEY`": "`$COPY`",
@@ -119,6 +135,7 @@ func transaction_detailBasicSetup(extra map[string]any) *entityTestSetup {
 		"BLUEFIN_PAYCONEX_TEST_LIVE":      "FALSE",
 		"BLUEFIN_PAYCONEX_TEST_EXPLAIN":   "FALSE",
 		"BLUEFIN_PAYCONEX_APIKEY":         "",
+		"BLUEFIN_PAYCONEX_SECRET":         "",
 	})
 
 	idmapResolved := core.ToMapAny(env["BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID"])
@@ -142,10 +159,11 @@ func transaction_detailBasicSetup(extra map[string]any) *entityTestSetup {
 			liveClientOptions(),
 			map[string]any{
 				"apikey": env["BLUEFIN_PAYCONEX_APIKEY"],
+				"secret": env["BLUEFIN_PAYCONEX_SECRET"],
 			},
 			extraOpts,
 		})
-		client = sdk.NewBluefinPayconexSDK(core.ToMapAny(mergedOpts))
+		client = newClient(core.ToMapAny(mergedOpts))
 	}
 
 	live := env["BLUEFIN_PAYCONEX_TEST_LIVE"] == "TRUE"

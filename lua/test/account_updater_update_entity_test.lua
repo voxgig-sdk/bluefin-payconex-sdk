@@ -29,7 +29,7 @@ describe("AccountUpdaterUpdateEntity", function()
       return
     end
     local client = sdk.test(nil, { feature = { validate = { active = true } } })
-    local _, err = client:AccountUpdaterUpdate(nil):load({ ["account_id"] = 1, ["id"] = "x" }, nil)
+    local _, err = client:AccountUpdaterUpdate(nil):list({ ["account_id"] = 1, ["update_id"] = "x" }, nil)
     assert.are.equal("validate_failed", type(err) == "table" and err.code or nil)
   end)
 
@@ -37,7 +37,7 @@ describe("AccountUpdaterUpdateEntity", function()
     local setup = account_updater_update_basic_setup(nil)
     -- Per-op sdk-test-control.json skip.
     local _live = setup.live or false
-    for _, _op in ipairs({"load"}) do
+    for _, _op in ipairs({"list"}) do
       local _should_skip, _reason = runner.is_control_skipped("entityOp", "account_updater_update." .. _op, _live and "live" or "unit")
       if _should_skip then
         pending(_reason or "skipped via sdk-test-control.json")
@@ -45,7 +45,11 @@ describe("AccountUpdaterUpdateEntity", function()
       end
     end
     if setup.live then
-      runner.live_miss(pending, LIVE_STRICT, "Live entity test blocked: " .. "the flow loads a account_updater_update record it has no list to find")
+      for _live_key, _live_ex in pairs({["account01"] = 120615523104, ["update01"] = 120615523104}) do
+        if setup.synthetic_only or setup.idmap[_live_key] == nil then
+          setup.idmap[_live_key] = _live_ex
+        end
+      end
     end
     local client = setup.client
 
@@ -57,17 +61,19 @@ describe("AccountUpdaterUpdateEntity", function()
       account_updater_update_ref01_data = helpers.to_map(account_updater_update_ref01_data_raw[1][2])
     end
 
-    -- LOAD
+    if setup.live then
+      runner.live_pace()
+    end
+    -- LIST
     local account_updater_update_ref01_ent = client:AccountUpdaterUpdate(nil)
-    local account_updater_update_ref01_match_dt0 = {
-      id = account_updater_update_ref01_data["id"],
+    local account_updater_update_ref01_match = {
+      ["account_id"] = setup.idmap["account01"],
+      ["update_id"] = setup.idmap["update01"],
     }
-    account_updater_update_ref01_match_dt0["account_id"] = setup.idmap["account_id"] or setup.idmap["account01"]
-    local account_updater_update_ref01_data_dt0_loaded, err = account_updater_update_ref01_ent:load(account_updater_update_ref01_match_dt0, nil)
+
+    local account_updater_update_ref01_list_result, err = account_updater_update_ref01_ent:list(account_updater_update_ref01_match, nil)
     assert.is_nil(err)
-    local account_updater_update_ref01_data_dt0_load_result = helpers.to_map(type(account_updater_update_ref01_data_dt0_loaded) == 'table' and account_updater_update_ref01_data_dt0_loaded.data_get and account_updater_update_ref01_data_dt0_loaded:data_get() or account_updater_update_ref01_data_dt0_loaded)
-    assert.is_not_nil(account_updater_update_ref01_data_dt0_load_result)
-    assert.are.equal(account_updater_update_ref01_data_dt0_load_result["id"], account_updater_update_ref01_data["id"])
+    assert.is_table(account_updater_update_ref01_list_result)
 
   end)
 end)
@@ -92,7 +98,7 @@ function account_updater_update_basic_setup(extra)
 
   -- Generate idmap via transform.
   local idmap = vs.transform(
-    { "account_updater_update01", "account_updater_update02", "account_updater_update03", "account01" },
+    { "account_updater_update01", "account_updater_update02", "account_updater_update03", "account01", "account02", "account03", "update01" },
     {
       ["`$PACK`"] = { "", {
         ["`$KEY`"] = "`$COPY`",
@@ -111,6 +117,7 @@ function account_updater_update_basic_setup(extra)
     ["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE",
     ["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] = "FALSE",
     ["BLUEFIN_PAYCONEX_APIKEY"] = "",
+    ["BLUEFIN_PAYCONEX_SECRET"] = "",
   })
 
   local idmap_resolved = helpers.to_map(
@@ -126,6 +133,7 @@ function account_updater_update_basic_setup(extra)
       runner.live_client_options(),
       {
         apikey = env["BLUEFIN_PAYCONEX_APIKEY"],
+        secret = env["BLUEFIN_PAYCONEX_SECRET"],
       },
       extra or {},
     })

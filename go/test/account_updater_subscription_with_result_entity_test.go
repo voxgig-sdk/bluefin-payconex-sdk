@@ -2,7 +2,6 @@ package sdktest
 
 import (
 	"encoding/json"
-	"fmt"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -36,12 +35,54 @@ func TestAccountUpdaterSubscriptionWithResultEntity(t *testing.T) {
 		if !fhHasFeature("validate") {
 			t.Skip("feature not present in this SDK: validate")
 		}
+		called := 0
+		onInvalid := func(map[string]any) { called++; panic("onInvalid failure") }
 		client := sdk.TestSDK(nil, map[string]any{
-			"feature": map[string]any{"validate": map[string]any{"active": true}},
+			"feature": map[string]any{"validate": map[string]any{"active": true, "onInvalid": onInvalid}},
 		})
-		_, err := client.AccountUpdaterSubscriptionWithResult(nil).Load(map[string]any{"account_id": 1, "subscription_id": "x"}, nil)
+		_, err := client.AccountUpdaterSubscriptionWithResult(nil).Create(map[string]any{"account_id": 1, "subscription_id": "x"}, nil)
 		if sdkerr, ok := err.(*core.BluefinPayconexError); !ok || "validate_failed" != sdkerr.Code {
 			t.Fatalf("expected validate_failed, got %v", err)
+		}
+		if 1 != called {
+			t.Fatalf("expected onInvalid once, got %d call(s)", called)
+		}
+	})
+
+	t.Run("create-route", func(t *testing.T) {
+		client := sdk.TestSDK(nil, nil)
+		given := func() map[string]any { return map[string]any{"account_id": "route101", "subscription_id": "route102"} }
+		dflt := sdk.TestSDK(nil, map[string]any{"params": given()})
+		for i, call := range []struct {
+			ent  core.BluefinPayconexEntityBase
+			data map[string]any
+		}{{client.AccountUpdaterSubscriptionWithResult(given()), map[string]any{}}, {client.AccountUpdaterSubscriptionWithResult(nil), given()},
+			{dflt.AccountUpdaterSubscriptionWithResult(nil), map[string]any{}}} {
+			explain := map[string]any{}
+			if _, err := call.ent.Create(call.data, map[string]any{"explain": explain}); err != nil {
+				t.Fatalf("create %d: %v", i, err)
+			}
+			fetchdef, _ := explain["fetchdef"].(map[string]any)
+			url, _ := fetchdef["url"].(string)
+			for _, val := range []string{"route101", "route102"} {
+				if !strings.Contains(url, val) {
+					t.Fatalf("create %d: %q lacks %q", i, url, val)
+				}
+			}
+		}
+	})
+
+	t.Run("direct-route", func(t *testing.T) {
+		dflt := sdk.TestSDK(nil, map[string]any{"params": map[string]any{"account_id": "route101", "subscription_id": "route102"}})
+		fetchdef, err := dflt.Prepare(map[string]any{"path": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan", "method": "GET"})
+		if err != nil {
+			t.Fatalf("prepare: %v", err)
+		}
+		url, _ := fetchdef["url"].(string)
+		for _, val := range []string{"route101", "route102"} {
+			if !strings.Contains(url, val) {
+				t.Fatalf("%q lacks %q", url, val)
+			}
 		}
 	})
 
@@ -54,7 +95,7 @@ func TestAccountUpdaterSubscriptionWithResultEntity(t *testing.T) {
 		if setup.live {
 			_mode = "live"
 		}
-		for _, _op := range []string{"create", "update", "load"} {
+		for _, _op := range []string{"create"} {
 			if _shouldSkip, _reason := isControlSkipped("entityOp", "account_updater_subscription_with_result." + _op, _mode); _shouldSkip {
 				if _reason == "" {
 					_reason = "skipped via sdk-test-control.json"
@@ -63,6 +104,12 @@ func TestAccountUpdaterSubscriptionWithResultEntity(t *testing.T) {
 				return
 			}
 		}
+		if setup.live && os.Getenv("VOXGIG_GETONLY_GUARD") == "TRUE" {
+			t.Log("LIVE STEP {\"id\":\"account_updater_subscription_with_result.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan\"}")
+			t.Skip("Live coverage incomplete: account_updater_subscription_with_result.create.0 excluded (GET-only live run: needs POST /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan)")
+			return
+		}
+
 		if setup.live {
 			for _, _liveKey := range []string{"account01", "subscription01"} {
 				if setup.syntheticOnly || setup.idmap[_liveKey] == nil {
@@ -73,6 +120,9 @@ func TestAccountUpdaterSubscriptionWithResultEntity(t *testing.T) {
 		client := setup.client
 		_ = client
 
+		if setup.live {
+			livePace()
+		}
 		// CREATE
 		accountUpdaterSubscriptionWithResultRef01Ent := client.AccountUpdaterSubscriptionWithResult(nil)
 		accountUpdaterSubscriptionWithResultRef01Data := core.ToMapAny(vs.GetProp(
@@ -90,52 +140,6 @@ func TestAccountUpdaterSubscriptionWithResultEntity(t *testing.T) {
 		}
 		if accountUpdaterSubscriptionWithResultRef01Data["id"] == nil {
 			t.Fatal("expected created entity to have an id")
-		}
-
-		// UPDATE
-		accountUpdaterSubscriptionWithResultRef01DataUp0Up := map[string]any{
-			"id": accountUpdaterSubscriptionWithResultRef01Data["id"],
-			"account_id": setup.idmap["account_id"],
-		}
-
-		accountUpdaterSubscriptionWithResultRef01MarkdefUp0Name := "createdAt"
-		accountUpdaterSubscriptionWithResultRef01MarkdefUp0Value := fmt.Sprintf("Mark01-account_updater_subscription_with_result_ref01_%d", setup.now)
-		accountUpdaterSubscriptionWithResultRef01DataUp0Up[accountUpdaterSubscriptionWithResultRef01MarkdefUp0Name] = accountUpdaterSubscriptionWithResultRef01MarkdefUp0Value
-
-		accountUpdaterSubscriptionWithResultRef01ResdataUp0Result, err := accountUpdaterSubscriptionWithResultRef01Ent.Update(accountUpdaterSubscriptionWithResultRef01DataUp0Up, nil)
-		if err != nil {
-			t.Fatalf("update failed: %v", err)
-		}
-		accountUpdaterSubscriptionWithResultRef01ResdataUp0 := core.ToMapAny(entityData(accountUpdaterSubscriptionWithResultRef01ResdataUp0Result))
-		if accountUpdaterSubscriptionWithResultRef01ResdataUp0 == nil {
-			t.Fatal("expected update result to be a map")
-		}
-		if accountUpdaterSubscriptionWithResultRef01ResdataUp0["id"] != accountUpdaterSubscriptionWithResultRef01DataUp0Up["id"] {
-			t.Fatal("expected update result id to match")
-		}
-		if accountUpdaterSubscriptionWithResultRef01ResdataUp0[accountUpdaterSubscriptionWithResultRef01MarkdefUp0Name] != accountUpdaterSubscriptionWithResultRef01MarkdefUp0Value {
-			t.Fatalf("expected %s to be updated, got %v", accountUpdaterSubscriptionWithResultRef01MarkdefUp0Name, accountUpdaterSubscriptionWithResultRef01ResdataUp0[accountUpdaterSubscriptionWithResultRef01MarkdefUp0Name])
-		}
-
-		// LOAD
-		accountUpdaterSubscriptionWithResultRef01MatchDt0 := map[string]any{
-			"id": accountUpdaterSubscriptionWithResultRef01Data["id"],
-		}
-		if v := setup.idmap["account_id"]; v != nil {
-			accountUpdaterSubscriptionWithResultRef01MatchDt0["account_id"] = v
-		} else {
-			accountUpdaterSubscriptionWithResultRef01MatchDt0["account_id"] = setup.idmap["account01"]
-		}
-		accountUpdaterSubscriptionWithResultRef01DataDt0Loaded, err := accountUpdaterSubscriptionWithResultRef01Ent.Load(accountUpdaterSubscriptionWithResultRef01MatchDt0, nil)
-		if err != nil {
-			t.Fatalf("load failed: %v", err)
-		}
-		accountUpdaterSubscriptionWithResultRef01DataDt0LoadResult := core.ToMapAny(entityData(accountUpdaterSubscriptionWithResultRef01DataDt0Loaded))
-		if accountUpdaterSubscriptionWithResultRef01DataDt0LoadResult == nil {
-			t.Fatal("expected load result to be a map")
-		}
-		if accountUpdaterSubscriptionWithResultRef01DataDt0LoadResult["id"] != accountUpdaterSubscriptionWithResultRef01Data["id"] {
-			t.Fatal("expected load result id to match")
 		}
 
 	})
@@ -166,7 +170,7 @@ func account_updater_subscription_with_resultBasicSetup(extra map[string]any) *e
 
 	// Generate idmap via transform, matching TS pattern.
 	idmap, _ := vs.Transform(
-		[]any{"account_updater_subscription_with_result01", "account_updater_subscription_with_result02", "account_updater_subscription_with_result03", "account01", "subscription01"},
+		[]any{"account_updater_subscription_with_result01", "account_updater_subscription_with_result02", "account_updater_subscription_with_result03", "account01", "account02", "account03", "subscription01", "subscription02", "subscription03"},
 		map[string]any{
 			"`$PACK`": []any{"", map[string]any{
 				"`$KEY`": "`$COPY`",
@@ -185,15 +189,12 @@ func account_updater_subscription_with_resultBasicSetup(extra map[string]any) *e
 		"BLUEFIN_PAYCONEX_TEST_LIVE":      "FALSE",
 		"BLUEFIN_PAYCONEX_TEST_EXPLAIN":   "FALSE",
 		"BLUEFIN_PAYCONEX_APIKEY":         "",
+		"BLUEFIN_PAYCONEX_SECRET":         "",
 	})
 
 	idmapResolved := core.ToMapAny(env["BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID"])
 	if idmapResolved == nil {
 		idmapResolved = core.ToMapAny(idmap)
-	}
-	// Add account_id alias for update test.
-	if idmapResolved["account_id"] == nil {
-		idmapResolved["account_id"] = idmapResolved["account01"]
 	}
 
 	if env["BLUEFIN_PAYCONEX_TEST_LIVE"] == "TRUE" {
@@ -212,10 +213,11 @@ func account_updater_subscription_with_resultBasicSetup(extra map[string]any) *e
 			liveClientOptions(),
 			map[string]any{
 				"apikey": env["BLUEFIN_PAYCONEX_APIKEY"],
+				"secret": env["BLUEFIN_PAYCONEX_SECRET"],
 			},
 			extraOpts,
 		})
-		client = sdk.NewBluefinPayconexSDK(core.ToMapAny(mergedOpts))
+		client = newClient(core.ToMapAny(mergedOpts))
 	}
 
 	live := env["BLUEFIN_PAYCONEX_TEST_LIVE"] == "TRUE"

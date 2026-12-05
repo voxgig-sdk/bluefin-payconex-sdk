@@ -32,6 +32,26 @@ SKIP: {
     'three_d_secure_browser_init: an invalid request fails with validate_failed');
 }
 
+{
+  my $client = BluefinPayconexSDK->test(undef, undef);
+  my $dflt = BluefinPayconexSDK->test(undef, { 'params' => { 'account_id' => 'route101' } });
+  for my $call ([$client->ThreeDSecureBrowserInit({ 'account_id' => 'route101' }), {}], [$client->ThreeDSecureBrowserInit(undef), { 'account_id' => 'route101' }],
+    [$dflt->ThreeDSecureBrowserInit(undef), {}]) {
+    my ($ent, $data) = @$call;
+    is($ent->create($data, undef), $ent,
+      'three_d_secure_browser_init: create takes its route parameters from the entity, the data or the params option');
+  }
+}
+
+{
+  my $given = { 'account_id' => 'route101' };
+  my $url = (eval { BluefinPayconexSDK->test(undef, { 'params' => $given })
+    ->prepare({ 'path' => '/api/v4/accounts/{accountId}/3DS/init-card-details', 'method' => 'GET' }) } || {})->{url} // '';
+  my @missing = grep { index($url, "$_") < 0 } values %$given;
+  ok(!@missing, 'three_d_secure_browser_init: direct() takes its route parameters from the params option')
+    or diag("$url $@");
+}
+
 BASIC_FLOW: {
   my $setup = three_d_secure_browser_init_basic_setup(undef);
   my $_live = $setup->{live} ? 1 : 0;
@@ -45,6 +65,13 @@ BASIC_FLOW: {
       last BASIC_FLOW;
     }
   }
+  if ($setup->{live} && ($ENV{VOXGIG_GETONLY_GUARD} // '') eq 'TRUE') {
+    note('LIVE STEP {"id":"three_d_secure_browser_init.create.0","state":"excluded","attempted":false,"reason":"GET-only live run: needs POST /api/v4/accounts/{accountId}/3DS/init-card-details"}');
+    note('Live coverage incomplete: three_d_secure_browser_init.create.0 excluded (GET-only live run: needs POST /api/v4/accounts/{accountId}/3DS/init-card-details)');
+    pass('three_d_secure_browser_init: basic flow skipped, the live run leaves no step to run');
+    last BASIC_FLOW;
+  }
+
   if ($setup->{live}) {
     my @missing = grep { $setup->{synthetic_only} || !defined $setup->{idmap}{$_} } ('account01');
     if (@missing) {
@@ -55,6 +82,7 @@ BASIC_FLOW: {
   my $client = $setup->{client};
   my %V;
 
+  BluefinPayconexTestRunner::live_pace() if $setup->{live};
   # CREATE
   $V{three_d_secure_browser_init_ref01_ent} = $client->ThreeDSecureBrowserInit(undef);
   $V{three_d_secure_browser_init_ref01_data} = BluefinPayconexHelpers::to_map(BluefinPayconexHelpers::gp(
@@ -86,7 +114,7 @@ sub three_d_secure_browser_init_basic_setup {
 
   # Generate idmap via transform.
   my $idmap = Voxgig::Struct::transform(
-    ['three_d_secure_browser_init01', 'three_d_secure_browser_init02', 'three_d_secure_browser_init03', 'account01'],
+    ['three_d_secure_browser_init01', 'three_d_secure_browser_init02', 'three_d_secure_browser_init03', 'account01', 'account02', 'account03'],
     {
       '`$PACK`' => ['', {
         '`$KEY`' => '`$COPY`',
@@ -105,6 +133,7 @@ sub three_d_secure_browser_init_basic_setup {
     'BLUEFIN_PAYCONEX_TEST_LIVE' => 'FALSE',
     'BLUEFIN_PAYCONEX_TEST_EXPLAIN' => 'FALSE',
     'BLUEFIN_PAYCONEX_APIKEY' => '',
+    'BLUEFIN_PAYCONEX_SECRET' => '',
   });
 
   my $idmap_resolved = BluefinPayconexHelpers::to_map($env->{'BLUEFIN_PAYCONEX_TEST_THREE_D_SECURE_BROWSER_INIT_ENTID'});
@@ -119,6 +148,7 @@ sub three_d_secure_browser_init_basic_setup {
       BluefinPayconexTestRunner::live_client_options(),
       {
         'apikey' => $env->{'BLUEFIN_PAYCONEX_APIKEY'},
+        'secret' => $env->{'BLUEFIN_PAYCONEX_SECRET'},
       },
       (Voxgig::Struct::ismap($extra) ? $extra : {}),
     ]);

@@ -35,12 +35,17 @@ func TestAccountUpdaterScheduleWithResultEntity(t *testing.T) {
 		if !fhHasFeature("validate") {
 			t.Skip("feature not present in this SDK: validate")
 		}
+		called := 0
+		onInvalid := func(map[string]any) { called++; panic("onInvalid failure") }
 		client := sdk.TestSDK(nil, map[string]any{
-			"feature": map[string]any{"validate": map[string]any{"active": true}},
+			"feature": map[string]any{"validate": map[string]any{"active": true, "onInvalid": onInvalid}},
 		})
 		_, err := client.AccountUpdaterScheduleWithResult(nil).List(map[string]any{"account_id": 1, "schedule_id": "x"}, nil)
 		if sdkerr, ok := err.(*core.BluefinPayconexError); !ok || "validate_failed" != sdkerr.Code {
 			t.Fatalf("expected validate_failed, got %v", err)
+		}
+		if 1 != called {
+			t.Fatalf("expected onInvalid once, got %d call(s)", called)
 		}
 	})
 
@@ -53,7 +58,7 @@ func TestAccountUpdaterScheduleWithResultEntity(t *testing.T) {
 		if setup.live {
 			_mode = "live"
 		}
-		for _, _op := range []string{"create", "list"} {
+		for _, _op := range []string{"list"} {
 			if _shouldSkip, _reason := isControlSkipped("entityOp", "account_updater_schedule_with_result." + _op, _mode); _shouldSkip {
 				if _reason == "" {
 					_reason = "skipped via sdk-test-control.json"
@@ -63,35 +68,30 @@ func TestAccountUpdaterScheduleWithResultEntity(t *testing.T) {
 			}
 		}
 		if setup.live {
-			for _, _liveKey := range []string{"account01", "schedule01"} {
+			for _liveKey, _liveEx := range map[string]any{"account01": float64(120615523104), "schedule01": "css_42ffe2fd59e74d719970f1c966430323"} {
 				if setup.syntheticOnly || setup.idmap[_liveKey] == nil {
-					liveMiss(t, account_updater_schedule_with_resultEntityLiveStrict, "Live entity test blocked: needs %s via BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID", _liveKey)
+					setup.idmap[_liveKey] = _liveEx
 				}
 			}
 		}
 		client := setup.client
 		_ = client
 
-		// CREATE
-		accountUpdaterScheduleWithResultRef01Ent := client.AccountUpdaterScheduleWithResult(nil)
-		accountUpdaterScheduleWithResultRef01Data := core.ToMapAny(vs.GetProp(
-			vs.GetPath(setup.data, []any{"new", "account_updater_schedule_with_result"}), "account_updater_schedule_with_result_ref01"))
-		accountUpdaterScheduleWithResultRef01Data["account_id"] = setup.idmap["account01"]
-		accountUpdaterScheduleWithResultRef01Data["schedule_id"] = setup.idmap["schedule01"]
+		// Bootstrap entity data from existing test data (no create step in flow).
+		accountUpdaterScheduleWithResultRef01DataRaw := vs.Items(core.ToMapAny(vs.GetPath(setup.data, "existing.account_updater_schedule_with_result")))
+		var accountUpdaterScheduleWithResultRef01Data map[string]any
+		if len(accountUpdaterScheduleWithResultRef01DataRaw) > 0 {
+			accountUpdaterScheduleWithResultRef01Data = core.ToMapAny(accountUpdaterScheduleWithResultRef01DataRaw[0][1])
+		}
+		// Discard guards against Go's unused-var check when the flow's steps
+		// happen not to consume the bootstrap data (e.g. list-only flows).
+		_ = accountUpdaterScheduleWithResultRef01Data
 
-		accountUpdaterScheduleWithResultRef01DataResult, err := accountUpdaterScheduleWithResultRef01Ent.Create(accountUpdaterScheduleWithResultRef01Data, nil)
-		if err != nil {
-			t.Fatalf("create failed: %v", err)
+		if setup.live {
+			livePace()
 		}
-		accountUpdaterScheduleWithResultRef01Data = core.ToMapAny(entityData(accountUpdaterScheduleWithResultRef01DataResult))
-		if accountUpdaterScheduleWithResultRef01Data == nil {
-			t.Fatal("expected create result to be a map")
-		}
-		if accountUpdaterScheduleWithResultRef01Data["id"] == nil {
-			t.Fatal("expected created entity to have an id")
-		}
-
 		// LIST
+		accountUpdaterScheduleWithResultRef01Ent := client.AccountUpdaterScheduleWithResult(nil)
 		accountUpdaterScheduleWithResultRef01Match := map[string]any{
 			"account_id": setup.idmap["account01"],
 			"schedule_id": setup.idmap["schedule01"],
@@ -101,14 +101,9 @@ func TestAccountUpdaterScheduleWithResultEntity(t *testing.T) {
 		if err != nil {
 			t.Fatalf("list failed: %v", err)
 		}
-		accountUpdaterScheduleWithResultRef01List, accountUpdaterScheduleWithResultRef01ListOk := accountUpdaterScheduleWithResultRef01ListResult.([]any)
+		_, accountUpdaterScheduleWithResultRef01ListOk := accountUpdaterScheduleWithResultRef01ListResult.([]any)
 		if !accountUpdaterScheduleWithResultRef01ListOk {
 			t.Fatalf("expected list result to be an array, got %T", accountUpdaterScheduleWithResultRef01ListResult)
-		}
-
-		foundItem := vs.Select(entityListToData(accountUpdaterScheduleWithResultRef01List), map[string]any{"id": accountUpdaterScheduleWithResultRef01Data["id"]})
-		if vs.IsEmpty(foundItem) {
-			t.Fatal("expected to find created entity in list")
 		}
 
 	})
@@ -139,7 +134,7 @@ func account_updater_schedule_with_resultBasicSetup(extra map[string]any) *entit
 
 	// Generate idmap via transform, matching TS pattern.
 	idmap, _ := vs.Transform(
-		[]any{"account_updater_schedule_with_result01", "account_updater_schedule_with_result02", "account_updater_schedule_with_result03", "account01", "schedule01"},
+		[]any{"account_updater_schedule_with_result01", "account_updater_schedule_with_result02", "account_updater_schedule_with_result03", "account01", "account02", "account03", "schedule01"},
 		map[string]any{
 			"`$PACK`": []any{"", map[string]any{
 				"`$KEY`": "`$COPY`",
@@ -158,6 +153,7 @@ func account_updater_schedule_with_resultBasicSetup(extra map[string]any) *entit
 		"BLUEFIN_PAYCONEX_TEST_LIVE":      "FALSE",
 		"BLUEFIN_PAYCONEX_TEST_EXPLAIN":   "FALSE",
 		"BLUEFIN_PAYCONEX_APIKEY":         "",
+		"BLUEFIN_PAYCONEX_SECRET":         "",
 	})
 
 	idmapResolved := core.ToMapAny(env["BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID"])
@@ -181,10 +177,11 @@ func account_updater_schedule_with_resultBasicSetup(extra map[string]any) *entit
 			liveClientOptions(),
 			map[string]any{
 				"apikey": env["BLUEFIN_PAYCONEX_APIKEY"],
+				"secret": env["BLUEFIN_PAYCONEX_SECRET"],
 			},
 			extraOpts,
 		})
-		client = sdk.NewBluefinPayconexSDK(core.ToMapAny(mergedOpts))
+		client = newClient(core.ToMapAny(mergedOpts))
 	}
 
 	live := env["BLUEFIN_PAYCONEX_TEST_LIVE"] == "TRUE"

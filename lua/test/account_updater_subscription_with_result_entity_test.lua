@@ -29,7 +29,7 @@ describe("AccountUpdaterSubscriptionWithResultEntity", function()
       return
     end
     local client = sdk.test(nil, { feature = { validate = { active = true } } })
-    local _, err = client:AccountUpdaterSubscriptionWithResult(nil):load({ ["account_id"] = 1, ["subscription_id"] = "x" }, nil)
+    local _, err = client:AccountUpdaterSubscriptionWithResult(nil):create({ ["account_id"] = 1, ["subscription_id"] = "x" }, nil)
     assert.are.equal("validate_failed", type(err) == "table" and err.code or nil)
   end)
 
@@ -37,13 +37,19 @@ describe("AccountUpdaterSubscriptionWithResultEntity", function()
     local setup = account_updater_subscription_with_result_basic_setup(nil)
     -- Per-op sdk-test-control.json skip.
     local _live = setup.live or false
-    for _, _op in ipairs({"create", "update", "load"}) do
+    for _, _op in ipairs({"create"}) do
       local _should_skip, _reason = runner.is_control_skipped("entityOp", "account_updater_subscription_with_result." .. _op, _live and "live" or "unit")
       if _should_skip then
         pending(_reason or "skipped via sdk-test-control.json")
         return
       end
     end
+    if setup.live and os.getenv("VOXGIG_GETONLY_GUARD") == "TRUE" then
+      print("LIVE STEP {\"id\":\"account_updater_subscription_with_result.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan\"}")
+      pending("Live coverage incomplete: account_updater_subscription_with_result.create.0 excluded (GET-only live run: needs POST /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan)")
+      return
+    end
+
     if setup.live then
       for _, _live_key in ipairs({"account01", "subscription01"}) do
         if setup.synthetic_only or setup.idmap[_live_key] == nil then
@@ -53,6 +59,9 @@ describe("AccountUpdaterSubscriptionWithResultEntity", function()
     end
     local client = setup.client
 
+    if setup.live then
+      runner.live_pace()
+    end
     -- CREATE
     local account_updater_subscription_with_result_ref01_ent = client:AccountUpdaterSubscriptionWithResult(nil)
     local account_updater_subscription_with_result_ref01_data = helpers.to_map(vs.getprop(
@@ -65,34 +74,6 @@ describe("AccountUpdaterSubscriptionWithResultEntity", function()
     account_updater_subscription_with_result_ref01_data = helpers.to_map(type(account_updater_subscription_with_result_ref01_data_result) == 'table' and account_updater_subscription_with_result_ref01_data_result.data_get and account_updater_subscription_with_result_ref01_data_result:data_get() or account_updater_subscription_with_result_ref01_data_result)
     assert.is_not_nil(account_updater_subscription_with_result_ref01_data)
     assert.is_not_nil(account_updater_subscription_with_result_ref01_data["id"])
-
-    -- UPDATE
-    local account_updater_subscription_with_result_ref01_data_up0_up = {
-      id = account_updater_subscription_with_result_ref01_data["id"],
-      ["account_id"] = setup.idmap["account_id"],
-    }
-
-    local account_updater_subscription_with_result_ref01_markdef_up0_name = "createdAt"
-    local account_updater_subscription_with_result_ref01_markdef_up0_value = "Mark01-account_updater_subscription_with_result_ref01_" .. tostring(setup.now)
-    account_updater_subscription_with_result_ref01_data_up0_up[account_updater_subscription_with_result_ref01_markdef_up0_name] = account_updater_subscription_with_result_ref01_markdef_up0_value
-
-    local account_updater_subscription_with_result_ref01_resdata_up0_result, err = account_updater_subscription_with_result_ref01_ent:update(account_updater_subscription_with_result_ref01_data_up0_up, nil)
-    assert.is_nil(err)
-    local account_updater_subscription_with_result_ref01_resdata_up0 = helpers.to_map(type(account_updater_subscription_with_result_ref01_resdata_up0_result) == 'table' and account_updater_subscription_with_result_ref01_resdata_up0_result.data_get and account_updater_subscription_with_result_ref01_resdata_up0_result:data_get() or account_updater_subscription_with_result_ref01_resdata_up0_result)
-    assert.is_not_nil(account_updater_subscription_with_result_ref01_resdata_up0)
-    assert.are.equal(account_updater_subscription_with_result_ref01_resdata_up0["id"], account_updater_subscription_with_result_ref01_data_up0_up["id"])
-    assert.are.equal(account_updater_subscription_with_result_ref01_resdata_up0[account_updater_subscription_with_result_ref01_markdef_up0_name], account_updater_subscription_with_result_ref01_markdef_up0_value)
-
-    -- LOAD
-    local account_updater_subscription_with_result_ref01_match_dt0 = {
-      id = account_updater_subscription_with_result_ref01_data["id"],
-    }
-    account_updater_subscription_with_result_ref01_match_dt0["account_id"] = setup.idmap["account_id"] or setup.idmap["account01"]
-    local account_updater_subscription_with_result_ref01_data_dt0_loaded, err = account_updater_subscription_with_result_ref01_ent:load(account_updater_subscription_with_result_ref01_match_dt0, nil)
-    assert.is_nil(err)
-    local account_updater_subscription_with_result_ref01_data_dt0_load_result = helpers.to_map(type(account_updater_subscription_with_result_ref01_data_dt0_loaded) == 'table' and account_updater_subscription_with_result_ref01_data_dt0_loaded.data_get and account_updater_subscription_with_result_ref01_data_dt0_loaded:data_get() or account_updater_subscription_with_result_ref01_data_dt0_loaded)
-    assert.is_not_nil(account_updater_subscription_with_result_ref01_data_dt0_load_result)
-    assert.are.equal(account_updater_subscription_with_result_ref01_data_dt0_load_result["id"], account_updater_subscription_with_result_ref01_data["id"])
 
   end)
 end)
@@ -117,7 +98,7 @@ function account_updater_subscription_with_result_basic_setup(extra)
 
   -- Generate idmap via transform.
   local idmap = vs.transform(
-    { "account_updater_subscription_with_result01", "account_updater_subscription_with_result02", "account_updater_subscription_with_result03", "account01", "subscription01" },
+    { "account_updater_subscription_with_result01", "account_updater_subscription_with_result02", "account_updater_subscription_with_result03", "account01", "account02", "account03", "subscription01", "subscription02", "subscription03" },
     {
       ["`$PACK`"] = { "", {
         ["`$KEY`"] = "`$COPY`",
@@ -136,15 +117,13 @@ function account_updater_subscription_with_result_basic_setup(extra)
     ["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE",
     ["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] = "FALSE",
     ["BLUEFIN_PAYCONEX_APIKEY"] = "",
+    ["BLUEFIN_PAYCONEX_SECRET"] = "",
   })
 
   local idmap_resolved = helpers.to_map(
     env["BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID"])
   if idmap_resolved == nil then
     idmap_resolved = helpers.to_map(idmap)
-  end
-  if idmap_resolved["account_id"] == nil then
-    idmap_resolved["account_id"] = idmap_resolved["account01"]
   end
 
   if env["BLUEFIN_PAYCONEX_TEST_LIVE"] == "TRUE" then
@@ -154,6 +133,7 @@ function account_updater_subscription_with_result_basic_setup(extra)
       runner.live_client_options(),
       {
         apikey = env["BLUEFIN_PAYCONEX_APIKEY"],
+        secret = env["BLUEFIN_PAYCONEX_SECRET"],
       },
       extra or {},
     })

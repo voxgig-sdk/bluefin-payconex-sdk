@@ -35,12 +35,54 @@ func TestIframeEntity(t *testing.T) {
 		if !fhHasFeature("validate") {
 			t.Skip("feature not present in this SDK: validate")
 		}
+		called := 0
+		onInvalid := func(map[string]any) { called++; panic("onInvalid failure") }
 		client := sdk.TestSDK(nil, map[string]any{
-			"feature": map[string]any{"validate": map[string]any{"active": true}},
+			"feature": map[string]any{"validate": map[string]any{"active": true, "onInvalid": onInvalid}},
 		})
 		_, err := client.Iframe(nil).List(map[string]any{"account_id": 1}, nil)
 		if sdkerr, ok := err.(*core.BluefinPayconexError); !ok || "validate_failed" != sdkerr.Code {
 			t.Fatalf("expected validate_failed, got %v", err)
+		}
+		if 1 != called {
+			t.Fatalf("expected onInvalid once, got %d call(s)", called)
+		}
+	})
+
+	t.Run("create-route", func(t *testing.T) {
+		client := sdk.TestSDK(nil, nil)
+		given := func() map[string]any { return map[string]any{"account_id": "route101"} }
+		dflt := sdk.TestSDK(nil, map[string]any{"params": given()})
+		for i, call := range []struct {
+			ent  core.BluefinPayconexEntityBase
+			data map[string]any
+		}{{client.Iframe(given()), map[string]any{}}, {client.Iframe(nil), given()},
+			{dflt.Iframe(nil), map[string]any{}}} {
+			explain := map[string]any{}
+			if _, err := call.ent.Create(call.data, map[string]any{"explain": explain}); err != nil {
+				t.Fatalf("create %d: %v", i, err)
+			}
+			fetchdef, _ := explain["fetchdef"].(map[string]any)
+			url, _ := fetchdef["url"].(string)
+			for _, val := range []string{"route101"} {
+				if !strings.Contains(url, val) {
+					t.Fatalf("create %d: %q lacks %q", i, url, val)
+				}
+			}
+		}
+	})
+
+	t.Run("direct-route", func(t *testing.T) {
+		dflt := sdk.TestSDK(nil, map[string]any{"params": map[string]any{"account_id": "route101"}})
+		fetchdef, err := dflt.Prepare(map[string]any{"path": "/api/v4/accounts/{accountId}/payment-iframe", "method": "GET"})
+		if err != nil {
+			t.Fatalf("prepare: %v", err)
+		}
+		url, _ := fetchdef["url"].(string)
+		for _, val := range []string{"route101"} {
+			if !strings.Contains(url, val) {
+				t.Fatalf("%q lacks %q", url, val)
+			}
 		}
 	})
 
@@ -62,6 +104,52 @@ func TestIframeEntity(t *testing.T) {
 				return
 			}
 		}
+		if setup.live && os.Getenv("VOXGIG_GETONLY_GUARD") == "TRUE" {
+			t.Log("LIVE STEP {\"id\":\"iframe.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{accountId}/payment-iframe\"}")
+			t.Log("LIVE STEP {\"id\":\"iframe.update.2\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs PATCH /api/v4/accounts/{accountId}/payment-iframe/{iframeId}\"}")
+			t.Log("LIVE STEP {\"id\":\"iframe.remove.4\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs DELETE /api/v4/accounts/{accountId}/payment-iframe/{iframeId}\"}")
+			t.Log("LIVE STEP {\"id\":\"iframe.list.5\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: checks a removal this run does not make\"}")
+		if setup.live {
+			for _liveKey, _liveEx := range map[string]any{"account01": "120615523104"} {
+				if setup.syntheticOnly || setup.idmap[_liveKey] == nil {
+					setup.idmap[_liveKey] = _liveEx
+				}
+			}
+		}
+		client := setup.client
+		_ = client
+
+		// Bootstrap entity data from existing test data (no create step in flow).
+		iframeRef01DataRaw := vs.Items(core.ToMapAny(vs.GetPath(setup.data, "existing.iframe")))
+		var iframeRef01Data map[string]any
+		if len(iframeRef01DataRaw) > 0 {
+			iframeRef01Data = core.ToMapAny(iframeRef01DataRaw[0][1])
+		}
+		// Discard guards against Go's unused-var check when the flow's steps
+		// happen not to consume the bootstrap data (e.g. list-only flows).
+		_ = iframeRef01Data
+
+		if setup.live {
+			livePace()
+		}
+		// LIST
+		iframeRef01Ent := client.Iframe(nil)
+		iframeRef01Match := map[string]any{
+			"account_id": setup.idmap["account01"],
+		}
+
+		iframeRef01ListResult, err := iframeRef01Ent.List(iframeRef01Match, nil)
+		if err != nil {
+			t.Fatalf("list failed: %v", err)
+		}
+		_, iframeRef01ListOk := iframeRef01ListResult.([]any)
+		if !iframeRef01ListOk {
+			t.Fatalf("expected list result to be an array, got %T", iframeRef01ListResult)
+		}
+
+		return
+		}
+
 		if setup.live {
 			for _, _liveKey := range []string{"account01"} {
 				if setup.syntheticOnly || setup.idmap[_liveKey] == nil {
@@ -72,6 +160,9 @@ func TestIframeEntity(t *testing.T) {
 		client := setup.client
 		_ = client
 
+		if setup.live {
+			livePace()
+		}
 		// CREATE
 		iframeRef01Ent := client.Iframe(nil)
 		iframeRef01Data := core.ToMapAny(vs.GetProp(
@@ -90,6 +181,9 @@ func TestIframeEntity(t *testing.T) {
 			t.Fatal("expected created entity to have an id")
 		}
 
+		if setup.live {
+			livePace()
+		}
 		// LIST
 		iframeRef01Match := map[string]any{
 			"account_id": setup.idmap["account01"],
@@ -137,7 +231,7 @@ func iframeBasicSetup(extra map[string]any) *entityTestSetup {
 
 	// Generate idmap via transform, matching TS pattern.
 	idmap, _ := vs.Transform(
-		[]any{"iframe01", "iframe02", "iframe03", "payment_iframe01", "payment_iframe02", "payment_iframe03", "account01"},
+		[]any{"iframe01", "iframe02", "iframe03", "account01", "account02", "account03"},
 		map[string]any{
 			"`$PACK`": []any{"", map[string]any{
 				"`$KEY`": "`$COPY`",
@@ -156,6 +250,7 @@ func iframeBasicSetup(extra map[string]any) *entityTestSetup {
 		"BLUEFIN_PAYCONEX_TEST_LIVE":      "FALSE",
 		"BLUEFIN_PAYCONEX_TEST_EXPLAIN":   "FALSE",
 		"BLUEFIN_PAYCONEX_APIKEY":         "",
+		"BLUEFIN_PAYCONEX_SECRET":         "",
 	})
 
 	idmapResolved := core.ToMapAny(env["BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID"])
@@ -179,10 +274,11 @@ func iframeBasicSetup(extra map[string]any) *entityTestSetup {
 			liveClientOptions(),
 			map[string]any{
 				"apikey": env["BLUEFIN_PAYCONEX_APIKEY"],
+				"secret": env["BLUEFIN_PAYCONEX_SECRET"],
 			},
 			extraOpts,
 		})
-		client = sdk.NewBluefinPayconexSDK(core.ToMapAny(mergedOpts))
+		client = newClient(core.ToMapAny(mergedOpts))
 	}
 
 	live := env["BLUEFIN_PAYCONEX_TEST_LIVE"] == "TRUE"

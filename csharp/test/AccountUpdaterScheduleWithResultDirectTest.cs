@@ -30,6 +30,13 @@ public class AccountUpdaterScheduleWithResultDirectTest
         {
             return; // skipped via sdk-test-control.json
         }
+        if (setup.Live && Environment.GetEnvironmentVariable("VOXGIG_GETONLY_GUARD") == "TRUE"
+            && StructUtils.GetProp(setup.Idmap, "account01") == null)
+        {
+            Console.WriteLine("LIVE STEP {\"id\":\"direct-list-account_updater_schedule_with_result\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives\"}");
+            Console.WriteLine("skip: Live coverage incomplete: direct-list-account_updater_schedule_with_result excluded (GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives)");
+            return;
+        }
         if (setup.Live)
         {
             foreach (var _liveKey in new[] { "account01", "schedule01" })
@@ -41,9 +48,14 @@ public class AccountUpdaterScheduleWithResultDirectTest
                 }
             }
         }
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
+        }
         var client = setup.Client;
 
         var pathParams = new Dictionary<string, object?>();
+        var query = new Dictionary<string, object?>();
         if (setup.Live)
         {
             pathParams["account_id"] = setup.Idmap["account01"];
@@ -66,6 +78,7 @@ public class AccountUpdaterScheduleWithResultDirectTest
             ["path"] = "api/v4/accounts/{account_id}/account-updater/schedules/{schedule_id}/results",
             ["method"] = "GET",
             ["params"] = pathParams,
+            ["query"] = query,
         });
         if (setup.Live)
         {
@@ -92,6 +105,7 @@ public class AccountUpdaterScheduleWithResultDirectTest
             var dataList = result["data"] as List<object?>;
             Assert.True(dataList != null, "expected data to be a list");
             Assert.Equal(2, dataList!.Count);
+            Assert.Equal(setup.Body, result.GetValueOrDefault("text") as string);
 
             Assert.True(setup.Calls.Count == 1,
                 $"expected 1 call, got {setup.Calls.Count}");
@@ -110,6 +124,7 @@ public class AccountUpdaterScheduleWithResultDirectTest
         public List<Dictionary<string, object?>> Calls = new();
         public bool Live;
         public Dictionary<string, object?> Idmap = new();
+        public string Body = "";
     }
 
     private static AccountUpdaterScheduleWithResultDirectSetupResult AccountUpdaterScheduleWithResultDirectSetup(object? mockres)
@@ -123,6 +138,7 @@ public class AccountUpdaterScheduleWithResultDirectTest
             ["BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID"] = new Dictionary<string, object?>(),
             ["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE",
             ["BLUEFIN_PAYCONEX_APIKEY"] = "",
+            ["BLUEFIN_PAYCONEX_SECRET"] = "",
         });
 
         var live = Equals(env["BLUEFIN_PAYCONEX_TEST_LIVE"], "TRUE");
@@ -136,6 +152,7 @@ public class AccountUpdaterScheduleWithResultDirectTest
             foreach (var _kv in new Dictionary<string, object?>
             {
                 ["apikey"] = env["BLUEFIN_PAYCONEX_APIKEY"],
+                ["secret"] = env["BLUEFIN_PAYCONEX_SECRET"],
             })
             {
                 liveOpts[_kv.Key] = _kv.Value;
@@ -160,6 +177,10 @@ public class AccountUpdaterScheduleWithResultDirectTest
             {
                 idmap = entidMap;
             }
+            // A path parameter's example stands in for an id *_ENTID does not give.
+            idmap = new Dictionary<string, object?>(idmap);
+            idmap.TryAdd("account01", 120615523104L);
+            idmap.TryAdd("schedule01", "css_42ffe2fd59e74d719970f1c966430323");
 
             return new AccountUpdaterScheduleWithResultDirectSetupResult
             {
@@ -169,6 +190,9 @@ public class AccountUpdaterScheduleWithResultDirectTest
                 Idmap = idmap,
             };
         }
+
+        var mockdata = mockres ?? new Dictionary<string, object?> { ["id"] = "direct01" };
+        var body = JsonSerializer.Serialize(mockdata);
 
         Func<string, Dictionary<string, object?>, Dictionary<string, object?>> mockFetch =
             (url, init) =>
@@ -183,13 +207,14 @@ public class AccountUpdaterScheduleWithResultDirectTest
                     ["status"] = 200,
                     ["statusText"] = "OK",
                     ["headers"] = new Dictionary<string, object?>(),
-                    ["json"] = (Func<object?>)(() =>
-                        mockres ?? new Dictionary<string, object?> { ["id"] = "direct01" }),
+                    ["json"] = (Func<object?>)(() => mockdata),
+                    ["body"] = body,
                 };
             };
 
         var client = new BluefinPayconexSDK(new Dictionary<string, object?>
         {
+            ["auth"] = null,
             ["base"] = "http://localhost:8080",
             ["system"] = new Dictionary<string, object?>
             {
@@ -203,6 +228,7 @@ public class AccountUpdaterScheduleWithResultDirectTest
             Calls = calls,
             Live = false,
             Idmap = new Dictionary<string, object?>(),
+            Body = body,
         };
     }
 }

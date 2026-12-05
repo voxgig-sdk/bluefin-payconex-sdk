@@ -13,6 +13,8 @@ class ApiKeyEntity(client0: SdkClient, entopts0: JMap[String, Object]) extends E
   }
 
 
+
+
   override def load(reqmatch: JMap[String, Object], ctrl: JMap[String, Object]): Object = {
     val ctxmap = new LinkedHashMap[String, Object]()
     ctxmap.put("opname", "load")
@@ -126,3 +128,5 @@ class ApiKeyEntity(client0: SdkClient, entopts0: JMap[String, Object]) extends E
 
 
 }
+
+

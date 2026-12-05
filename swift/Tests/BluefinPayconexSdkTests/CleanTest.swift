@@ -1,8 +1,8 @@
 // The canary sweep: every credential slot holds a distinctive value, every
 // diagnostic feature this SDK ships is switched on with a capturing sink, a
 // real operation runs through every outcome, and every string that leaves
-// the SDK is searched for the canaries and their encoded forms. It also
-// proves its own sensitivity: with clean switched off the canary MUST show.
+// the SDK is searched for the canaries and their encoded forms; a second
+// sweep does the same for a body of bytes. With clean off the canary MUST show.
 
 import Foundation
 import XCTest
@@ -48,6 +48,31 @@ private func leaks(_ text: String) -> [String] {
   forms.filter { text.contains($0) }
 }
 
+// The marker a body of bytes carries.
+private let canaryContent = "CANARY-CONTENT-b7n3v9x1c5"
+private let canaryContentBytes: [UInt8] = Array(canaryContent.utf8)
+
+// The marker a response of bytes carries, as a transport that read the body
+// into text hands it on.
+private let canaryResponse = "CANARY-RESPONSE-k2m8q4w6z0"
+
+// The forms bytes travel in once copied: text, a list of byte values
+// however it is separated, hex, base64.
+private func contentLeaks(_ text: String, _ marker: String = canaryContent) -> [String] {
+  let bytes: [UInt8] = Array(marker.utf8)
+  let flat = text.filter { !$0.isWhitespace }
+  let runs = text.components(separatedBy: CharacterSet.decimalDigits.inverted).filter { !$0.isEmpty }
+  let numbers = "," + runs.joined(separator: ",") + ","
+  let values = bytes.map { String($0) }.joined(separator: ",")
+  let hex = bytes.map { String(format: "%02x", $0) }.joined()
+  var found: [String] = []
+  if text.contains(marker) { found.append("text") }
+  if numbers.contains("," + values + ",") { found.append("byte values") }
+  if flat.lowercased().contains(hex) { found.append("hex") }
+  if flat.contains(Data(bytes).base64EncodedString()) { found.append("base64") }
+  return found
+}
+
 // Header maps keep the caller's spelling; the assertion should not care.
 private func header(_ map: Value, _ name: String) -> Value {
   guard let m = map.asMap else { return .noval }
@@ -70,8 +95,22 @@ private func response(_ status: Int, _ data: Value, _ headers: [(String, String)
   return .map(m)
 }
 
+// A response of bytes under the type it declares, as the default transport
+// hands it on: decoded into text, and marked as not JSON.
+private func bytesResponse(_ status: Int, _ type: String) -> Value {
+  let m = VMap()
+  m.entries["status"] = .int(Int64(status))
+  m.entries["statusText"] = .string(status < 400 ? "OK" : "ERR")
+  m.entries["json"] = .nat({ () -> Value in .noval } as NativeCall0)
+  m.entries["body"] = .string(canaryResponse)
+  m.entries["unreadable"] = .bool(true)
+  m.entries["headers"] = .map(vm(("content-type", .string(type))))
+  return .map(m)
+}
+
 // The typed pipeline products read through their stored properties, so the
-// raw spec is visible when clean is off - the sensitivity check depends on it.
+// raw spec and response are visible when clean is off - the sensitivity
+// checks depend on it.
 private func render(_ any: Any?, _ depth: Int = 0) -> String {
   guard let any = any, depth < 8 else { return "null" }
   if let v = any as? Value {
@@ -91,8 +130,20 @@ private func render(_ any: Any?, _ depth: Int = 0) -> String {
     m.entries["body"] = sp.body
     return jsonify(.map(m), indent: 0)
   }
+  if let rs = any as? Response {
+    let m = VMap()
+    m.entries["status"] = .int(Int64(rs.status))
+    m.entries["headers"] = rs.headers
+    m.entries["body"] = rs.body
+    return jsonify(.map(m), indent: 0)
+  }
   if let ent = any as? Entity { return jsonify(ent.data(), indent: 0) }
-  if let ctx = any as? Context { return jsonify(.map(ctx.record()), indent: 0) }
+  if let ctx = any as? Context {
+    let rec = ctx.record()
+    return "{" + rec.entries.keys.sorted().map { k in
+      "\"" + k + "\":" + render(rec.entries[k], depth + 1)
+    }.joined(separator: ",") + "}"
+  }
   if let e = any as? BluefinPayconexError { return jsonify(.map(e.record()), indent: 0) }
   var out = ""
   dump(any, to: &out, maxDepth: 8)
@@ -123,6 +174,30 @@ final class BluefinPayconexCleanTest: XCTestCase {
     let op: String
     let params: [String]
   }
+
+  struct BinaryTarget {
+    let target: Target
+    let action: Value
+    let media: String?
+  }
+
+  // What the transport was handed, by run.
+  final class SentBox {
+    var bodies: [String: Value] = [:]
+  }
+
+  // Every value this SDK accepts as a raw body.
+  static let carriers: [(String, () -> Value)] = [
+    ("Data", { Value.nat(Data(canaryContentBytes)) }),
+    ("bytes", { Value.nat(canaryContentBytes) }),
+    ("string", { Value.string(canaryContent) }),
+  ]
+
+  static let variants: [(String, () -> VMap)] = [
+    ("throw", { VMap() }),
+    ("explain", { vm(("explain", .map(VMap()))) }),
+    ("nothrow", { vm(("throw", .bool(false)), ("explain", .map(VMap()))) }),
+  ]
 
   struct TransportError: Error, CustomStringConvertible {
     let message: String
@@ -258,6 +333,17 @@ final class BluefinPayconexCleanTest: XCTestCase {
     return out
   }
 
+  // A signing scheme places no credential in the request: its signature is
+  // written on the transport's own copy, which no diagnostic reads.
+  static func signs() -> Bool {
+    let sdk = BluefinPayconexSDK(offline(vm(("apikey", .string(canaryApikey)),
+                                     ("secret", .string(canarySecret)))))
+    let name = gpath(sdk.optionsMap(), "auth", "scheme")
+    return (gp(SdkConfig.sharedConfig(), "schemes").asList?.items ?? []).contains {
+      name == gp($0, "name") && "hmac" == gp($0, "kind").asString
+    }
+  }
+
   static func makeSdk(
     _ scenario: Scenario, _ box: SinkBox, _ cleanopts: VMap? = nil, _ extra: [BaseFeature] = [],
     auth: VMap? = nil
@@ -274,7 +360,7 @@ final class BluefinPayconexCleanTest: XCTestCase {
       feature.entries["log"] = .map(vm(("active", .bool(true)), ("logger", .nat(logger))))
     }
     if hasFeature("debug") {
-      feature.entries["debug"] = .map(vm(("active", .bool(true)), ("onEntry", .nat(capture("debug")))))
+      feature.entries["debug"] = .map(vm(("active", .bool(true)), ("trace", .bool(true)), ("onEntry", .nat(capture("debug")))))
     }
     if hasFeature("audit") {
       feature.entries["audit"] = .map(vm(("active", .bool(true)), ("sink", .nat(capture("audit")))))
@@ -314,33 +400,36 @@ final class BluefinPayconexCleanTest: XCTestCase {
   // Emitted from the model: every active entity with the operations it
   // declares, list and load first.
   static let candidates: [Candidate] = [
-    Candidate(name: "account_updater", accessor: { $0.AccountUpdater(nil) }, ops: ["remove"], params: ["remove": ["account_id", "record_id", "subscription_id"]]),
-    Candidate(name: "account_updater_schedule", accessor: { $0.AccountUpdaterSchedule(nil) }, ops: ["create"], params: ["create": ["account_id"]]),
-    Candidate(name: "account_updater_schedule_with_result", accessor: { $0.AccountUpdaterScheduleWithResult(nil) }, ops: ["list", "create"], params: ["list": ["account_id", "schedule_id"], "create": ["account_id"]]),
-    Candidate(name: "account_updater_subscription_with_result", accessor: { $0.AccountUpdaterSubscriptionWithResult(nil) }, ops: ["load", "create", "update"], params: ["load": ["account_id", "subscription_id"], "create": ["account_id", "subscription_id"], "update": ["account_id", "subscription_id"]]),
-    Candidate(name: "account_updater_update", accessor: { $0.AccountUpdaterUpdate(nil) }, ops: ["load"], params: ["load": ["account_id", "id"]]),
+    Candidate(name: "account", accessor: { $0.Account(nil) }, ops: ["create"], params: ["create": ["id"]]),
+    Candidate(name: "account_updater_schedule_with_result", accessor: { $0.AccountUpdaterScheduleWithResult(nil) }, ops: ["list"], params: ["list": ["account_id", "schedule_id"]]),
+    Candidate(name: "account_updater_subscription_with_result", accessor: { $0.AccountUpdaterSubscriptionWithResult(nil) }, ops: ["create"], params: ["create": ["account_id", "subscription_id"]]),
+    Candidate(name: "account_updater_update", accessor: { $0.AccountUpdaterUpdate(nil) }, ops: ["list"], params: ["list": ["account_id", "update_id"]]),
     Candidate(name: "api_key", accessor: { $0.ApiKey(nil) }, ops: ["list", "load", "create", "remove", "update"], params: ["list": ["account_id"], "load": ["account_id", "id"], "create": ["account_id"], "remove": ["account_id", "id"], "update": ["account_id", "id"]]),
-    Candidate(name: "apple_pay_merchant_detail", accessor: { $0.ApplePayMerchantDetail(nil) }, ops: ["list", "create"], params: ["list": ["account_id"], "create": ["account_id"]]),
+    Candidate(name: "api_key_scope", accessor: { $0.ApiKeyScope(nil) }, ops: ["list"], params: ["list": []]),
+    Candidate(name: "apple_pay_merchant_detail", accessor: { $0.ApplePayMerchantDetail(nil) }, ops: ["load", "create"], params: ["load": ["account_id"], "create": ["account_id"]]),
     Candidate(name: "apple_pay_session", accessor: { $0.ApplePaySession(nil) }, ops: ["create"], params: ["create": ["account_id"]]),
     Candidate(name: "dynamic_descriptor", accessor: { $0.DynamicDescriptor(nil) }, ops: ["list", "load", "create", "remove", "update"], params: ["list": ["account_id"], "load": ["account_id", "id"], "create": ["account_id"], "remove": ["account_id", "id"], "update": ["account_id", "id"]]),
-    Candidate(name: "i_frame_create_instance", accessor: { $0.IFrameCreateInstance(nil) }, ops: ["create"], params: ["create": ["account_id", "payment_iframe_id"]]),
-    Candidate(name: "i_frame_instance", accessor: { $0.IFrameInstance(nil) }, ops: ["load"], params: ["load": ["account_id", "id", "payment_iframe_id"]]),
-    Candidate(name: "iframe", accessor: { $0.Iframe(nil) }, ops: ["list", "load", "create", "update"], params: ["list": ["account_id"], "load": ["account_id", "iframe_id"], "create": ["account_id"], "update": ["account_id", "iframe_id"]]),
-    Candidate(name: "init", accessor: { $0.Init(nil) }, ops: ["create"], params: ["create": ["account_id"]]),
-    Candidate(name: "list_api_key_scopes_entry", accessor: { $0.ListApiKeyScopesEntry(nil) }, ops: ["list"], params: ["list": []]),
-    Candidate(name: "payment_iframe", accessor: { $0.PaymentIframe(nil) }, ops: ["remove"], params: ["remove": ["account_id", "id"]]),
-    Candidate(name: "three_d_secure_auth", accessor: { $0.ThreeDSecureAuth(nil) }, ops: ["create"], params: ["create": ["account_id", "resource_id"]]),
+    Candidate(name: "iframe", accessor: { $0.Iframe(nil) }, ops: ["list", "load", "create", "remove", "update"], params: ["list": ["account_id"], "load": ["account_id", "iframe_id"], "create": ["account_id"], "remove": ["account_id", "iframe_id"], "update": ["account_id", "iframe_id"]]),
+    Candidate(name: "iframe_instance", accessor: { $0.IframeInstance(nil) }, ops: ["load", "create"], params: ["load": ["account_id", "id", "payment_iframe_id"], "create": ["account_id", "payment_iframe_id"]]),
+    Candidate(name: "n3_d", accessor: { $0.N3D(nil) }, ops: ["load"], params: ["load": ["account_id", "resource_id"]]),
+    Candidate(name: "record", accessor: { $0.Record(nil) }, ops: ["remove"], params: ["remove": ["account_id", "id", "subscription_id"]]),
+    Candidate(name: "subscription", accessor: { $0.Subscription(nil) }, ops: ["load", "remove", "update"], params: ["load": ["account_id", "id"], "remove": ["account_id", "id"], "update": ["account_id", "id"]]),
+    Candidate(name: "three_d_secure_browser_authenticate", accessor: { $0.ThreeDSecureBrowserAuthenticate(nil) }, ops: ["create"], params: ["create": ["account_id", "resource_id"]]),
     Candidate(name: "three_d_secure_browser_init", accessor: { $0.ThreeDSecureBrowserInit(nil) }, ops: ["create"], params: ["create": ["account_id"]]),
-    Candidate(name: "three_d_secure_status", accessor: { $0.ThreeDSecureStatus(nil) }, ops: ["load"], params: ["load": ["account_id", "resource_id"]]),
     Candidate(name: "transaction_detail", accessor: { $0.TransactionDetail(nil) }, ops: ["load", "update"], params: ["load": ["account_id", "transaction_id"], "update": ["account_id", "transaction_id"]]),
+    Candidate(name: "transaction_meta", accessor: { $0.TransactionMeta(nil) }, ops: ["create"], params: ["create": ["account_id"]]),
     Candidate(name: "webhook", accessor: { $0.Webhook(nil) }, ops: ["list", "load", "create", "remove", "update"], params: ["list": ["account_id"], "load": ["account_id", "id"], "create": ["account_id"], "remove": ["account_id", "id"], "update": ["account_id", "id"]]),
   ]
 
   static func invoke(
-    _ ent: BluefinPayconexEntityBase, _ op: String, _ params: [String], _ ctrl: VMap?
+    _ ent: BluefinPayconexEntityBase, _ op: String, _ params: [String], _ ctrl: VMap?,
+    _ extra: VMap? = nil
   ) throws -> Value {
     let args = VMap()
     for p in params { args.entries[p] = .string("p1") }
+    if let extra = extra {
+      for (k, v) in extra.entries { args.entries[k] = v }
+    }
     switch op {
     case "list": return try ent.list(args, ctrl)
     case "load": return try ent.load(args, ctrl)
@@ -373,14 +462,66 @@ final class BluefinPayconexCleanTest: XCTestCase {
     return nil
   }
 
-  static func drive(_ sdk: BluefinPayconexSDK, _ target: Target, _ ctrl: VMap, _ box: SinkBox) -> Error? {
+  // The first operation with a point that sends a raw body the model marks
+  // binary, with every path parameter of that point filled in.
+  static func binaryOp() -> BinaryTarget? {
+    let config = SdkConfig.makeConfig()
+    for candidate in candidates {
+      for op in candidate.ops.sorted() {
+        let points = gpath(config, "entity", candidate.name, "op", op, "points").asList?.items ?? []
+        for point in points {
+          let body = gp(point, "body")
+          guard gp(body, "kind").asString == "raw", gp(body, "binary").asBool == true else {
+            continue
+          }
+          var params: [String] = []
+          for arg in gpath(point, "args", "params").asList?.items ?? [] {
+            if let name = gp(arg, "name").asString { params.append(name) }
+          }
+          return BinaryTarget(
+            target: Target(candidate: candidate, op: op, params: params),
+            action: gp(gp(point, "select"), "$action"),
+            media: gp(body, "media").asString)
+        }
+      }
+    }
+    return nil
+  }
+
+  // The request data beside the path parameters: the action and the body.
+  static func uploadData(_ upload: BinaryTarget, _ body: Value) -> VMap {
+    let data = VMap()
+    if !isNil(upload.action) { data.entries["$action"] = upload.action }
+    data.entries["$body"] = body
+    return data
+  }
+
+  static func textOf(_ body: Value) -> String {
+    if let text = body.asString { return text }
+    if let data = body.asNative as? Data { return String(decoding: data, as: UTF8.self) }
+    if let bytes = body.asNative as? [UInt8] { return String(decoding: bytes, as: UTF8.self) }
+    return ""
+  }
+
+  // What stands where a body was: the kind, and the size and type when known.
+  static func described(_ size: Int, _ media: String?) -> Value {
+    let desc = VMap()
+    desc.entries["binary$"] = .string("bytes")
+    desc.entries["size"] = .int(Int64(size))
+    if let media = media { desc.entries["type"] = .string(media) }
+    return .map(desc)
+  }
+
+  static func drive(
+    _ sdk: BluefinPayconexSDK, _ target: Target, _ ctrl: VMap, _ box: SinkBox, _ extra: VMap? = nil
+  ) -> Error? {
     // A caller may keep the record it passed rather than read ctrl["explain"].
     let held = ctrl.entries["explain"]?.asMap
     let entity = target.candidate.accessor(sdk)
     var out: Value = .noval
     var err: Error? = nil
     do {
-      out = try invoke(entity, target.op, target.params, ctrl)
+      out = try invoke(entity, target.op, target.params, ctrl, extra)
     } catch {
       err = error
     }
@@ -402,14 +543,8 @@ final class BluefinPayconexCleanTest: XCTestCase {
     var errors: [String: Error] = [:]
     var explains: [String: VMap] = [:]
 
-    let variants: [(String, () -> VMap)] = [
-      ("throw", { VMap() }),
-      ("explain", { vm(("explain", .map(VMap()))) }),
-      ("nothrow", { vm(("throw", .bool(false)), ("explain", .map(VMap()))) }),
-    ]
-
     for scenario in BluefinPayconexCleanTest.scenarios {
-      for (vname, makeCtrl) in variants {
+      for (vname, makeCtrl) in BluefinPayconexCleanTest.variants {
         let sdk = BluefinPayconexCleanTest.makeSdk(scenario, box)
         let ctrl = makeCtrl()
         let err = BluefinPayconexCleanTest.drive(sdk, target, ctrl, box)
@@ -426,13 +561,14 @@ final class BluefinPayconexCleanTest: XCTestCase {
       BluefinPayconexCleanTest.makeSdk(BluefinPayconexCleanTest.scenarios[0], box, auth: vm(("name", .string("zzcred")))),
       target, VMap(), box)
 
-    // A credential mistyped as a map. This struct port's validate collects
-    // its errors instead of throwing, so nothing rejects it: the client it
-    // produced is swept instead.
-    let mistyped = VMap()
-    mistyped.entries["apikey"] = .map(vm(("value", .string(canaryApikey))))
-    mistyped.entries["clean"] = .map(vm(("values", .string(canaryValue))))
-    box.sinks += BluefinPayconexCleanTest.formsOf("mistyped", BluefinPayconexSDK(BluefinPayconexCleanTest.offline(mistyped)))
+    // A credential mistyped as a map traps at construction, so the refusal
+    // that trap carries is cleaned here as makeOptions cleans it.
+    let quotectx = Context(["options": vm(("apikey", .string(canaryApikey)),
+      ("clean", .map(vm(("values", .string(canaryValue))))))], nil)
+    quotectx.options = makeOptionsUtil(quotectx)
+    let refusal = cleanUtil(quotectx, .string("invalid options: Expected field apikey to be string, " +
+      "but found map: {\"value\":\"" + canaryApikey + "\",\"note\":\"" + canaryValue + "\"}"))
+    box.sinks.append(Sink(name: "rejected", text: refusal.asString ?? ""))
 
     // An error a feature hook raises, quoting the request, skips makeError.
     // A swift hook cannot throw, so no variant fails from PreUnexpected.
@@ -460,9 +596,9 @@ final class BluefinPayconexCleanTest: XCTestCase {
     // and is not changed by it.
     let config = vm(("options", .map(vm(("clean", .map(vm(
       ("keys", .string("zzsens")), ("values", .string(canaryConfig)))))))))
-    let built = makeOptionsUtil(Context(
-      ["config": config, "options": vm(("clean", .map(vm(("values", .string(canaryValue))))))], nil))
-    let cfgctx = Context(["options": built], nil)
+    let cfgctx = Context(
+      ["config": config, "options": vm(("clean", .map(vm(("values", .string(canaryValue))))))], nil)
+    cfgctx.options = makeOptionsUtil(cfgctx)
     let seeded = cleanUtil(cfgctx, .string("config " + canaryConfig + " caller " + canaryValue)).asString ?? ""
     box.sinks.append(Sink(name: "config-clean", text: seeded))
     XCTAssertEqual(seeded, "config " + mask + " caller " + mask)
@@ -477,9 +613,8 @@ final class BluefinPayconexCleanTest: XCTestCase {
       ("err", .nat(BluefinPayconexError("denied_" + canaryValue, "coded failure", nil))))))
     box.sinks += BluefinPayconexCleanTest.formsOf("coded-nested", nested)
 
-    // With no clean option at all, or one that is not a map, the schema
-    // defaults still apply.
-    for clean in [Value.noval, Value.bool(true)] {
+    // With no clean option at all, or a null one, the schema defaults still apply.
+    for clean in [Value.noval, Value.null] {
       let fetch404: FetcherFunc = { _, url, fetchdef in
         try BluefinPayconexCleanTest.scenarios[1].respond(url, fetchdef)
       }
@@ -488,7 +623,7 @@ final class BluefinPayconexCleanTest: XCTestCase {
       bareopts.entries["secret"] = .string(canarySecret)
       bareopts.entries["headers"] = .map(vm(("X-Custom-Token", .string(canaryHeader))))
       bareopts.entries["utility"] = .map(vm(("fetcher", .nat(fetch404))))
-      if !isNil(clean) {
+      if !clean.isNoval {
         bareopts.entries["clean"] = clean
       }
       let bareerr = BluefinPayconexCleanTest.drive(
@@ -511,7 +646,8 @@ final class BluefinPayconexCleanTest: XCTestCase {
         ("rules", .map(vm(("zztoken.load", .string("PLAINRULE-k7j5h3g1")))))))),
       ("test", .map(vm(("active", .bool(false)), ("entity", .map(record)))))))
     featopts.entries["entity"] = .map(alias)
-    let fctx = Context(["options": makeOptionsUtil(Context(["options": featopts], nil))], nil)
+    let fctx = Context(["options": featopts], nil)
+    fctx.options = makeOptionsUtil(fctx)
     let fplain = cleanUtil(fctx, .string("kind PLAINSETTING-q8w2e4r6")).asString
     let ftoken = cleanUtil(fctx, .string("token FEATTOKEN-z9y8x7w6")).asString
     let frecord = cleanUtil(fctx, .string("record PLAINRECORD-t5r3e1w9")).asString
@@ -524,6 +660,16 @@ final class BluefinPayconexCleanTest: XCTestCase {
     XCTAssertEqual(gp(raw, "ok"), .bool(false))
     let rawerr = gp(raw, "err").asNative as? BluefinPayconexError
     box.sinks += BluefinPayconexCleanTest.formsOf("direct", rawerr)
+
+    // The clean registry holds every credential in plain form, and is no option.
+    let heldopts = VMap()
+    heldopts.entries["apikey"] = .string(canaryApikey)
+    let held = BluefinPayconexSDK(BluefinPayconexCleanTest.offline(heldopts)).optionsMap()
+    var helddump = ""
+    dump(held, to: &helddump, maxDepth: 16)
+    XCTAssertEqual(gp(held, "apikey"), .string(canaryApikey))
+    let heldrest = helddump.range(of: canaryApikey).map { helddump.replacingCharacters(in: $0, with: "") } ?? helddump
+    XCTAssertEqual(leaks(heldrest), [], "optionsMap carries a credential beyond the option the caller set: " + helddump)
 
     let leaked = box.sinks
       .map { (name: $0.name, found: leaks($0.text)) }
@@ -542,7 +688,7 @@ final class BluefinPayconexCleanTest: XCTestCase {
     }
     XCTAssertEqual(notfound.status, 404)
     let spec = notfound.specVal
-    if !authSuppressed {
+    if !authSuppressed && !BluefinPayconexCleanTest.signs() {
       if "query" == authWhere {
         XCTAssertEqual(header(gp(spec, "query"), authName), .string(mask))
       } else if "cookie" == authWhere {
@@ -590,7 +736,7 @@ final class BluefinPayconexCleanTest: XCTestCase {
     let leaked = box.sinks.filter { !leaks($0.text).isEmpty }
     XCTAssertTrue(!leaked.isEmpty, "with clean off, nothing showed the canary: the sweep is blind")
 
-    if !authSuppressed, let e = err as? BluefinPayconexError {
+    if !authSuppressed, !BluefinPayconexCleanTest.signs(), let e = err as? BluefinPayconexError {
       let text = render(e.specVal)
       XCTAssertTrue(text.contains(canaryApikey) || text.contains(base64(canaryApikey + ":" + canarySecret)),
         "the raw spec should carry the credential when clean is off")
@@ -599,7 +745,7 @@ final class BluefinPayconexCleanTest: XCTestCase {
 
   func testARegisteredValueUsedAsAPropertyNameIsMaskedCollisionsKept() {
     let cfg = makeCleanConfig(gp(SdkSchema.optspec, "clean"))
-    let ctx = Context(["options": vm(("__derived__", .map(vm(("clean", .nat(cfg))))))], nil)
+    let ctx = Context(["cleancfg": cfg], nil)
     cleanAddUtil(ctx, .string("ZZVAL-abc123"))
     cleanAddUtil(ctx, .string("ZZVAL-xyz789"))
     let src = vm(("ZZVAL-abc123", .int(1)), ("ZZVAL-xyz789", .int(2)), ("plain", .int(3)))
@@ -615,7 +761,7 @@ final class BluefinPayconexCleanTest: XCTestCase {
 
   func testCleanAddSensitiveRegistersEveryScalarUnderASensitiveName() {
     let cfg = makeCleanConfig(gp(SdkSchema.optspec, "clean"))
-    let ctx = Context(["options": vm(("__derived__", .map(vm(("clean", .nat(cfg))))))], nil)
+    let ctx = Context(["cleancfg": cfg], nil)
     cleanAddSensitiveUtil(ctx, .map(vm(
       ("apikey", .map(vm(("value", .string("NESTED-SECRET-1"))))),
       ("headers", .map(vm(("X-Api-Token", .list(VList([.string("LISTED-SECRET-2")])))))),
@@ -625,5 +771,209 @@ final class BluefinPayconexCleanTest: XCTestCase {
     XCTAssertTrue(cfg.values.contains("LISTED-SECRET-2"))
     XCTAssertTrue(cfg.values.contains("123456789"))
     XCTAssertFalse(cfg.values.contains("not-a-secret"))
+  }
+
+  func testNoBodyOfBytesLeavesTheSdkInAnyForm() throws {
+    guard let upload = BluefinPayconexCleanTest.binaryOp() else {
+      throw XCTSkip("no operation of this SDK sends a binary body; nothing to sweep")
+    }
+
+    let box = SinkBox()
+    let sent = SentBox()
+    var errors: [String: Error] = [:]
+    var explains: [String: VMap] = [:]
+
+    for (carrier, make) in BluefinPayconexCleanTest.carriers {
+      for scenario in BluefinPayconexCleanTest.scenarios.prefix(4) {
+        for (vname, makeCtrl) in BluefinPayconexCleanTest.variants {
+          let key = carrier + "/" + scenario.name + "/" + vname
+          // The transport is where the bytes are meant to arrive, whole.
+          let seen = Scenario(name: scenario.name, respond: { url, fetchdef in
+            sent.bodies[key] = gp(fetchdef, "body")
+            return try scenario.respond(url, fetchdef)
+          })
+          let sdk = BluefinPayconexCleanTest.makeSdk(seen, box)
+          let ctrl = makeCtrl()
+          let err = BluefinPayconexCleanTest.drive(
+            sdk, upload.target, ctrl, box, BluefinPayconexCleanTest.uploadData(upload, make()))
+          if let e = err { errors[key] = e }
+          if let ex = ctrl.entries["explain"]?.asMap { explains[key] = ex }
+          box.sinks += BluefinPayconexCleanTest.formsOf("sdk", sdk)
+        }
+      }
+    }
+
+    let leaked = box.sinks
+      .map { (name: $0.name, found: contentLeaks($0.text)) }
+      .filter { !$0.found.isEmpty }
+
+    print("clean: content swept \(box.sinks.count) surface(s), \(leaked.count) leak(s)")
+
+    XCTAssertEqual(leaked.count, 0, "a body of bytes leaked through: " +
+      leaked.map { $0.name + " [" + $0.found.joined(separator: ", ") + "]" }.joined(separator: "; "))
+
+    // The request itself is untouched: what the transport was handed is the body.
+    for (carrier, _) in BluefinPayconexCleanTest.carriers {
+      let handed = sent.bodies[carrier + "/notfound/throw"] ?? Value.noval
+      XCTAssertEqual(BluefinPayconexCleanTest.textOf(handed), canaryContent,
+        carrier + ": the transport was handed something else")
+    }
+
+    // The positive half: where the body was, what describes it now is.
+    let desc = BluefinPayconexCleanTest.described(canaryContentBytes.count, upload.media)
+    for (carrier, _) in BluefinPayconexCleanTest.carriers {
+      guard let failed = errors[carrier + "/notfound/throw"] as? BluefinPayconexError else {
+        XCTFail(carrier + ": the 404 scenario must throw")
+        continue
+      }
+      XCTAssertEqual(gp(failed.specVal, "body"), desc, carrier + ": the thrown spec")
+      let explained = explains[carrier + "/ok/explain"] ?? VMap()
+      XCTAssertEqual(gpath(explained, "spec", "body"), desc, carrier + ": the explain record")
+      // The explained fetch keeps the size of what was sent, never the body.
+      let fetched = explained.entries["fetchdef"]?.asMap
+      XCTAssertNil(fetched?.entries["body"], carrier + ": the explained fetch definition keeps the body")
+      XCTAssertEqual(fetched?.entries["bodySize"], .int(Int64(canaryContentBytes.count)),
+        carrier + ": the explained fetch definition")
+    }
+  }
+
+  // JSON prints a native as "<function>", whatever it holds, so only a
+  // string body is sure to show.
+  func testTheSweepCanSeeABodyCleanSwitchedOffShowsTheBytes() throws {
+    guard let upload = BluefinPayconexCleanTest.binaryOp() else {
+      throw XCTSkip("no operation of this SDK sends a binary body; nothing to sweep")
+    }
+
+    let box = SinkBox()
+    let sdk = BluefinPayconexCleanTest.makeSdk(BluefinPayconexCleanTest.scenarios[1], box, vm(("active", .bool(false))))
+    let err = BluefinPayconexCleanTest.drive(
+      sdk, upload.target, vm(("explain", .map(VMap()))), box,
+      BluefinPayconexCleanTest.uploadData(upload, .string(canaryContent)))
+    XCTAssertNotNil(err, "the 404 scenario must throw")
+
+    let leaked = box.sinks.filter { !contentLeaks($0.text).isEmpty }
+    XCTAssertTrue(!leaked.isEmpty, "with clean off, nothing showed the bytes: the sweep is blind")
+
+    if let e = err as? BluefinPayconexError {
+      XCTAssertTrue(render(e.specVal).contains(canaryContent),
+        "the raw spec should carry the body when clean is off")
+    }
+  }
+
+  func testBytesAreDescribedWhereverTheySit() {
+    let cfg = makeCleanConfig(gp(SdkSchema.optspec, "clean"))
+    let ctx = Context(["cleancfg": cfg], nil)
+    let bytes = BluefinPayconexCleanTest.described(canaryContentBytes.count, nil)
+
+    let live = Value.nat(Data(canaryContentBytes))
+    let held = VMap()
+    held.entries["deep"] = live
+    let src = VMap()
+    src.entries["held"] = .list(VList([.map(held)]))
+    src.entries["array"] = .nat(canaryContentBytes)
+    src.entries["x-upload-token"] = .nat(Data(canaryContentBytes))
+    src.entries["note"] = .string(canaryContent)
+    let cleaned = cleanUtil(ctx, .map(src))
+    XCTAssertEqual(gpath(cleaned, "held", "0", "deep"), bytes)
+    XCTAssertEqual(gp(cleaned, "array"), bytes)
+    XCTAssertEqual(gp(cleaned, "x-upload-token"), .string(mask))
+    XCTAssertEqual(gp(cleaned, "note"), .string(canaryContent))
+    XCTAssertEqual(held.entries["deep"], live)
+    XCTAssertEqual(cleanUtil(ctx, .nat(canaryContentBytes)), bytes)
+    XCTAssertEqual(cleanUtil(ctx, .string(canaryContent)), .string(canaryContent))
+
+    let offcfg = makeCleanConfig(.map(vm(("active", .bool(false)))))
+    let offctx = Context(["cleancfg": offcfg], nil)
+    XCTAssertEqual(cleanUtil(offctx, live), live)
+
+    // By the model: only at a point marked binary is a string body bytes.
+    func cleanedAt(_ declared: VMap, _ body: Value) -> Value {
+      let pctx = Context([
+        "cleancfg": cfg,
+        "point": vm(("body", .map(declared))),
+        "spec": Spec(vm(("body", body))),
+        "reqdata": vm(("$body", body)),
+      ], nil)
+      let seen = VMap()
+      seen.entries["spec"] = pctx.spec == nil ? .noval : .nat(pctx.spec!)
+      seen.entries["reqdata"] = .map(pctx.reqdata)
+      seen.entries["copy"] = .string(canaryContent)
+      seen.entries["x-copy-token"] = .string(canaryContent)
+      seen.entries["other"] = .string("unrelated")
+      return cleanUtil(pctx, .map(seen))
+    }
+
+    let binary = vm(("kind", .string("raw")), ("media", .string("audio/wav")), ("binary", .bool(true)))
+    let typed = BluefinPayconexCleanTest.described(canaryContentBytes.count, "audio/wav")
+
+    let text = cleanedAt(binary, .string(canaryContent))
+    XCTAssertEqual(gpath(text, "spec", "body"), typed)
+    XCTAssertEqual(gpath(text, "reqdata", "$body"), typed)
+    XCTAssertEqual(gp(text, "copy"), typed)
+    XCTAssertEqual(gp(text, "x-copy-token"), .string(mask))
+    XCTAssertEqual(gp(text, "other"), .string("unrelated"))
+
+    let native = cleanedAt(binary, live)
+    XCTAssertEqual(gpath(native, "spec", "body"), typed)
+    XCTAssertEqual(gpath(native, "reqdata", "$body"), typed)
+    XCTAssertEqual(gp(native, "copy"), .string(canaryContent))
+
+    let plain = cleanedAt(vm(("kind", .string("raw")), ("media", .string("text/vtt"))), .string(canaryContent))
+    XCTAssertEqual(gpath(plain, "spec", "body"), .string(canaryContent))
+    XCTAssertEqual(gpath(plain, "reqdata", "$body"), .string(canaryContent))
+
+    let record = Value.map(vm(("name", .string("n1"))))
+    let json = cleanedAt(vm(("kind", .string("json")), ("media", .string("application/json"))), record)
+    XCTAssertEqual(gpath(json, "spec", "body", "name"), .string("n1"))
+  }
+
+  func testNoResponseOfBytesLeavesTheSdkInAnyForm() throws {
+    guard let target = BluefinPayconexCleanTest.usableOp() else {
+      throw XCTSkip("no operation of this SDK completes against a plain 200; nothing to sweep")
+    }
+
+    let box = SinkBox()
+    var errors: [String: Error] = [:]
+
+    for status in [200, 404, 500] {
+      for (vname, makeCtrl) in BluefinPayconexCleanTest.variants {
+        let scenario = Scenario(name: "bytes", respond: { _, _ in bytesResponse(status, "audio/wav") })
+        let sdk = BluefinPayconexCleanTest.makeSdk(scenario, box)
+        let err = BluefinPayconexCleanTest.drive(sdk, target, makeCtrl(), box)
+        if let e = err { errors[String(status) + "/" + vname] = e }
+        box.sinks += BluefinPayconexCleanTest.formsOf("sdk", sdk)
+      }
+    }
+
+    let leaked = box.sinks
+      .map { (name: $0.name, found: contentLeaks($0.text, canaryResponse)) }
+      .filter { !$0.found.isEmpty }
+
+    print("clean: response swept \(box.sinks.count) surface(s), \(leaked.count) leak(s)")
+
+    XCTAssertEqual(leaked.count, 0, "a response of bytes leaked through: " +
+      leaked.map { $0.name + " [" + $0.found.joined(separator: ", ") + "]" }.joined(separator: "; "))
+
+    // The failure still names what it could not read.
+    guard let failed = errors["200/throw"] as? BluefinPayconexError else {
+      XCTFail("a response of bytes must fail the operation")
+      return
+    }
+    XCTAssertEqual(failed.code, "response_content_type")
+    XCTAssertTrue(failed.message.contains("audio/wav"), "the error does not name the type: " + failed.message)
+  }
+
+  func testTheSweepCanSeeAResponseCleanSwitchedOffShowsTheBytes() throws {
+    guard let target = BluefinPayconexCleanTest.usableOp() else {
+      throw XCTSkip("no operation of this SDK completes against a plain 200; nothing to sweep")
+    }
+
+    let box = SinkBox()
+    let scenario = Scenario(name: "bytes", respond: { _, _ in bytesResponse(200, "audio/wav") })
+    let sdk = BluefinPayconexCleanTest.makeSdk(scenario, box, vm(("active", .bool(false))))
+    let err = BluefinPayconexCleanTest.drive(sdk, target, VMap(), box)
+    XCTAssertNotNil(err, "a response of bytes must fail the operation")
+    let leaked = box.sinks.filter { !contentLeaks($0.text, canaryResponse).isEmpty }
+    XCTAssertTrue(!leaked.isEmpty, "with clean off, nothing showed the response: the sweep is blind")
   }
 }

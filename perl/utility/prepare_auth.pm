@@ -11,6 +11,7 @@ my $__dir;
 BEGIN { $__dir = File::Basename::dirname(Cwd::abs_path(__FILE__)) }
 require(Cwd::abs_path("$__dir/../lib/Voxgig/Struct.pm"));
 require(Cwd::abs_path("$__dir/../core/helpers.pm"));
+require(Cwd::abs_path("$__dir/param.pm"));
 
 package BluefinPayconexUtilities;
 
@@ -28,6 +29,7 @@ my $auth_name = sub {
   return (defined $name && !ref $name && '' ne $name) ? lc($name) : $CRED_NAME;
 };
 
+# (BluefinPayconexContext $ctx) -> (BluefinPayconexSpec|undef, BluefinPayconexError|undef)
 $REGISTRY{prepare_auth} = sub {
   my ($ctx) = @_;
   my $spec = $ctx->{spec};
@@ -36,6 +38,16 @@ $REGISTRY{prepare_auth} = sub {
 
   my $headers = $spec->{headers};
   my $options = $ctx->{client}->options_map;
+
+  # A call passing the credential header as an argument its operation
+  # declares sends that value, under the declared or the run-time name.
+  my %named = ($CRED_NAME => 1, $auth_name->($options) => 1);
+  my @own = grep { defined $_->[2] && $named{lc($_->[1])} } call_args($ctx, 'header');
+  if (@own) {
+    # A redirect to another origin drops what the registry knows.
+    $ctx->{utility}{clean_add}->($ctx, Voxgig::Struct::stringify($_->[2])) for @own;
+    return ($spec, undef);
+  }
 
   # Public APIs that need no auth omit the options.auth block entirely.
   if (!defined BluefinPayconexHelpers::gp($options, 'auth')) {

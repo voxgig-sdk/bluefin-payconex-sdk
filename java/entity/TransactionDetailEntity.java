@@ -24,6 +24,8 @@ public class TransactionDetailEntity extends EntityBase {
   }
 
 
+
+
   @Override
   public Object load(Map<String, Object> reqmatch, Map<String, Object> ctrl) {
     Map<String, Object> ctxmap = new LinkedHashMap<>();

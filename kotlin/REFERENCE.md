@@ -19,12 +19,28 @@ Create a new SDK client instance. `options` is a `MutableMap<String, Any?>`.
 | --- | --- | --- |
 | `options` | `Map` | SDK configuration options. |
 | `options["apikey"]` | `String` | API key for authentication. |
-| `options["base"]` | `String` | Base URL for API requests. |
-| `options["prefix"]` | `String` | URL prefix appended after base. |
-| `options["suffix"]` | `String` | URL suffix appended after path. |
-| `options["headers"]` | `Map` | Custom headers for all requests. |
-| `options["feature"]` | `Map` | Feature configuration. |
-| `options["system"]` | `Map` | System overrides (e.g. custom fetch). |
+| `options["secret"]` | `String` | API secret for authentication. |
+| `options["base"]` | `String` | Base URL of the API server. |
+| `options["prefix"]` | `String` | URL path prefix prepended to all requests. |
+| `options["suffix"]` | `String` | URL path suffix appended to all requests. |
+| `options["headers"]` | `Map` | Headers sent with every request. |
+| `options["params"]` | `Map` | Defaults for the path and query parameters an operation declares, keyed by the model's name or the API's: used where the call and the entity give none, and for the placeholders of a direct request's path. A parameter no operation declares is never sent. |
+| `options["feature"]` | `Map` | Feature activation flags. |
+| `options["extend"]` | `List` | Additional feature instances to load. |
+| `options["system"]` | `Map` | System overrides, such as a custom fetch function. |
+| `options["tls"]` | `Map` | Trust for the transport's TLS: `fingerprint`, the server certificate's SHA-256, bare or colon-paired, or `ca`, a PEM trusted as the authority. Verification stays on. |
+
+
+### Servers
+
+The API declares these servers. Pass a name from the table as the `server`
+option to send each request to that server's URL. A `base` option wins over
+it, and with neither the client uses the first server.
+
+| Name | URL |
+| --- | --- |
+| `prod` | `https://api.payconex.net/` |
+| `cert` | `https://api-cert.payconex.net` |
 
 
 ### Static Methods
@@ -40,105 +56,119 @@ val client = BluefinPayconexSDK.testSDK(null, null)
 
 ### Instance Methods
 
-#### `accountUpdater(entopts)`
+#### `account(entopts)`
 
-Create a new `AccountUpdater` entity instance (returns `SdkEntity`). Pass
-`null` for no initial options.
-
-#### `accountUpdaterSchedule(entopts)`
-
-Create a new `AccountUpdaterSchedule` entity instance (returns `SdkEntity`). Pass
-`null` for no initial options.
+Create a new `Account` entity instance (returns `SdkEntity`). Pass
+`null` for none. Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `accountUpdaterScheduleWithResult(entopts)`
 
 Create a new `AccountUpdaterScheduleWithResult` entity instance (returns `SdkEntity`). Pass
-`null` for no initial options.
+`null` for none. Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `accountUpdaterSubscriptionWithResult(entopts)`
 
 Create a new `AccountUpdaterSubscriptionWithResult` entity instance (returns `SdkEntity`). Pass
-`null` for no initial options.
+`null` for none. Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `accountUpdaterUpdate(entopts)`
 
 Create a new `AccountUpdaterUpdate` entity instance (returns `SdkEntity`). Pass
-`null` for no initial options.
+`null` for none. Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `apiKey(entopts)`
 
 Create a new `ApiKey` entity instance (returns `SdkEntity`). Pass
-`null` for no initial options.
+`null` for none. Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
+
+#### `apiKeyScope(entopts)`
+
+Create a new `ApiKeyScope` entity instance (returns `SdkEntity`). Pass
+`null` for none. Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `applePayMerchantDetail(entopts)`
 
 Create a new `ApplePayMerchantDetail` entity instance (returns `SdkEntity`). Pass
-`null` for no initial options.
+`null` for none. Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `applePaySession(entopts)`
 
 Create a new `ApplePaySession` entity instance (returns `SdkEntity`). Pass
-`null` for no initial options.
+`null` for none. Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `dynamicDescriptor(entopts)`
 
 Create a new `DynamicDescriptor` entity instance (returns `SdkEntity`). Pass
-`null` for no initial options.
-
-#### `iFrameCreateInstance(entopts)`
-
-Create a new `IFrameCreateInstance` entity instance (returns `SdkEntity`). Pass
-`null` for no initial options.
-
-#### `iFrameInstance(entopts)`
-
-Create a new `IFrameInstance` entity instance (returns `SdkEntity`). Pass
-`null` for no initial options.
+`null` for none. Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `iframe(entopts)`
 
 Create a new `Iframe` entity instance (returns `SdkEntity`). Pass
-`null` for no initial options.
+`null` for none. Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `init(entopts)`
+#### `iframeInstance(entopts)`
 
-Create a new `Init` entity instance (returns `SdkEntity`). Pass
-`null` for no initial options.
+Create a new `IframeInstance` entity instance (returns `SdkEntity`). Pass
+`null` for none. Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `listApiKeyScopesEntry(entopts)`
+#### `n3D(entopts)`
 
-Create a new `ListApiKeyScopesEntry` entity instance (returns `SdkEntity`). Pass
-`null` for no initial options.
+Create a new `N3D` entity instance (returns `SdkEntity`). Pass
+`null` for none. Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `paymentIframe(entopts)`
+#### `record(entopts)`
 
-Create a new `PaymentIframe` entity instance (returns `SdkEntity`). Pass
-`null` for no initial options.
+Create a new `Record` entity instance (returns `SdkEntity`). Pass
+`null` for none. Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `threeDSecureAuth(entopts)`
+#### `subscription(entopts)`
 
-Create a new `ThreeDSecureAuth` entity instance (returns `SdkEntity`). Pass
-`null` for no initial options.
+Create a new `Subscription` entity instance (returns `SdkEntity`). Pass
+`null` for none. Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
+
+#### `threeDSecureBrowserAuthenticate(entopts)`
+
+Create a new `ThreeDSecureBrowserAuthenticate` entity instance (returns `SdkEntity`). Pass
+`null` for none. Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `threeDSecureBrowserInit(entopts)`
 
 Create a new `ThreeDSecureBrowserInit` entity instance (returns `SdkEntity`). Pass
-`null` for no initial options.
-
-#### `threeDSecureStatus(entopts)`
-
-Create a new `ThreeDSecureStatus` entity instance (returns `SdkEntity`). Pass
-`null` for no initial options.
+`null` for none. Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `transactionDetail(entopts)`
 
 Create a new `TransactionDetail` entity instance (returns `SdkEntity`). Pass
-`null` for no initial options.
+`null` for none. Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
+
+#### `transactionMeta(entopts)`
+
+Create a new `TransactionMeta` entity instance (returns `SdkEntity`). Pass
+`null` for none. Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `webhook(entopts)`
 
 Create a new `Webhook` entity instance (returns `SdkEntity`). Pass
-`null` for no initial options.
+`null` for none. Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `optionsMap() -> MutableMap`
 
@@ -151,7 +181,7 @@ Return a copy of the SDK utility object.
 #### `direct(fetchargs) -> MutableMap`
 
 Make a direct HTTP request to any API endpoint. Returns a result
-`MutableMap<String, Any?>` with `ok`, `status`, `headers`, and `data`
+`MutableMap<String, Any?>` with `ok`, `status`, `headers`, `data`, and `text`
 (or `err` on failure). This escape hatch never raises — branch on
 `result["ok"]`.
 
@@ -175,72 +205,17 @@ Prepare a fetch definition without sending. Returns the `fetchdef` and raises on
 
 ---
 
-## AccountUpdater
+## Account
 
 ```kotlin
-val accountUpdater = client.accountUpdater(null)
-```
-
-### Operations
-
-#### `remove(reqmatch, ctrl) -> Any?`
-
-Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
-
-```kotlin
-val result = client.accountUpdater(null).remove(mutableMapOf<String, Any?>("account_id" to "account_id", "subscription_id" to "subscription_id"), null)
-```
-
-### Common Methods
-
-#### `data(vararg newdata) -> Any?`
-
-Get or set the entity data.
-
-#### `match(vararg newmatch) -> Any?`
-
-Get or set the entity match criteria.
-
-#### `make() -> Entity`
-
-Create a new `AccountUpdater` entity instance with the same options.
-
-#### `name -> String`
-
-The entity name (read-only property).
-
-
----
-
-## AccountUpdaterSchedule
-
-```kotlin
-val accountUpdaterSchedule = client.accountUpdaterSchedule(null)
+val account = client.account(null)
 ```
 
 ### Fields
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `enabled` | `Boolean?` | No | Whether the schedule is enabled or disabled |
-| `periodDate` | `String?` | No | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `String?` | Yes | How often a specified action should happen. |
-| `responseFormat` | `String?` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
-| `tokens` | `List<Any?>?` | Yes |  |
-
-### Operations
-
-#### `create(reqdata, ctrl) -> Any?`
-
-Create a new entity with the given data. Returns the created entity and raises on error.
-
-```kotlin
-val result = client.accountUpdaterSchedule(null).create(mutableMapOf<String, Any?>(
-    "account_id" to "example_account_id",  // String?
-    "periodId" to "example_periodId",  // String?
-    "tokens" to listOf<Any?>()  // List<Any?>?
-), null)
-```
+| `id` | `String?` | No |  |
 
 ### Common Methods
 
@@ -254,7 +229,7 @@ Get or set the entity match criteria.
 
 #### `make() -> Entity`
 
-Create a new `AccountUpdaterSchedule` entity instance with the same options.
+Create a new `Account` entity instance with the same options.
 
 #### `name -> String`
 
@@ -273,61 +248,20 @@ val accountUpdaterScheduleWithResult = client.accountUpdaterScheduleWithResult(n
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `cards` | `List<Any?>?` | Yes |  |
 | `createdAt` | `String?` | Yes | When this record was created |
-| `enabled` | `Boolean?` | No | Whether the schedule is enabled or disabled |
+| `enabled` | `Boolean?` | Yes | Whether this record is enabled or not |
 | `expiry` | `String?` | No | The card expiration of the record |
 | `id` | `String?` | Yes | The ID of this record |
 | `mostRecentUpdate` | `Map<String, Any?>?` | No |  |
-| `periodDate` | `String?` | No | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `String?` | Yes | How often a specified action should happen. |
-| `responseFormat` | `String?` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `token` | `String?` | Yes | The token that can be used to fetch the real PAN to be updated |
-| `tokens` | `List<Any?>?` | Yes |  |
 | `type` | `String?` | Yes | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `updatedAt` | `String?` | Yes | When this record was updated |
 
-### Field Usage by Operation
-
-| Field | list | create |
-| --- | --- | --- |
-| `cards` | - | - |
-| `createdAt` | - | - |
-| `enabled` | Yes | - |
-| `expiry` | - | - |
-| `id` | - | - |
-| `mostRecentUpdate` | - | - |
-| `periodDate` | - | - |
-| `periodId` | - | - |
-| `responseFormat` | - | - |
-| `token` | - | - |
-| `tokens` | - | - |
-| `type` | - | - |
-| `updatedAt` | - | - |
-
 ### Operations
-
-#### `create(reqdata, ctrl) -> Any?`
-
-Create a new entity with the given data. Returns the created entity and raises on error.
-
-```kotlin
-val result = client.accountUpdaterScheduleWithResult(null).create(mutableMapOf<String, Any?>(
-    "account_id" to "example_account_id",  // String?
-    "cards" to listOf<Any?>(),  // List<Any?>?
-    "createdAt" to "example_createdAt",  // String?
-    "id" to "example_id",  // String?
-    "periodId" to "example_periodId",  // String?
-    "token" to "example_token",  // String?
-    "tokens" to listOf<Any?>(),  // List<Any?>?
-    "type" to "example_type",  // String?
-    "updatedAt" to "example_updatedAt"  // String?
-), null)
-```
 
 #### `list(reqmatch, ctrl) -> Any?`
 
-List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns a list of entities, one per record, and raises on error.
+List entities matching the given criteria. The match must include `account_id`, `schedule_id`. Returns a list of entities, one per record, and raises on error.
 
 ```kotlin
 val results = client.accountUpdaterScheduleWithResult(null).list(mutableMapOf<String, Any?>("account_id" to "example", "schedule_id" to "example"), null) as List<*>
@@ -368,8 +302,6 @@ val accountUpdaterSubscriptionWithResult = client.accountUpdaterSubscriptionWith
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `account_updater_pan_updates` | `List<Any?>?` | No | Details about the subscription to create |
-| `account_updater_shieldconex_updates` | `List<Any?>?` | No | Details about the records to add to the existing subscription |
-| `account_updater_token_updates` | `List<Any?>?` | No | Details about the subscription to create |
 | `createdAt` | `String?` | No | When this schedule was created |
 | `enabled` | `Boolean?` | No | Whether this schedule is enabled or not |
 | `id` | `String?` | No | The ID of the schedule |
@@ -390,25 +322,6 @@ Create a new entity with the given data. Returns the created entity and raises o
 val result = client.accountUpdaterSubscriptionWithResult(null).create(mutableMapOf<String, Any?>(
     "account_id" to "example_account_id",  // String?
     "subscription_id" to "example_subscription_id"  // String?
-), null)
-```
-
-#### `load(reqmatch, ctrl) -> Any?`
-
-Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and raises on error.
-
-```kotlin
-val result = client.accountUpdaterSubscriptionWithResult(null).load(mutableMapOf<String, Any?>("account_id" to "account_id", "subscription_id" to "subscription_id"), null)
-```
-
-#### `update(reqdata, ctrl) -> Any?`
-
-Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
-
-```kotlin
-val result = client.accountUpdaterSubscriptionWithResult(null).update(mutableMapOf<String, Any?>(
-    "account_id" to "account_id",
-    "subscription_id" to "subscription_id"
 ), null)
 ```
 
@@ -457,12 +370,15 @@ val accountUpdaterUpdate = client.accountUpdaterUpdate(null)
 
 ### Operations
 
-#### `load(reqmatch, ctrl) -> Any?`
+#### `list(reqmatch, ctrl) -> Any?`
 
-Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and raises on error.
+List entities matching the given criteria. The match must include `account_id`, `update_id`. Returns a list of entities, one per record, and raises on error.
 
 ```kotlin
-val result = client.accountUpdaterUpdate(null).load(mutableMapOf<String, Any?>("id" to "account_updater_update_id", "account_id" to "account_id"), null)
+val results = client.accountUpdaterUpdate(null).list(mutableMapOf<String, Any?>("account_id" to "example", "update_id" to "example"), null) as List<*>
+for (item in results) {
+    println((item as SdkEntity).data())
+}
 ```
 
 ### Common Methods
@@ -522,19 +438,9 @@ val apiKey = client.apiKey(null)
 
 ### Operations
 
-#### `create(reqdata, ctrl) -> Any?`
-
-Create a new entity with the given data. Returns the created entity and raises on error.
-
-```kotlin
-val result = client.apiKey(null).create(mutableMapOf<String, Any?>(
-    "account_id" to "example_account_id"  // String?
-), null)
-```
-
 #### `list(reqmatch, ctrl) -> Any?`
 
-List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns a list of entities, one per record, and raises on error.
+List entities matching the given criteria. The match must include `account_id`. Returns a list of entities, one per record, and raises on error.
 
 ```kotlin
 val results = client.apiKey(null).list(mutableMapOf<String, Any?>("account_id" to "example"), null) as List<*>
@@ -551,12 +457,16 @@ Load a single entity matching the given criteria. Returns the entity, whose reco
 val result = client.apiKey(null).load(mutableMapOf<String, Any?>("id" to "api_key_id", "account_id" to "account_id"), null)
 ```
 
-#### `remove(reqmatch, ctrl) -> Any?`
+#### `create(reqdata, ctrl) -> Any?`
 
-Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```kotlin
-val result = client.apiKey(null).remove(mutableMapOf<String, Any?>("id" to "api_key_id", "account_id" to "account_id"), null)
+val result = client.apiKey(null).create(mutableMapOf<String, Any?>(
+    "account_id" to "example_account_id",  // String?
+    "label" to "example_label",  // String?
+    "scopes" to listOf<Any?>()  // List<Any?>?
+), null)
 ```
 
 #### `update(reqdata, ctrl) -> Any?`
@@ -568,6 +478,14 @@ val result = client.apiKey(null).update(mutableMapOf<String, Any?>(
     "id" to "api_key_id",
     "account_id" to "account_id"
 ), null)
+```
+
+#### `remove(reqmatch, ctrl) -> Any?`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
+
+```kotlin
+val result = client.apiKey(null).remove(mutableMapOf<String, Any?>("id" to "api_key_id", "account_id" to "account_id"), null)
 ```
 
 ### Common Methods
@@ -583,6 +501,56 @@ Get or set the entity match criteria.
 #### `make() -> Entity`
 
 Create a new `ApiKey` entity instance with the same options.
+
+#### `name -> String`
+
+The entity name (read-only property).
+
+
+---
+
+## ApiKeyScope
+
+```kotlin
+val apiKeyScope = client.apiKeyScope(null)
+```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `category` | `String?` | No | Scoped category |
+| `description` | `String?` | No | A short description for the scope |
+| `enabled` | `Boolean?` | No | Indicates if the scope is enabled. |
+| `level` | `Long?` | No | The scopes level. |
+| `scope` | `String?` | No | \| **Scope** \| **Description** \| \|---------------------------------------\|------------------------------------\| \| `pcx:account_updater:results:read` \|View Account Updater results \| \| `pcx:account_updater:schedules:create` \|Create an… |
+
+### Operations
+
+#### `list(reqmatch, ctrl) -> Any?`
+
+List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns a list of entities, one per record, and raises on error.
+
+```kotlin
+val results = client.apiKeyScope(null).list(null, null) as List<*>
+for (item in results) {
+    println((item as SdkEntity).data())
+}
+```
+
+### Common Methods
+
+#### `data(vararg newdata) -> Any?`
+
+Get or set the entity data.
+
+#### `match(vararg newmatch) -> Any?`
+
+Get or set the entity match criteria.
+
+#### `make() -> Entity`
+
+Create a new `ApiKeyScope` entity instance with the same options.
 
 #### `name -> String`
 
@@ -608,7 +576,7 @@ val applePayMerchantDetail = client.applePayMerchantDetail(null)
 
 ### Field Usage by Operation
 
-| Field | list | create |
+| Field | load | create |
 | --- | --- | --- |
 | `domains` | - | - |
 | `merchantUrl` | - | Yes |
@@ -617,6 +585,14 @@ val applePayMerchantDetail = client.applePayMerchantDetail(null)
 
 ### Operations
 
+#### `load(reqmatch, ctrl) -> Any?`
+
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and raises on error.
+
+```kotlin
+val result = client.applePayMerchantDetail(null).load(mutableMapOf<String, Any?>("account_id" to 1L), null)
+```
+
 #### `create(reqdata, ctrl) -> Any?`
 
 Create a new entity with the given data. Returns the created entity and raises on error.
@@ -624,21 +600,8 @@ Create a new entity with the given data. Returns the created entity and raises o
 ```kotlin
 val result = client.applePayMerchantDetail(null).create(mutableMapOf<String, Any?>(
     "account_id" to 1L,  // Long?
-    "domains" to listOf<Any?>(),  // List<Any?>?
-    "merchantUrl" to "example_merchantUrl",  // String?
-    "payconexAccountId" to "example_payconexAccountId"  // String?
+    "domains" to listOf<Any?>()  // List<Any?>?
 ), null)
-```
-
-#### `list(reqmatch, ctrl) -> Any?`
-
-List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns a list of entities, one per record, and raises on error.
-
-```kotlin
-val results = client.applePayMerchantDetail(null).list(mutableMapOf<String, Any?>("account_id" to 1L), null) as List<*>
-for (item in results) {
-    println((item as SdkEntity).data())
-}
 ```
 
 ### Common Methods
@@ -747,19 +710,9 @@ val dynamicDescriptor = client.dynamicDescriptor(null)
 
 ### Operations
 
-#### `create(reqdata, ctrl) -> Any?`
-
-Create a new entity with the given data. Returns the created entity and raises on error.
-
-```kotlin
-val result = client.dynamicDescriptor(null).create(mutableMapOf<String, Any?>(
-    "account_id" to "example_account_id"  // String?
-), null)
-```
-
 #### `list(reqmatch, ctrl) -> Any?`
 
-List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns a list of entities, one per record, and raises on error.
+List entities matching the given criteria. The match must include `account_id`. Returns a list of entities, one per record, and raises on error.
 
 ```kotlin
 val results = client.dynamicDescriptor(null).list(mutableMapOf<String, Any?>("account_id" to "example"), null) as List<*>
@@ -776,12 +729,18 @@ Load a single entity matching the given criteria. Returns the entity, whose reco
 val result = client.dynamicDescriptor(null).load(mutableMapOf<String, Any?>("id" to "dynamic_descriptor_id", "account_id" to "account_id"), null)
 ```
 
-#### `remove(reqmatch, ctrl) -> Any?`
+#### `create(reqdata, ctrl) -> Any?`
 
-Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```kotlin
-val result = client.dynamicDescriptor(null).remove(mutableMapOf<String, Any?>("id" to "dynamic_descriptor_id", "account_id" to "account_id"), null)
+val result = client.dynamicDescriptor(null).create(mutableMapOf<String, Any?>(
+    "account_id" to "example_account_id",  // String?
+    "city" to "example_city",  // String?
+    "descriptor" to "example_descriptor",  // String?
+    "name" to "example_name",  // String?
+    "state" to "example_state"  // String?
+), null)
 ```
 
 #### `update(reqdata, ctrl) -> Any?`
@@ -793,6 +752,14 @@ val result = client.dynamicDescriptor(null).update(mutableMapOf<String, Any?>(
     "id" to "dynamic_descriptor_id",
     "account_id" to "account_id"
 ), null)
+```
+
+#### `remove(reqmatch, ctrl) -> Any?`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
+
+```kotlin
+val result = client.dynamicDescriptor(null).remove(mutableMapOf<String, Any?>("id" to "dynamic_descriptor_id", "account_id" to "account_id"), null)
 ```
 
 ### Common Methods
@@ -808,104 +775,6 @@ Get or set the entity match criteria.
 #### `make() -> Entity`
 
 Create a new `DynamicDescriptor` entity instance with the same options.
-
-#### `name -> String`
-
-The entity name (read-only property).
-
-
----
-
-## IFrameCreateInstance
-
-```kotlin
-val iFrameCreateInstance = client.iFrameCreateInstance(null)
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `amount` | `String?` | No | The amount that the payment iFrame is for |
-| `currency` | `String?` | No |  |
-| `customer` | `Map<String, Any?>?` | No |  |
-| `initializeTransaction` | `Boolean?` | No | Make a tranaction init in the background |
-| `label` | `String?` | Yes | A word or short phrase that describes the iframe instance. |
-| `language` | `String?` | No |  |
-| `reference` | `String?` | No | Merchant reference. |
-| `timeout` | `Double?` | No | timeout in seconds |
-| `tokens` | `List<Any?>?` | No |  |
-
-### Operations
-
-#### `create(reqdata, ctrl) -> Any?`
-
-Create a new entity with the given data. Returns the created entity and raises on error.
-
-```kotlin
-val result = client.iFrameCreateInstance(null).create(mutableMapOf<String, Any?>(
-    "account_id" to "example_account_id",  // String?
-    "payment_iframe_id" to "example_payment_iframe_id",  // String?
-    "label" to "example_label"  // String?
-), null)
-```
-
-### Common Methods
-
-#### `data(vararg newdata) -> Any?`
-
-Get or set the entity data.
-
-#### `match(vararg newmatch) -> Any?`
-
-Get or set the entity match criteria.
-
-#### `make() -> Entity`
-
-Create a new `IFrameCreateInstance` entity instance with the same options.
-
-#### `name -> String`
-
-The entity name (read-only property).
-
-
----
-
-## IFrameInstance
-
-```kotlin
-val iFrameInstance = client.iFrameInstance(null)
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `id` | `String?` | No |  |
-
-### Operations
-
-#### `load(reqmatch, ctrl) -> Any?`
-
-Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and raises on error.
-
-```kotlin
-val result = client.iFrameInstance(null).load(mutableMapOf<String, Any?>("id" to "i_frame_instance_id", "account_id" to "account_id", "payment_iframe_id" to "payment_iframe_id"), null)
-```
-
-### Common Methods
-
-#### `data(vararg newdata) -> Any?`
-
-Get or set the entity data.
-
-#### `match(vararg newmatch) -> Any?`
-
-Get or set the entity match criteria.
-
-#### `make() -> Entity`
-
-Create a new `IFrameInstance` entity instance with the same options.
 
 #### `name -> String`
 
@@ -937,37 +806,24 @@ val iframe = client.iframe(null)
 
 ### Field Usage by Operation
 
-| Field | load | list | create | update |
-| --- | --- | --- | --- | --- |
-| `achSettings` | - | - | - | - |
-| `allowedParentDomains` | - | Yes | - | Yes |
-| `allowedPaymentMethods` | - | Yes | - | Yes |
-| `cardSettings` | - | - | - | - |
-| `clickToPaySettings` | - | - | - | - |
-| `currency` | - | - | - | - |
-| `id` | - | - | - | - |
-| `label` | - | Yes | - | Yes |
-| `language` | - | - | - | - |
-| `timeout` | - | - | - | - |
+| Field | load | list | create | update | remove |
+| --- | --- | --- | --- | --- | --- |
+| `achSettings` | - | - | - | - | - |
+| `allowedParentDomains` | - | Yes | - | Yes | - |
+| `allowedPaymentMethods` | - | Yes | - | Yes | - |
+| `cardSettings` | - | - | - | - | - |
+| `clickToPaySettings` | - | - | - | - | - |
+| `currency` | - | - | - | - | - |
+| `id` | - | - | - | - | - |
+| `label` | - | Yes | - | Yes | - |
+| `language` | - | - | - | - | - |
+| `timeout` | - | - | - | - | - |
 
 ### Operations
 
-#### `create(reqdata, ctrl) -> Any?`
-
-Create a new entity with the given data. Returns the created entity and raises on error.
-
-```kotlin
-val result = client.iframe(null).create(mutableMapOf<String, Any?>(
-    "account_id" to "example_account_id",  // String?
-    "allowedParentDomains" to listOf<Any?>(),  // List<Any?>?
-    "allowedPaymentMethods" to listOf<Any?>(),  // List<Any?>?
-    "label" to "example_label"  // String?
-), null)
-```
-
 #### `list(reqmatch, ctrl) -> Any?`
 
-List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns a list of entities, one per record, and raises on error.
+List entities matching the given criteria. The match must include `account_id`. Returns a list of entities, one per record, and raises on error.
 
 ```kotlin
 val results = client.iframe(null).list(mutableMapOf<String, Any?>("account_id" to "example"), null) as List<*>
@@ -984,15 +840,36 @@ Load a single entity matching the given criteria. Returns the entity, whose reco
 val result = client.iframe(null).load(mutableMapOf<String, Any?>("account_id" to "account_id", "iframe_id" to "iframe_id"), null)
 ```
 
+#### `create(reqdata, ctrl) -> Any?`
+
+Create a new entity with the given data. Returns the created entity and raises on error.
+
+```kotlin
+val result = client.iframe(null).create(mutableMapOf<String, Any?>(
+    "account_id" to "example_account_id",  // String?
+    "allowedParentDomains" to listOf<Any?>(),  // List<Any?>?
+    "allowedPaymentMethods" to listOf<Any?>(),  // List<Any?>?
+    "label" to "example_label"  // String?
+), null)
+```
+
 #### `update(reqdata, ctrl) -> Any?`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
+Update an existing entity. Returns the updated entity and raises on error.
 
 ```kotlin
 val result = client.iframe(null).update(mutableMapOf<String, Any?>(
     "account_id" to "account_id",
     "iframe_id" to "iframe_id"
 ), null)
+```
+
+#### `remove(reqmatch, ctrl) -> Any?`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
+
+```kotlin
+val result = client.iframe(null).remove(mutableMapOf<String, Any?>("account_id" to "account_id", "iframe_id" to "iframe_id"), null)
 ```
 
 ### Common Methods
@@ -1016,34 +893,46 @@ The entity name (read-only property).
 
 ---
 
-## Init
+## IframeInstance
 
 ```kotlin
-val init = client.init(null)
+val iframeInstance = client.iframeInstance(null)
 ```
 
 ### Fields
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `amount` | `String?` | No | The amount that the payment iFrame is for |
+| `currency` | `String?` | No |  |
 | `customer` | `Map<String, Any?>?` | No |  |
-| `description` | `String?` | No |  |
-| `items` | `List<Any?>?` | No |  |
-| `level2` | `Map<String, Any?>?` | No |  |
-| `level3` | `Map<String, Any?>?` | No |  |
-| `shippingAddress` | `Map<String, Any?>?` | Yes |  |
-| `trace` | `Map<String, Any?>?` | No |  |
+| `id` | `String?` | No |  |
+| `initializeTransaction` | `Boolean?` | No | Make a tranaction init in the background |
+| `label` | `String?` | Yes | A word or short phrase that describes the iframe instance. |
+| `language` | `String?` | No |  |
+| `reference` | `String?` | No | Merchant reference. |
+| `timeout` | `Double?` | No | timeout in seconds |
+| `tokens` | `List<Any?>?` | No |  |
 
 ### Operations
+
+#### `load(reqmatch, ctrl) -> Any?`
+
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and raises on error.
+
+```kotlin
+val result = client.iframeInstance(null).load(mutableMapOf<String, Any?>("id" to "iframe_instance_id", "account_id" to "account_id", "payment_iframe_id" to "payment_iframe_id"), null)
+```
 
 #### `create(reqdata, ctrl) -> Any?`
 
 Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```kotlin
-val result = client.init(null).create(mutableMapOf<String, Any?>(
+val result = client.iframeInstance(null).create(mutableMapOf<String, Any?>(
     "account_id" to "example_account_id",  // String?
-    "shippingAddress" to mapOf<String, Any?>()  // Map<String, Any?>?
+    "payment_iframe_id" to "example_payment_iframe_id",  // String?
+    "label" to "example_label"  // String?
 ), null)
 ```
 
@@ -1059,7 +948,7 @@ Get or set the entity match criteria.
 
 #### `make() -> Entity`
 
-Create a new `Init` entity instance with the same options.
+Create a new `IframeInstance` entity instance with the same options.
 
 #### `name -> String`
 
@@ -1068,33 +957,10 @@ The entity name (read-only property).
 
 ---
 
-## ListApiKeyScopesEntry
+## N3D
 
 ```kotlin
-val listApiKeyScopesEntry = client.listApiKeyScopesEntry(null)
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `category` | `String?` | No | Scoped category |
-| `description` | `String?` | No | A short description for the scope |
-| `enabled` | `Boolean?` | No | Indicates if the scope is enabled. |
-| `level` | `Long?` | No | The scopes level. |
-| `scope` | `String?` | No | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
-
-### Operations
-
-#### `list(reqmatch, ctrl) -> Any?`
-
-List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns a list of entities, one per record, and raises on error.
-
-```kotlin
-val results = client.listApiKeyScopesEntry(null).list(null, null) as List<*>
-for (item in results) {
-    println((item as SdkEntity).data())
-}
+val n3D = client.n3D(null)
 ```
 
 ### Common Methods
@@ -1109,7 +975,7 @@ Get or set the entity match criteria.
 
 #### `make() -> Entity`
 
-Create a new `ListApiKeyScopesEntry` entity instance with the same options.
+Create a new `N3D` entity instance with the same options.
 
 #### `name -> String`
 
@@ -1118,10 +984,10 @@ The entity name (read-only property).
 
 ---
 
-## PaymentIframe
+## Record
 
 ```kotlin
-val paymentIframe = client.paymentIframe(null)
+val record = client.record(null)
 ```
 
 ### Fields
@@ -1137,7 +1003,7 @@ val paymentIframe = client.paymentIframe(null)
 Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```kotlin
-val result = client.paymentIframe(null).remove(mutableMapOf<String, Any?>("id" to "payment_iframe_id", "account_id" to "account_id"), null)
+val result = client.record(null).remove(mutableMapOf<String, Any?>("id" to "record_id", "account_id" to "account_id", "subscription_id" to "subscription_id"), null)
 ```
 
 ### Common Methods
@@ -1152,7 +1018,7 @@ Get or set the entity match criteria.
 
 #### `make() -> Entity`
 
-Create a new `PaymentIframe` entity instance with the same options.
+Create a new `Record` entity instance with the same options.
 
 #### `name -> String`
 
@@ -1161,23 +1027,93 @@ The entity name (read-only property).
 
 ---
 
-## ThreeDSecureAuth
+## Subscription
 
 ```kotlin
-val threeDSecureAuth = client.threeDSecureAuth(null)
+val subscription = client.subscription(null)
 ```
 
 ### Fields
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `browser` | `Map<String, Any?>?` | Yes |  |
-| `card` | `Map<String, Any?>?` | Yes |  |
+| `createdAt` | `String?` | No | When this schedule was created |
+| `enabled` | `Boolean?` | No | Whether this schedule is enabled or not |
+| `id` | `String?` | No | The ID of the schedule |
+| `periodDate` | `String?` | No | The date that should be used to calculate when a schedule should run |
+| `periodId` | `String?` | No | How often a specified action should happen. |
+| `records` | `List<Any?>?` | No |  |
+| `responseFormat` | `String?` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | `String?` | No | The ShieldConex template reference |
+| `updatedAt` | `String?` | No | When this record was last updated |
+
+### Operations
+
+#### `load(reqmatch, ctrl) -> Any?`
+
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and raises on error.
+
+```kotlin
+val result = client.subscription(null).load(mutableMapOf<String, Any?>("id" to "subscription_id", "account_id" to "account_id"), null)
+```
+
+#### `update(reqdata, ctrl) -> Any?`
+
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
+
+```kotlin
+val result = client.subscription(null).update(mutableMapOf<String, Any?>(
+    "id" to "subscription_id",
+    "account_id" to "account_id"
+), null)
+```
+
+#### `remove(reqmatch, ctrl) -> Any?`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
+
+```kotlin
+val result = client.subscription(null).remove(mutableMapOf<String, Any?>("id" to "subscription_id", "account_id" to "account_id"), null)
+```
+
+### Common Methods
+
+#### `data(vararg newdata) -> Any?`
+
+Get or set the entity data.
+
+#### `match(vararg newmatch) -> Any?`
+
+Get or set the entity match criteria.
+
+#### `make() -> Entity`
+
+Create a new `Subscription` entity instance with the same options.
+
+#### `name -> String`
+
+The entity name (read-only property).
+
+
+---
+
+## ThreeDSecureBrowserAuthenticate
+
+```kotlin
+val threeDSecureBrowserAuthenticate = client.threeDSecureBrowserAuthenticate(null)
+```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `browser` | `Map<String, Any?>?` | No |  |
+| `card` | `Map<String, Any?>?` | No |  |
 | `challenge` | `Map<String, Any?>?` | No |  |
-| `customer` | `Map<String, Any?>?` | No |  |
-| `purchase` | `Map<String, Any?>?` | Yes |  |
+| `customer` | `Any?` | No |  |
+| `purchase` | `Map<String, Any?>?` | No |  |
 | `serverTransactionID` | `String?` | No | server transaction id |
-| `shipping` | `Map<String, Any?>?` | Yes |  |
+| `shipping` | `Map<String, Any?>?` | No |  |
 | `status` | `String?` | No | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `String?` | No |  |
 | `threeDSecureId` | `String?` | No | 3DSecure transaction id |
@@ -1190,13 +1126,9 @@ val threeDSecureAuth = client.threeDSecureAuth(null)
 Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```kotlin
-val result = client.threeDSecureAuth(null).create(mutableMapOf<String, Any?>(
+val result = client.threeDSecureBrowserAuthenticate(null).create(mutableMapOf<String, Any?>(
     "account_id" to "example_account_id",  // String?
-    "resource_id" to "example_resource_id",  // String?
-    "browser" to mapOf<String, Any?>(),  // Map<String, Any?>?
-    "card" to mapOf<String, Any?>(),  // Map<String, Any?>?
-    "purchase" to mapOf<String, Any?>(),  // Map<String, Any?>?
-    "shipping" to mapOf<String, Any?>()  // Map<String, Any?>?
+    "resource_id" to "example_resource_id"  // String?
 ), null)
 ```
 
@@ -1212,7 +1144,7 @@ Get or set the entity match criteria.
 
 #### `make() -> Entity`
 
-Create a new `ThreeDSecureAuth` entity instance with the same options.
+Create a new `ThreeDSecureBrowserAuthenticate` entity instance with the same options.
 
 #### `name -> String`
 
@@ -1231,8 +1163,8 @@ val threeDSecureBrowserInit = client.threeDSecureBrowserInit(null)
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acsResultUrl` | `String?` | No | acs result checker url |
-| `acsUrl` | `String?` | No | acs url |
+| `acsResultUrl` | `Any?` | No | acs result checker url |
+| `acsUrl` | `Any?` | No | acs url |
 | `cvv` | `String?` | No |  |
 | `expiry` | `String?` | Yes | The expiration date of the card |
 | `pan` | `String?` | Yes |  |
@@ -1277,54 +1209,6 @@ The entity name (read-only property).
 
 ---
 
-## ThreeDSecureStatus
-
-```kotlin
-val threeDSecureStatus = client.threeDSecureStatus(null)
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `error` | `Map<String, Any?>?` | No |  |
-| `info` | `Map<String, Any?>?` | No |  |
-| `serverTransactionID` | `String?` | No | server transaction id |
-| `status` | `String?` | No | 3DS Internal status |
-| `threeDSecure` | `Map<String, Any?>?` | No |  |
-| `threeDSecureId` | `String?` | No | 3DSecure transaction id |
-
-### Operations
-
-#### `load(reqmatch, ctrl) -> Any?`
-
-Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and raises on error.
-
-```kotlin
-val result = client.threeDSecureStatus(null).load(mutableMapOf<String, Any?>("account_id" to "account_id", "resource_id" to "resource_id"), null)
-```
-
-### Common Methods
-
-#### `data(vararg newdata) -> Any?`
-
-Get or set the entity data.
-
-#### `match(vararg newmatch) -> Any?`
-
-Get or set the entity match criteria.
-
-#### `make() -> Entity`
-
-Create a new `ThreeDSecureStatus` entity instance with the same options.
-
-#### `name -> String`
-
-The entity name (read-only property).
-
-
----
-
 ## TransactionDetail
 
 ```kotlin
@@ -1335,8 +1219,8 @@ val transactionDetail = client.transactionDetail(null)
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amounts` | `Map<String, Any?>?` | Yes |  |
-| `auth` | `Map<String, Any?>?` | Yes |  |
+| `amounts` | `Map<String, Any?>?` | No |  |
+| `auth` | `Map<String, Any?>?` | No |  |
 | `card` | `Map<String, Any?>?` | No | Details about the card used for the transaction |
 | `customer` | `Map<String, Any?>?` | No |  |
 | `description` | `String?` | No |  |
@@ -1345,29 +1229,10 @@ val transactionDetail = client.transactionDetail(null)
 | `level2` | `Map<String, Any?>?` | No |  |
 | `level3` | `Map<String, Any?>?` | No |  |
 | `overrides` | `Map<String, Any?>?` | No |  |
-| `shippingAddress` | `Map<String, Any?>?` | Yes |  |
-| `status` | `String?` | Yes | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
+| `shippingAddress` | `Map<String, Any?>?` | No |  |
+| `status` | `String?` | Yes | The status of the transaction \| Status \| Description \| \| ------------- \| --------------------------------------------- \| \| `APPROVED` \| The transaction was approved \| \| `DECLINED` \| The transaction was declined \| \| `FAILED` \| ??? |
 | `timestamp` | `String?` | No |  |
 | `trace` | `Map<String, Any?>?` | No |  |
-
-### Field Usage by Operation
-
-| Field | load | update |
-| --- | --- | --- |
-| `amounts` | - | - |
-| `auth` | - | - |
-| `card` | - | - |
-| `customer` | - | - |
-| `description` | - | - |
-| `id` | - | - |
-| `items` | - | - |
-| `level2` | - | - |
-| `level3` | - | - |
-| `overrides` | - | - |
-| `shippingAddress` | - | Yes |
-| `status` | - | - |
-| `timestamp` | - | - |
-| `trace` | - | - |
 
 ### Operations
 
@@ -1381,7 +1246,7 @@ val result = client.transactionDetail(null).load(mutableMapOf<String, Any?>("acc
 
 #### `update(reqdata, ctrl) -> Any?`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
+Update an existing entity. Returns the updated entity and raises on error.
 
 ```kotlin
 val result = client.transactionDetail(null).update(mutableMapOf<String, Any?>(
@@ -1411,6 +1276,57 @@ The entity name (read-only property).
 
 ---
 
+## TransactionMeta
+
+```kotlin
+val transactionMeta = client.transactionMeta(null)
+```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `customer` | `Map<String, Any?>?` | No |  |
+| `description` | `String?` | No |  |
+| `items` | `List<Any?>?` | No |  |
+| `level2` | `Map<String, Any?>?` | No |  |
+| `level3` | `Map<String, Any?>?` | No |  |
+| `shippingAddress` | `Map<String, Any?>?` | No |  |
+| `trace` | `Map<String, Any?>?` | No |  |
+
+### Operations
+
+#### `create(reqdata, ctrl) -> Any?`
+
+Create a new entity with the given data. Returns the created entity and raises on error.
+
+```kotlin
+val result = client.transactionMeta(null).create(mutableMapOf<String, Any?>(
+    "account_id" to "example_account_id"  // String?
+), null)
+```
+
+### Common Methods
+
+#### `data(vararg newdata) -> Any?`
+
+Get or set the entity data.
+
+#### `match(vararg newmatch) -> Any?`
+
+Get or set the entity match criteria.
+
+#### `make() -> Entity`
+
+Create a new `TransactionMeta` entity instance with the same options.
+
+#### `name -> String`
+
+The entity name (read-only property).
+
+
+---
+
 ## Webhook
 
 ```kotlin
@@ -1427,21 +1343,9 @@ val webhook = client.webhook(null)
 
 ### Operations
 
-#### `create(reqdata, ctrl) -> Any?`
-
-Create a new entity with the given data. Returns the created entity and raises on error.
-
-```kotlin
-val result = client.webhook(null).create(mutableMapOf<String, Any?>(
-    "account_id" to "example_account_id",  // String?
-    "event" to "example_event",  // String?
-    "url" to "example_url"  // String?
-), null)
-```
-
 #### `list(reqmatch, ctrl) -> Any?`
 
-List entities matching the given criteria. The match is optional — call `list(null, null)` to list all records. Returns a list of entities, one per record, and raises on error.
+List entities matching the given criteria. The match must include `account_id`. Returns a list of entities, one per record, and raises on error.
 
 ```kotlin
 val results = client.webhook(null).list(mutableMapOf<String, Any?>("account_id" to "example"), null) as List<*>
@@ -1458,12 +1362,16 @@ Load a single entity matching the given criteria. Returns the entity, whose reco
 val result = client.webhook(null).load(mutableMapOf<String, Any?>("id" to "webhook_id", "account_id" to "account_id"), null)
 ```
 
-#### `remove(reqmatch, ctrl) -> Any?`
+#### `create(reqdata, ctrl) -> Any?`
 
-Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```kotlin
-val result = client.webhook(null).remove(mutableMapOf<String, Any?>("id" to "webhook_id", "account_id" to "account_id"), null)
+val result = client.webhook(null).create(mutableMapOf<String, Any?>(
+    "account_id" to "example_account_id",  // String?
+    "event" to "example_event",  // String?
+    "url" to "example_url"  // String?
+), null)
 ```
 
 #### `update(reqdata, ctrl) -> Any?`
@@ -1475,6 +1383,14 @@ val result = client.webhook(null).update(mutableMapOf<String, Any?>(
     "id" to "webhook_id",
     "account_id" to "account_id"
 ), null)
+```
+
+#### `remove(reqmatch, ctrl) -> Any?`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
+
+```kotlin
+val result = client.webhook(null).remove(mutableMapOf<String, Any?>("id" to "webhook_id", "account_id" to "account_id"), null)
 ```
 
 ### Common Methods
@@ -1494,6 +1410,52 @@ Create a new `Webhook` entity instance with the same options.
 #### `name -> String`
 
 The entity name (read-only property).
+
+
+---
+
+## Client options
+
+A client takes these options when it is created. Where you leave one out, it
+starts from the default shown: the SDK's own configuration where it sets one,
+else the option schema's.
+A dotted name is a key inside a block, so `allow.method` is the
+`method` key of `allow`.
+A credential's default is never printed.
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `allow.method` | string | `'GET,PUT,POST,PATCH,DELETE,OPTIONS'` | The HTTP methods the client may send, comma-separated. |
+| `allow.op` | string | `'create,update,patch,load,list,remove,command,direct,graphql'` | The operations the client may call, comma-separated, each an operation key such as `load` or `<entity>.<op>`. |
+| `apikey` | string | none | The API key the client authenticates with. |
+| `auth` | map | `{basic: true, in: '', name: '', prefix: 'Basic', scheme: ''}` | How the client sends its credential, set key by key in the `auth.*` rows. Null sends no credential, so a client that calls only endpoints needing none is created without one. |
+| `auth.basic` | boolean | `true` | Whether the API key is sent as an HTTP Basic credential. |
+| `auth.in` | string | `''` | Where the credential is sent: `header`, `query` or `cookie`. Empty is the header. |
+| `auth.name` | string | `''` | The header, query parameter or cookie that carries the credential. Empty is the name the API declares. |
+| `auth.prefix` | string | `'Basic'` | The scheme word sent before the credential, such as `Bearer`. Empty sends the credential alone. |
+| `base` | string | `'https://api.payconex.net/'` | The base URL every request path is joined to. |
+| `clean.active` | boolean | `true` | Whether the client masks credentials in everything it emits. |
+| `clean.hint` | string | `'0'` | How many trailing characters of a masked value stay visible. |
+| `clean.keys` | string | `'key,secret,token,refresh,password,passwd,authorization,cookie,credential,signature'` | Field names whose values are masked, comma-separated, matched by containment ignoring case, `-` and `_`. |
+| `clean.mask` | string | `'[redacted]'` | The text that replaces a masked value. |
+| `clean.min` | string | `'4'` | The length of the shortest value the client registers for masking. |
+| `clean.values` | string | `''` | Further values to mask wherever they appear, comma-separated. |
+| `entity` | map | none | Settings per entity, keyed by entity name. |
+| `extend` | any | none | Feature instances to add to the client, beside those its options switch on. |
+| `feature` | map | none | Settings per feature, keyed by feature name. Each feature lists its own options. |
+| `headers` | map | `{content-type: 'application/json'}` | Headers sent with every request, keyed by header name. |
+| `maxBuffer` | number \| nil | none | The most bytes a response body read into memory may hold. Unset, the client allows 16 MiB. |
+| `params` | map | none | Default values for path and query parameters, keyed by parameter name. A value given on the call or the entity wins, and an operation never receives a parameter it does not declare. |
+| `prefix` | string | `''` | A path added before every request path. |
+| `secret` | string | none | The API secret: the password sent with the API key as an HTTP Basic credential, or the key a signing scheme signs each request with. |
+| `server` | string \| map \| nil | none | The name of a declared server, or values for the variables in the base URL keyed by variable name. A non-empty `base` wins. |
+| `suffix` | string | `''` | A path added after every request path. |
+| `system.fetch` | any | none | A transport function the client sends every request through, in place of its own. |
+| `test.active` | boolean | `false` | Whether the client is in test mode. |
+| `test.entity` | map | none | Test-mode settings, keyed by entity name. |
+| `tls.ca` | string | `''` | A PEM certificate authority, trusted in place of the system's. |
+| `tls.fingerprint` | string | `''` | The SHA-256 fingerprint of the one server certificate to trust. |
+| `utility` | map | none | Utilities to use in place of the client's own, keyed by utility name. |
 
 
 ---
@@ -1540,10 +1502,10 @@ val client = BluefinPayconexSDK(mutableMapOf<String, Any?>("feature" to feature)
 ### Configuring features
 
 Each feature is inactive until switched on, and an SDK with no feature
-configured does no feature work at all. Every option below keeps its default
-unless you name it.
+configured does no feature work at all.
+Every option below keeps its default unless you name it.
 
-The array form of \`feature\` is significant: several features wrap the
+The array form of `feature` is significant: several features wrap the
 transport, and the order you list them in is the order they nest.
 
 #### Ordering
@@ -1554,10 +1516,10 @@ a feature activated later sits OUTSIDE one activated earlier, and sees the call
 first.
 
 That decides behaviour, not just sequence: a feature that short-circuits the
-call, such as a cache serving a hit, stops every feature nested inside it from
+call stops every feature nested inside it from
 ever seeing that call.
 
-`audit`, `clienttrack`, `debug`, `idempotency`, `log`, `metrics`, `paging`, `telemetry`, `test` attach to pipeline hooks
+`audit`, `clienttrack`, `debug`, `idempotency`, `log`, `metrics`, `paging`, `telemetry` attach to pipeline hooks
 rather than the transport, so their order does not affect what they observe.
 
 #### `audit`
@@ -1634,6 +1596,7 @@ Debug capture.
 | `active` | `false` |
 | `max` | `100` |
 | `redact` | `['authorization', 'cookie', 'set-cookie', 'api-key', 'apikey', 'x-api-key', 'idempotency-key']` |
+| `trace` | `false` |
 
 | Option | Type |
 |---|---|
@@ -1693,7 +1656,7 @@ Logging.
 
 | Option | Default |
 |---|---|
-| `active` | `true` |
+| `active` | `false` |
 
 | Option | Type |
 |---|---|
@@ -1727,6 +1690,7 @@ Metrics.
 | Option | Type |
 |---|---|
 | `now` | function |
+| `sink` | function |
 
 These take no default: the feature behaves one way when you supply them and
 another when you do not.
@@ -1755,6 +1719,7 @@ Paging.
 | `cursorParam` | `'cursor'` |
 | `firstVar` | `'first'` |
 | `limitParam` | `'limit'` |
+| `next` | `'auto'` |
 | `pageParam` | `'page'` |
 | `startPage` | `1` |
 
@@ -1786,11 +1751,11 @@ Rate limiting.
 | Option | Default |
 |---|---|
 | `active` | `false` |
-| `burst` | `5` |
 | `rate` | `5` |
 
 | Option | Type |
 |---|---|
+| `burst` | number |
 | `now` | function |
 | `sleep` | function |
 
@@ -1898,10 +1863,9 @@ its default unless you name it.
 
 **Considerations**
 
-- Attaches to pipeline hooks, not the transport, so activation order does
-  not change what it observes.
 - Installs the BASE transport that the wrapping features wrap, so it must be
   activated before them.
+- Also attaches to pipeline hooks.
 - Inactive by default: leaving it out costs nothing at runtime.
 
 #### `timeout`

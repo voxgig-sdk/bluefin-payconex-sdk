@@ -12,6 +12,10 @@ abstract class SdkClient(options0: JMap[String, Object]) {
   var mode: String = "live"
   var features: JList[Feature] = new ArrayList[Feature]()
 
+  // Signs a redirect hop the transport follows; set by a signing feature.
+  // Declared before the features are initialised, which set it.
+  var signer: (Context, String, JMap[String, Object]) => JMap[String, Object] = null
+
   protected var options: JMap[String, Object] = null
   protected var utility: Utility = new Utility()
   protected var rootctx: Context = null
@@ -41,38 +45,80 @@ abstract class SdkClient(options0: JMap[String, Object]) {
 
     // Add features in the resolved order (makeOptions puts an explicit list
     // order first, else defaults to test-first). Ordering matters: the `test`
-    // feature installs the base mock transport and the transport features
-    // (retry/cache/netsim/proxy/ratelimit) wrap whatever is current, so `test`
+    // feature installs the base mock transport and the features whose model
+    // declares `transport: 'wrap'` wrap whatever is current, so `test`
     // must be added before them to sit at the base of the chain.
     var featureOpts = Helpers.toMapAny(Struct.getprop(this.options, "feature"))
     if (featureOpts == null) featureOpts = new LinkedHashMap[String, Object]()
+    val opts = featureOpts
+    def active(fname: String): Boolean = {
+      val fopts = Helpers.toMapAny(Struct.getprop(opts, fname))
+      fopts != null && (java.lang.Boolean.TRUE == fopts.get("active"))
+    }
+    val extend = new ArrayList[Feature]()
+    Struct.getprop(this.options, "extend") match {
+      case ext: JList[_] =>
+        val it = ext.asInstanceOf[JList[Object]].iterator()
+        while (it.hasNext) {
+          it.next() match { case f: Feature => extend.add(f); case _ => }
+        }
+      case _ =>
+    }
+    val placed = new ArrayList[Feature]()
     Struct.getpath(this.options, java.util.List.of("__derived__", "featureorder")) match {
       case order: JList[_] =>
         val it = order.asInstanceOf[JList[Object]].iterator()
         while (it.hasNext) {
           val fname = it.next() match { case s: String => s; case _ => null }
-          val fopts = Helpers.toMapAny(Struct.getprop(featureOpts, fname))
-          if (fname != null && fopts != null && (java.lang.Boolean.TRUE == fopts.get("active"))) {
+          if (fname != null && active(fname)) {
             val f = Config.makeFeature(fname)
-            if (f != null) this.utility.featureAdd(this.rootctx, f)
+            // An active name with no generated class is legal when an
+            // extend-supplied instance carries that name (station's adopt
+            // path): the instance takes the slot the order gives its name.
+            var carried: Feature = null
+            if (f == null || fname != f.getName()) {
+              val eit = extend.iterator()
+              while (carried == null && eit.hasNext) {
+                val ef = eit.next()
+                if (fname == ef.getName()) carried = ef
+              }
+            }
+            if (carried != null) {
+              placed.add(carried)
+              this.utility.featureAdd(this.rootctx, carried)
+            }
+            else if (f != null) this.utility.featureAdd(this.rootctx, f)
           }
         }
       case _ =>
     }
 
-    // Add extension features.
-    Struct.getprop(this.options, "extend") match {
-      case ext: JList[_] =>
-        val it = ext.asInstanceOf[JList[Object]].iterator()
-        while (it.hasNext) {
-          it.next() match { case f: Feature => this.utility.featureAdd(this.rootctx, f); case _ => }
-        }
-      case _ =>
+    // An extend feature is active by its option, else by its own flag.
+    val xit = extend.iterator()
+    while (xit.hasNext) {
+      val f = xit.next()
+      var seen = false
+      val pit = placed.iterator()
+      while (pit.hasNext) if (pit.next() eq f) seen = true
+      val fopts = Helpers.toMapAny(Struct.getprop(opts, f.getName()))
+      val on = (if (fopts == null) null else fopts.get("active")) match {
+        case b: java.lang.Boolean => b.booleanValue
+        case _ => f.getActive()
+      }
+      if (!seen && on) this.utility.featureAdd(this.rootctx, f)
     }
 
-    // Initialize features.
-    val fit = new ArrayList[Feature](this.features).iterator()
-    while (fit.hasNext) this.utility.featureInit(this.rootctx, fit.next())
+    // A signer wraps the base transport wherever it sits in the order: it
+    // inits after the last base feature and before every wrapping one.
+    val cfgfeature = Helpers.toMapAny(config.get("feature"))
+    def role(f: Feature): Object = {
+      val fm = if (cfgfeature == null) null else Helpers.toMapAny(cfgfeature.get(f.getName()))
+      if (fm == null) null else fm.get("transport")
+    }
+    val all = this.features.toArray(new Array[Feature](0)).toList
+    val (signers, rest) = all.partition(f => "sign" == role(f))
+    val at = rest.lastIndexWhere(f => "base" == role(f)) + 1
+    for (f <- rest.take(at) ++ signers ++ rest.drop(at)) this.utility.featureInit(this.rootctx, f)
 
     this.utility.featureHook(this.rootctx, "PostConstruct")
   }
@@ -115,8 +161,8 @@ abstract class SdkClient(options0: JMap[String, Object]) {
           (allowMethod match { case s: String => s; case _ => "" }) + "\"")
     }
 
-    var params = Helpers.toMapAny(Struct.getprop(fetchargs, "params"))
-    if (params == null) params = new LinkedHashMap[String, Object]()
+    val params = voxgig.bluefinpayconexsdk.utility.Param.directParams(ctx, path,
+      Helpers.toMapAny(Struct.getprop(fetchargs, "params")))
     var query = Helpers.toMapAny(Struct.getprop(fetchargs, "query"))
     if (query == null) query = new LinkedHashMap[String, Object]()
 
@@ -141,6 +187,13 @@ abstract class SdkClient(options0: JMap[String, Object]) {
 
     val uheaders = Helpers.toMapAny(Struct.getprop(fetchargs, "headers"))
     if (uheaders != null) ctx.spec.headers.putAll(uheaders)
+
+    // A raw request has no point to declare its response type, so it asks
+    // for the JSON it reads: an API that negotiates on Accept otherwise
+    // answers in its own default format. A caller's own accept wins.
+    if (!ctx.spec.headers.keySet().stream().anyMatch(k => "accept".equalsIgnoreCase(k))) {
+      ctx.spec.headers.put("accept", "application/json")
+    }
 
     utility.prepareAuth(ctx)
 
@@ -181,8 +234,8 @@ abstract class SdkClient(options0: JMap[String, Object]) {
   // as a top-level `errors` array, so status alone would report a failed
   // query as ok.
   //
-  // NOTE: like direct, this bypasses the feature pipeline — no retry,
-  // ratelimit or paging features apply.
+  // NOTE: like direct, this bypasses the feature pipeline: no feature
+  // hook runs on this path.
   def graphql(
     query: String,
     variables: JMap[String, Object] = null,
@@ -301,6 +354,10 @@ abstract class SdkClient(options0: JMap[String, Object]) {
         out.put("status", java.lang.Integer.valueOf(status))
         out.put("headers", headers)
         out.put("data", jsonData)
+        // Bytes are not text: decoding them would invent characters.
+        val text: Object = if (noBody) "" else Struct.getprop(fm, "body")
+        val bytes = Response.isBinaryResponse(null, Response.headerValue(headers, "content-type"))
+        if (text.isInstanceOf[String] && !bytes) out.put("text", text)
         if (bodyErr != null) out.put("err", cleanErr(ctx, bodyErr))
         out
       case _ =>

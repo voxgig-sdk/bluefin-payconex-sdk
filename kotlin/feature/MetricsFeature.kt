@@ -1,10 +1,15 @@
 package voxgig.bluefinpayconexsdk.feature
 
+import java.util.function.Consumer
+
 import voxgig.bluefinpayconexsdk.core.Context
+import voxgig.bluefinpayconexsdk.core.Helpers
 import voxgig.bluefinpayconexsdk.core.SdkClient
+import voxgig.bluefinpayconexsdk.utility.opFileKey
 
 // Statistics capture. Records per-operation counters and latency for every
-// call: totals plus a breakdown keyed by `<entity>.<op>`. The clock is
+// call: totals plus a breakdown keyed by `<entity>.<op>`, or
+// `<entity>.<op>:<action>` for a custom action. The clock is
 // injectable (`now`) for deterministic tests.
 class MetricsFeature : BaseFeature("metrics", "0.0.1", true) {
 
@@ -21,6 +26,9 @@ class MetricsFeature : BaseFeature("metrics", "0.0.1", true) {
     var err = 0
     var totalMs = 0L
     var maxMs = 0L
+
+    fun record(): MutableMap<String, Any?> =
+      linkedMapOf("count" to count, "ok" to ok, "err" to err, "totalMs" to totalMs, "maxMs" to maxMs)
   }
 
   override fun init(ctx: Context, options: MutableMap<String, Any?>) {
@@ -63,9 +71,7 @@ class MetricsFeature : BaseFeature("metrics", "0.0.1", true) {
       dur = 0
     }
 
-    val entity = ctx.op.entity
-    val opname = ctx.op.name
-    val key = "$entity.$opname"
+    val key = opFileKey(ctx)
 
     var op = this.ops[key]
     if (op == null) {
@@ -75,6 +81,28 @@ class MetricsFeature : BaseFeature("metrics", "0.0.1", true) {
 
     bump(this.total, ok, dur)
     bump(op, ok, dur)
+
+    val sink = this.options?.get("sink")
+    if (sink is Consumer<*>) {
+      @Suppress("UNCHECKED_CAST")
+      val counters = counters(ctx)
+      // A failing sink never changes the operation's outcome.
+      try {
+        (sink as Consumer<MutableMap<String, Any?>>).accept(counters)
+      } catch (e: Exception) {
+      }
+    }
+  }
+
+  // Each bucket is cleaned on its own, so a sensitive word in an operation
+  // name cannot mask the counters filed under it.
+  private fun counters(ctx: Context): MutableMap<String, Any?> {
+    val cleaned = { b: MutableMap<String, Any?> -> Helpers.toMapAny(ctx.utility?.clean?.invoke(ctx, b)) ?: b }
+    val ops = linkedMapOf<String, Any?>()
+    for ((k, b) in this.ops) {
+      ops[k] = cleaned(b.record())
+    }
+    return linkedMapOf("total" to cleaned(this.total.record()), "ops" to ops)
   }
 
   private fun bump(bucket: MetricsBucket, ok: Boolean, dur: Long) {

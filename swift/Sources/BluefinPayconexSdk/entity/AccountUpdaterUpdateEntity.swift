@@ -11,8 +11,11 @@ public final class AccountUpdaterUpdateEntity: BluefinPayconexEntityBase {
     return AccountUpdaterUpdateEntity(client, cloneOpts())
   }
 
-  public override func load(_ reqmatch: VMap?, _ ctrl: VMap?) throws -> Value {
-    var ctxmap: [String: Any?] = ["opname": "load", "match": match, "data": data]
+
+  // (load not defined by this API - base class throws unsupportedOp)
+
+  public override func list(_ reqmatch: VMap?, _ ctrl: VMap?) throws -> Value {
+    var ctxmap: [String: Any?] = ["opname": "list", "match": match, "data": data.asMap ?? VMap()]
     if let ctrl = ctrl { ctxmap["ctrl"] = ctrl }
     if let reqmatch = reqmatch { ctxmap["reqmatch"] = reqmatch }
     let ctx = utility.makeContext(ctxmap, entctx)
@@ -20,14 +23,9 @@ public final class AccountUpdaterUpdateEntity: BluefinPayconexEntityBase {
     return try runOp(ctx) {
       if let result = ctx.result {
         if let rm = result.resmatch { self.match = rm }
-        if !isNil(result.resdata) {
-          self.data = clone(result.resdata).asMap ?? VMap()
-        }
       }
     }
   }
-
-  // (list not defined by this API - base class throws unsupportedOp)
 
   // (create not defined by this API - base class throws unsupportedOp)
 

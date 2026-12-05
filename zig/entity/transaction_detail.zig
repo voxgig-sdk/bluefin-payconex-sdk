@@ -8,6 +8,7 @@ const types = @import("../core/types.zig");
 const ctxmod = @import("../core/context.zig");
 const utility_mod = @import("../core/utility.zig");
 const sdk = @import("../core/sdk.zig");
+const binmod = @import("../core/binary.zig");
 
 const Value = h.Value;
 const Context = ctxmod.Context;
@@ -20,7 +21,6 @@ const Entity = types.Entity;
 
 // Every operation resolves to the ENTITY, not the raw data — `list` to a
 // slice of them, one per record; the record is reached through `data()`.
-// See AGENTS.md "Entity operations return ENTITIES".
 //
 // `Value` cannot carry an entity (it is a closed data union) and the shared
 // `OpResult` cannot name a per-entity type, so each entity declares its own
@@ -36,6 +36,8 @@ pub const EntListResult = union(enum) {
 };
 
 pub const TransactionDetailEntity = struct {
+    pub const Result = EntResult;
+
     name: []const u8 = "transaction_detail",
     client: *sdk.BluefinPayconexSDK,
     utility: *Utility,
@@ -43,14 +45,21 @@ pub const TransactionDetailEntity = struct {
     data: Value,
     mtch: Value,
     entctx: ?*Context = null,
-    // Set once a successful `remove` resolves on this instance.
+    // Set when a remove marks this instance deleted.
     deleted: bool = false,
 
-    pub fn new(client: *sdk.BluefinPayconexSDK, entopts_in: Value) *TransactionDetailEntity {
-        const entopts: Value = switch (entopts_in) {
-            .object => entopts_in,
-            else => h.omap(),
-        };
+    // `active` is the one entity option; any other member of the accessor's
+    // argument starts the match, so an argument holding `planet_id` names the parent.
+    pub fn new(client: *sdk.BluefinPayconexSDK, entarg: Value) *TransactionDetailEntity {
+        const entopts = h.omap();
+        const start = h.omap();
+        if (entarg == .object) {
+            var it = entarg.object.iterator();
+            while (it.next()) |kv| {
+                const into = if (std.mem.eql(u8, kv.key_ptr.*, "active")) entopts else start;
+                h.setp(into, kv.key_ptr.*, h.clone(kv.value_ptr.*));
+            }
+        }
         const act = h.get_bool(entopts, "active");
         if (act == null) {
             h.setp(entopts, "active", h.vbool(true));
@@ -65,7 +74,7 @@ pub const TransactionDetailEntity = struct {
             .utility = client.get_utility(),
             .entopts = entopts,
             .data = h.omap(),
-            .mtch = h.omap(),
+            .mtch = start,
             .entctx = null,
         };
 
@@ -94,7 +103,7 @@ pub const TransactionDetailEntity = struct {
     }
 
     // Runs the pipeline and hands back THIS entity: run_op has just absorbed
-    // the result into it. See AGENTS.md "Entity operations return ENTITIES".
+    // the result into it.
     fn run_op_ent(self: *TransactionDetailEntity, ctx: *Context, post_done: *const fn (*TransactionDetailEntity, *Context) void) EntResult {
         return switch (self.run_op(ctx, post_done)) {
             .err => |e| EntResult{ .err = e },
@@ -102,9 +111,9 @@ pub const TransactionDetailEntity = struct {
         };
     }
 
-    // `remove` resolves to the entity, marked. The instance KEEPS the data it
-    // held — a caller can still read what was deleted — but it is no longer a
-    // live record.
+    // A remove resolves to the entity, marked deleted. The instance KEEPS the
+    // data it held — a caller can still read what was deleted — but it is no
+    // longer a live record.
     pub fn mark_deleted(self: *TransactionDetailEntity) void {
         self.deleted = true;
     }
@@ -113,27 +122,34 @@ pub const TransactionDetailEntity = struct {
         return self.deleted;
     }
 
+    // A failed step leaves through make_error, then PreDone, which it skipped.
+    fn opFailed(self: *TransactionDetailEntity, ctx: *Context) OpResult {
+        const res = self.opError(ctx);
+        self.utility.feature_hook(ctx, "PreDone");
+        return res;
+    }
+
     fn run_op(self: *TransactionDetailEntity, ctx: *Context, post_done: *const fn (*TransactionDetailEntity, *Context) void) OpResult {
         const utility = self.utility;
 
         self.utility.feature_hook(ctx, "PrePoint");
-        const point = utility.make_point(ctx) catch return self.opError(ctx);
+        const point = utility.make_point(ctx) catch return self.opFailed(ctx);
         ctx.out_set("point", OutVal{ .val = point });
 
         self.utility.feature_hook(ctx, "PreSpec");
-        const spec = utility.make_spec(ctx) catch return self.opError(ctx);
+        const spec = utility.make_spec(ctx) catch return self.opFailed(ctx);
         ctx.out_set("spec", OutVal{ .spec = spec });
 
         self.utility.feature_hook(ctx, "PreRequest");
-        const resp = utility.make_request(ctx) catch return self.opError(ctx);
+        const resp = utility.make_request(ctx) catch return self.opFailed(ctx);
         ctx.out_set("request", OutVal{ .response = resp });
 
         self.utility.feature_hook(ctx, "PreResponse");
-        const resp2 = utility.make_response(ctx) catch return self.opError(ctx);
+        const resp2 = utility.make_response(ctx) catch return self.opFailed(ctx);
         ctx.out_set("response", OutVal{ .response = resp2 });
 
         self.utility.feature_hook(ctx, "PreResult");
-        const result = utility.make_result(ctx) catch return self.opError(ctx);
+        const result = utility.make_result(ctx) catch return self.opFailed(ctx);
         ctx.out_set("result", OutVal{ .result = result });
 
         self.utility.feature_hook(ctx, "PreDone");
@@ -161,14 +177,13 @@ pub const TransactionDetailEntity = struct {
 
     /// Streaming operation. Runs `action` through the full pipeline and
     /// returns the result items, so the `streaming` feature's incremental
-    /// output is reachable from a generated entity (a normal op call
-    /// materialises the whole result). This runtime is synchronous and zig
-    /// has no built-in lazy iterators, so the items are a materialised slice
-    /// the caller walks; a failed operation is `.err`, as an operation's is.
-    /// `callopts` parameterises the call: inbound yields the streaming
-    /// feature's items when active, else the materialised items; outbound
-    /// attaches an iterable `body` to the request (reqdata `body$`); `ctrl`
-    /// threads pipeline control.
+    /// output, when that feature is active, is reachable from a generated
+    /// entity (a normal op call materialises the whole result). This runtime
+    /// is synchronous and zig has no built-in lazy iterators, so the items
+    /// are a materialised slice the caller walks; a failed operation is
+    /// `.err`, as an operation's is. `callopts` parameterises the call:
+    /// inbound yields the streaming feature's items when active, else the
+    /// materialised items; `ctrl` threads pipeline control.
     pub fn stream(self: *TransactionDetailEntity, action: []const u8, args: Value, callopts: Value) StreamResult {
         const utility = self.utility;
 
@@ -199,39 +214,27 @@ pub const TransactionDetailEntity = struct {
             .reqmatch = reqmatch,
         }, self.ent_ctx());
 
-        // Outbound: attach a caller `body` so the transport can stream a
-        // request payload (reqdata `body$`).
-        const body = h.getp(stream_opts, "body");
-        if (!h.is_noval(body)) {
-            const reqdata: Value = switch (ctx.reqdata) {
-                .object => ctx.reqdata,
-                else => h.omap(),
-            };
-            h.setp(reqdata, "body$", body);
-            ctx.reqdata = reqdata;
-        }
-
-        // Run the same pipeline as run_op, firing the feature hooks (the
-        // streaming feature attaches result.stream on PreResult). A failed
-        // step leaves through make_error, as an operation's does.
+        // Run the same pipeline as run_op, firing the feature hooks (an
+        // active streaming feature attaches result.stream on PreResult). A
+        // failed step leaves through make_error, as an operation's does.
         utility.feature_hook(ctx, "PrePoint");
-        const point = utility.make_point(ctx) catch return streamItems(self.opError(ctx));
+        const point = utility.make_point(ctx) catch return streamItems(self.opFailed(ctx));
         ctx.out_set("point", OutVal{ .val = point });
 
         utility.feature_hook(ctx, "PreSpec");
-        const spec = utility.make_spec(ctx) catch return streamItems(self.opError(ctx));
+        const spec = utility.make_spec(ctx) catch return streamItems(self.opFailed(ctx));
         ctx.out_set("spec", OutVal{ .spec = spec });
 
         utility.feature_hook(ctx, "PreRequest");
-        const resp = utility.make_request(ctx) catch return streamItems(self.opError(ctx));
+        const resp = utility.make_request(ctx) catch return streamItems(self.opFailed(ctx));
         ctx.out_set("request", OutVal{ .response = resp });
 
         utility.feature_hook(ctx, "PreResponse");
-        const resp2 = utility.make_response(ctx) catch return streamItems(self.opError(ctx));
+        const resp2 = utility.make_response(ctx) catch return streamItems(self.opFailed(ctx));
         ctx.out_set("response", OutVal{ .response = resp2 });
 
         utility.feature_hook(ctx, "PreResult");
-        const result = utility.make_result(ctx) catch return streamItems(self.opError(ctx));
+        const result = utility.make_result(ctx) catch return streamItems(self.opFailed(ctx));
         ctx.out_set("result", OutVal{ .result = result });
 
         utility.feature_hook(ctx, "PreDone");
@@ -287,11 +290,7 @@ pub const TransactionDetailEntity = struct {
     fn data_impl(self: *TransactionDetailEntity, args: ?Value) Value {
         if (args) |arg| {
             if (!h.is_noval(arg)) {
-                const cloned = h.to_map(h.clone(arg));
-                self.data = switch (cloned) {
-                    .object => cloned,
-                    else => h.omap(),
-                };
+                self.data = if (arg == .null) h.omap() else h.clone(arg);
                 self.utility.feature_hook(self.ent_ctx(), "SetData");
             }
         }
@@ -318,12 +317,18 @@ pub const TransactionDetailEntity = struct {
 
 
     pub fn load(self: *TransactionDetailEntity, reqmatch: Value, ctrl: Value) EntResult {
+        return self.load_with(reqmatch, ctrl, .{});
+    }
+    
+    pub fn load_with(self: *TransactionDetailEntity, reqmatch: Value, ctrl: Value, opwith: binmod.OpWith) EntResult {
         const ctx = self.utility.make_context(CtxSpec{
             .opname = "load",
             .ctrl = ctrl,
             .mtch = self.mtch,
             .data = self.data,
             .reqmatch = reqmatch,
+            .sources = opwith.sources,
+            .transfer = opwith.transfer,
         }, self.ent_ctx());
         return self.run_op_ent(ctx, load_post_done);
     }
@@ -353,14 +358,27 @@ pub const TransactionDetailEntity = struct {
         return .{ .err = h.unsupported_op("create", self.name) };
     }
 
+    pub fn create_with(self: *TransactionDetailEntity, _reqdata: Value, _ctrl: Value, _opwith: binmod.OpWith) EntResult {
+        _ = _reqdata;
+        _ = _ctrl;
+        _ = _opwith;
+        return .{ .err = h.unsupported_op("create", self.name) };
+    }
+
 
     pub fn update(self: *TransactionDetailEntity, reqdata: Value, ctrl: Value) EntResult {
+        return self.update_with(reqdata, ctrl, .{});
+    }
+    
+    pub fn update_with(self: *TransactionDetailEntity, reqdata: Value, ctrl: Value, opwith: binmod.OpWith) EntResult {
         const ctx = self.utility.make_context(CtxSpec{
             .opname = "update",
             .ctrl = ctrl,
             .mtch = self.mtch,
             .data = self.data,
             .reqdata = reqdata,
+            .sources = opwith.sources,
+            .transfer = opwith.transfer,
         }, self.ent_ctx());
         return self.run_op_ent(ctx, update_post_done);
     }
@@ -384,9 +402,17 @@ pub const TransactionDetailEntity = struct {
         return .{ .err = h.unsupported_op("patch", self.name) };
     }
 
+    pub fn patch_with(self: *TransactionDetailEntity, _reqdata: Value, _ctrl: Value, _opwith: binmod.OpWith) EntResult {
+        _ = _reqdata;
+        _ = _ctrl;
+        _ = _opwith;
+        return .{ .err = h.unsupported_op("patch", self.name) };
+    }
+
     pub fn remove(self: *TransactionDetailEntity, _reqmatch: Value, _ctrl: Value) EntResult {
         _ = _reqmatch;
         _ = _ctrl;
         return .{ .err = h.unsupported_op("remove", self.name) };
     }
+
 };

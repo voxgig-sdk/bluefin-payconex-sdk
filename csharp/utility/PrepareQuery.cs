@@ -32,8 +32,9 @@ public static partial class SdkUtility
         }
 
         // A header or cookie parameter travels in the headers, which
-        // PrepareHeaders fills, unless a query parameter shares its name: then
-        // both are sent.
+        // PrepareHeaders fills, and a field the point's body declares travels in
+        // the body, which PrepareBody fills, unless a query parameter shares its
+        // name: then both are sent.
         var declared = new List<object?>();
         if (point != null &&
             StructUtils.GetPath(point, StructUtils.Jt("args", "query")) is List<object?> dql)
@@ -65,6 +66,16 @@ public static partial class SdkUtility
                 }
             }
         }
+        if (point != null && StructUtils.GetProp(point, "fields") is List<object?> afl)
+        {
+            foreach (var fd in afl)
+            {
+                if (fd is string fname && !declared.Contains(fname))
+                {
+                    paramnames.Add(fname);
+                }
+            }
+        }
 
         // A query parameter travels under the name the definition gives it,
         // its orig, which the model may have renamed for the caller.
@@ -93,12 +104,22 @@ public static partial class SdkUtility
             }
         }
 
-        // A create or update passes its query arguments in its data.
+        // A create or update passes its query arguments in its data, and the
+        // client's params option gives one the call does not.
         foreach (var arg in CallArgs(ctx, "query"))
         {
-            if (arg.Val != null && !ContainsStr(paramnames, arg.Name))
+            if (ContainsStr(paramnames, arg.Name))
             {
-                query[arg.Wire] = arg.Val;
+                continue;
+            }
+            var val = arg.Val;
+            if (val == null && (!query.TryGetValue(arg.Wire, out var have) || have == null))
+            {
+                val = ParamDefault(ctx, arg.Name, arg.Wire);
+            }
+            if (val != null)
+            {
+                query[arg.Wire] = val;
             }
         }
 

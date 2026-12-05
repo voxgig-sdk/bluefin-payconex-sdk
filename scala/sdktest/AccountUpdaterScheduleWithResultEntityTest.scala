@@ -49,30 +49,18 @@ object AccountUpdaterScheduleWithResultEntityTest {
       idmap.put("account_updater_schedule_with_result02", "ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT02")
       idmap.put("account_updater_schedule_with_result03", "ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT03")
       idmap.put("account01", "ACCOUNT01")
+      idmap.put("account02", "ACCOUNT02")
+      idmap.put("account03", "ACCOUNT03")
       idmap.put("schedule01", "SCHEDULE01")
       val now = System.currentTimeMillis()
 
-      // CREATE
-      val accountUpdaterScheduleWithResultRef01Ent = client.accountUpdaterScheduleWithResult(null)
-      var accountUpdaterScheduleWithResultRef01Data = Helpers.toMapAny(Struct.getprop(
-          Struct.getpath(entityData, "new.account_updater_schedule_with_result"), "account_updater_schedule_with_result_ref01"))
-      accountUpdaterScheduleWithResultRef01Data.put("account_id", idmap.get("account01"))
-      accountUpdaterScheduleWithResultRef01Data.put("schedule_id", idmap.get("schedule01"))
-      val accountUpdaterScheduleWithResultRef01DataResult = accountUpdaterScheduleWithResultRef01Ent.create(accountUpdaterScheduleWithResultRef01Data, null)
-      accountUpdaterScheduleWithResultRef01Data = Helpers.toMapAny(accountUpdaterScheduleWithResultRef01DataResult match { case e: SdkEntity => e.data(); case o => o })
-      rep.check("account_updater_schedule_with_result.create.map", accountUpdaterScheduleWithResultRef01Data != null, "expected create result to be a map")
-      rep.check("account_updater_schedule_with_result.create.id", accountUpdaterScheduleWithResultRef01Data != null && accountUpdaterScheduleWithResultRef01Data.get("id") != null, "expected created entity to have an id")
-
       // LIST
+      val accountUpdaterScheduleWithResultRef01Ent = client.accountUpdaterScheduleWithResult(null)
       val accountUpdaterScheduleWithResultRef01Match = new LinkedHashMap[String, Object]()
       accountUpdaterScheduleWithResultRef01Match.put("account_id", idmap.get("account01"))
       accountUpdaterScheduleWithResultRef01Match.put("schedule_id", idmap.get("schedule01"))
       val accountUpdaterScheduleWithResultRef01ListResult = accountUpdaterScheduleWithResultRef01Ent.list(accountUpdaterScheduleWithResultRef01Match, null)
       rep.check("account_updater_schedule_with_result.list.islist", accountUpdaterScheduleWithResultRef01ListResult.isInstanceOf[JList[?]], "expected list result to be an array, got " + accountUpdaterScheduleWithResultRef01ListResult)
-      val accountUpdaterScheduleWithResultRef01List = accountUpdaterScheduleWithResultRef01ListResult.asInstanceOf[JList[Object]]
-      val accountUpdaterScheduleWithResultRef01ListFound = Struct.select(
-          SdkTestSupport.entityListToData(accountUpdaterScheduleWithResultRef01List), SdkTestSupport.om("id" -> accountUpdaterScheduleWithResultRef01Data.get("id")))
-      rep.check("account_updater_schedule_with_result.list.exists", !Struct.isempty(accountUpdaterScheduleWithResultRef01ListFound), "expected to find created entity in list")
     }
   }
 }

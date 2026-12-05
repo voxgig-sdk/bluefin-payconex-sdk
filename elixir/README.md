@@ -5,7 +5,7 @@
 The Elixir SDK for the BluefinPayconex API — an entity-oriented client
 following idiomatic, functional Elixir conventions.
 
-The SDK exposes the API as capitalised, semantic **Entities** — for example `BluefinPayconex.account_updater(sdk)` — each
+The SDK exposes the API as semantic **Entities** — for example `BluefinPayconex.account(sdk)` — each
 carrying a small, uniform set of operations (`list`, `load`, `create`, `update`, `remove`) instead of raw URL
 paths and query strings. You work with named resources and verbs, which
 keeps the cognitive load low.
@@ -15,7 +15,7 @@ keeps the cognitive load low.
 
 
 ## Install
-This package is not yet published to [Hex](https://hex.pm). Install it from
+This package is not yet published to Hex. Install it from
 the GitHub release tag (`elixir/vX.Y.Z`, see [Tags](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags))
 by adding a git dependency to your `mix.exs`:
 
@@ -40,72 +40,86 @@ end
 Then run `mix deps.get`.
 
 
+### On Windows
+
+The Makefile's `clean` recipe runs Unix shell commands: on Windows, run
+it from Git Bash or WSL. Its other recipes call the toolchain
+directly and run from any shell, and each one names the command it runs.
+
+## Set up with a coding agent
+
+To add this SDK to a project with a coding agent, paste this prompt into
+the agent in that project:
+
+```text
+Add the PayConex 4 SDK for Elixir to this project.
+Install it from the release tag at https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags. Its test client is `BluefinPayconex.test()`.
+Write one test that builds the test client, which answers from an
+in-memory mock with no network or credentials, calls one entity
+operation and checks the result. Entity operations return the entity,
+not plain data. Run the test until it passes.
+Then show me how to build the live client with my API key.
+```
+
+
 ## Tutorial: your first API call
 
-This tutorial walks through creating a client, listing entities, and
-loading a specific record.
+This tutorial walks through creating a client.
 
 ### 1. Create a client
 
 ```elixir
 alias BluefinPayconex.Helpers, as: H
 
-sdk = BluefinPayconex.new(H.deep(%{"apikey" => System.get_env("BLUEFIN_PAYCONEX_APIKEY")}))
+sdk = BluefinPayconex.new(H.deep(%{"apikey" => System.get_env("BLUEFIN_PAYCONEX_APIKEY"), "secret" => System.get_env("BLUEFIN_PAYCONEX_SECRET")}))
 ```
 
-### 3. Load an iframeinstance
+### 2. Load an apikey
 
-IFrameInstance is nested under account, so provide the `account_id`.
+ApiKey is nested under account, so provide the `account_id`.
 `load/2` returns the entity and raises on error; `data_get/1` reads its
 record.
 
 ```elixir
 try do
-  i_frame_instance = BluefinPayconex.i_frame_instance(sdk)
-  i_frame_instance = BluefinPayconex.Entity.IFrameInstance.load(i_frame_instance, H.deep(%{"account_id" => "example_account_id", "payment_iframe_id" => "example_payment_iframe_id", "id" => "example_id"}))
-  IO.puts(Voxgig.Struct.jsonify(BluefinPayconex.Entity.IFrameInstance.data_get(i_frame_instance)))
+  api_key = BluefinPayconex.api_key(sdk)
+  api_key = BluefinPayconex.Entity.ApiKey.load(api_key, H.deep(%{"account_id" => "example_account_id", "id" => "example_id"}))
+  IO.puts(Voxgig.Struct.jsonify(BluefinPayconex.Entity.ApiKey.data_get(api_key)))
 rescue
   err -> IO.puts("load failed: " <> inspect(err))
 end
 ```
 
-### 4. Create, update, and remove
-
-```elixir
-account_updater = BluefinPayconex.account_updater(sdk)
-
-# Remove
-BluefinPayconex.Entity.AccountUpdater.remove(account_updater, H.deep(%{"account_id" => "example_account_id", "subscription_id" => "example_subscription_id"}))
-```
-
 
 ## Error handling
 
-Entity operations reject on failure, so wrap them in `try` / `catch`:
+Entity operations raise on failure, so wrap them in `try` / `rescue`:
 
-```ts
-try {
-  const threedsecurestatus = await client.ThreeDSecureStatus().load({ account_id: "example", resource_id: "example" })
-  console.log(threedsecurestatus.data())
-} catch (err) {
-  console.error('load failed:', err)
-}
+```elixir
+try do
+  iframe_instance = BluefinPayconex.iframe_instance(sdk)
+  iframe_instance = BluefinPayconex.Entity.IframeInstance.load(iframe_instance, BluefinPayconex.Helpers.deep(%{"account_id" => "example", "id" => "example_id", "payment_iframe_id" => "example"}))
+  IO.puts(Voxgig.Struct.jsonify(BluefinPayconex.Entity.IframeInstance.data_get(iframe_instance)))
+rescue
+  err -> IO.puts("load failed: " <> inspect(err))
+end
 ```
 
-The low-level `direct()` method does **not** throw — it returns the
-result envelope. Branch on `ok`; on failure `status` holds the HTTP status
-(for error responses) and `err` holds the error:
+`direct/2` does **not** raise — it
+returns a result node. Branch on `ok`; on failure `status` holds the HTTP
+status (for error responses) and `err` holds a transport error:
 
-```ts
-const result = await client.direct({
-  path: '/api/resource/{id}',
-  method: 'GET',
-  params: { id: 'example_id' },
-})
+```elixir
+result = BluefinPayconex.direct(sdk, BluefinPayconex.Helpers.deep(%{
+  "path" => "/api/v4/accounts/{accountId}/account-updater/pan/subscribe",
+  "method" => "POST",
+  "params" => %{"accountId" => "example_id"}
+}))
 
-if (!result.ok) {
-  console.error('request failed:', result.status, result.err)
-}
+unless Voxgig.Struct.getprop(result, "ok") do
+  IO.puts("request failed: " <> inspect(Voxgig.Struct.getprop(result, "status")) <>
+    " " <> inspect(Voxgig.Struct.getprop(result, "err")))
+end
 ```
 
 
@@ -121,9 +135,9 @@ alias Voxgig.Struct, as: S
 alias BluefinPayconex.Helpers, as: H
 
 result = BluefinPayconex.direct(sdk, H.deep(%{
-  "path" => "/api/resource/{id}",
-  "method" => "GET",
-  "params" => %{"id" => "example"}
+  "path" => "/api/v4/accounts/{accountId}/account-updater/pan/subscribe",
+  "method" => "POST",
+  "params" => %{"accountId" => "example"}
 }))
 
 if S.getprop(result, "ok") do
@@ -143,9 +157,9 @@ alias BluefinPayconex.Helpers, as: H
 
 # prepare/2 returns the fetch definition and raises on error.
 fetchdef = BluefinPayconex.prepare(sdk, H.deep(%{
-  "path" => "/api/resource/{id}",
-  "method" => "DELETE",
-  "params" => %{"id" => "example"}
+  "path" => "/api/v4/accounts/{accountId}/account-updater/pan/subscribe",
+  "method" => "POST",
+  "params" => %{"accountId" => "example"}
 }))
 
 IO.inspect(Voxgig.Struct.getprop(fetchdef, "url"))
@@ -161,10 +175,10 @@ alias BluefinPayconex.Helpers, as: H
 
 sdk = BluefinPayconex.test()
 
-# Entity ops return the entity, and list one per record (raise on error).
-three_d_secure_status = BluefinPayconex.three_d_secure_status(sdk)
-three_d_secure_status = BluefinPayconex.Entity.ThreeDSecureStatus.load(three_d_secure_status, H.deep(%{}))
-IO.puts(Voxgig.Struct.jsonify(BluefinPayconex.Entity.ThreeDSecureStatus.data_get(three_d_secure_status)))
+# Entity ops return the entity (raise on error).
+iframe_instance = BluefinPayconex.iframe_instance(sdk)
+iframe_instance = BluefinPayconex.Entity.IframeInstance.load(iframe_instance, H.deep(%{"id" => "test01", "account_id" => "example", "payment_iframe_id" => "example"}))
+IO.puts(Voxgig.Struct.jsonify(BluefinPayconex.Entity.IframeInstance.data_get(iframe_instance)))
 ```
 
 ### Use a custom fetch function
@@ -192,16 +206,10 @@ sdk = BluefinPayconex.new(H.deep(%{
 }))
 ```
 
-### Run live tests
+### Run the test suite
 
-Create a `.env.local` file at the project root:
-
-```
-BLUEFIN_PAYCONEX_TEST_LIVE=TRUE
-BLUEFIN_PAYCONEX_APIKEY=<your-key>
-```
-
-Then run:
+The generated suite runs offline, against the mock transport. This SDK
+has no live tests.
 
 ```bash
 cd elixir && mix test
@@ -222,12 +230,16 @@ native map with `BluefinPayconex.Helpers.deep/1`.
 | Option | Type | Description |
 | --- | --- | --- |
 | `apikey` | `String.t()` | API key for authentication. |
+| `secret` | `String.t()` | API secret for authentication. |
 | `base` | `String.t()` | Base URL of the API server. |
 | `prefix` | `String.t()` | URL path prefix prepended to all requests. |
 | `suffix` | `String.t()` | URL path suffix appended to all requests. |
+| `headers` | `map()` | Headers sent with every request. |
+| `params` | `map()` | Defaults for the path and query parameters an operation declares, keyed by the model's name or the API's: used where the call and the entity give none, and for the placeholders of a direct request's path. A parameter no operation declares is never sent. |
 | `feature` | `map()` | Feature activation flags. |
 | `extend` | `list()` | Additional feature instances to load. |
-| `system` | `map()` | System overrides (e.g. custom `fetch` function). |
+| `system` | `map()` | System overrides, such as a custom fetch function. |
+| `tls` | `map()` | Trust for the transport's TLS: `fingerprint`, the server certificate's SHA-256, bare or colon-paired, or `ca`, a PEM trusted as the authority. Verification stays on. |
 
 ### test
 
@@ -245,30 +257,29 @@ Creates a test-mode client with mock transport. Both arguments may be `nil`.
 | `get_utility` | `(client) :: map()` | The SDK utility node. |
 | `prepare` | `(client, fetchargs) :: map()` | Build an HTTP request definition without sending. Raises on error. |
 | `direct` | `(client, fetchargs) :: map()` | Build and send an HTTP request. Returns a result node (branch on `ok`). |
-| `account_updater` | `(client, entopts \\ nil) :: entity` | Create an AccountUpdater entity handle. |
-| `account_updater_schedule` | `(client, entopts \\ nil) :: entity` | Create an AccountUpdaterSchedule entity handle. |
+| `account` | `(client, entopts \\ nil) :: entity` | Create an Account entity handle. |
 | `account_updater_schedule_with_result` | `(client, entopts \\ nil) :: entity` | Create an AccountUpdaterScheduleWithResult entity handle. |
 | `account_updater_subscription_with_result` | `(client, entopts \\ nil) :: entity` | Create an AccountUpdaterSubscriptionWithResult entity handle. |
 | `account_updater_update` | `(client, entopts \\ nil) :: entity` | Create an AccountUpdaterUpdate entity handle. |
 | `api_key` | `(client, entopts \\ nil) :: entity` | Create an ApiKey entity handle. |
+| `api_key_scope` | `(client, entopts \\ nil) :: entity` | Create an ApiKeyScope entity handle. |
 | `apple_pay_merchant_detail` | `(client, entopts \\ nil) :: entity` | Create an ApplePayMerchantDetail entity handle. |
 | `apple_pay_session` | `(client, entopts \\ nil) :: entity` | Create an ApplePaySession entity handle. |
 | `dynamic_descriptor` | `(client, entopts \\ nil) :: entity` | Create a DynamicDescriptor entity handle. |
-| `i_frame_create_instance` | `(client, entopts \\ nil) :: entity` | Create an IFrameCreateInstance entity handle. |
-| `i_frame_instance` | `(client, entopts \\ nil) :: entity` | Create an IFrameInstance entity handle. |
 | `iframe` | `(client, entopts \\ nil) :: entity` | Create an Iframe entity handle. |
-| `init` | `(client, entopts \\ nil) :: entity` | Create an Init entity handle. |
-| `list_api_key_scopes_entry` | `(client, entopts \\ nil) :: entity` | Create a ListApiKeyScopesEntry entity handle. |
-| `payment_iframe` | `(client, entopts \\ nil) :: entity` | Create a PaymentIframe entity handle. |
-| `three_d_secure_auth` | `(client, entopts \\ nil) :: entity` | Create a ThreeDSecureAuth entity handle. |
+| `iframe_instance` | `(client, entopts \\ nil) :: entity` | Create an IframeInstance entity handle. |
+| `n3_d` | `(client, entopts \\ nil) :: entity` | Create a N3D entity handle. |
+| `record` | `(client, entopts \\ nil) :: entity` | Create a Record entity handle. |
+| `subscription` | `(client, entopts \\ nil) :: entity` | Create a Subscription entity handle. |
+| `three_d_secure_browser_authenticate` | `(client, entopts \\ nil) :: entity` | Create a ThreeDSecureBrowserAuthenticate entity handle. |
 | `three_d_secure_browser_init` | `(client, entopts \\ nil) :: entity` | Create a ThreeDSecureBrowserInit entity handle. |
-| `three_d_secure_status` | `(client, entopts \\ nil) :: entity` | Create a ThreeDSecureStatus entity handle. |
 | `transaction_detail` | `(client, entopts \\ nil) :: entity` | Create a TransactionDetail entity handle. |
+| `transaction_meta` | `(client, entopts \\ nil) :: entity` | Create a TransactionMeta entity handle. |
 | `webhook` | `(client, entopts \\ nil) :: entity` | Create a Webhook entity handle. |
 
 ### Entity interface
 
-Every entity's `BluefinPayconex.Entity.<Name>` module shares the same interface.
+Each entity has only the operations its model declares; see its section below.
 
 | Function | Signature | Description |
 | --- | --- | --- |
@@ -300,63 +311,44 @@ branch on via `Voxgig.Struct.getprop(result, "ok")`:
 | `status` | `integer()` | HTTP status code. |
 | `headers` | `map()` | Response headers. |
 | `data` | `any()` | Parsed JSON response body. |
+| `text` | `String.t()` | Response body as received, before parsing. |
 
+`text` is empty when the response has no body, and absent when the body is
+bytes rather than text or the client is in test mode.
 On error, `ok` is `false` and `err` carries the error value.
 
 ### Entities
 
-#### AccountUpdater
+#### Account
 
 | Field | Description |
 | --- | --- |
+| `id` |  |
 
-Operations: Remove.
-
-API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}`
-
-#### AccountUpdaterSchedule
-
-| Field | Description |
-| --- | --- |
-| `enabled` | Whether the schedule is enabled or disabled |
-| `periodDate` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | How often a specified action should happen. |
-| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
-| `tokens` |  |
-
-Operations: Create.
-
-API path: `/api/v4/accounts/{accountId}/account-updater/payconex/subscribe`
+API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 #### AccountUpdaterScheduleWithResult
 
 | Field | Description |
 | --- | --- |
-| `cards` |  |
 | `createdAt` | When this record was created |
-| `enabled` | Whether the schedule is enabled or disabled |
+| `enabled` | Whether this record is enabled or not |
 | `expiry` | The card expiration of the record |
 | `id` | The ID of this record |
 | `mostRecentUpdate` |  |
-| `periodDate` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | How often a specified action should happen. |
-| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `token` | The token that can be used to fetch the real PAN to be updated |
-| `tokens` |  |
 | `type` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `updatedAt` | When this record was updated |
 
-Operations: Create, List.
+Operations: list.
 
-API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
+API path: `/api/v4/accounts/{account}/account-updater/schedules/{scheduleId}/results`
 
 #### AccountUpdaterSubscriptionWithResult
 
 | Field | Description |
 | --- | --- |
 | `account_updater_pan_updates` | Details about the subscription to create |
-| `account_updater_shieldconex_updates` | Details about the records to add to the existing subscription |
-| `account_updater_token_updates` | Details about the subscription to create |
 | `createdAt` | When this schedule was created |
 | `enabled` | Whether this schedule is enabled or not |
 | `id` | The ID of the schedule |
@@ -367,7 +359,7 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 | `templateRef` | The ShieldConex template reference |
 | `updatedAt` | When this record was last updated |
 
-Operations: Create, Load, Update.
+Operations: create.
 
 API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan`
 
@@ -387,7 +379,7 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 | `updateId` | The ID linking updates together |
 | `updatedAt` | The time that the record was updated at |
 
-Operations: Load.
+Operations: list.
 
 API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 
@@ -405,9 +397,23 @@ API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 | `scopes` |  |
 | `secret` | Secret Key. |
 
-Operations: Create, List, Load, Remove, Update.
+Operations: list, load, create, update, remove.
 
 API path: `/api/v4/accounts/{accountId}/api-keys`
+
+#### ApiKeyScope
+
+| Field | Description |
+| --- | --- |
+| `category` | Scoped category |
+| `description` | A short description for the scope |
+| `enabled` | Indicates if the scope is enabled. |
+| `level` | The scopes level. |
+| `scope` | \| **Scope** \| **Description** \| \|---------------------------------------\|------------------------------------\| \| `pcx:account_updater:results:read` \|View Account Updater results \| \| `pcx:account_updater:schedules:create` \|Create an… |
+
+Operations: list.
+
+API path: `/api/v4/api-key-scopes`
 
 #### ApplePayMerchantDetail
 
@@ -418,7 +424,7 @@ API path: `/api/v4/accounts/{accountId}/api-keys`
 | `partnerMerchantName` | The display name of the merchant |
 | `payconexAccountId` | The Account ID of the account that made the request |
 
-Operations: Create, List.
+Operations: load, create.
 
 API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 
@@ -439,7 +445,7 @@ API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 | `retries` | The number of retries |
 | `signature` | The signature returned by Apple |
 
-Operations: Create.
+Operations: create.
 
 API path: `/api/v4/accounts/{accountId}/applePay/session`
 
@@ -453,37 +459,9 @@ API path: `/api/v4/accounts/{accountId}/applePay/session`
 | `name` | Name of the dynamic descriptor |
 | `state` |  |
 
-Operations: Create, List, Load, Remove, Update.
+Operations: list, load, create, update, remove.
 
 API path: `/api/v4/accounts/{accountId}/dynamic_descriptors`
-
-#### IFrameCreateInstance
-
-| Field | Description |
-| --- | --- |
-| `amount` | The amount that the payment iFrame is for |
-| `currency` |  |
-| `customer` |  |
-| `initializeTransaction` | Make a tranaction init in the background |
-| `label` | A word or short phrase that describes the iframe instance. |
-| `language` |  |
-| `reference` | Merchant reference. |
-| `timeout` | timeout in seconds |
-| `tokens` |  |
-
-Operations: Create.
-
-API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init`
-
-#### IFrameInstance
-
-| Field | Description |
-| --- | --- |
-| `id` |  |
-
-Operations: Load.
-
-API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}`
 
 #### Iframe
 
@@ -500,51 +478,63 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{ifra
 | `language` | The language to render the payment form in |
 | `timeout` | timeout in seconds |
 
-Operations: Create, List, Load, Update.
+Operations: list, load, create, update, remove.
 
 API path: `/api/v4/accounts/{accountId}/payment-iframe`
 
-#### Init
+#### IframeInstance
 
 | Field | Description |
 | --- | --- |
+| `amount` | The amount that the payment iFrame is for |
+| `currency` |  |
 | `customer` |  |
-| `description` |  |
-| `items` |  |
-| `level2` |  |
-| `level3` |  |
-| `shippingAddress` |  |
-| `trace` |  |
+| `id` |  |
+| `initializeTransaction` | Make a tranaction init in the background |
+| `label` | A word or short phrase that describes the iframe instance. |
+| `language` |  |
+| `reference` | Merchant reference. |
+| `timeout` | timeout in seconds |
+| `tokens` |  |
 
-Operations: Create.
+Operations: load, create.
 
-API path: `/api/v4/accounts/{accountId}/payments/init`
+API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}`
 
-#### ListApiKeyScopesEntry
+#### N3D
 
-| Field | Description |
-| --- | --- |
-| `category` | Scoped category |
-| `description` | A short description for the scope |
-| `enabled` | Indicates if the scope is enabled. |
-| `level` | The scopes level. |
-| `scope` | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
 
-Operations: List.
+API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 
-API path: `/api/v4/api-key-scopes`
-
-#### PaymentIframe
+#### Record
 
 | Field | Description |
 | --- | --- |
 | `id` |  |
 
-Operations: Remove.
+Operations: remove.
 
-API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
+API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}`
 
-#### ThreeDSecureAuth
+#### Subscription
+
+| Field | Description |
+| --- | --- |
+| `createdAt` | When this schedule was created |
+| `enabled` | Whether this schedule is enabled or not |
+| `id` | The ID of the schedule |
+| `periodDate` | The date that should be used to calculate when a schedule should run |
+| `periodId` | How often a specified action should happen. |
+| `records` |  |
+| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | The ShieldConex template reference |
+| `updatedAt` | When this record was last updated |
+
+Operations: load, update, remove.
+
+API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}`
+
+#### ThreeDSecureBrowserAuthenticate
 
 | Field | Description |
 | --- | --- |
@@ -560,7 +550,7 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | `threeDSecureId` | 3DSecure transaction id |
 | `trace` |  |
 
-Operations: Create.
+Operations: create.
 
 API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 
@@ -579,24 +569,9 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 | `threeDSecureData` | Acs method base 64 encoded url and token |
 | `threeDSecureId` | 3DSecure transaction id |
 
-Operations: Create.
+Operations: create.
 
 API path: `/api/v4/accounts/{accountId}/3DS/init-card-details`
-
-#### ThreeDSecureStatus
-
-| Field | Description |
-| --- | --- |
-| `error` |  |
-| `info` |  |
-| `serverTransactionID` | server transaction id |
-| `status` | 3DS Internal status |
-| `threeDSecure` |  |
-| `threeDSecureId` | 3DSecure transaction id |
-
-Operations: Load.
-
-API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 
 #### TransactionDetail
 
@@ -613,13 +588,29 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 | `level3` |  |
 | `overrides` |  |
 | `shippingAddress` |  |
-| `status` | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
+| `status` | The status of the transaction \| Status \| Description \| \| ------------- \| --------------------------------------------- \| \| `APPROVED` \| The transaction was approved \| \| `DECLINED` \| The transaction was declined \| \| `FAILED` \| ??? |
 | `timestamp` |  |
 | `trace` |  |
 
-Operations: Load, Update.
+Operations: load, update.
 
 API path: `/api/v4/accounts/{accountId}/payments/{transactionId}`
+
+#### TransactionMeta
+
+| Field | Description |
+| --- | --- |
+| `customer` |  |
+| `description` |  |
+| `items` |  |
+| `level2` |  |
+| `level3` |  |
+| `shippingAddress` |  |
+| `trace` |  |
+
+Operations: create.
+
+API path: `/api/v4/accounts/{accountId}/payments/init`
 
 #### Webhook
 
@@ -629,7 +620,7 @@ API path: `/api/v4/accounts/{accountId}/payments/{transactionId}`
 | `id` |  |
 | `url` | Where we should sent a notification about updates |
 
-Operations: Create, List, Load, Remove, Update.
+Operations: list, load, create, update, remove.
 
 API path: `/api/v4/accounts/{accountId}/webhooks`
 
@@ -641,47 +632,15 @@ Every operation lives on the entity's `BluefinPayconex.Entity.<Name>` module and
 takes an entity handle built from the client:
 
 
-### AccountUpdater
+### Account
 
-Create a handle: `account_updater = BluefinPayconex.account_updater(sdk)`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `remove(entity, match)` | Remove the matching entity. |
-
-
-### AccountUpdaterSchedule
-
-Create a handle: `account_updater_schedule = BluefinPayconex.account_updater_schedule(sdk)`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `create(entity, data)` | Create a new entity with the given data. |
+Create a handle: `account = BluefinPayconex.account(sdk)`
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `enabled` | `boolean()` | Whether the schedule is enabled or disabled |
-| `periodDate` | `String.t()` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `String.t()` | How often a specified action should happen. |
-| `responseFormat` | `String.t()` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
-| `tokens` | `list()` |  |
-
-#### Example: Create
-
-```elixir
-account_updater_schedule = BluefinPayconex.account_updater_schedule(sdk)
-account_updater_schedule = BluefinPayconex.Entity.AccountUpdaterSchedule.create(account_updater_schedule, BluefinPayconex.Helpers.deep(%{
-  "account_id" => "example_account_id",  # String.t()
-  "periodId" => "example_periodId",  # String.t()
-  "tokens" => [],  # list()
-}))
-```
+| `id` | `String.t()` |  |
 
 
 ### AccountUpdaterScheduleWithResult
@@ -692,24 +651,18 @@ Create a handle: `account_updater_schedule_with_result = BluefinPayconex.account
 
 | Method | Description |
 | --- | --- |
-| `create(entity, data)` | Create a new entity with the given data. |
 | `list(entity)` | List entities, optionally matching the given criteria. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `cards` | `list()` |  |
 | `createdAt` | `String.t()` | When this record was created |
-| `enabled` | `boolean()` | Whether the schedule is enabled or disabled |
+| `enabled` | `boolean()` | Whether this record is enabled or not |
 | `expiry` | `String.t()` | The card expiration of the record |
 | `id` | `String.t()` | The ID of this record |
 | `mostRecentUpdate` | `map()` |  |
-| `periodDate` | `String.t()` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `String.t()` | How often a specified action should happen. |
-| `responseFormat` | `String.t()` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `token` | `String.t()` | The token that can be used to fetch the real PAN to be updated |
-| `tokens` | `list()` |  |
 | `type` | `String.t()` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `updatedAt` | `String.t()` | When this record was updated |
 
@@ -717,24 +670,7 @@ Create a handle: `account_updater_schedule_with_result = BluefinPayconex.account
 
 ```elixir
 account_updater_schedule_with_result = BluefinPayconex.account_updater_schedule_with_result(sdk)
-account_updater_schedule_with_results = BluefinPayconex.Entity.AccountUpdaterScheduleWithResult.list(account_updater_schedule_with_result, BluefinPayconex.Helpers.deep(%{"account_id" => "example", "schedule_id" => "example"}))
-```
-
-#### Example: Create
-
-```elixir
-account_updater_schedule_with_result = BluefinPayconex.account_updater_schedule_with_result(sdk)
-account_updater_schedule_with_result = BluefinPayconex.Entity.AccountUpdaterScheduleWithResult.create(account_updater_schedule_with_result, BluefinPayconex.Helpers.deep(%{
-  "account_id" => "example_account_id",  # String.t()
-  "cards" => [],  # list()
-  "createdAt" => "example_createdAt",  # String.t()
-  "id" => "example_id",  # String.t()
-  "periodId" => "example_periodId",  # String.t()
-  "token" => "example_token",  # String.t()
-  "tokens" => [],  # list()
-  "type" => "example_type",  # String.t()
-  "updatedAt" => "example_updatedAt",  # String.t()
-}))
+account_updater_schedule_with_result_list = BluefinPayconex.Entity.AccountUpdaterScheduleWithResult.list(account_updater_schedule_with_result, BluefinPayconex.Helpers.deep(%{"account_id" => "example", "schedule_id" => "example"}))
 ```
 
 
@@ -747,16 +683,12 @@ Create a handle: `account_updater_subscription_with_result = BluefinPayconex.acc
 | Method | Description |
 | --- | --- |
 | `create(entity, data)` | Create a new entity with the given data. |
-| `load(entity, match)` | Load a single entity by match criteria. |
-| `update(entity, data)` | Update an existing entity. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
 | `account_updater_pan_updates` | `list()` | Details about the subscription to create |
-| `account_updater_shieldconex_updates` | `list()` | Details about the records to add to the existing subscription |
-| `account_updater_token_updates` | `list()` | Details about the subscription to create |
 | `createdAt` | `String.t()` | When this schedule was created |
 | `enabled` | `boolean()` | Whether this schedule is enabled or not |
 | `id` | `String.t()` | The ID of the schedule |
@@ -766,13 +698,6 @@ Create a handle: `account_updater_subscription_with_result = BluefinPayconex.acc
 | `responseFormat` | `String.t()` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `templateRef` | `String.t()` | The ShieldConex template reference |
 | `updatedAt` | `String.t()` | When this record was last updated |
-
-#### Example: Load
-
-```elixir
-account_updater_subscription_with_result = BluefinPayconex.account_updater_subscription_with_result(sdk)
-account_updater_subscription_with_result = BluefinPayconex.Entity.AccountUpdaterSubscriptionWithResult.load(account_updater_subscription_with_result, BluefinPayconex.Helpers.deep(%{"account_id" => "account_id", "subscription_id" => "subscription_id"}))
-```
 
 #### Example: Create
 
@@ -793,7 +718,7 @@ Create a handle: `account_updater_update = BluefinPayconex.account_updater_updat
 
 | Method | Description |
 | --- | --- |
-| `load(entity, match)` | Load a single entity by match criteria. |
+| `list(entity)` | List entities, optionally matching the given criteria. |
 
 #### Fields
 
@@ -811,11 +736,11 @@ Create a handle: `account_updater_update = BluefinPayconex.account_updater_updat
 | `updateId` | `String.t()` | The ID linking updates together |
 | `updatedAt` | `String.t()` | The time that the record was updated at |
 
-#### Example: Load
+#### Example: List
 
 ```elixir
 account_updater_update = BluefinPayconex.account_updater_update(sdk)
-account_updater_update = BluefinPayconex.Entity.AccountUpdaterUpdate.load(account_updater_update, BluefinPayconex.Helpers.deep(%{"id" => "account_updater_update_id", "account_id" => "account_id"}))
+account_updater_update_list = BluefinPayconex.Entity.AccountUpdaterUpdate.list(account_updater_update, BluefinPayconex.Helpers.deep(%{"account_id" => "example", "update_id" => "example"}))
 ```
 
 
@@ -827,11 +752,11 @@ Create a handle: `api_key = BluefinPayconex.api_key(sdk)`
 
 | Method | Description |
 | --- | --- |
-| `create(entity, data)` | Create a new entity with the given data. |
 | `list(entity)` | List entities, optionally matching the given criteria. |
 | `load(entity, match)` | Load a single entity by match criteria. |
-| `remove(entity, match)` | Remove the matching entity. |
+| `create(entity, data)` | Create a new entity with the given data. |
 | `update(entity, data)` | Update an existing entity. |
+| `remove(entity, match)` | Remove the matching entity. |
 
 #### Fields
 
@@ -858,7 +783,7 @@ api_key = BluefinPayconex.Entity.ApiKey.load(api_key, BluefinPayconex.Helpers.de
 
 ```elixir
 api_key = BluefinPayconex.api_key(sdk)
-api_keys = BluefinPayconex.Entity.ApiKey.list(api_key, BluefinPayconex.Helpers.deep(%{"account_id" => "example"}))
+api_key_list = BluefinPayconex.Entity.ApiKey.list(api_key, BluefinPayconex.Helpers.deep(%{"account_id" => "example"}))
 ```
 
 #### Example: Create
@@ -867,7 +792,37 @@ api_keys = BluefinPayconex.Entity.ApiKey.list(api_key, BluefinPayconex.Helpers.d
 api_key = BluefinPayconex.api_key(sdk)
 api_key = BluefinPayconex.Entity.ApiKey.create(api_key, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
+  "label" => "example_label",  # String.t()
+  "scopes" => [],  # list()
 }))
+```
+
+
+### ApiKeyScope
+
+Create a handle: `api_key_scope = BluefinPayconex.api_key_scope(sdk)`
+
+#### Operations
+
+| Method | Description |
+| --- | --- |
+| `list(entity)` | List entities, optionally matching the given criteria. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `category` | `String.t()` | Scoped category |
+| `description` | `String.t()` | A short description for the scope |
+| `enabled` | `boolean()` | Indicates if the scope is enabled. |
+| `level` | `integer()` | The scopes level. |
+| `scope` | `String.t()` | \| **Scope** \| **Description** \| \|---------------------------------------\|------------------------------------\| \| `pcx:account_updater:results:read` \|View Account Updater results \| \| `pcx:account_updater:schedules:create` \|Create an… |
+
+#### Example: List
+
+```elixir
+api_key_scope = BluefinPayconex.api_key_scope(sdk)
+api_key_scope_list = BluefinPayconex.Entity.ApiKeyScope.list(api_key_scope)
 ```
 
 
@@ -879,8 +834,8 @@ Create a handle: `apple_pay_merchant_detail = BluefinPayconex.apple_pay_merchant
 
 | Method | Description |
 | --- | --- |
+| `load(entity, match)` | Load a single entity by match criteria. |
 | `create(entity, data)` | Create a new entity with the given data. |
-| `list(entity)` | List entities, optionally matching the given criteria. |
 
 #### Fields
 
@@ -891,11 +846,11 @@ Create a handle: `apple_pay_merchant_detail = BluefinPayconex.apple_pay_merchant
 | `partnerMerchantName` | `String.t()` | The display name of the merchant |
 | `payconexAccountId` | `String.t()` | The Account ID of the account that made the request |
 
-#### Example: List
+#### Example: Load
 
 ```elixir
 apple_pay_merchant_detail = BluefinPayconex.apple_pay_merchant_detail(sdk)
-apple_pay_merchant_details = BluefinPayconex.Entity.ApplePayMerchantDetail.list(apple_pay_merchant_detail, BluefinPayconex.Helpers.deep(%{"account_id" => 1}))
+apple_pay_merchant_detail = BluefinPayconex.Entity.ApplePayMerchantDetail.load(apple_pay_merchant_detail, BluefinPayconex.Helpers.deep(%{"account_id" => 1}))
 ```
 
 #### Example: Create
@@ -905,8 +860,6 @@ apple_pay_merchant_detail = BluefinPayconex.apple_pay_merchant_detail(sdk)
 apple_pay_merchant_detail = BluefinPayconex.Entity.ApplePayMerchantDetail.create(apple_pay_merchant_detail, BluefinPayconex.Helpers.deep(%{
   "account_id" => 1,  # integer()
   "domains" => [],  # list()
-  "merchantUrl" => "example_merchantUrl",  # String.t()
-  "payconexAccountId" => "example_payconexAccountId",  # String.t()
 }))
 ```
 
@@ -957,11 +910,11 @@ Create a handle: `dynamic_descriptor = BluefinPayconex.dynamic_descriptor(sdk)`
 
 | Method | Description |
 | --- | --- |
-| `create(entity, data)` | Create a new entity with the given data. |
 | `list(entity)` | List entities, optionally matching the given criteria. |
 | `load(entity, match)` | Load a single entity by match criteria. |
-| `remove(entity, match)` | Remove the matching entity. |
+| `create(entity, data)` | Create a new entity with the given data. |
 | `update(entity, data)` | Update an existing entity. |
+| `remove(entity, match)` | Remove the matching entity. |
 
 #### Fields
 
@@ -984,7 +937,7 @@ dynamic_descriptor = BluefinPayconex.Entity.DynamicDescriptor.load(dynamic_descr
 
 ```elixir
 dynamic_descriptor = BluefinPayconex.dynamic_descriptor(sdk)
-dynamic_descriptors = BluefinPayconex.Entity.DynamicDescriptor.list(dynamic_descriptor, BluefinPayconex.Helpers.deep(%{"account_id" => "example"}))
+dynamic_descriptor_list = BluefinPayconex.Entity.DynamicDescriptor.list(dynamic_descriptor, BluefinPayconex.Helpers.deep(%{"account_id" => "example"}))
 ```
 
 #### Example: Create
@@ -993,67 +946,11 @@ dynamic_descriptors = BluefinPayconex.Entity.DynamicDescriptor.list(dynamic_desc
 dynamic_descriptor = BluefinPayconex.dynamic_descriptor(sdk)
 dynamic_descriptor = BluefinPayconex.Entity.DynamicDescriptor.create(dynamic_descriptor, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
+  "city" => "example_city",  # String.t()
+  "descriptor" => "example_descriptor",  # String.t()
+  "name" => "example_name",  # String.t()
+  "state" => "example_state",  # String.t()
 }))
-```
-
-
-### IFrameCreateInstance
-
-Create a handle: `i_frame_create_instance = BluefinPayconex.i_frame_create_instance(sdk)`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `create(entity, data)` | Create a new entity with the given data. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `amount` | `String.t()` | The amount that the payment iFrame is for |
-| `currency` | `String.t()` |  |
-| `customer` | `map()` |  |
-| `initializeTransaction` | `boolean()` | Make a tranaction init in the background |
-| `label` | `String.t()` | A word or short phrase that describes the iframe instance. |
-| `language` | `String.t()` |  |
-| `reference` | `String.t()` | Merchant reference. |
-| `timeout` | `float()` | timeout in seconds |
-| `tokens` | `list()` |  |
-
-#### Example: Create
-
-```elixir
-i_frame_create_instance = BluefinPayconex.i_frame_create_instance(sdk)
-i_frame_create_instance = BluefinPayconex.Entity.IFrameCreateInstance.create(i_frame_create_instance, BluefinPayconex.Helpers.deep(%{
-  "account_id" => "example_account_id",  # String.t()
-  "payment_iframe_id" => "example_payment_iframe_id",  # String.t()
-  "label" => "example_label",  # String.t()
-}))
-```
-
-
-### IFrameInstance
-
-Create a handle: `i_frame_instance = BluefinPayconex.i_frame_instance(sdk)`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `load(entity, match)` | Load a single entity by match criteria. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `id` | `String.t()` |  |
-
-#### Example: Load
-
-```elixir
-i_frame_instance = BluefinPayconex.i_frame_instance(sdk)
-i_frame_instance = BluefinPayconex.Entity.IFrameInstance.load(i_frame_instance, BluefinPayconex.Helpers.deep(%{"id" => "i_frame_instance_id", "account_id" => "account_id", "payment_iframe_id" => "payment_iframe_id"}))
 ```
 
 
@@ -1065,10 +962,11 @@ Create a handle: `iframe = BluefinPayconex.iframe(sdk)`
 
 | Method | Description |
 | --- | --- |
-| `create(entity, data)` | Create a new entity with the given data. |
 | `list(entity)` | List entities, optionally matching the given criteria. |
 | `load(entity, match)` | Load a single entity by match criteria. |
+| `create(entity, data)` | Create a new entity with the given data. |
 | `update(entity, data)` | Update an existing entity. |
+| `remove(entity, match)` | Remove the matching entity. |
 
 #### Fields
 
@@ -1096,7 +994,7 @@ iframe = BluefinPayconex.Entity.Iframe.load(iframe, BluefinPayconex.Helpers.deep
 
 ```elixir
 iframe = BluefinPayconex.iframe(sdk)
-iframes = BluefinPayconex.Entity.Iframe.list(iframe, BluefinPayconex.Helpers.deep(%{"account_id" => "example"}))
+iframe_list = BluefinPayconex.Entity.Iframe.list(iframe, BluefinPayconex.Helpers.deep(%{"account_id" => "example"}))
 ```
 
 #### Example: Create
@@ -1112,70 +1010,59 @@ iframe = BluefinPayconex.Entity.Iframe.create(iframe, BluefinPayconex.Helpers.de
 ```
 
 
-### Init
+### IframeInstance
 
-Create a handle: `init = BluefinPayconex.init(sdk)`
+Create a handle: `iframe_instance = BluefinPayconex.iframe_instance(sdk)`
 
 #### Operations
 
 | Method | Description |
 | --- | --- |
+| `load(entity, match)` | Load a single entity by match criteria. |
 | `create(entity, data)` | Create a new entity with the given data. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `amount` | `String.t()` | The amount that the payment iFrame is for |
+| `currency` | `String.t()` |  |
 | `customer` | `map()` |  |
-| `description` | `String.t()` |  |
-| `items` | `list()` |  |
-| `level2` | `map()` |  |
-| `level3` | `map()` |  |
-| `shippingAddress` | `map()` |  |
-| `trace` | `map()` |  |
+| `id` | `String.t()` |  |
+| `initializeTransaction` | `boolean()` | Make a tranaction init in the background |
+| `label` | `String.t()` | A word or short phrase that describes the iframe instance. |
+| `language` | `String.t()` |  |
+| `reference` | `String.t()` | Merchant reference. |
+| `timeout` | `float()` | timeout in seconds |
+| `tokens` | `list()` |  |
+
+#### Example: Load
+
+```elixir
+iframe_instance = BluefinPayconex.iframe_instance(sdk)
+iframe_instance = BluefinPayconex.Entity.IframeInstance.load(iframe_instance, BluefinPayconex.Helpers.deep(%{"id" => "iframe_instance_id", "account_id" => "account_id", "payment_iframe_id" => "payment_iframe_id"}))
+```
 
 #### Example: Create
 
 ```elixir
-init = BluefinPayconex.init(sdk)
-init = BluefinPayconex.Entity.Init.create(init, BluefinPayconex.Helpers.deep(%{
+iframe_instance = BluefinPayconex.iframe_instance(sdk)
+iframe_instance = BluefinPayconex.Entity.IframeInstance.create(iframe_instance, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
-  "shippingAddress" => %{},  # map()
+  "payment_iframe_id" => "example_payment_iframe_id",  # String.t()
+  "label" => "example_label",  # String.t()
 }))
 ```
 
 
-### ListApiKeyScopesEntry
+### N3D
 
-Create a handle: `list_api_key_scopes_entry = BluefinPayconex.list_api_key_scopes_entry(sdk)`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `list(entity)` | List entities, optionally matching the given criteria. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `category` | `String.t()` | Scoped category |
-| `description` | `String.t()` | A short description for the scope |
-| `enabled` | `boolean()` | Indicates if the scope is enabled. |
-| `level` | `integer()` | The scopes level. |
-| `scope` | `String.t()` | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
-
-#### Example: List
-
-```elixir
-list_api_key_scopes_entry = BluefinPayconex.list_api_key_scopes_entry(sdk)
-list_api_key_scopes_entrys = BluefinPayconex.Entity.ListApiKeyScopesEntry.list(list_api_key_scopes_entry)
-```
+Create a handle: `n3_d = BluefinPayconex.n3_d(sdk)`
 
 
-### PaymentIframe
+### Record
 
-Create a handle: `payment_iframe = BluefinPayconex.payment_iframe(sdk)`
+Create a handle: `record = BluefinPayconex.record(sdk)`
 
 #### Operations
 
@@ -1190,9 +1077,43 @@ Create a handle: `payment_iframe = BluefinPayconex.payment_iframe(sdk)`
 | `id` | `String.t()` |  |
 
 
-### ThreeDSecureAuth
+### Subscription
 
-Create a handle: `three_d_secure_auth = BluefinPayconex.three_d_secure_auth(sdk)`
+Create a handle: `subscription = BluefinPayconex.subscription(sdk)`
+
+#### Operations
+
+| Method | Description |
+| --- | --- |
+| `load(entity, match)` | Load a single entity by match criteria. |
+| `update(entity, data)` | Update an existing entity. |
+| `remove(entity, match)` | Remove the matching entity. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `createdAt` | `String.t()` | When this schedule was created |
+| `enabled` | `boolean()` | Whether this schedule is enabled or not |
+| `id` | `String.t()` | The ID of the schedule |
+| `periodDate` | `String.t()` | The date that should be used to calculate when a schedule should run |
+| `periodId` | `String.t()` | How often a specified action should happen. |
+| `records` | `list()` |  |
+| `responseFormat` | `String.t()` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | `String.t()` | The ShieldConex template reference |
+| `updatedAt` | `String.t()` | When this record was last updated |
+
+#### Example: Load
+
+```elixir
+subscription = BluefinPayconex.subscription(sdk)
+subscription = BluefinPayconex.Entity.Subscription.load(subscription, BluefinPayconex.Helpers.deep(%{"id" => "subscription_id", "account_id" => "account_id"}))
+```
+
+
+### ThreeDSecureBrowserAuthenticate
+
+Create a handle: `three_d_secure_browser_authenticate = BluefinPayconex.three_d_secure_browser_authenticate(sdk)`
 
 #### Operations
 
@@ -1207,7 +1128,7 @@ Create a handle: `three_d_secure_auth = BluefinPayconex.three_d_secure_auth(sdk)
 | `browser` | `map()` |  |
 | `card` | `map()` |  |
 | `challenge` | `map()` |  |
-| `customer` | `map()` |  |
+| `customer` | `map() \| nil` |  |
 | `purchase` | `map()` |  |
 | `serverTransactionID` | `String.t()` | server transaction id |
 | `shipping` | `map()` |  |
@@ -1219,14 +1140,10 @@ Create a handle: `three_d_secure_auth = BluefinPayconex.three_d_secure_auth(sdk)
 #### Example: Create
 
 ```elixir
-three_d_secure_auth = BluefinPayconex.three_d_secure_auth(sdk)
-three_d_secure_auth = BluefinPayconex.Entity.ThreeDSecureAuth.create(three_d_secure_auth, BluefinPayconex.Helpers.deep(%{
+three_d_secure_browser_authenticate = BluefinPayconex.three_d_secure_browser_authenticate(sdk)
+three_d_secure_browser_authenticate = BluefinPayconex.Entity.ThreeDSecureBrowserAuthenticate.create(three_d_secure_browser_authenticate, BluefinPayconex.Helpers.deep(%{
   "account_id" => "example_account_id",  # String.t()
   "resource_id" => "example_resource_id",  # String.t()
-  "browser" => %{},  # map()
-  "card" => %{},  # map()
-  "purchase" => %{},  # map()
-  "shipping" => %{},  # map()
 }))
 ```
 
@@ -1245,8 +1162,8 @@ Create a handle: `three_d_secure_browser_init = BluefinPayconex.three_d_secure_b
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `acsResultUrl` | `String.t()` | acs result checker url |
-| `acsUrl` | `String.t()` | acs url |
+| `acsResultUrl` | `String.t() \| nil` | acs result checker url |
+| `acsUrl` | `String.t() \| nil` | acs url |
 | `cvv` | `String.t()` |  |
 | `expiry` | `String.t()` | The expiration date of the card |
 | `pan` | `String.t()` |  |
@@ -1265,35 +1182,6 @@ three_d_secure_browser_init = BluefinPayconex.Entity.ThreeDSecureBrowserInit.cre
   "expiry" => "example_expiry",  # String.t()
   "pan" => "example_pan",  # String.t()
 }))
-```
-
-
-### ThreeDSecureStatus
-
-Create a handle: `three_d_secure_status = BluefinPayconex.three_d_secure_status(sdk)`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `load(entity, match)` | Load a single entity by match criteria. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `error` | `map()` |  |
-| `info` | `map()` |  |
-| `serverTransactionID` | `String.t()` | server transaction id |
-| `status` | `String.t()` | 3DS Internal status |
-| `threeDSecure` | `map()` |  |
-| `threeDSecureId` | `String.t()` | 3DSecure transaction id |
-
-#### Example: Load
-
-```elixir
-three_d_secure_status = BluefinPayconex.three_d_secure_status(sdk)
-three_d_secure_status = BluefinPayconex.Entity.ThreeDSecureStatus.load(three_d_secure_status, BluefinPayconex.Helpers.deep(%{"account_id" => "account_id", "resource_id" => "resource_id"}))
 ```
 
 
@@ -1323,7 +1211,7 @@ Create a handle: `transaction_detail = BluefinPayconex.transaction_detail(sdk)`
 | `level3` | `map()` |  |
 | `overrides` | `map()` |  |
 | `shippingAddress` | `map()` |  |
-| `status` | `String.t()` | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
+| `status` | `String.t()` | The status of the transaction \| Status \| Description \| \| ------------- \| --------------------------------------------- \| \| `APPROVED` \| The transaction was approved \| \| `DECLINED` \| The transaction was declined \| \| `FAILED` \| ??? |
 | `timestamp` | `String.t()` |  |
 | `trace` | `map()` |  |
 
@@ -1335,6 +1223,38 @@ transaction_detail = BluefinPayconex.Entity.TransactionDetail.load(transaction_d
 ```
 
 
+### TransactionMeta
+
+Create a handle: `transaction_meta = BluefinPayconex.transaction_meta(sdk)`
+
+#### Operations
+
+| Method | Description |
+| --- | --- |
+| `create(entity, data)` | Create a new entity with the given data. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `customer` | `map()` |  |
+| `description` | `String.t()` |  |
+| `items` | `list()` |  |
+| `level2` | `map()` |  |
+| `level3` | `map()` |  |
+| `shippingAddress` | `map()` |  |
+| `trace` | `map()` |  |
+
+#### Example: Create
+
+```elixir
+transaction_meta = BluefinPayconex.transaction_meta(sdk)
+transaction_meta = BluefinPayconex.Entity.TransactionMeta.create(transaction_meta, BluefinPayconex.Helpers.deep(%{
+  "account_id" => "example_account_id",  # String.t()
+}))
+```
+
+
 ### Webhook
 
 Create a handle: `webhook = BluefinPayconex.webhook(sdk)`
@@ -1343,11 +1263,11 @@ Create a handle: `webhook = BluefinPayconex.webhook(sdk)`
 
 | Method | Description |
 | --- | --- |
-| `create(entity, data)` | Create a new entity with the given data. |
 | `list(entity)` | List entities, optionally matching the given criteria. |
 | `load(entity, match)` | Load a single entity by match criteria. |
-| `remove(entity, match)` | Remove the matching entity. |
+| `create(entity, data)` | Create a new entity with the given data. |
 | `update(entity, data)` | Update an existing entity. |
+| `remove(entity, match)` | Remove the matching entity. |
 
 #### Fields
 
@@ -1368,7 +1288,7 @@ webhook = BluefinPayconex.Entity.Webhook.load(webhook, BluefinPayconex.Helpers.d
 
 ```elixir
 webhook = BluefinPayconex.webhook(sdk)
-webhooks = BluefinPayconex.Entity.Webhook.list(webhook, BluefinPayconex.Helpers.deep(%{"account_id" => "example"}))
+webhook_list = BluefinPayconex.Entity.Webhook.list(webhook, BluefinPayconex.Helpers.deep(%{"account_id" => "example"}))
 ```
 
 #### Example: Create
@@ -1384,12 +1304,11 @@ webhook = BluefinPayconex.Entity.Webhook.create(webhook, BluefinPayconex.Helpers
 
 ## Features
 
-This SDK ships 12 optional features. Each is **inactive until you
-switch it on**, so an SDK you have not configured behaves exactly as if none of
-them existed — no retries, no cache, no logging, no measurable overhead.
+This SDK ships 12 optional features.
+Each is **inactive until you switch it on**, so an SDK you have not
+configured behaves exactly as if none of them existed, with no measurable overhead.
 
-Activate a feature by name in the client options, alongside the options shown
-above:
+Activate a feature by name in the `feature` client option:
 
 | Feature | What it does |
 |---|---|
@@ -1421,6 +1340,11 @@ Audit trail.
 | `actor` | `'anonymous'` |
 | `max` | `1000` |
 
+| Option | Type |
+|---|---|
+| `now` | function |
+| `sink` | function |
+
 Set `feature.audit.active` to enable it, then override any of the options above.
 
 ### clienttrack
@@ -1431,6 +1355,13 @@ Client tracking.
 |---|---|
 | `active` | `false` |
 | `clientVersion` | `'0.0.1'` |
+
+| Option | Type |
+|---|---|
+| `clientName` | string |
+| `headers` | map |
+| `idgen` | function |
+| `sessionId` | string |
 
 Set `feature.clienttrack.active` to enable it, then override any of the options above.
 
@@ -1443,6 +1374,12 @@ Debug capture.
 | `active` | `false` |
 | `max` | `100` |
 | `redact` | `['authorization', 'cookie', 'set-cookie', 'api-key', 'apikey', 'x-api-key', 'idempotency-key']` |
+| `trace` | `false` |
+
+| Option | Type |
+|---|---|
+| `now` | function |
+| `onEntry` | function |
 
 Set `feature.debug.active` to enable it, then override any of the options above.
 
@@ -1457,6 +1394,10 @@ Idempotency.
 | `methods` | `['POST', 'PUT', 'PATCH', 'DELETE']` |
 | `ops` | `['create', 'update', 'remove']` |
 
+| Option | Type |
+|---|---|
+| `keygen` | function |
+
 Set `feature.idempotency.active` to enable it, then override any of the options above.
 
 ### log
@@ -1465,7 +1406,12 @@ Logging.
 
 | Option | Default |
 |---|---|
-| `active` | `true` |
+| `active` | `false` |
+
+| Option | Type |
+|---|---|
+| `level` | string |
+| `logger` | any |
 
 Set `feature.log.active` to enable it, then override any of the options above.
 
@@ -1476,6 +1422,11 @@ Metrics.
 | Option | Default |
 |---|---|
 | `active` | `false` |
+
+| Option | Type |
+|---|---|
+| `now` | function |
+| `sink` | function |
 
 Set `feature.metrics.active` to enable it, then override any of the options above.
 
@@ -1490,8 +1441,14 @@ Paging.
 | `cursorParam` | `'cursor'` |
 | `firstVar` | `'first'` |
 | `limitParam` | `'limit'` |
+| `next` | `'auto'` |
 | `pageParam` | `'page'` |
 | `startPage` | `1` |
+
+| Option | Type |
+|---|---|
+| `limit` | number |
+| `ops` | list |
 
 Set `feature.paging.active` to enable it, then override any of the options above.
 
@@ -1502,8 +1459,13 @@ Rate limiting.
 | Option | Default |
 |---|---|
 | `active` | `false` |
-| `burst` | `5` |
 | `rate` | `5` |
+
+| Option | Type |
+|---|---|
+| `burst` | number |
+| `now` | function |
+| `sleep` | function |
 
 Set `feature.ratelimit.active` to enable it, then override any of the options above.
 
@@ -1524,6 +1486,11 @@ Retry.
 | `retries` | `2` |
 | `statuses` | `[408, 425, 429, 500, 502, 503, 504]` |
 
+| Option | Type |
+|---|---|
+| `jitter` | boolean |
+| `sleep` | function |
+
 Set `feature.retry.active` to enable it, then override any of the options above.
 
 `retry` wraps the transport, so its position among the other
@@ -1538,6 +1505,13 @@ Telemetry.
 |---|---|
 | `active` | `false` |
 
+| Option | Type |
+|---|---|
+| `exporter` | function |
+| `headers` | map |
+| `idgen` | function |
+| `now` | function |
+
 Set `feature.telemetry.active` to enable it, then override any of the options above.
 
 ### test
@@ -1547,6 +1521,11 @@ Test transport.
 | Option | Default |
 |---|---|
 | `active` | `false` |
+
+| Option | Type |
+|---|---|
+| `entity` | map |
+| `net` | map |
 
 Set `feature.test.active` to enable it, then override any of the options above.
 
@@ -1558,6 +1537,12 @@ Timeout.
 |---|---|
 | `active` | `false` |
 | `ms` | `30000` |
+
+| Option | Type |
+|---|---|
+| `clearTimer` | function |
+| `now` | function |
+| `setTimer` | function |
 
 Set `feature.timeout.active` to enable it, then override any of the options above.
 
@@ -1581,16 +1566,12 @@ feature hook before executing:
 PrePoint → PreSpec → PreRequest → PreResponse → PreResult → PreDone
 ```
 
-- **PrePoint**: Resolves which API endpoint to call based on the
-  operation name and entity configuration.
-- **PreSpec**: Builds the HTTP spec — URL, method, headers, body —
-  from the resolved point and the caller's parameters.
-- **PreRequest**: Sends the HTTP request. Features can intercept here
-  to replace the transport (as TestFeature does with mocks).
+- **PrePoint**: Resolves which API endpoint to call based on the operation name and entity configuration.
+- **PreSpec**: Builds the HTTP spec — URL, method, headers, body — from the resolved point and the caller's parameters.
+- **PreRequest**: Sends the HTTP request. Features can intercept here to replace the transport.
 - **PreResponse**: Parses the raw HTTP response.
 - **PreResult**: Extracts the business data from the parsed response.
-- **PreDone**: Final stage before returning to the caller. Entity
-  state (match, data) is updated here.
+- **PreDone**: Final stage before returning to the caller. Entity state (match, data) is updated here.
 
 If any stage errors, the pipeline short-circuits and the error surfaces
 to the caller — see [Error handling](#error-handling) for how that looks
@@ -1598,9 +1579,9 @@ in this language.
 
 ### Features and hooks
 
-Features are the extension mechanism. A feature is an object with a
-`hooks` map. Each hook key is a pipeline stage name, and the value is
-a function that receives the context.
+Features are the extension mechanism. A feature is a struct value node
+carrying a closure for each hook it implements, keyed by pipeline stage
+name (e.g. `PrePoint`). Each closure receives the context.
 
 The SDK ships with built-in features:
 
@@ -1638,16 +1619,16 @@ and read fields off a record, which an entity's `data_get/1` returns, with
 ```
 elixir/
 ├── lib/
-│   ├── bluefin-payconex.ex                 -- Main SDK module (entity factories)
+│   ├── bluefin_payconex.ex                 -- Main SDK module (entity factories)
 │   ├── config.ex                 -- Resolved configuration
 │   ├── schema.ex                 -- Generated option + entity specs
 │   ├── features.ex               -- Feature factory
 │   ├── pipeline.ex               -- Operation pipeline
-│   └── bluefin-payconex/
+│   └── bluefin_payconex/
 │       ├── context.ex            -- Operation context
 │       ├── entity_base.ex        -- Shared entity behaviour
 │       ├── error.ex              -- SDK error type
-│       ├── feature.ex            -- Built-in features
+│       ├── feature.ex            -- Feature implementations
 │       ├── helpers.ex            -- Value helpers (deep/1, ...)
 │       ├── json.ex               -- JSON encode/decode
 │       └── utility.ex            -- Utility functions
@@ -1663,29 +1644,29 @@ factory function per entity. Call an operation on the matching
 ### Entity state
 
 Entity instances are stateful. After a successful `load`, the entity
-stores the returned data and match criteria internally. Subsequent
-calls on the same instance can rely on this state.
+stores the returned data and match criteria internally.
 
-```ts
-const threedsecurestatus = client.ThreeDSecureStatus()
-await threedsecurestatus.load({ account_id: "example", resource_id: "example" })
+```elixir
+iframe_instance = BluefinPayconex.iframe_instance(sdk)
+BluefinPayconex.Entity.IframeInstance.load(iframe_instance, BluefinPayconex.Helpers.deep(%{"account_id" => "example", "id" => "example_id", "payment_iframe_id" => "example"}))
 
-// threedsecurestatus.data() now returns the threedsecurestatus data from the last `load`
-// threedsecurestatus.match() returns the last match criteria
+# BluefinPayconex.Entity.IframeInstance.data_get(iframe_instance) now returns the iframe_instance data from the last load
+# BluefinPayconex.Entity.IframeInstance.match_get(iframe_instance) returns the last match criteria
 ```
 
-Call `make()` to create a fresh instance with the same configuration
+Call `make/1` to create a fresh instance with the same configuration
 but no stored state.
 
 ### Direct vs entity access
 
 The entity interface handles URL construction, parameter placement,
-and response parsing automatically. Use it for standard CRUD operations.
+and response parsing automatically. Use it for the operations each
+entity declares.
 
-The `direct` method gives full control over the HTTP request. Use it
-for non-standard endpoints, bulk operations, or any path not modelled
-as an entity. The `prepare` method is useful for debugging — it
-shows exactly what `direct` would send.
+`direct/2` gives full control over the HTTP request. Use it for
+non-standard endpoints, bulk operations, or any path not modelled as
+an entity. `prepare/2` builds the request without sending it — useful
+for debugging or custom transport.
 
 
 ## Full Reference

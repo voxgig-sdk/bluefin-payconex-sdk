@@ -1,0 +1,45 @@
+{
+  "existing": {
+    "api_key_scope": {
+      "API_KEY_SCOPE00": {
+        "category": "s32",
+        "description": "s33",
+        "enabled": true,
+        "level": 53,
+        "scope": "s36"
+      },
+      "API_KEY_SCOPE01": {
+        "category": "s64",
+        "description": "s65",
+        "enabled": true,
+        "level": 103,
+        "scope": "s68"
+      },
+      "API_KEY_SCOPE02": {
+        "category": "s96",
+        "description": "s97",
+        "enabled": true,
+        "level": 153,
+        "scope": "s9a"
+      }
+    }
+  },
+  "new": {
+    "api_key_scope": {
+      "api_key_scope_ref01": {
+        "category": "sc8",
+        "description": "sc9",
+        "enabled": true,
+        "level": 203,
+        "scope": "scc"
+      }
+    }
+  },
+  "requests": {
+    "GET /api/v4/api-key-scopes": {
+      "provenance": "operation-contract",
+      "version": 2,
+      "source": "openapi3"
+    }
+  }
+}

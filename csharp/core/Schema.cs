@@ -33,13 +33,14 @@ public static class SdkSchema
                 ["in"] = "",
                 ["name"] = "",
                 ["prefix"] = "",
+                ["scheme"] = "",
             },
             ["base"] = "http://localhost:8000",
             ["clean"] = new Dictionary<string, object?>
             {
                 ["active"] = true,
                 ["hint"] = "0",
-                ["keys"] = "key,secret,token,password,passwd,authorization,cookie,credential,signature",
+                ["keys"] = "key,secret,token,refresh,password,passwd,authorization,cookie,credential,signature",
                 ["mask"] = "[redacted]",
                 ["min"] = "4",
                 ["values"] = "",
@@ -58,16 +59,69 @@ public static class SdkSchema
             {
                 ["`$CHILD`"] = "`$STRING`",
             },
+            ["maxBuffer"] = new List<object?>
+            {
+                "`$NOF`",
+                new Dictionary<string, object?>
+                {
+                    ["min"] = 1,
+                },
+                "`$NUMBER`",
+                "`$NIL`",
+            },
+            ["params"] = new Dictionary<string, object?>
+            {
+                ["`$CHILD`"] = new List<object?>
+                {
+                    "`$NOF`",
+                    new Dictionary<string, object?>
+                    {
+                        ["min"] = 1,
+                    },
+                    "`$STRING`",
+                    "`$NUMBER`",
+                },
+            },
             ["prefix"] = "",
             ["secret"] = "",
-            ["server"] = new Dictionary<string, object?>
+            ["server"] = new List<object?>
             {
-                ["`$CHILD`"] = "",
+                "`$NOF`",
+                new Dictionary<string, object?>
+                {
+                    ["min"] = 1,
+                },
+                "`$STRING`",
+                new Dictionary<string, object?>
+                {
+                    ["`$CHILD`"] = "",
+                },
+                "`$NIL`",
             },
             ["suffix"] = "",
             ["system"] = new Dictionary<string, object?>
             {
                 ["fetch"] = "`$ANY`",
+                ["nonce"] = new List<object?>
+                {
+                    "`$NOF`",
+                    new Dictionary<string, object?>
+                    {
+                        ["min"] = 1,
+                    },
+                    "`$STRING`",
+                    "`$NIL`",
+                },
+                ["now"] = new List<object?>
+                {
+                    "`$NOF`",
+                    new Dictionary<string, object?>
+                    {
+                        ["min"] = 1,
+                    },
+                    "`$NUMBER`",
+                    "`$NIL`",
+                },
             },
             ["test"] = new Dictionary<string, object?>
             {
@@ -77,29 +131,54 @@ public static class SdkSchema
                     ["`$OPEN`"] = true,
                 },
             },
+            ["tls"] = new Dictionary<string, object?>
+            {
+                ["ca"] = "",
+                ["fingerprint"] = "",
+            },
             ["utility"] = new Dictionary<string, object?>(),
             ["feature"] = new Dictionary<string, object?>
             {
                 ["`$CHILD`"] = new Dictionary<string, object?>
                 {
                     ["`$OPEN`"] = true,
-                    ["active"] = false,
+                    ["active"] = new List<object?>
+                    {
+                        "`$NOF`",
+                        new Dictionary<string, object?>
+                        {
+                            ["min"] = 1,
+                        },
+                        "`$BOOLEAN`",
+                        "`$NIL`",
+                    },
                 },
                 ["audit"] = new List<object?>
                 {
-                    "`$ONE`",
+                    "`$NOF`",
                     new Dictionary<string, object?>
                     {
-                        ["`$OPEN`"] = true,
+                        ["min"] = 1,
+                    },
+                    new Dictionary<string, object?>
+                    {
                         ["active"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$BOOLEAN`",
                             "`$NIL`",
                         },
                         ["actor"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$STRING`",
                             new List<object?>
                             {
@@ -110,19 +189,31 @@ public static class SdkSchema
                         },
                         ["max"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$NUMBER`",
                             "`$NIL`",
                         },
                         ["now"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$FUNCTION`",
                             "`$NIL`",
                         },
                         ["sink"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$FUNCTION`",
                             "`$NIL`",
                         },
@@ -131,43 +222,70 @@ public static class SdkSchema
                 },
                 ["clienttrack"] = new List<object?>
                 {
-                    "`$ONE`",
+                    "`$NOF`",
                     new Dictionary<string, object?>
                     {
-                        ["`$OPEN`"] = true,
+                        ["min"] = 1,
+                    },
+                    new Dictionary<string, object?>
+                    {
                         ["active"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$BOOLEAN`",
                             "`$NIL`",
                         },
                         ["clientVersion"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$STRING`",
                             "`$NIL`",
                         },
                         ["clientName"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$STRING`",
                             "`$NIL`",
                         },
                         ["headers"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$MAP`",
                             "`$NIL`",
                         },
                         ["idgen"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$FUNCTION`",
                             "`$NIL`",
                         },
                         ["sessionId"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$STRING`",
                             "`$NIL`",
                         },
@@ -176,37 +294,70 @@ public static class SdkSchema
                 },
                 ["debug"] = new List<object?>
                 {
-                    "`$ONE`",
+                    "`$NOF`",
                     new Dictionary<string, object?>
                     {
-                        ["`$OPEN`"] = true,
+                        ["min"] = 1,
+                    },
+                    new Dictionary<string, object?>
+                    {
                         ["active"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$BOOLEAN`",
                             "`$NIL`",
                         },
                         ["max"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$NUMBER`",
                             "`$NIL`",
                         },
                         ["redact"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$LIST`",
+                            "`$NIL`",
+                        },
+                        ["trace"] = new List<object?>
+                        {
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
+                            "`$BOOLEAN`",
                             "`$NIL`",
                         },
                         ["now"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$FUNCTION`",
                             "`$NIL`",
                         },
                         ["onEntry"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$FUNCTION`",
                             "`$NIL`",
                         },
@@ -215,19 +366,30 @@ public static class SdkSchema
                 },
                 ["idempotency"] = new List<object?>
                 {
-                    "`$ONE`",
+                    "`$NOF`",
                     new Dictionary<string, object?>
                     {
-                        ["`$OPEN`"] = true,
+                        ["min"] = 1,
+                    },
+                    new Dictionary<string, object?>
+                    {
                         ["active"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$BOOLEAN`",
                             "`$NIL`",
                         },
                         ["header"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$STRING`",
                             new List<object?>
                             {
@@ -238,19 +400,31 @@ public static class SdkSchema
                         },
                         ["methods"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$LIST`",
                             "`$NIL`",
                         },
                         ["ops"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$LIST`",
                             "`$NIL`",
                         },
                         ["keygen"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$FUNCTION`",
                             "`$NIL`",
                         },
@@ -259,19 +433,30 @@ public static class SdkSchema
                 },
                 ["log"] = new List<object?>
                 {
-                    "`$ONE`",
+                    "`$NOF`",
                     new Dictionary<string, object?>
                     {
-                        ["`$OPEN`"] = true,
+                        ["min"] = 1,
+                    },
+                    new Dictionary<string, object?>
+                    {
                         ["active"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$BOOLEAN`",
                             "`$NIL`",
                         },
                         ["level"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$STRING`",
                             "`$NIL`",
                         },
@@ -281,19 +466,40 @@ public static class SdkSchema
                 },
                 ["metrics"] = new List<object?>
                 {
-                    "`$ONE`",
+                    "`$NOF`",
                     new Dictionary<string, object?>
                     {
-                        ["`$OPEN`"] = true,
+                        ["min"] = 1,
+                    },
+                    new Dictionary<string, object?>
+                    {
                         ["active"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$BOOLEAN`",
                             "`$NIL`",
                         },
                         ["now"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
+                            "`$FUNCTION`",
+                            "`$NIL`",
+                        },
+                        ["sink"] = new List<object?>
+                        {
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$FUNCTION`",
                             "`$NIL`",
                         },
@@ -302,19 +508,30 @@ public static class SdkSchema
                 },
                 ["paging"] = new List<object?>
                 {
-                    "`$ONE`",
+                    "`$NOF`",
                     new Dictionary<string, object?>
                     {
-                        ["`$OPEN`"] = true,
+                        ["min"] = 1,
+                    },
+                    new Dictionary<string, object?>
+                    {
                         ["active"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$BOOLEAN`",
                             "`$NIL`",
                         },
                         ["afterVar"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$STRING`",
                             new List<object?>
                             {
@@ -325,7 +542,11 @@ public static class SdkSchema
                         },
                         ["cursorParam"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$STRING`",
                             new List<object?>
                             {
@@ -336,7 +557,11 @@ public static class SdkSchema
                         },
                         ["firstVar"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$STRING`",
                             new List<object?>
                             {
@@ -347,7 +572,26 @@ public static class SdkSchema
                         },
                         ["limitParam"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
+                            "`$STRING`",
+                            new List<object?>
+                            {
+                                "`$EXACT`",
+                                "",
+                            },
+                            "`$NIL`",
+                        },
+                        ["next"] = new List<object?>
+                        {
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$STRING`",
                             new List<object?>
                             {
@@ -358,7 +602,11 @@ public static class SdkSchema
                         },
                         ["pageParam"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$STRING`",
                             new List<object?>
                             {
@@ -369,19 +617,31 @@ public static class SdkSchema
                         },
                         ["startPage"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$NUMBER`",
                             "`$NIL`",
                         },
                         ["limit"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$NUMBER`",
                             "`$NIL`",
                         },
                         ["ops"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$LIST`",
                             "`$NIL`",
                         },
@@ -390,37 +650,60 @@ public static class SdkSchema
                 },
                 ["ratelimit"] = new List<object?>
                 {
-                    "`$ONE`",
+                    "`$NOF`",
                     new Dictionary<string, object?>
                     {
-                        ["`$OPEN`"] = true,
+                        ["min"] = 1,
+                    },
+                    new Dictionary<string, object?>
+                    {
                         ["active"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$BOOLEAN`",
-                            "`$NIL`",
-                        },
-                        ["burst"] = new List<object?>
-                        {
-                            "`$ONE`",
-                            "`$NUMBER`",
                             "`$NIL`",
                         },
                         ["rate"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
+                            "`$NUMBER`",
+                            "`$NIL`",
+                        },
+                        ["burst"] = new List<object?>
+                        {
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$NUMBER`",
                             "`$NIL`",
                         },
                         ["now"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$FUNCTION`",
                             "`$NIL`",
                         },
                         ["sleep"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$FUNCTION`",
                             "`$NIL`",
                         },
@@ -429,55 +712,90 @@ public static class SdkSchema
                 },
                 ["retry"] = new List<object?>
                 {
-                    "`$ONE`",
+                    "`$NOF`",
                     new Dictionary<string, object?>
                     {
-                        ["`$OPEN`"] = true,
+                        ["min"] = 1,
+                    },
+                    new Dictionary<string, object?>
+                    {
                         ["active"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$BOOLEAN`",
                             "`$NIL`",
                         },
                         ["factor"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$NUMBER`",
                             "`$NIL`",
                         },
                         ["maxDelay"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$NUMBER`",
                             "`$NIL`",
                         },
                         ["minDelay"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$NUMBER`",
                             "`$NIL`",
                         },
                         ["retries"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$NUMBER`",
                             "`$NIL`",
                         },
                         ["statuses"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$LIST`",
                             "`$NIL`",
                         },
                         ["jitter"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$BOOLEAN`",
                             "`$NIL`",
                         },
                         ["sleep"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$FUNCTION`",
                             "`$NIL`",
                         },
@@ -486,37 +804,60 @@ public static class SdkSchema
                 },
                 ["telemetry"] = new List<object?>
                 {
-                    "`$ONE`",
+                    "`$NOF`",
                     new Dictionary<string, object?>
                     {
-                        ["`$OPEN`"] = true,
+                        ["min"] = 1,
+                    },
+                    new Dictionary<string, object?>
+                    {
                         ["active"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$BOOLEAN`",
                             "`$NIL`",
                         },
                         ["exporter"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$FUNCTION`",
                             "`$NIL`",
                         },
                         ["headers"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$MAP`",
                             "`$NIL`",
                         },
                         ["idgen"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$FUNCTION`",
                             "`$NIL`",
                         },
                         ["now"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$FUNCTION`",
                             "`$NIL`",
                         },
@@ -525,25 +866,40 @@ public static class SdkSchema
                 },
                 ["test"] = new List<object?>
                 {
-                    "`$ONE`",
+                    "`$NOF`",
                     new Dictionary<string, object?>
                     {
-                        ["`$OPEN`"] = true,
+                        ["min"] = 1,
+                    },
+                    new Dictionary<string, object?>
+                    {
                         ["active"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$BOOLEAN`",
                             "`$NIL`",
                         },
                         ["entity"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$MAP`",
                             "`$NIL`",
                         },
                         ["net"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$MAP`",
                             "`$NIL`",
                         },
@@ -552,37 +908,60 @@ public static class SdkSchema
                 },
                 ["timeout"] = new List<object?>
                 {
-                    "`$ONE`",
+                    "`$NOF`",
                     new Dictionary<string, object?>
                     {
-                        ["`$OPEN`"] = true,
+                        ["min"] = 1,
+                    },
+                    new Dictionary<string, object?>
+                    {
                         ["active"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$BOOLEAN`",
                             "`$NIL`",
                         },
                         ["ms"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$NUMBER`",
                             "`$NIL`",
                         },
                         ["clearTimer"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$FUNCTION`",
                             "`$NIL`",
                         },
                         ["now"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$FUNCTION`",
                             "`$NIL`",
                         },
                         ["setTimer"] = new List<object?>
                         {
-                            "`$ONE`",
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
                             "`$FUNCTION`",
                             "`$NIL`",
                         },

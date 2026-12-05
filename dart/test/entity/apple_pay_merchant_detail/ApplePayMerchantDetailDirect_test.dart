@@ -19,16 +19,13 @@ void tests() {
     });
 
 
-    test('direct-list-apple_pay_merchant_detail', (t) async {
-      final setup = directSetup([
-        {'id': 'direct01'},
-        {'id': 'direct02'}
-      ]);
+    test('direct-load-apple_pay_merchant_detail', (t) async {
+      final setup = directSetup({'id': 'direct01'});
       if (maybeSkipControl(
-          t, 'direct', 'direct-list-apple_pay_merchant_detail', true == setup['live'])) {
+          t, 'direct', 'direct-load-apple_pay_merchant_detail', true == setup['live'])) {
         return;
       }
-      if (skipIfMissingIds(t, setup, ["account01"])) {
+      if (skipIfMissingIds(t, setup, ["account_id01"])) {
         return;
       }
       final client = setup['client'];
@@ -37,7 +34,7 @@ void tests() {
       final params = <String, dynamic>{};
       final query = <String, dynamic>{};
       if (true == setup['live']) {
-        params['account_id'] = setup['idmap']['account01'];
+
       } else {
         params['account_id'] = 'direct01';
       }
@@ -50,25 +47,19 @@ void tests() {
       });
 
       if (true == setup['live']) {
-        // Live mode is lenient: synthetic IDs frequently 4xx and the list-
-        // response shape varies wildly across public APIs. Skip rather than
-        // fail when the call doesn't return a usable list.
+        // Live mode is lenient: synthetic IDs frequently 4xx. Skip rather
+        // than fail when the load endpoint isn't reachable.
         if (true != result['ok'] ||
             result['status'] < 200 ||
             result['status'] >= 300) {
-          return;
-        }
-        final listArr = unwrapListData(result['data']);
-        if (listArr is! List) {
           return;
         }
       } else {
         ok(true == result['ok']);
         ok(200 == result['status']);
         ok(null != result['data']);
-        final listArr = unwrapListData(result['data']);
-        ok(listArr is List);
-        ok(2 == listArr.length);
+        ok('direct01' == result['data']['id']);
+        ok(setup['body'] == result['text']);
         ok(1 == calls.length);
         ok('GET' == calls[0]['init']['method']);
         ok(calls[0]['url'].toString().contains('direct01'));
@@ -86,6 +77,7 @@ Map<String, dynamic> directSetup([dynamic mockres]) {
     'BLUEFIN_PAYCONEX_TEST_APPLE_PAY_MERCHANT_DETAIL_ENTID': <String, dynamic>{},
     'BLUEFIN_PAYCONEX_TEST_LIVE': 'FALSE',
     'BLUEFIN_PAYCONEX_APIKEY': '',
+    'BLUEFIN_PAYCONEX_SECRET': '',
   });
 
   final live = 'TRUE' == env['BLUEFIN_PAYCONEX_TEST_LIVE'];
@@ -96,6 +88,7 @@ Map<String, dynamic> directSetup([dynamic mockres]) {
     final client = BluefinPayconexSDK(<String, dynamic>{
       ...liveClientOptions(),
       'apikey': env['BLUEFIN_PAYCONEX_APIKEY'],
+      'secret': env['BLUEFIN_PAYCONEX_SECRET'],
     });
 
     dynamic idmap = env['BLUEFIN_PAYCONEX_TEST_APPLE_PAY_MERCHANT_DETAIL_ENTID'];
@@ -106,13 +99,17 @@ Map<String, dynamic> directSetup([dynamic mockres]) {
     return {'client': client, 'calls': calls, 'live': live, 'idmap': idmap};
   }
 
+  final sent = mockres ?? {'id': 'direct01'};
+  final body = jsonEncode(sent);
+
   mockFetch(dynamic url, dynamic init) async {
     calls.add({'url': url, 'init': init});
     return {
       'status': 200,
       'statusText': 'OK',
       'headers': <String, dynamic>{},
-      'json': () => mockres ?? {'id': 'direct01'},
+      'json': () => sent,
+      'body': body,
     };
   }
 
@@ -126,6 +123,7 @@ Map<String, dynamic> directSetup([dynamic mockres]) {
     'calls': calls,
     'live': live,
     'idmap': <String, dynamic>{},
+    'body': body,
   };
 }
 

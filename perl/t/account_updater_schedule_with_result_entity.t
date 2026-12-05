@@ -36,7 +36,7 @@ BASIC_FLOW: {
   my $setup = account_updater_schedule_with_result_basic_setup(undef);
   my $_live = $setup->{live} ? 1 : 0;
   # Per-op sdk-test-control.json skip.
-  for my $_op (('create', 'list')) {
+  for my $_op (('list')) {
     my ($_should_skip, $_reason) = BluefinPayconexTestRunner::is_control_skipped(
       'entityOp', "account_updater_schedule_with_result." . $_op, $_live ? 'live' : 'unit');
     if ($_should_skip) {
@@ -46,28 +46,25 @@ BASIC_FLOW: {
     }
   }
   if ($setup->{live}) {
-    my @missing = grep { $setup->{synthetic_only} || !defined $setup->{idmap}{$_} } ('account01', 'schedule01');
-    if (@missing) {
-      BluefinPayconexTestRunner::live_miss(LIVE_STRICT, 'account_updater_schedule_with_result: basic flow', 'Live entity test blocked: needs ' . join(', ', @missing) . ' via BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID');
-      last BASIC_FLOW;
+    my %live_ex = ('account01' => 120615523104, 'schedule01' => 'css_42ffe2fd59e74d719970f1c966430323');
+    for my $k (sort keys %live_ex) {
+      $setup->{idmap}{$k} = $live_ex{$k} if $setup->{synthetic_only} || !defined $setup->{idmap}{$k};
     }
   }
   my $client = $setup->{client};
   my %V;
 
-  # CREATE
-  $V{account_updater_schedule_with_result_ref01_ent} = $client->AccountUpdaterScheduleWithResult(undef);
-  $V{account_updater_schedule_with_result_ref01_data} = BluefinPayconexHelpers::to_map(BluefinPayconexHelpers::gp(
-    BluefinPayconexHelpers::gpath($setup->{data}, 'new.account_updater_schedule_with_result'), 'account_updater_schedule_with_result_ref01'));
-  $V{account_updater_schedule_with_result_ref01_data}{'account_id'} = $setup->{idmap}{'account01'};
-  $V{account_updater_schedule_with_result_ref01_data}{'schedule_id'} = $setup->{idmap}{'schedule01'};
+  # Bootstrap entity data from existing test data.
+  $V{account_updater_schedule_with_result_ref01_data_raw} = Voxgig::Struct::items(BluefinPayconexHelpers::to_map(
+    BluefinPayconexHelpers::gpath($setup->{data}, 'existing.account_updater_schedule_with_result')));
+  $V{account_updater_schedule_with_result_ref01_data} = undef;
+  if (@{ $V{account_updater_schedule_with_result_ref01_data_raw} || [] }) {
+    $V{account_updater_schedule_with_result_ref01_data} = BluefinPayconexHelpers::to_map($V{account_updater_schedule_with_result_ref01_data_raw}[0][1]);
+  }
 
-  $V{account_updater_schedule_with_result_ref01_data_result} = $V{account_updater_schedule_with_result_ref01_ent}->create($V{account_updater_schedule_with_result_ref01_data}, undef);
-  $V{account_updater_schedule_with_result_ref01_data} = BluefinPayconexHelpers::to_map(ref($V{account_updater_schedule_with_result_ref01_data_result}) && $V{account_updater_schedule_with_result_ref01_data_result}->can('data_get') ? $V{account_updater_schedule_with_result_ref01_data_result}->data_get : $V{account_updater_schedule_with_result_ref01_data_result});
-  ok(defined $V{account_updater_schedule_with_result_ref01_data}, 'account_updater_schedule_with_result create: data');
-  ok(defined $V{account_updater_schedule_with_result_ref01_data}{id}, 'account_updater_schedule_with_result create: id');
-
+  BluefinPayconexTestRunner::live_pace() if $setup->{live};
   # LIST
+  $V{account_updater_schedule_with_result_ref01_ent} = $client->AccountUpdaterScheduleWithResult(undef);
   $V{account_updater_schedule_with_result_ref01_match} = {
     'account_id' => $setup->{idmap}{'account01'},
     'schedule_id' => $setup->{idmap}{'schedule01'},
@@ -75,11 +72,6 @@ BASIC_FLOW: {
 
   $V{account_updater_schedule_with_result_ref01_list_result} = $V{account_updater_schedule_with_result_ref01_ent}->list($V{account_updater_schedule_with_result_ref01_match}, undef);
   ok(Voxgig::Struct::islist($V{account_updater_schedule_with_result_ref01_list_result}), 'account_updater_schedule_with_result list: is array');
-
-  $V{found_item} = Voxgig::Struct::select(
-    BluefinPayconexTestRunner::entity_list_to_data($V{account_updater_schedule_with_result_ref01_list_result}),
-    { 'id' => $V{account_updater_schedule_with_result_ref01_data}{id} });
-  ok(!Voxgig::Struct::isempty($V{found_item}), 'account_updater_schedule_with_result list: item exists');
 
 }
 
@@ -102,7 +94,7 @@ sub account_updater_schedule_with_result_basic_setup {
 
   # Generate idmap via transform.
   my $idmap = Voxgig::Struct::transform(
-    ['account_updater_schedule_with_result01', 'account_updater_schedule_with_result02', 'account_updater_schedule_with_result03', 'account01', 'schedule01'],
+    ['account_updater_schedule_with_result01', 'account_updater_schedule_with_result02', 'account_updater_schedule_with_result03', 'account01', 'account02', 'account03', 'schedule01'],
     {
       '`$PACK`' => ['', {
         '`$KEY`' => '`$COPY`',
@@ -121,6 +113,7 @@ sub account_updater_schedule_with_result_basic_setup {
     'BLUEFIN_PAYCONEX_TEST_LIVE' => 'FALSE',
     'BLUEFIN_PAYCONEX_TEST_EXPLAIN' => 'FALSE',
     'BLUEFIN_PAYCONEX_APIKEY' => '',
+    'BLUEFIN_PAYCONEX_SECRET' => '',
   });
 
   my $idmap_resolved = BluefinPayconexHelpers::to_map($env->{'BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID'});
@@ -135,6 +128,7 @@ sub account_updater_schedule_with_result_basic_setup {
       BluefinPayconexTestRunner::live_client_options(),
       {
         'apikey' => $env->{'BLUEFIN_PAYCONEX_APIKEY'},
+        'secret' => $env->{'BLUEFIN_PAYCONEX_SECRET'},
       },
       (Voxgig::Struct::ismap($extra) ? $extra : {}),
     ]);

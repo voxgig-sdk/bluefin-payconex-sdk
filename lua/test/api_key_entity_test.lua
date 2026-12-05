@@ -44,6 +44,71 @@ describe("ApiKeyEntity", function()
         return
       end
     end
+    if setup.live and os.getenv("VOXGIG_GETONLY_GUARD") == "TRUE" then
+      print("LIVE STEP {\"id\":\"api_key.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{accountId}/api-keys\"}")
+      print("LIVE STEP {\"id\":\"api_key.update.2\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs PATCH /api/v4/accounts/{accountId}/api-keys/{resourceId}\"}")
+      print("LIVE STEP {\"id\":\"api_key.remove.4\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs DELETE /api/v4/accounts/{accountId}/api-keys/{resourceId}\"}")
+      print("LIVE STEP {\"id\":\"api_key.list.5\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: checks a removal this run does not make\"}")
+    if setup.live then
+      for _live_key, _live_ex in pairs({["account01"] = 180000027666}) do
+        if setup.synthetic_only or setup.idmap[_live_key] == nil then
+          setup.idmap[_live_key] = _live_ex
+        end
+      end
+    end
+    local client = setup.client
+    if setup.live then
+      local _live_id = nil
+      if not setup.synthetic_only then
+        _live_id = setup.idmap["api_key01"]
+      end
+      if _live_id == nil then
+        _live_id = "api_d193148ac2624de7b43a191682a8822f"
+      end
+      runner.live_pace()
+      runner.live_existing(pending, setup, LIVE_STRICT, "api_key", function()
+        return client:ApiKey(nil):list({["account_id"] = setup.idmap["account01"]}, nil)
+      end, "id", _live_id)
+    end
+
+    -- Bootstrap entity data from existing test data.
+    local api_key_ref01_data_raw = vs.items(helpers.to_map(
+      vs.getpath(setup.data, "existing.api_key")))
+    local api_key_ref01_data = nil
+    if #api_key_ref01_data_raw > 0 then
+      api_key_ref01_data = helpers.to_map(api_key_ref01_data_raw[1][2])
+    end
+
+    if setup.live then
+      runner.live_pace()
+    end
+    -- LIST
+    local api_key_ref01_ent = client:ApiKey(nil)
+    local api_key_ref01_match = {
+      ["account_id"] = setup.idmap["account01"],
+    }
+
+    local api_key_ref01_list_result, err = api_key_ref01_ent:list(api_key_ref01_match, nil)
+    assert.is_nil(err)
+    assert.is_table(api_key_ref01_list_result)
+
+    if setup.live then
+      runner.live_pace()
+    end
+    -- LOAD
+    local api_key_ref01_match_dt0 = {
+      id = api_key_ref01_data["id"],
+    }
+    api_key_ref01_match_dt0["account_id"] = setup.idmap["account_id"] or setup.idmap["account01"]
+    local api_key_ref01_data_dt0_loaded, err = api_key_ref01_ent:load(api_key_ref01_match_dt0, nil)
+    assert.is_nil(err)
+    local api_key_ref01_data_dt0_load_result = helpers.to_map(type(api_key_ref01_data_dt0_loaded) == 'table' and api_key_ref01_data_dt0_loaded.data_get and api_key_ref01_data_dt0_loaded:data_get() or api_key_ref01_data_dt0_loaded)
+    assert.is_not_nil(api_key_ref01_data_dt0_load_result)
+    assert.is_true(runner.live_same_id(api_key_ref01_data_dt0_load_result["id"], api_key_ref01_data["id"]))
+
+      return
+    end
+
     if setup.live then
       for _, _live_key in ipairs({"account01"}) do
         if setup.synthetic_only or setup.idmap[_live_key] == nil then
@@ -53,6 +118,9 @@ describe("ApiKeyEntity", function()
     end
     local client = setup.client
 
+    if setup.live then
+      runner.live_pace()
+    end
     -- CREATE
     local api_key_ref01_ent = client:ApiKey(nil)
     local api_key_ref01_data = helpers.to_map(vs.getprop(
@@ -65,6 +133,9 @@ describe("ApiKeyEntity", function()
     assert.is_not_nil(api_key_ref01_data)
     assert.is_not_nil(api_key_ref01_data["id"])
 
+    if setup.live then
+      runner.live_pace()
+    end
     -- LIST
     local api_key_ref01_match = {
       ["account_id"] = setup.idmap["account01"],
@@ -79,6 +150,9 @@ describe("ApiKeyEntity", function()
       { id = api_key_ref01_data["id"] })
     assert.is_false(vs.isempty(found_item))
 
+    if setup.live then
+      runner.live_pace()
+    end
     -- UPDATE
     local api_key_ref01_data_up0_up = {
       id = api_key_ref01_data["id"],
@@ -93,9 +167,12 @@ describe("ApiKeyEntity", function()
     assert.is_nil(err)
     local api_key_ref01_resdata_up0 = helpers.to_map(type(api_key_ref01_resdata_up0_result) == 'table' and api_key_ref01_resdata_up0_result.data_get and api_key_ref01_resdata_up0_result:data_get() or api_key_ref01_resdata_up0_result)
     assert.is_not_nil(api_key_ref01_resdata_up0)
-    assert.are.equal(api_key_ref01_resdata_up0["id"], api_key_ref01_data_up0_up["id"])
+    assert.is_true(runner.live_same_id(api_key_ref01_resdata_up0["id"], api_key_ref01_data_up0_up["id"]))
     assert.are.equal(api_key_ref01_resdata_up0[api_key_ref01_markdef_up0_name], api_key_ref01_markdef_up0_value)
 
+    if setup.live then
+      runner.live_pace()
+    end
     -- LOAD
     local api_key_ref01_match_dt0 = {
       id = api_key_ref01_data["id"],
@@ -105,8 +182,11 @@ describe("ApiKeyEntity", function()
     assert.is_nil(err)
     local api_key_ref01_data_dt0_load_result = helpers.to_map(type(api_key_ref01_data_dt0_loaded) == 'table' and api_key_ref01_data_dt0_loaded.data_get and api_key_ref01_data_dt0_loaded:data_get() or api_key_ref01_data_dt0_loaded)
     assert.is_not_nil(api_key_ref01_data_dt0_load_result)
-    assert.are.equal(api_key_ref01_data_dt0_load_result["id"], api_key_ref01_data["id"])
+    assert.is_true(runner.live_same_id(api_key_ref01_data_dt0_load_result["id"], api_key_ref01_data["id"]))
 
+    if setup.live then
+      runner.live_pace()
+    end
     -- REMOVE
     local api_key_ref01_match_rm0 = {
       id = api_key_ref01_data["id"],
@@ -115,6 +195,9 @@ describe("ApiKeyEntity", function()
     local _, err = api_key_ref01_ent:remove(api_key_ref01_match_rm0, nil)
     assert.is_nil(err)
 
+    if setup.live then
+      runner.live_pace()
+    end
     -- LIST
     local api_key_ref01_match_rt0 = {
       ["account_id"] = setup.idmap["account01"],
@@ -152,7 +235,7 @@ function api_key_basic_setup(extra)
 
   -- Generate idmap via transform.
   local idmap = vs.transform(
-    { "api_key01", "api_key02", "api_key03", "account01" },
+    { "api_key01", "api_key02", "api_key03", "account01", "account02", "account03" },
     {
       ["`$PACK`"] = { "", {
         ["`$KEY`"] = "`$COPY`",
@@ -171,6 +254,7 @@ function api_key_basic_setup(extra)
     ["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE",
     ["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] = "FALSE",
     ["BLUEFIN_PAYCONEX_APIKEY"] = "",
+    ["BLUEFIN_PAYCONEX_SECRET"] = "",
   })
 
   local idmap_resolved = helpers.to_map(
@@ -189,6 +273,7 @@ function api_key_basic_setup(extra)
       runner.live_client_options(),
       {
         apikey = env["BLUEFIN_PAYCONEX_APIKEY"],
+        secret = env["BLUEFIN_PAYCONEX_SECRET"],
       },
       extra or {},
     })

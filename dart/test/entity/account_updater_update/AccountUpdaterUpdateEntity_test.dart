@@ -19,12 +19,34 @@ void tests() {
 
 
 
+test('PreDone and PreUnexpected fire once on every exit', (t) async {
+      for (final refuse in [true, false]) {
+        final probe = HookProbe(refuse);
+        final testsdk = BluefinPayconexSDK.test(null, {
+          'extend': [probe]
+        });
+        dynamic failed;
+        try {
+          await testsdk.AccountUpdaterUpdate().list(<String, dynamic>{});
+        } catch (err) {
+          failed = err;
+        }
+        equal(1, probe.count('PreDone'), 'refuse: $refuse');
+        equal(null == failed ? 0 : 1, probe.count('PreUnexpected'),
+            'refuse: $refuse');
+        if (refuse) {
+          equal('probe_refused', (failed as dynamic).code);
+        }
+      }
+    });
+
+
 
 
     test('basic', (t) async {
 
       final live = 'TRUE' == Platform.environment['BLUEFIN_PAYCONEX_TEST_LIVE'];
-      for (final op in ['load']) {
+      for (final op in ['list']) {
         if (maybeSkipControl(t, 'entityOp', 'account_updater_update.' + op, live)) {
           return;
         }
@@ -47,13 +69,13 @@ void tests() {
       final account_updater_update_ref01_data =
           (setup['data']['existing']['account_updater_update'] as Map).values.first;
 
-      // LOAD
+      // LIST
       final account_updater_update_ref01_ent = client.AccountUpdaterUpdate();
-      final account_updater_update_ref01_match_dt0 = <String, dynamic>{};
-      account_updater_update_ref01_match_dt0['id'] = account_updater_update_ref01_data['id'];
-      account_updater_update_ref01_match_dt0['account_id'] = setup['idmap']['account_id'] ?? setup['idmap']['account01'];
-      final account_updater_update_ref01_data_dt0 = (await account_updater_update_ref01_ent.load(account_updater_update_ref01_match_dt0)).data();
-      ok(account_updater_update_ref01_data_dt0['id'] == account_updater_update_ref01_data['id']);
+      final account_updater_update_ref01_match = <String, dynamic>{};
+      account_updater_update_ref01_match['account_id'] = setup['idmap']['account01'];
+      account_updater_update_ref01_match['update_id'] = setup['idmap']['update01'];
+
+      final account_updater_update_ref01_list = (await account_updater_update_ref01_ent.list(account_updater_update_ref01_match)).map((e) => e.data()).toList();
 
 
     });
@@ -79,7 +101,7 @@ Map<String, dynamic> basicSetup([dynamic extra]) {
   final transform = struct.transform;
 
   dynamic idmap = transform(
-      <dynamic>['account_updater_update01', 'account_updater_update02', 'account_updater_update03', 'account01'],
+      <dynamic>['account_updater_update01', 'account_updater_update02', 'account_updater_update03', 'account01', 'account02', 'account03', 'update01'],
       <String, dynamic>{
         '`\$PACK`': <dynamic>[
           '',
@@ -104,6 +126,7 @@ Map<String, dynamic> basicSetup([dynamic extra]) {
     'BLUEFIN_PAYCONEX_TEST_LIVE': 'FALSE',
     'BLUEFIN_PAYCONEX_TEST_EXPLAIN': 'FALSE',
     'BLUEFIN_PAYCONEX_APIKEY': '',
+    'BLUEFIN_PAYCONEX_SECRET': '',
   });
 
   idmap = env['BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_UPDATE_ENTID'];
@@ -117,6 +140,7 @@ Map<String, dynamic> basicSetup([dynamic extra]) {
       liveClientOptions(),
       <String, dynamic>{
         'apikey': env['BLUEFIN_PAYCONEX_APIKEY'],
+        'secret': env['BLUEFIN_PAYCONEX_SECRET'],
       },
       // 'extra ?? {}', not a bare 'extra': merge returns null when the last
       // entry is null, and basicSetup is normally called with no argument at

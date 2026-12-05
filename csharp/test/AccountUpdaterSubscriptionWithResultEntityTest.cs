@@ -31,7 +31,7 @@ public class AccountUpdaterSubscriptionWithResultEntityTest
         // Per-op sdk-test-control.json skip - basic test exercises a flow
         // with multiple ops; skipping any op skips the whole flow.
         var _mode = setup.Live ? "live" : "unit";
-        foreach (var _op in new[] { "create", "update", "load" })
+        foreach (var _op in new[] { "create" })
         {
             var (_shouldSkip, _) = TestRunner.IsControlSkipped(
                 "entityOp", "account_updater_subscription_with_result." + _op, _mode);
@@ -40,6 +40,13 @@ public class AccountUpdaterSubscriptionWithResultEntityTest
                 return; // skipped via sdk-test-control.json
             }
         }
+        if (setup.Live && Environment.GetEnvironmentVariable("VOXGIG_GETONLY_GUARD") == "TRUE")
+        {
+            Console.WriteLine("LIVE STEP {\"id\":\"account_updater_subscription_with_result.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan\"}");
+            Console.WriteLine("skip: Live coverage incomplete: account_updater_subscription_with_result.create.0 excluded (GET-only live run: needs POST /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan)");
+            return;
+        }
+
         if (setup.Live)
         {
             foreach (var liveKey in new[] { "account01", "subscription01" })
@@ -53,6 +60,10 @@ public class AccountUpdaterSubscriptionWithResultEntityTest
         }
         var client = setup.Client;
 
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
+        }
         // CREATE
         var accountUpdaterSubscriptionWithResultRef01Ent = client.AccountUpdaterSubscriptionWithResult();
         var accountUpdaterSubscriptionWithResultRef01Data = Helpers.ToMapAny(StructUtils.GetProp(
@@ -62,40 +73,9 @@ public class AccountUpdaterSubscriptionWithResultEntityTest
         accountUpdaterSubscriptionWithResultRef01Data!["subscription_id"] = setup.Idmap["subscription01"];
 
         var accountUpdaterSubscriptionWithResultRef01DataResult = accountUpdaterSubscriptionWithResultRef01Ent.Create(accountUpdaterSubscriptionWithResultRef01Data, null);
-        accountUpdaterSubscriptionWithResultRef01Data = Helpers.ToMapAny(accountUpdaterSubscriptionWithResultRef01DataResult is IEntity ce ? ce.Data() : accountUpdaterSubscriptionWithResultRef01DataResult);
+        accountUpdaterSubscriptionWithResultRef01Data = Helpers.ToMapAny(accountUpdaterSubscriptionWithResultRef01DataResult is IEntity accountUpdaterSubscriptionWithResultRef01DataEntity ? accountUpdaterSubscriptionWithResultRef01DataEntity.Data() : accountUpdaterSubscriptionWithResultRef01DataResult);
         Assert.True(accountUpdaterSubscriptionWithResultRef01Data != null, "expected create result to be a map");
         Assert.True(accountUpdaterSubscriptionWithResultRef01Data!["id"] != null, "expected created entity to have an id");
-
-        // UPDATE
-        var accountUpdaterSubscriptionWithResultRef01DataUp0Up = new Dictionary<string, object?>
-        {
-            ["id"] = accountUpdaterSubscriptionWithResultRef01Data!["id"],
-            ["account_id"] = setup.Idmap["account_id"],
-        };
-
-        var accountUpdaterSubscriptionWithResultRef01MarkdefUp0Name = "createdAt";
-        var accountUpdaterSubscriptionWithResultRef01MarkdefUp0Value = $"Mark01-account_updater_subscription_with_result_ref01_{setup.Now}";
-        accountUpdaterSubscriptionWithResultRef01DataUp0Up[accountUpdaterSubscriptionWithResultRef01MarkdefUp0Name] = accountUpdaterSubscriptionWithResultRef01MarkdefUp0Value;
-
-        var accountUpdaterSubscriptionWithResultRef01ResdataUp0Result = accountUpdaterSubscriptionWithResultRef01Ent.Update(accountUpdaterSubscriptionWithResultRef01DataUp0Up, null);
-        var accountUpdaterSubscriptionWithResultRef01ResdataUp0 = Helpers.ToMapAny(accountUpdaterSubscriptionWithResultRef01ResdataUp0Result is IEntity ue ? ue.Data() : accountUpdaterSubscriptionWithResultRef01ResdataUp0Result);
-        Assert.True(accountUpdaterSubscriptionWithResultRef01ResdataUp0 != null, "expected update result to be a map");
-        Assert.True(StructRunner.DeepEqual(accountUpdaterSubscriptionWithResultRef01ResdataUp0!["id"], accountUpdaterSubscriptionWithResultRef01DataUp0Up["id"]),
-            "expected update result id to match");
-        Assert.True(Equals(accountUpdaterSubscriptionWithResultRef01ResdataUp0![accountUpdaterSubscriptionWithResultRef01MarkdefUp0Name], accountUpdaterSubscriptionWithResultRef01MarkdefUp0Value),
-            $"expected {accountUpdaterSubscriptionWithResultRef01MarkdefUp0Name} to be updated, got {accountUpdaterSubscriptionWithResultRef01ResdataUp0[accountUpdaterSubscriptionWithResultRef01MarkdefUp0Name]}");
-
-        // LOAD
-        var accountUpdaterSubscriptionWithResultRef01MatchDt0 = new Dictionary<string, object?>
-        {
-            ["id"] = accountUpdaterSubscriptionWithResultRef01Data!["id"],
-        };
-        accountUpdaterSubscriptionWithResultRef01MatchDt0["account_id"] = StructUtils.GetProp(setup.Idmap, "account_id") ?? StructUtils.GetProp(setup.Idmap, "account01");
-        var accountUpdaterSubscriptionWithResultRef01DataDt0Loaded = accountUpdaterSubscriptionWithResultRef01Ent.Load(accountUpdaterSubscriptionWithResultRef01MatchDt0, null);
-        var accountUpdaterSubscriptionWithResultRef01DataDt0LoadResult = Helpers.ToMapAny(accountUpdaterSubscriptionWithResultRef01DataDt0Loaded is IEntity le ? le.Data() : accountUpdaterSubscriptionWithResultRef01DataDt0Loaded);
-        Assert.True(accountUpdaterSubscriptionWithResultRef01DataDt0LoadResult != null, "expected load result to be a map");
-        Assert.True(StructRunner.DeepEqual(accountUpdaterSubscriptionWithResultRef01DataDt0LoadResult!["id"], accountUpdaterSubscriptionWithResultRef01Data["id"]),
-            "expected load result id to match");
 
     }
 
@@ -109,7 +89,7 @@ public class AccountUpdaterSubscriptionWithResultEntityTest
         }
         var client = BluefinPayconexSDK.TestSDK(null,
             new Dictionary<string, object?> { ["feature"] = new Dictionary<string, object?> { ["validate"] = new Dictionary<string, object?> { ["active"] = true } } });
-        var err = Assert.ThrowsAny<BluefinPayconexError>(() => client.AccountUpdaterSubscriptionWithResult().Load(
+        var err = Assert.ThrowsAny<BluefinPayconexError>(() => client.AccountUpdaterSubscriptionWithResult().Create(
             new Dictionary<string, object?> { ["account_id"] = 1, ["subscription_id"] = "x" }, null));
         Assert.Equal("validate_failed", err.Code);
     }
@@ -139,7 +119,7 @@ public class AccountUpdaterSubscriptionWithResultEntityTest
 
         // Generate idmap via transform, matching the TS pattern.
         var idmap = StructUtils.Transform(
-            new List<object?> { "account_updater_subscription_with_result01", "account_updater_subscription_with_result02", "account_updater_subscription_with_result03", "account01", "subscription01" },
+            new List<object?> { "account_updater_subscription_with_result01", "account_updater_subscription_with_result02", "account_updater_subscription_with_result03", "account01", "account02", "account03", "subscription01", "subscription02", "subscription03" },
             new Dictionary<string, object?>
             {
                 ["`$PACK`"] = new List<object?>
@@ -166,17 +146,12 @@ public class AccountUpdaterSubscriptionWithResultEntityTest
             ["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE",
             ["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] = "FALSE",
             ["BLUEFIN_PAYCONEX_APIKEY"] = "",
+            ["BLUEFIN_PAYCONEX_SECRET"] = "",
         });
 
         var idmapResolved = Helpers.ToMapAny(env["BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID"])
             ?? Helpers.ToMapAny(idmap)
             ?? new Dictionary<string, object?>();
-
-        // Add account_id alias for the update test.
-        if (StructUtils.GetProp(idmapResolved, "account_id") == null)
-        {
-            idmapResolved["account_id"] = StructUtils.GetProp(idmapResolved, "account01");
-        }
 
         if (Equals(env["BLUEFIN_PAYCONEX_TEST_LIVE"], "TRUE"))
         {
@@ -193,6 +168,7 @@ public class AccountUpdaterSubscriptionWithResultEntityTest
                 new Dictionary<string, object?>
                 {
                     ["apikey"] = env["BLUEFIN_PAYCONEX_APIKEY"],
+                    ["secret"] = env["BLUEFIN_PAYCONEX_SECRET"],
                 },
                 extraOpts,
             });

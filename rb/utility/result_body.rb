@@ -1,11 +1,23 @@
 # BluefinPayconex SDK utility: result_body
+require_relative 'struct/voxgig_struct'
+require_relative 'media'
+
 module BluefinPayconexUtilities
+  # @param ctx [BluefinPayconexContext]
+  # @return [BluefinPayconexResult, nil]
   ResultBody = ->(ctx) {
     response = ctx.response
     result = ctx.result
+    raw = ctx.utility.codec.is_a?(Hash) ? ctx.utility.codec["raw"] : nil
+    if result && response && raw && BluefinPayconexStruct.getpath(ctx.point, "response.kind") == "raw" &&
+        result.err.nil? && response.err.nil? && result.status < 400
+      raw.call(ctx)
+      return result
+    end
     if result && response && response.json_func && response.body
       result.body = response.json_func.call
     end
+    result.text = response.body if result && response && response.body.is_a?(String)
     if result && response && response.unreadable
       sent = ctx.spec ? ctx.spec.headers : nil
       result.err = UnreadableBody.call(ctx, result.status, result.headers, response.body,
@@ -19,12 +31,21 @@ module BluefinPayconexUtilities
   # A body that is not JSON. An HTTP failure keeps its own error, with the
   # response described; otherwise the code tells a wrong content type from
   # malformed JSON.
+  # @param ctx [BluefinPayconexContext]
+  # @param status [Integer]
+  # @param headers [Hash, nil]
+  # @param text [String, nil]
+  # @param sent [Hash, nil]
+  # @param failed [Exception, String, nil]
+  # @return [Exception, String]
   UnreadableBody = ->(ctx, status, headers, text, sent, failed) {
-    ctype = BodyHeader.call(headers, "content-type")
-    agent = ctx.utility.clean.call(ctx, BodyHeader.call(sent, "user-agent")).to_s
+    ctype = BluefinPayconexUtilities.header_value(headers, "content-type")
+    agent = ctx.utility.clean.call(ctx, BluefinPayconexUtilities.header_value(sent, "user-agent")).to_s
     agent = "transport default" if agent.empty?
     detail = "HTTP #{status}, content-type #{ctype.empty? ? 'none' : ctype}, user-agent #{agent}"
-    detail += ", body: " + BodyPreview.call(ctx, text) unless text.nil?
+    # Only text is quoted: bytes are a file's, by the model or by their type.
+    quoted = !text.nil? && !BluefinPayconexUtilities.binary_response?(ctx.point, ctype)
+    detail += ", body: " + BodyPreview.call(ctx, text) if quoted
 
     if failed
       return "#{failed} (#{detail})" if failed.is_a?(String)
@@ -41,13 +62,10 @@ module BluefinPayconexUtilities
     end
   }
 
-  BodyHeader = ->(headers, name) {
-    return "" unless headers.is_a?(Hash)
-    pair = headers.find { |key, _| key.to_s.downcase == name }
-    pair ? pair[1].to_s : ""
-  }
-
   # Cleaned whole: a secret the bound would split could leave its prefix.
+  # @param ctx [BluefinPayconexContext]
+  # @param text [Object]
+  # @return [String]
   BodyPreview = ->(ctx, text) {
     raw = text.to_s.dup.force_encoding(Encoding::UTF_8).scrub("?")
     flat = ctx.utility.clean.call(ctx, raw.gsub(/\s+/, " ").strip).to_s

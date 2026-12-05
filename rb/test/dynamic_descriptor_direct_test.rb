@@ -27,6 +27,10 @@ class DynamicDescriptorDirectTest < Minitest::Test
       skip(_reason || "skipped via sdk-test-control.json")
       return
     end
+    if setup[:live] && ENV["VOXGIG_GETONLY_GUARD"] == "TRUE" && setup[:idmap]["account01"].nil?
+      puts "LIVE STEP {\"id\":\"direct-list-dynamic_descriptor\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives\"}"
+      skip("Live coverage incomplete: direct-list-dynamic_descriptor excluded (GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives)")
+    end
     if setup[:live]
       ["account01"].each do |_live_key|
         if setup[:idmap][_live_key].nil?
@@ -34,15 +38,18 @@ class DynamicDescriptorDirectTest < Minitest::Test
         end
       end
     end
+    Runner.live_pace if setup[:live]
     client = setup[:client]
 
     params = {}
+    query = {}
     params["account_id"] = setup[:live] ? setup[:idmap]["account01"] : "direct01"
 
     result = client.direct({
       "path" => "api/v4/accounts/{account_id}/dynamic_descriptors",
       "method" => "GET",
       "params" => params,
+      "query" => query,
     })
     if setup[:live]
       unless live_ok(result)
@@ -58,6 +65,7 @@ class DynamicDescriptorDirectTest < Minitest::Test
       assert_equal 200, Helpers.to_int(result["status"])
       assert result["data"].is_a?(Array)
       assert_equal 2, result["data"].length
+      assert_equal setup[:body], result["text"]
       assert_equal 1, setup[:calls].length
     end
   end
@@ -69,6 +77,7 @@ class DynamicDescriptorDirectTest < Minitest::Test
       skip(_reason || "skipped via sdk-test-control.json")
       return
     end
+    Runner.live_pace if setup[:live]
     client = setup[:client]
 
     params = {}
@@ -103,6 +112,7 @@ class DynamicDescriptorDirectTest < Minitest::Test
       if result["data"].is_a?(Hash)
         assert_equal "direct01", result["data"]["id"]
       end
+      assert_equal setup[:body], result["text"]
       assert_equal 1, setup[:calls].length
     end
   end
@@ -119,6 +129,7 @@ def dynamic_descriptor_direct_setup(mockres)
     "BLUEFIN_PAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID" => {},
     "BLUEFIN_PAYCONEX_TEST_LIVE" => "FALSE",
     "BLUEFIN_PAYCONEX_APIKEY" => "",
+    "BLUEFIN_PAYCONEX_SECRET" => "",
   })
 
   live = env["BLUEFIN_PAYCONEX_TEST_LIVE"] == "TRUE"
@@ -128,9 +139,13 @@ def dynamic_descriptor_direct_setup(mockres)
     # test.client.options adds to the live client, it does not redirect it.
     merged_opts = Runner.live_client_options.merge({
       "apikey" => env["BLUEFIN_PAYCONEX_APIKEY"],
+      "secret" => env["BLUEFIN_PAYCONEX_SECRET"],
     })
     client = BluefinPayconexSDK.new(merged_opts)
     idmap = env["BLUEFIN_PAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID"]
+    # A path parameter's example stands in for an id *_ENTID does not give.
+    idmap = { "account01" => 180000027666, "dynamic_descriptor01" => "ddesc_1669911404412ae74cd5eef8f463495d6b" }
+      .merge(idmap.is_a?(Hash) ? idmap : {})
     return {
       client: client,
       calls: calls,
@@ -139,23 +154,22 @@ def dynamic_descriptor_direct_setup(mockres)
     }
   end
 
+  mockres = { "id" => "direct01" } if mockres.nil?
+  body = JSON.generate(mockres)
+
   mock_fetch = ->(url, init) {
     calls.push({ "url" => url, "init" => init })
     return {
       "status" => 200,
       "statusText" => "OK",
       "headers" => {},
-      "json" => ->() {
-        if !mockres.nil?
-          return mockres
-        end
-        return { "id" => "direct01" }
-      },
-      "body" => "mock",
+      "json" => ->() { mockres },
+      "body" => body,
     }, nil
   }
 
   client = BluefinPayconexSDK.new({
+    "auth" => nil,
     "base" => "http://localhost:8080",
     "system" => {
       "fetch" => mock_fetch,
@@ -167,5 +181,6 @@ def dynamic_descriptor_direct_setup(mockres)
     calls: calls,
     live: false,
     idmap: {},
+    body: body,
   }
 end

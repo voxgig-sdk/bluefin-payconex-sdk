@@ -7,6 +7,7 @@ package BluefinPayconexUtilities;
 
 our %REGISTRY;
 
+# (BluefinPayconexContext $ctx) -> (BluefinPayconexResponse|undef, BluefinPayconexError|undef)
 $REGISTRY{make_response} = sub {
   my ($ctx) = @_;
   return ($ctx->{out}{response}, undef) if $ctx->{out}{response};

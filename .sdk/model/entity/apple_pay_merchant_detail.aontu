@@ -110,8 +110,8 @@ main: kit: entity: apple_pay_merchant_detail: {
         }
       ]
     }
-    list: {
-      name: "list"
+    load: {
+      name: "load"
       points: [
         {
           co: {
@@ -168,7 +168,7 @@ main: kit: entity: apple_pay_merchant_detail: {
           ]
           t: {
             req: "`reqdata`"
-            res: "`body.domains`"
+            res: "`body`"
           }
         }
       ]
@@ -176,5 +176,8 @@ main: kit: entity: apple_pay_merchant_detail: {
   }
 
 
+  relations: ancestors: [
+    [path("$.main.kit.entity.account")]
+  ]
 
 }

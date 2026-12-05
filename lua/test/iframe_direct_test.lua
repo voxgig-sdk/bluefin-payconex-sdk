@@ -31,6 +31,11 @@ describe("IframeDirect", function()
       pending(_reason or "skipped via sdk-test-control.json")
       return
     end
+    if setup.live and os.getenv("VOXGIG_GETONLY_GUARD") == "TRUE" and setup.idmap["account01"] == nil then
+      print("LIVE STEP {\"id\":\"direct-list-iframe\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives\"}")
+      pending("Live coverage incomplete: direct-list-iframe excluded (GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives)")
+      return
+    end
     if setup.live then
       for _, _live_key in ipairs({"account01"}) do
         if setup.idmap[_live_key] == nil then
@@ -38,9 +43,13 @@ describe("IframeDirect", function()
         end
       end
     end
+    if setup.live then
+      runner.live_pace()
+    end
     local client = setup.client
 
     local params = {}
+    local query = {}
     if setup.live then
       params["account_id"] = setup.idmap["account01"]
     else
@@ -51,6 +60,7 @@ describe("IframeDirect", function()
       path = "api/v4/accounts/{account_id}/payment-iframe",
       method = "GET",
       params = params,
+      query = query,
     })
     if setup.live then
       if not live_ok(result, err) then
@@ -66,6 +76,7 @@ describe("IframeDirect", function()
       assert.are.equal(200, helpers.to_int(result["status"]))
       assert.is_table(result["data"])
       assert.are.equal(2, #result["data"])
+      assert.are.equal(setup.body, result["text"])
       assert.are.equal(1, #setup.calls)
     end
   end)
@@ -76,6 +87,9 @@ describe("IframeDirect", function()
     if _should_skip then
       pending(_reason or "skipped via sdk-test-control.json")
       return
+    end
+    if setup.live then
+      runner.live_pace()
     end
     local client = setup.client
 
@@ -111,6 +125,7 @@ describe("IframeDirect", function()
       if type(result["data"]) == "table" then
         assert.are.equal("direct01", result["data"]["id"])
       end
+      assert.are.equal(setup.body, result["text"])
       assert.are.equal(1, #setup.calls)
     end
   end)
@@ -127,6 +142,7 @@ function iframe_direct_setup(mockres)
     ["BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID"] = {},
     ["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE",
     ["BLUEFIN_PAYCONEX_APIKEY"] = "",
+    ["BLUEFIN_PAYCONEX_SECRET"] = "",
   })
 
   local live = env["BLUEFIN_PAYCONEX_TEST_LIVE"] == "TRUE"
@@ -134,6 +150,7 @@ function iframe_direct_setup(mockres)
   if live then
     local merged_opts = {
       apikey = env["BLUEFIN_PAYCONEX_APIKEY"],
+      secret = env["BLUEFIN_PAYCONEX_SECRET"],
     }
     -- sdk-test-control.json's test.client.options goes UNDER the generated
     -- fields: it adds to the live client, it does not redirect it.
@@ -144,6 +161,15 @@ function iframe_direct_setup(mockres)
     end
     local client = sdk.new(merged_opts)
     local idmap = env["BLUEFIN_PAYCONEX_TEST_IFRAME_ENTID"]
+    if type(idmap) ~= "table" then
+      idmap = {}
+    end
+    -- A path parameter's example stands in for an id *_ENTID does not give.
+    for _k, _v in pairs({["account01"] = "120615523104", ["iframe01"] = "ifr_d193148ac2624de7b43a191682a8822f"}) do
+      if idmap[_k] == nil then
+        idmap[_k] = _v
+      end
+    end
     return {
       client = client,
       calls = calls,
@@ -152,6 +178,11 @@ function iframe_direct_setup(mockres)
     }
   end
 
+  if mockres == nil then
+    mockres = { id = "direct01" }
+  end
+  local body = json.encode(mockres)
+
   local function mock_fetch(url, init)
     table.insert(calls, { url = url, init = init })
     return {
@@ -159,16 +190,14 @@ function iframe_direct_setup(mockres)
       statusText = "OK",
       headers = {},
       json = function()
-        if mockres ~= nil then
-          return mockres
-        end
-        return { id = "direct01" }
+        return mockres
       end,
-      body = "mock",
+      body = body,
     }, nil
   end
 
   local client = sdk.new({
+    auth = false,
     base = "http://localhost:8080",
     system = {
       fetch = mock_fetch,
@@ -180,5 +209,6 @@ function iframe_direct_setup(mockres)
     calls = calls,
     live = false,
     idmap = {},
+    body = body,
   }
 end

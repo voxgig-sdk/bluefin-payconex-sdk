@@ -8,13 +8,13 @@ main: kit: entity: transaction_detail: {
     amounts: {
       h: "Amounts"
       n: "amounts"
-      r: true
+      r: false
       t: "`$OBJECT`"
     }
     auth: {
       h: "Auth"
       n: "auth"
-      r: true
+      r: false
       t: "`$OBJECT`"
     }
     card: {
@@ -70,13 +70,7 @@ main: kit: entity: transaction_detail: {
     shippingAddress: {
       h: "Shipping Address"
       n: "shippingAddress"
-      op: {
-        update: {
-          req: false
-          type: "`$OBJECT`"
-        }
-      }
-      r: true
+      r: false
       t: "`$OBJECT`"
     }
     status: {
@@ -267,5 +261,8 @@ main: kit: entity: transaction_detail: {
   }
 
 
+  relations: ancestors: [
+    [path("$.main.kit.entity.account")]
+  ]
 
 }

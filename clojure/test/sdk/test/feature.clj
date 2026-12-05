@@ -18,6 +18,12 @@
   (let [f (vs/getprop (config/make-config) "feature")]
     (and (vs/ismap f) (some? (vs/getprop f name)))))
 
+(defn- present? [name]
+  (or (feature-present? name)
+      (binding [*out* *err*]
+        (println (str "skip: feature not present in this SDK: " name))
+        false)))
+
 (defn fspec [name & kvs] {"name" name "options" (if (seq kvs) (apply vs/jm kvs) (vs/jm))})
 
 (defn default-method [opname]
@@ -92,13 +98,19 @@
                                                   (str "request: " (core/oget result :status) ": " (core/oget result :status-text)))))
         (when (nil? (core/oget result :err)) (core/oset! result :ok true))))))
 
-(defn make-harness [feature-specs & {:keys [server base headers] :or {base "http://api.test"}}]
+;; `options`, when given, are client options from make-options, and
+;; `cleancfg` the clean registry it fills beside them.
+(defn make-harness [feature-specs & {:keys [server base headers options cleancfg] :or {base "http://api.test"}}]
   (let [headers (or headers (vs/jm))
         utility (core/make-utility)
         _ (core/oset! utility :fetcher (or server (default-server)))
+        opts (if (vs/ismap options)
+               (doto ^java.util.Map options (.put "feature" (vs/jm)))
+               (vs/jm "base" base "headers" headers "feature" (vs/jm)))
         client {:features (atom []) :mode (atom "test") :store (atom {})
-                :options (atom (vs/jm "base" base "headers" headers "feature" (vs/jm)))}
-        rootctx (core/make-context (vs/jm "client" client "utility" utility "options" (deref (:options client))) nil)]
+                :options (atom opts)}
+        rootctx (core/make-context (vs/jm "client" client "utility" utility "options" (deref (:options client))
+                                          "cleancfg" cleancfg) nil)]
     (doseq [fs feature-specs]
       (let [name (get fs "name")]
         (when (feature-present? name)
@@ -116,11 +128,12 @@
 (defn h-track [h k] (core/client-track (:client h) k))
 (defn h-feature [h name] (first (filter (fn [f] (= (core/feature-get-name f) name)) @(:features (:client h)))))
 
-(defn h-op [h & {:keys [opname entity method path query headers body ctrl]
+(defn h-op [h & {:keys [opname entity method path query headers body ctrl reqmatch reqdata]
                  :or {opname "load" entity "widget"}}]
   (let [utility (:utility h) rootctx (:rootctx h)
         method (or method (default-method opname))
-        ctx (core/make-context (vs/jm "opname" opname "entity" (fake-entity entity) "ctrl" (or ctrl (vs/jm))) rootctx)]
+        ctx (core/make-context (vs/jm "opname" opname "entity" (fake-entity entity) "ctrl" (or ctrl (vs/jm))
+                                      "reqmatch" reqmatch "reqdata" reqdata) rootctx)]
     (core/feature-hook ctx "PostConstructEntity")
     (try
       (core/feature-hook ctx "PrePoint")
@@ -133,8 +146,13 @@
         (core/feature-hook ctx "PreRequest")
         (let [url (build-url spec)]
           (core/oset! spec :url url)
+          ;; The body serialised, as make-fetch-def serialises a structured body.
           (let [fetchdef (vs/jm "url" url "method" (core/oget spec :method)
-                                "headers" (core/oget spec :headers) "body" (core/oget spec :body))
+                                "headers" (core/oget spec :headers)
+                                "body" (let [b (core/oget spec :body)] (if (vs/isnode b) (vs/jsonify b) b)))
+                _ (when-let [signal (core/oget (core/oget ctx :ctrl) :signal)]
+                    (.put ^java.util.Map fetchdef "signal" signal))
+                _ (core/out-set! ctx "fetchdef" fetchdef)
                 [fetched fetch-err] ((core/uget ctx :fetcher) ctx url fetchdef)]
             (core/oset! ctx :response (when (vs/ismap fetched) (core/make-response fetched)))
             (core/feature-hook ctx "PreResponse")
@@ -152,8 +170,28 @@
           (core/feature-hook ctx "PreUnexpected")
           {"ok" false "error" err "result" (core/oget ctx :result) "ctx" ctx})))))
 
+;; The documented hasMore loop, one request per page.
+(defn- paging-walk [reply & opts]
+  (let [[server calls] (recording-server (fn [n _fd] [(reply n) nil]))
+        h (make-harness [(apply fspec "paging" opts)] :server server)
+        paging (vs/jm)
+        ctrl (vs/jm "paging" paging)]
+    (h-op h :opname "list" :path "/w" :ctrl ctrl)
+    (while (and (= true (mget paging "hasMore")) (< (count @calls) 4))
+      (h-op h :opname "list" :path "/w" :ctrl ctrl))
+    [(mapv #(str (vs/getprop % "url")) @calls) paging]))
+
 (defn- rstatus [res] (core/oget (get res "result") :status))
 (defn- rcode [res] (:code (get res "error")))
+
+(defn- cancelling []
+  (let [finish (+ (System/currentTimeMillis) 50)]
+    (vs/jm "signal" (fn [] (>= (System/currentTimeMillis) finish)))))
+
+(defn- aborted-soon [res started]
+  (t/is-eq (get res "ok") false "not ok")
+  (t/is-eq (rcode res) "request_aborted" "request_aborted")
+  (t/is-true (< (- (System/currentTimeMillis) started) 5000) "ended at the cancel"))
 
 ;; ---------------------------------------------------------------------------
 ;; The suite.
@@ -162,7 +200,7 @@
 (defn run [rec]
   (letfn [(check [name skip-feat thunk]
             (t/run-check rec name
-                         (fn [] (if (and skip-feat (not (feature-present? skip-feat)))
+                         (fn [] (if (and skip-feat (not (present? skip-feat)))
                                   true (thunk)))))]
 
     (check "feature-test-present" nil (fn [] (t/is-true (feature-present? "test") "test feature present")))
@@ -214,14 +252,14 @@
 
     ;; ---- retry ----
     (check "retry-retries-then-succeeds" "retry"
-           (fn [] (when (feature-present? "netsim")
+           (fn [] (when (present? "netsim")
                     (let [c (make-clock)
                           h (make-harness [(fspec "netsim" "failTimes" 2 "failStatus" 503)
                                            (fspec "retry" "retries" 3 "minDelay" 10 "jitter" false "sleep" (clock-sleeper c))])]
                       (t/is-eq (get (h-op h) "ok") true "ok")
                       (t/is-eq (mget (h-track h "_retry") "attempts") 2 "attempts")))))
     (check "retry-gives-up-after-budget" "retry"
-           (fn [] (when (feature-present? "netsim")
+           (fn [] (when (present? "netsim")
                     (let [c (make-clock)
                           h (make-harness [(fspec "netsim" "failTimes" 9 "failStatus" 500)
                                            (fspec "retry" "retries" 2 "minDelay" 1 "jitter" false "sleep" (clock-sleeper c))])]
@@ -246,7 +284,7 @@
                     (t/is-eq (get res "ok") false "not ok")
                     (t/is-eq (count @calls) 3 "3 calls"))))
     (check "retry-honours-retry-after" "retry"
-           (fn [] (when (feature-present? "netsim")
+           (fn [] (when (present? "netsim")
                     (let [c (make-clock)
                           h (make-harness [(fspec "netsim" "rateLimitTimes" 1 "retryAfter" 2)
                                            (fspec "retry" "retries" 2 "minDelay" 10 "maxDelay" 60000 "jitter" false "sleep" (clock-sleeper c))])]
@@ -256,6 +294,27 @@
            (fn [] (let [[server calls] (recording-server (fn [_n _fd] [(make-response 503 nil nil) nil]))
                         h (make-harness [(fspec "retry" "active" false)] :server server)]
                     (h-op h) (t/is-eq (count @calls) 1 "one call"))))
+
+    ;; ---- cancel ----
+    ;; A signal answering true soon after the call starts ends each wait at
+    ;; once, and the call fails as request_aborted.
+    (check "cancel-ends-the-retry-backoff" "retry"
+           (fn [] (let [[server calls] (recording-server (fn [_n _fd] [(make-response 503 nil nil) nil]))
+                        h (make-harness [(fspec "retry" "retries" 3 "minDelay" 20000 "maxDelay" 20000 "jitter" false)]
+                                        :server server)
+                        started (System/currentTimeMillis)
+                        res (h-op h :ctrl (cancelling))]
+                    (aborted-soon res started)
+                    (t/is-eq (count @calls) 1 "one call"))))
+    (check "cancel-ends-the-netsim-latency" "netsim"
+           (fn [] (let [h (make-harness [(fspec "netsim" "latency" 20000)])
+                        started (System/currentTimeMillis)]
+                    (aborted-soon (h-op h :ctrl (cancelling)) started))))
+    (check "cancel-ends-the-ratelimit-wait" "ratelimit"
+           (fn [] (let [h (make-harness [(fspec "ratelimit" "rate" 0.05 "burst" 1)])]
+                    (t/is-eq (get (h-op h) "ok") true "first")
+                    (let [started (System/currentTimeMillis)]
+                      (aborted-soon (h-op h :ctrl (cancelling)) started)))))
 
     ;; ---- timeout ----
     (check "timeout-expires-slow-request" "timeout"
@@ -333,6 +392,22 @@
                     (h-op h :path "/w") (h-op h :path "/w")
                     (t/is-eq (count @calls) 2 "two calls")
                     (t/is-eq (mget (h-track h "_cache") "bypass") 2 "bypass"))))
+    (check "cache-passes-a-body-that-declares-another-type-than-json-by-unread" "cache"
+           (fn [] (let [sent (atom [])
+                        [server calls] (recording-server
+                                        (fn [_n _fd]
+                                          (let [res (make-response 200 nil (vs/jm "content-type" "audio/wav"))]
+                                            (swap! sent conj res)
+                                            [res nil])))
+                        h (make-harness [(fspec "cache")] :server server)
+                        a (h-op h :path "/w/1/audio") b (h-op h :path "/w/1/audio")
+                        ;; The harness rebuilds the response; its json fn is carried as given.
+                        handed (fn [r i] (identical? (:json @(core/oget (get r "ctx") :response))
+                                                     (vs/getprop (nth @sent i nil) "json")))]
+                    (t/is-eq (count @calls) 2 "the body was stored")
+                    (t/is-true (handed a 0) "the cache handed on a copy it had read")
+                    (t/is-true (handed b 1) "the second read was handed on as returned")
+                    (t/is-eq (mget (h-track h "_cache") "bypass") 2 "bypass"))))
     (check "cache-refetches-after-ttl" "cache"
            (fn [] (let [c (make-clock)
                         [server calls] (recording-server nil)
@@ -349,6 +424,39 @@
                         h (make-harness [(fspec "cache" "active" false)] :server server)]
                     (h-op h :path "/x") (h-op h :path "/x")
                     (t/is-eq (count @calls) 2 "two calls"))))
+    (check "cache-keys-on-request-headers" "cache"
+           (fn [] (let [[server calls] (recording-server nil)
+                        h (make-harness [(fspec "cache" "ttl" 10000)] :server server)]
+                    (h-op h :path "/w/1" :headers (vs/jm "x-tenant" "tenant-a"))
+                    (h-op h :path "/w/1" :headers (vs/jm "X-Tenant" "tenant-b"))
+                    (t/is-eq (count @calls) 2 "a second tenant was not served the first tenant's entry")
+                    (h-op h :path "/w/1" :headers (vs/jm "x-tenant" "tenant-b"))
+                    (t/is-eq (count @calls) 2 "the same headers share an entry"))))
+    (check "cache-a-write-drops-its-collection" "cache"
+           (fn [] (let [[server calls] (recording-server nil)
+                        h (make-harness [(fspec "cache" "ttl" 10000)] :server server)
+                        paths ["/w/1" "/w" "/w/1/part" "/other/1" "/w/2"]]
+                    (doseq [p paths] (h-op h :path p))
+                    (h-op h :opname "update" :method "PUT" :path "/w/1")
+                    (doseq [p paths] (h-op h :path p))
+                    (t/is-eq (count @calls) 9 "the collection refetched")
+                    (t/is-eq (mget (h-track h "_cache") "hit") 2 "the other entity stayed cached"))))
+    (check "cache-control-prevents-storing" "cache"
+           (fn [] (doseq [control ["no-store" "private" "No-Cache" "max-age=60, private"]]
+                    (let [[server calls] (recording-server
+                                          (fn [_n _fd] [(make-response 200 (vs/jm "ok" true) (vs/jm "Cache-Control" control)) nil]))
+                          h (make-harness [(fspec "cache" "ttl" 10000)] :server server)]
+                      (h-op h :path "/w") (h-op h :path "/w")
+                      (t/is-eq (count @calls) 2 (str control " was not stored"))))))
+    (check "cache-max-age-caps-the-ttl" "cache"
+           (fn [] (let [c (make-clock)
+                        [server calls] (recording-server
+                                        (fn [_n _fd] [(make-response 200 (vs/jm "ok" true) (vs/jm "cache-control" "max-age=1")) nil]))
+                        h (make-harness [(fspec "cache" "ttl" 10000 "now" (clock-now c))] :server server)]
+                    (h-op h :path "/w") (clock-advance c 500) (h-op h :path "/w")
+                    (t/is-eq (count @calls) 1 "a hit inside max-age")
+                    (clock-advance c 600) (h-op h :path "/w")
+                    (t/is-eq (count @calls) 2 "max-age expired before the ttl"))))
 
     ;; ---- idempotency ----
     (check "idempotency-adds-key-mutating" "idempotency"
@@ -379,7 +487,7 @@
                     (h-op h :opname "create" :path "/w")
                     (t/is-eq (mget (vs/getprop (vs/getprop (nth @calls 0) "fetchdef") "headers") "Idempotency-Key") "K1" "K1"))))
 
-    ;; ---- rbac (short-circuit, gotcha #2) ----
+    ;; ---- rbac (short-circuit) ----
     (check "rbac-denies-before-network" "rbac"
            (fn [] (let [[server calls] (recording-server nil)
                         h (make-harness [(fspec "rbac" "rules" (vs/jm "widget.remove" "admin") "permissions" (vs/jt))] :server server)
@@ -400,9 +508,125 @@
                     (let [deny (make-harness [(fspec "rbac" "deny" true "permissions" (vs/jt))])]
                       (t/is-eq (rcode (h-op deny)) "rbac_denied" "deny")))))
 
+    ;; ---- action keys ----
+    ;; A custom action is `$action` in the request argument, and its keys name
+    ;; it: `<entity>.<op>:<action>`, most specific first.
+    (let [audio #(vs/jm "$action" "audio" "id" "e1")
+          record #(vs/jm "id" "e1")
+          episode (fn [h req] (h-op h :entity "episode" :reqmatch req))]
+      (check "action-keys rbac: the record is granted and the action refused" "rbac"
+             (fn [] (let [[server calls] (recording-server nil)
+                          h (make-harness [(fspec "rbac" "rules" (vs/jm "episode.load" "read" "episode.load:audio" "audio")
+                                                  "permissions" (vs/jt "read"))] :server server)]
+                      (t/is-eq (get (episode h (record)) "ok") true "record ok")
+                      (let [res (episode h (audio))]
+                        (t/is-eq (rcode res) "rbac_denied" "action denied")
+                        (t/is-true (str/includes? (str (:msg (get res "error"))) "operation \"load:audio\"") "message"))
+                      (t/is-eq (count @calls) 1 "one call")
+                      (t/is-eq (mget (mget (h-track h "_rbac") "last") "action") "audio" "last action"))))
+      (check "action-keys rbac: the action is granted and the record refused" "rbac"
+             (fn [] (let [h (make-harness [(fspec "rbac" "rules" (vs/jm "episode.load" "read" "episode.load:audio" "audio")
+                                                  "permissions" (vs/jt "audio"))])]
+                      (t/is-eq (rcode (episode h (record))) "rbac_denied" "record denied")
+                      (t/is-eq (get (episode h (audio)) "ok") true "action ok"))))
+      (check "action-keys rbac: with no action rule an action falls back to its operation" "rbac"
+             (fn [] (let [h (make-harness [(fspec "rbac" "rules" (vs/jm "episode.load" "read") "permissions" (vs/jt))])]
+                      (t/is-eq (rcode (episode h (audio))) "rbac_denied" "fallback"))))
+      (check "action-keys metrics: an action is counted apart from its operation" "metrics"
+             (fn [] (let [h (make-harness [(fspec "metrics")])]
+                      (episode h (record)) (episode h (audio)) (episode h (audio))
+                      (let [m (h-track h "_metrics")]
+                        (t/is-eq (mget (mget m "total") "count") 3 "total")
+                        (t/is-eq (mget (mget (mget m "ops") "episode.load") "count") 1 "plain")
+                        (t/is-eq (mget (mget (mget m "ops") "episode.load:audio") "count") 2 "action")))))
+      (check "action-keys audit: a record names its action, and a plain one has none" "audit"
+             (fn [] (let [h (make-harness [(fspec "audit")])]
+                      (episode h (record)) (episode h (audio))
+                      (let [recs (mget (h-track h "_audit") "records")]
+                        (t/is-true (not (.containsKey ^java.util.Map (vs/getelem recs 0) "action")) "plain has no action")
+                        (t/is-eq (mget (vs/getelem recs 0) "op") "load" "plain op")
+                        (t/is-eq (mget (vs/getelem recs 1) "action") "audio" "action")
+                        (t/is-eq (mget (vs/getelem recs 1) "op") "load" "action op")))))
+      (check "action-keys cost: an action is priced and attributed apart from its operation" "cost"
+             (fn [] (let [sunk (atom [])
+                          h (make-harness [(fspec "cost" "rates" (vs/jm "episode.load" 1 "episode.load:audio" 5)
+                                                  "sink" (fn [r] (swap! sunk conj r)))])]
+                      (episode h (record)) (episode h (audio))
+                      (let [cost (h-track h "_cost")
+                            ops (mget cost "ops")]
+                        (t/is-eq (mget (mget cost "total") "amount") 6 "total")
+                        (t/is-eq (mget (mget ops "episode.load") "calls") 1 "plain calls")
+                        (t/is-eq (mget (mget ops "episode.load") "amount") 1 "plain amount")
+                        (t/is-eq (mget (mget ops "episode.load:audio") "calls") 1 "action calls")
+                        (t/is-eq (mget (mget ops "episode.load:audio") "amount") 5 "action amount")
+                        (t/is-true (not (.containsKey ^java.util.Map (nth @sunk 0) "action")) "plain sink")
+                        (t/is-eq (mget (nth @sunk 1) "action") "audio" "action sink")
+                        (t/is-eq (mget (mget cost "last") "action") "audio" "last")))))
+
+      ;; An action holding a registered secret is cleaned wherever a consumer
+      ;; reads it; a rule still matches the raw action.
+      (let [secret "ACTSECRET77"
+            secret-action #(vs/jm "$action" secret "id" "e1")
+            secret-options (fn [active & [keys]]
+                             (let [ctx (core/make-context (vs/jm "utility" (core/make-utility)) nil)
+                                   cleanopts (vs/jm "active" active)]
+                               (when keys (.put ^java.util.Map cleanopts "keys" keys))
+                               (core/oset! ctx :options (vs/jm "apikey" secret "clean" cleanopts))
+                               (core/oset! ctx :config (vs/jm "options" (vs/jm)))
+                               {:options (core/u-make-options ctx) :cleancfg (core/oget ctx :cleancfg)}))
+            secret-harness (fn [specs active]
+                             (let [so (secret-options active)]
+                               (make-harness specs :options (:options so) :cleancfg (:cleancfg so))))
+            holds-secret? (fn [ops] (boolean (some #(str/includes? (str %) secret) (vs/keysof ops))))]
+        (check "action-keys rbac: an action holding a secret is cleaned in the record" "rbac"
+               (fn [] (let [so (secret-options true)
+                            h (make-harness [(fspec "rbac" "rules" (vs/jm (str "episode.load:" secret) "audio")
+                                                    "permissions" (vs/jt "audio"))]
+                                            :options (:options so) :cleancfg (:cleancfg so))]
+                        (t/is-eq (get (episode h (secret-action)) "ok") true "raw rule decides")
+                        (let [last (mget (h-track h "_rbac") "last")]
+                          (t/is-eq (mget last "action") (mget (:cleancfg so) "mask") "masked")
+                          (t/is-eq (mget last "required") "audio" "required"))
+                        (t/is-eq (mget (h-track h "_rbac") "allowed") 1 "allowed")
+                        (let [plain (secret-harness [(fspec "rbac" "rules" (vs/jm "episode.load:audio" "audio")
+                                                          "permissions" (vs/jt "audio"))] false)]
+                          (t/is-eq (get (episode plain (audio)) "ok") true "plain ok")
+                          (t/is-eq (mget (mget (h-track plain "_rbac") "last") "action") "audio" "plain action")))))
+        (check "action-keys metrics: an action holding a secret is cleaned in the bucket name" "metrics"
+               (fn [] (let [h (secret-harness [(fspec "metrics")] true)]
+                        (episode h (secret-action)) (episode h (audio))
+                        (let [ops (mget (h-track h "_metrics") "ops")]
+                          (t/is-false (holds-secret? ops) "no secret key")
+                          (t/is-eq (mget (mget ops "episode.load:audio") "count") 1 "plain name"))
+                        (let [off (secret-harness [(fspec "metrics")] false)]
+                          (episode off (secret-action))
+                          (t/is-true (holds-secret? (mget (h-track off "_metrics") "ops")) "clean off")))))
+        (check "action-keys: an action under a sensitive key name is masked in the record and bucket names" "rbac"
+               (fn [] (when (and (present? "metrics") (present? "cost"))
+                        (let [so (secret-options true "apikey,action")
+                              mask (mget (:cleancfg so) "mask")
+                              h (make-harness [(fspec "rbac" "rules" (vs/jm "episode.load:audio" "audio")
+                                                      "permissions" (vs/jt "audio"))
+                                               (fspec "metrics")
+                                               (fspec "cost" "rates" (vs/jm "episode.load:audio" 5))]
+                                              :options (:options so) :cleancfg (:cleancfg so))]
+                          (t/is-eq (get (episode h (audio)) "ok") true "raw rule decides")
+                          (t/is-eq (mget (mget (h-track h "_rbac") "last") "action") mask "rbac masked")
+                          (t/is-eq (vec (vs/keysof (mget (h-track h "_metrics") "ops"))) [(str "episode.load:" mask)] "metrics name")
+                          (t/is-eq (vec (vs/keysof (mget (h-track h "_cost") "ops"))) [(str "episode.load:" mask)] "cost name")))))
+        (check "action-keys cost: an action holding a secret is cleaned in the bucket name" "cost"
+               (fn [] (let [h (secret-harness [(fspec "cost" "rates" (vs/jm (str "episode.load:" secret) 7 "episode.load:audio" 5))]
+                                            true)]
+                        (episode h (secret-action)) (episode h (audio))
+                        (let [cost (h-track h "_cost")
+                              ops (mget cost "ops")]
+                          (t/is-false (holds-secret? ops) "no secret key")
+                          (t/is-eq (mget (mget cost "total") "amount") 12 "raw rate decides")
+                          (t/is-eq (mget (mget ops "episode.load:audio") "amount") 5 "plain name")))))))
+
     ;; ---- metrics ----
     (check "metrics-counts-ok-err" "metrics"
-           (fn [] (when (feature-present? "netsim")
+           (fn [] (when (present? "netsim")
                     (let [h (make-harness [(fspec "netsim" "failTimes" 1 "failStatus" 500) (fspec "metrics")])]
                       (h-op h) (h-op h) (h-op h :opname "list")
                       (let [m (h-track h "_metrics")]
@@ -419,6 +643,32 @@
                       (t/is-eq (mget (mget m "total") "totalMs") 10 "totalMs")
                       (t/is-eq (mget (mget m "total") "maxMs") 10 "maxMs")))))
 
+    ;; ---- sensitive names ----
+    ;; clean masks a value by the name of its field, and an operation or an
+    ;; actor is no field: a name holding a sensitive word reaches the sink in full.
+    (check "sensitive names metrics: the sink gets the counters of each such operation" "metrics"
+           (fn [] (let [seen (atom [])
+                        h (make-harness [(fspec "metrics" "sink" (fn [m] (swap! seen conj m)))])]
+                    (h-op h :entity "api_key_scope" :opname "list")
+                    (h-op h :entity "token")
+                    (t/is-eq (count @seen) 2 "one sink call per operation")
+                    (let [last-seen (nth @seen 1)
+                          ops (mget last-seen "ops")]
+                      (t/is-eq (mget (mget ops "api_key_scope.list") "count") 1 "api_key_scope.list")
+                      (t/is-eq (mget (mget ops "token.load") "count") 1 "token.load")
+                      (t/is-eq (mget (mget last-seen "total") "count") 2 "total")))))
+    (check "sensitive names cost: the sink gets each such actor and operation" "cost"
+           (fn [] (let [sunk (atom [])
+                        h (make-harness [(fspec "cost" "unit" 1 "sink" (fn [r] (swap! sunk conj r)))])]
+                    (h-op h :entity "api_key_scope" :opname "list" :ctrl (vs/jm "actor" "token-bot"))
+                    (t/is-eq (mget (nth @sunk 0) "entity") "api_key_scope" "sink entity")
+                    (t/is-eq (mget (nth @sunk 0) "actor") "token-bot" "sink actor")
+                    (let [cost (h-track h "_cost")]
+                      (t/is-eq (mget (mget (mget cost "ops") "api_key_scope.list") "calls") 1 "op calls")
+                      (t/is-eq (mget (mget (mget cost "ops") "api_key_scope.list") "amount") 1 "op amount")
+                      (t/is-eq (mget (mget (mget cost "actors") "token-bot") "calls") 1 "actor calls")
+                      (t/is-eq (mget (mget (mget cost "actors") "token-bot") "amount") 1 "actor amount")))))
+
     ;; ---- telemetry ----
     (check "telemetry-spans-and-headers" "telemetry"
            (fn [] (let [[server calls] (recording-server nil)
@@ -433,7 +683,7 @@
                         (t/is-eq (mget sent "X-Trace-Id") (mget (vs/getelem (mget tel "spans") 0) "traceId") "trace id")
                         (t/is-true (boolean (re-matches #"00-.+-.+-01" (str (mget sent "traceparent")))) "traceparent"))))))
     (check "telemetry-failed-span" "telemetry"
-           (fn [] (when (feature-present? "netsim")
+           (fn [] (when (present? "netsim")
                     (let [h (make-harness [(fspec "netsim" "failTimes" 1 "failStatus" 500) (fspec "telemetry")])]
                       (h-op h)
                       (let [tel (h-track h "_telemetry")]
@@ -449,7 +699,7 @@
     ;; ---- debug ----
     (check "debug-redacted-trace-on-entry-max" "debug"
            (fn [] (let [seen (atom [])
-                        h (make-harness [(fspec "debug" "max" 1 "on_entry" (fn [e] (swap! seen conj e)))])]
+                        h (make-harness [(fspec "debug" "max" 1 "onEntry" (fn [e] (swap! seen conj e)))])]
                     (h-op h :headers (vs/jm "authorization" "Bearer secret"))
                     (h-op h :opname "list")
                     (let [entries (mget (h-track h "_debug") "entries")]
@@ -459,7 +709,7 @@
                       ;; feature list of its own.
                       (t/is-eq (mget (mget (nth @seen 0) "headers") "authorization") "[redacted]" "redacted")))))
     (check "debug-captures-failures" "debug"
-           (fn [] (when (feature-present? "netsim")
+           (fn [] (when (present? "netsim")
                     (let [h (make-harness [(fspec "netsim" "failTimes" 1 "failStatus" 500) (fspec "debug")])]
                       (h-op h)
                       (let [entry (vs/getelem (mget (h-track h "_debug") "entries") 0)]
@@ -471,10 +721,48 @@
                     (let [entry (vs/getelem (mget (h-track h "_debug") "entries") 0)]
                       (t/is-eq (mget (mget entry "headers") "x-secret") "[redacted]" "redacted")
                       (t/is-eq (mget (mget entry "headers") "x-ok") "show" "shown")))))
+    (check "debug-trace-context-spec-fetchdef" "debug"
+           (fn [] (let [off (make-harness [(fspec "debug")])]
+                    (h-op off)
+                    (t/is-eq (mget (vs/getelem (mget (h-track off "_debug") "entries") 0) "trace") nil
+                             "trace off by default"))
+             (let [h (make-harness [(fspec "debug" "trace" true)])]
+               (h-op h :opname "create" :reqdata (vs/jm "name" "w1") :query (vs/jm "q" "x")
+                     :body (vs/jm "name" "w1")
+                     :headers (vs/jm "authorization" "Bearer secret" "x-plain" "kept"))
+               (let [trace (mget (vs/getelem (mget (h-track h "_debug") "entries") 0) "trace")
+                     context (mget trace "context") spec (mget trace "spec") fetchdef (mget trace "fetchdef")]
+                 (t/is-eq (mget context "op") "create" "context op")
+                 (t/is-eq (vec (mget context "reqdata")) ["name"] "reqdata key names")
+                 (t/is-eq (mget spec "method") "POST" "spec method")
+                 (t/is-eq (mget (mget spec "query") "q") "x" "spec query")
+                 (t/is-eq (mget (mget spec "body") "name") "w1" "spec body")
+                 (t/is-eq (mget (mget spec "headers") "authorization") "[redacted]" "spec headers redacted")
+                 (t/is-eq (mget fetchdef "method") "POST" "fetchdef method")
+                 (t/is-eq (boolean (re-find #"q=x" (str (mget fetchdef "url")))) true "fetchdef url")
+                 (t/is-eq (mget (mget fetchdef "headers") "x-plain") "kept" "fetchdef headers")))))
+    (check "debug-trace-body-size-never-a-sensitive-field" "debug"
+           (fn [] (let [field "CANARY-PW-j4k8m2n6p0"
+                        seen (atom [])
+                        [server calls] (recording-server nil)
+                        h (make-harness [(fspec "debug" "trace" true "onEntry" (fn [e] (swap! seen conj e)))]
+                                        :server server)
+                        data (vs/jm "name" "w1" "password" field)]
+                    (h-op h :opname "create" :reqdata data :body data)
+                    (let [sent (mget (mget (first @calls) "fetchdef") "body")
+                          entries (mget (h-track h "_debug") "entries")
+                          fetchdef (mget (mget (vs/getelem entries 0) "trace") "fetchdef")]
+                      (t/is-true (and (string? sent) (str/includes? sent field)) "the transport was handed the field")
+                      (doseq [out [entries @seen]]
+                        (let [text (pr-str out)]
+                          (t/is-true (str/includes? text "fetchdef") "the trace was rendered")
+                          (t/is-true (not (str/includes? text field)) "a field under a sensitive name never leaves")))
+                      (t/is-eq (mget fetchdef "bodySize") (count sent) "the size of the body sent")
+                      (t/is-eq (mget fetchdef "body") nil "no body in the fetch definition")))))
 
     ;; ---- audit ----
     (check "audit-one-record-per-op" "audit"
-           (fn [] (when (feature-present? "netsim")
+           (fn [] (when (present? "netsim")
                     (let [sink (atom [])
                           h (make-harness [(fspec "netsim" "failTimes" 1 "failStatus" 500)
                                            (fspec "audit" "actor" "svc" "sink" (fn [r] (swap! sink conj r)) "max" 5)])]
@@ -500,6 +788,20 @@
                       (t/is-eq (vs/size recs) 2 "2")
                       (t/is-eq (mget (vs/getelem recs 0) "seq") 2 "seq 2")
                       (t/is-eq (mget (vs/getelem recs 1) "seq") 3 "seq 3")))))
+
+    ;; ---- one call, one id ----
+    (check "telemetry-debug-audit-one-call-context-id" "telemetry"
+           (fn [] (when (and (feature-present? "debug") (feature-present? "audit"))
+                    (let [h (make-harness [(fspec "telemetry") (fspec "debug") (fspec "audit")])
+                          ids (fn [recs] (mapv (fn [rec] (mget rec "correlationId")) recs))]
+                      (h-op h)
+                      (h-op h :opname "list")
+                      (let [calls (ids (mget (h-track h "_audit") "records"))]
+                        (t/is-eq (count calls) 2 "one audit record per call")
+                        (t/is-true (every? (fn [id] (and (string? id) (not= "" id))) calls) (pr-str calls))
+                        (t/is-true (not= (nth calls 0) (nth calls 1)) "a different id per call")
+                        (t/is-eq (ids (mget (h-track h "_telemetry") "spans")) calls "span ids")
+                        (t/is-eq (ids (mget (h-track h "_debug") "entries")) calls "debug entry ids"))))))
 
     ;; ---- clienttrack ----
     (check "clienttrack-stable-id-unique-req" "clienttrack"
@@ -553,6 +855,53 @@
                     (t/is-true (boolean (re-find #"[?&]cursor=xyz(&|$)" (str (vs/getprop (nth @calls 0) "url")))) "cursor=xyz")
                     (t/is-eq (mget (core/oget (get res "result") :paging) "cursor") "abc" "cursor abc")
                     (t/is-eq (mget (core/oget (get res "result") :paging) "hasMore") true "hasMore"))))
+    (check "paging-body-next-is-sent-as-the-cursor" "paging"
+           (fn [] (let [[urls paging] (paging-walk (fn [n] (make-response 200 (vs/jm "next" (get ["c3" "c6"] (dec n))) nil)))]
+                    (t/is-deep urls ["http://api.test/w?page=1" "http://api.test/w?cursor=c3"
+                                     "http://api.test/w?cursor=c6"] "requests")
+                    (t/is-eq (mget paging "hasMore") false "hasMore"))))
+    (check "paging-body-next-url-is-the-next-request" "paging"
+           (fn [] (let [[urls paging] (paging-walk
+                                       (fn [n] (make-response 200 (vs/jm "next" (get ["http://api.test/v2/w?cursor=c%2F3&limit=3"
+                                                                                       "/v2/w?cursor=c6"] (dec n))) nil)))]
+                    (t/is-deep urls ["http://api.test/w?page=1" "http://api.test/v2/w?cursor=c%2F3&limit=3"
+                                     "http://api.test/v2/w?cursor=c6"] "requests")
+                    (t/is-eq (mget paging "hasMore") false "hasMore"))))
+    (check "paging-link-next-url-is-the-next-request" "paging"
+           (fn [] (let [links ["<http://api.test/w?after=b3>; rel=\"next\"" "</w?after=b6>; rel=\"next\""]
+                        [urls paging] (paging-walk
+                                       (fn [n] (make-response 200 (vs/jt)
+                                                              (when-let [l (get links (dec n))] (vs/jm "link" l)))))]
+                    (t/is-deep urls ["http://api.test/w?page=1" "http://api.test/w?after=b3"
+                                     "http://api.test/w?after=b6"] "requests")
+                    (t/is-eq (mget paging "hasMore") false "hasMore"))))
+    (check "paging-query-only-link-keeps-the-path" "paging"
+           (fn [] (let [links ["</v1/items?page=2>; rel=\"next\"" "<?page=3>; rel=\"next\""]
+                        [urls _] (paging-walk
+                                  (fn [n] (make-response 200 (vs/jt)
+                                                         (when-let [l (get links (dec n))] (vs/jm "link" l)))))]
+                    (t/is-deep urls ["http://api.test/w?page=1" "http://api.test/v1/items?page=2"
+                                     "http://api.test/v1/items?page=3"] "requests"))))
+    (check "paging-path-relative-link-resolves-against-the-request" "paging"
+           (fn [] (let [links ["</v1/items?page=2>; rel=\"next\"" "<more?page=3>; rel=\"next\""]
+                        [urls _] (paging-walk
+                                  (fn [n] (make-response 200 (vs/jt)
+                                                         (when-let [l (get links (dec n))] (vs/jm "link" l)))))]
+                    (t/is-deep urls ["http://api.test/w?page=1" "http://api.test/v1/items?page=2"
+                                     "http://api.test/v1/more?page=3"] "requests"))))
+    (check "paging-foreign-link-ends-the-walk" "paging"
+           (fn [] (let [[urls paging] (paging-walk
+                                       (fn [_n] (make-response 200 (vs/jt)
+                                                              (vs/jm "link" "<https://elsewhere.test/w?after=b3>; rel=\"next\""))))]
+                    (t/is-deep urls ["http://api.test/w?page=1"] "one request")
+                    (t/is-eq (mget paging "hasMore") false "hasMore")
+                    (t/is-eq (mget paging "foreign") "https://elsewhere.test/w?after=b3" "foreign"))))
+    (check "paging-cursor-mode-sends-a-slash-cursor" "paging"
+           (fn [] (let [[urls paging] (paging-walk
+                                       (fn [n] (make-response 200 (vs/jm "next" (get ["/c3"] (dec n))) nil))
+                                       "next" "cursor")]
+                    (t/is-deep urls ["http://api.test/w?page=1" "http://api.test/w?cursor=%2Fc3"] "requests")
+                    (t/is-eq (mget paging "hasMore") false "hasMore"))))
     (check "paging-non-list-not-paged" "paging"
            (fn [] (let [[server calls] (recording-server nil)
                         h (make-harness [(fspec "paging")] :server server)
@@ -576,6 +925,17 @@
                         h (make-harness [(fspec "streaming" "chunkSize" 2)] :server server)
                         res (h-op h :opname "list" :path "/w")]
                     (t/is-deep (mapv vec ((core/oget (get res "result") :stream))) [[1 2] [3 4] [5]] "batches"))))
+    (check "streaming-failed-result-is-not-streamed" "streaming"
+           (fn [] (let [[server _calls] (recording-server (fn [_n _fd] [(make-response 503 (vs/jt) nil) nil]))
+                        h (make-harness [(fspec "streaming")] :server server)
+                        res (h-op h :opname "list" :path "/w")]
+                    (t/is-eq (get res "ok") false "failed")
+                    (t/is-nil (core/oget (get res "result") :stream) "no stream on a failed result"))))
+    (check "streaming-empty-list-streams-nothing" "streaming"
+           (fn [] (let [[server _calls] (recording-server (fn [_n _fd] [(make-response 200 (vs/jt) nil) nil]))
+                        h (make-harness [(fspec "streaming")] :server server)
+                        res (h-op h :opname "list" :path "/w")]
+                    (t/is-deep (vec ((core/oget (get res "result") :stream))) [] "nothing streamed"))))
     (check "streaming-non-list-not-streamed" "streaming"
            (fn [] (let [h (make-harness [(fspec "streaming")])
                         res (h-op h)]
@@ -610,7 +970,7 @@
 
     ;; ---- composition ----
     (check "cache-plus-netsim-hit-skips-failure" "cache"
-           (fn [] (when (feature-present? "netsim")
+           (fn [] (when (present? "netsim")
                     (let [h (make-harness [(fspec "netsim" "failEvery" 2) (fspec "cache" "ttl" 10000)])]
                       (t/is-eq (get (h-op h :path "/w") "ok") true "1")
                       (t/is-eq (get (h-op h :path "/w") "ok") true "2 (cache hit)")

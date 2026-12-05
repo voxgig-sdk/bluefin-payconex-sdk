@@ -27,7 +27,7 @@ static ApiKeySetup api_key_basic_setup(const Value& extra) {
 
   // idmap via transform (upper-cased id name synthetics), matching the donors.
   Value idmap = Struct::transform(
-      vlist({Value("api_key01"), Value("api_key02"), Value("api_key03"), Value("account01")}),
+      vlist({Value("api_key01"), Value("api_key02"), Value("api_key03"), Value("account01"), Value("account02"), Value("account03")}),
       vmap({{"`$PACK`", vlist({
         Value(""),
         vmap({
@@ -40,7 +40,9 @@ static ApiKeySetup api_key_basic_setup(const Value& extra) {
   Value env = env_override(vmap({
     {"BLUEFIN_PAYCONEX_TEST_API_KEY_ENTID", idmap},
     {"BLUEFIN_PAYCONEX_TEST_LIVE", Value("FALSE")},
-    {"BLUEFIN_PAYCONEX_TEST_EXPLAIN", Value("FALSE")}
+    {"BLUEFIN_PAYCONEX_TEST_EXPLAIN", Value("FALSE")},
+    {"BLUEFIN_PAYCONEX_APIKEY", Value("")},
+    {"BLUEFIN_PAYCONEX_SECRET", Value("")}
   }));
 
   Value idmap_resolved = Helpers::toMapAny(getp(env, "BLUEFIN_PAYCONEX_TEST_API_KEY_ENTID"));
@@ -51,6 +53,15 @@ static ApiKeySetup api_key_basic_setup(const Value& extra) {
   }
 
   bool live = getp(env, "BLUEFIN_PAYCONEX_TEST_LIVE") == Value("TRUE");
+  if (live) {
+    // sdk-test-control.json's test.client.options seeds the live client; the
+    // generated fields below overwrite anything they name.
+    Value liveopts = live_client_options();
+    map_put(liveopts, "apikey", getp(env, "BLUEFIN_PAYCONEX_APIKEY"));
+    map_put(liveopts, "secret", getp(env, "BLUEFIN_PAYCONEX_SECRET"));
+    client = std::make_shared<BluefinPayconexSDK>(
+        Struct::merge(vlist({liveopts, extra.is_map() ? extra : vmap()})));
+  }
 
   ApiKeySetup s;
   s.client = client;
@@ -89,6 +100,32 @@ static void api_key_entity_validate() {
     code = err->code;
   }
   ASSERT_EQ(code, std::string("validate_failed"), "an invalid request fails with validate_failed");
+}
+
+static void api_key_entity_create_route() {
+  auto rsdk = BluefinPayconexSDK::testSDK(Value::undef(), Value::undef());
+  auto onent = rsdk->api_key(vmap({{"account_id", Value("route101")}}));
+  ASSERT_TRUE(onent.get() == onent->create(vmap(), Value::undef()).get(),
+      "create takes its route parameters from the entity");
+  auto indata = rsdk->api_key();
+  ASSERT_TRUE(indata.get() == indata->create(vmap({{"account_id", Value("route101")}}), Value::undef()).get(),
+      "create takes its route parameters from the data");
+  auto dsdk = BluefinPayconexSDK::testSDK(Value::undef(), vmap({{"params", vmap({{"account_id", Value("route101")}})}}));
+  auto byopt = dsdk->api_key();
+  ASSERT_TRUE(byopt.get() == byopt->create(vmap(), Value::undef()).get(),
+      "create takes its route parameters from the params option");
+}
+
+static void api_key_entity_direct_route() {
+  auto xsdk = BluefinPayconexSDK::testSDK(Value::undef(), vmap({{"params", vmap({{"account_id", Value("route101")}})}}));
+  std::string url;
+  try {
+    url = getp(xsdk->prepare(vmap({{"path", Value("/api/v4/accounts/{accountId}/api-keys")}, {"method", Value("GET")}})), "url")
+      .as_string();
+  } catch (const std::exception& err) {
+    url = err.what();
+  }
+  ASSERT_TRUE(std::string::npos != url.find("route101"), "direct takes its route parameters from the params option");
 }
 
 static void api_key_entity_basic() {
@@ -179,6 +216,8 @@ static void api_key_entity_basic() {
 int main() {
   T_RUN(api_key_entity_instance);
   T_RUN(api_key_entity_validate);
+  T_RUN(api_key_entity_create_route);
+  T_RUN(api_key_entity_direct_route);
   T_RUN(api_key_entity_basic);
   return sdktest::summary("api_key_entity_test");
 }

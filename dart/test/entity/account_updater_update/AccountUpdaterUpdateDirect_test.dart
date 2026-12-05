@@ -19,10 +19,16 @@ void tests() {
     });
 
 
-    test('direct-load-account_updater_update', (t) async {
-      final setup = directSetup({'id': 'direct01'});
+    test('direct-list-account_updater_update', (t) async {
+      final setup = directSetup([
+        {'id': 'direct01'},
+        {'id': 'direct02'}
+      ]);
       if (maybeSkipControl(
-          t, 'direct', 'direct-load-account_updater_update', true == setup['live'])) {
+          t, 'direct', 'direct-list-account_updater_update', true == setup['live'])) {
+        return;
+      }
+      if (skipIfMissingIds(t, setup, ["account01","update01"])) {
         return;
       }
       final client = setup['client'];
@@ -31,33 +37,41 @@ void tests() {
       final params = <String, dynamic>{};
       final query = <String, dynamic>{};
       if (true == setup['live']) {
-        params['account_id'] = 120615523104;
-        params['id'] = 120615523104;
+        params['account_id'] = setup['idmap']['account01'];
+        params['update_id'] = setup['idmap']['update01'];
       } else {
         params['account_id'] = 'direct01';
-        params['id'] = 'direct02';
+        params['update_id'] = 'direct02';
       }
 
       final result = await client.direct({
-        'path': 'api/v4/accounts/{account_id}/account-updater/updates/{id}',
+        'path': 'api/v4/accounts/{account_id}/account-updater/updates/{update_id}',
         'method': 'GET',
         'params': params,
         'query': query,
       });
 
       if (true == setup['live']) {
-        // Live mode is lenient: synthetic IDs frequently 4xx. Skip rather
-        // than fail when the load endpoint isn't reachable.
+        // Live mode is lenient: synthetic IDs frequently 4xx and the list-
+        // response shape varies wildly across public APIs. Skip rather than
+        // fail when the call doesn't return a usable list.
         if (true != result['ok'] ||
             result['status'] < 200 ||
             result['status'] >= 300) {
+          return;
+        }
+        final listArr = unwrapListData(result['data']);
+        if (listArr is! List) {
           return;
         }
       } else {
         ok(true == result['ok']);
         ok(200 == result['status']);
         ok(null != result['data']);
-        ok('direct01' == result['data']['id']);
+        final listArr = unwrapListData(result['data']);
+        ok(listArr is List);
+        ok(2 == listArr.length);
+        ok(setup['body'] == result['text']);
         ok(1 == calls.length);
         ok('GET' == calls[0]['init']['method']);
         ok(calls[0]['url'].toString().contains('direct01'));
@@ -76,6 +90,7 @@ Map<String, dynamic> directSetup([dynamic mockres]) {
     'BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_UPDATE_ENTID': <String, dynamic>{},
     'BLUEFIN_PAYCONEX_TEST_LIVE': 'FALSE',
     'BLUEFIN_PAYCONEX_APIKEY': '',
+    'BLUEFIN_PAYCONEX_SECRET': '',
   });
 
   final live = 'TRUE' == env['BLUEFIN_PAYCONEX_TEST_LIVE'];
@@ -86,6 +101,7 @@ Map<String, dynamic> directSetup([dynamic mockres]) {
     final client = BluefinPayconexSDK(<String, dynamic>{
       ...liveClientOptions(),
       'apikey': env['BLUEFIN_PAYCONEX_APIKEY'],
+      'secret': env['BLUEFIN_PAYCONEX_SECRET'],
     });
 
     dynamic idmap = env['BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_UPDATE_ENTID'];
@@ -96,13 +112,17 @@ Map<String, dynamic> directSetup([dynamic mockres]) {
     return {'client': client, 'calls': calls, 'live': live, 'idmap': idmap};
   }
 
+  final sent = mockres ?? {'id': 'direct01'};
+  final body = jsonEncode(sent);
+
   mockFetch(dynamic url, dynamic init) async {
     calls.add({'url': url, 'init': init});
     return {
       'status': 200,
       'statusText': 'OK',
       'headers': <String, dynamic>{},
-      'json': () => mockres ?? {'id': 'direct01'},
+      'json': () => sent,
+      'body': body,
     };
   }
 
@@ -116,6 +136,7 @@ Map<String, dynamic> directSetup([dynamic mockres]) {
     'calls': calls,
     'live': live,
     'idmap': <String, dynamic>{},
+    'body': body,
   };
 }
 

@@ -36,12 +36,54 @@ func TestWebhookEntity(t *testing.T) {
 		if !fhHasFeature("validate") {
 			t.Skip("feature not present in this SDK: validate")
 		}
+		called := 0
+		onInvalid := func(map[string]any) { called++; panic("onInvalid failure") }
 		client := sdk.TestSDK(nil, map[string]any{
-			"feature": map[string]any{"validate": map[string]any{"active": true}},
+			"feature": map[string]any{"validate": map[string]any{"active": true, "onInvalid": onInvalid}},
 		})
 		_, err := client.Webhook(nil).List(map[string]any{"account_id": 1}, nil)
 		if sdkerr, ok := err.(*core.BluefinPayconexError); !ok || "validate_failed" != sdkerr.Code {
 			t.Fatalf("expected validate_failed, got %v", err)
+		}
+		if 1 != called {
+			t.Fatalf("expected onInvalid once, got %d call(s)", called)
+		}
+	})
+
+	t.Run("create-route", func(t *testing.T) {
+		client := sdk.TestSDK(nil, nil)
+		given := func() map[string]any { return map[string]any{"account_id": "route101"} }
+		dflt := sdk.TestSDK(nil, map[string]any{"params": given()})
+		for i, call := range []struct {
+			ent  core.BluefinPayconexEntityBase
+			data map[string]any
+		}{{client.Webhook(given()), map[string]any{}}, {client.Webhook(nil), given()},
+			{dflt.Webhook(nil), map[string]any{}}} {
+			explain := map[string]any{}
+			if _, err := call.ent.Create(call.data, map[string]any{"explain": explain}); err != nil {
+				t.Fatalf("create %d: %v", i, err)
+			}
+			fetchdef, _ := explain["fetchdef"].(map[string]any)
+			url, _ := fetchdef["url"].(string)
+			for _, val := range []string{"route101"} {
+				if !strings.Contains(url, val) {
+					t.Fatalf("create %d: %q lacks %q", i, url, val)
+				}
+			}
+		}
+	})
+
+	t.Run("direct-route", func(t *testing.T) {
+		dflt := sdk.TestSDK(nil, map[string]any{"params": map[string]any{"account_id": "route101"}})
+		fetchdef, err := dflt.Prepare(map[string]any{"path": "/api/v4/accounts/{accountId}/webhooks", "method": "GET"})
+		if err != nil {
+			t.Fatalf("prepare: %v", err)
+		}
+		url, _ := fetchdef["url"].(string)
+		for _, val := range []string{"route101"} {
+			if !strings.Contains(url, val) {
+				t.Fatalf("%q lacks %q", url, val)
+			}
 		}
 	})
 
@@ -63,6 +105,90 @@ func TestWebhookEntity(t *testing.T) {
 				return
 			}
 		}
+		if setup.live && os.Getenv("VOXGIG_GETONLY_GUARD") == "TRUE" {
+			t.Log("LIVE STEP {\"id\":\"webhook.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{accountId}/webhooks\"}")
+			t.Log("LIVE STEP {\"id\":\"webhook.update.2\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs PATCH /api/v4/accounts/{accountId}/webhooks/{webhookID}\"}")
+			t.Log("LIVE STEP {\"id\":\"webhook.remove.4\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs DELETE /api/v4/accounts/{accountId}/webhooks/{webhookID}\"}")
+			t.Log("LIVE STEP {\"id\":\"webhook.list.5\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: checks a removal this run does not make\"}")
+		if setup.live {
+			for _liveKey, _liveEx := range map[string]any{"account01": "120615523104"} {
+				if setup.syntheticOnly || setup.idmap[_liveKey] == nil {
+					setup.idmap[_liveKey] = _liveEx
+				}
+			}
+		}
+		client := setup.client
+		_ = client
+		if setup.live {
+			var _liveId any
+			if !setup.syntheticOnly {
+				_liveId = setup.idmap["webhook01"]
+			}
+			if _liveId == nil {
+				_liveId = "wbh_d193148ac2624de7b43a191682a8822f"
+			}
+			livePace()
+			liveExisting(t, webhookEntityLiveStrict, setup.data, "webhook", "id", _liveId,
+				func() (any, error) {
+					return client.Webhook(nil).List(map[string]any{"account_id": setup.idmap["account01"]}, nil)
+				})
+		}
+
+		// Bootstrap entity data from existing test data (no create step in flow).
+		webhookRef01DataRaw := vs.Items(core.ToMapAny(vs.GetPath(setup.data, "existing.webhook")))
+		var webhookRef01Data map[string]any
+		if len(webhookRef01DataRaw) > 0 {
+			webhookRef01Data = core.ToMapAny(webhookRef01DataRaw[0][1])
+		}
+		// Discard guards against Go's unused-var check when the flow's steps
+		// happen not to consume the bootstrap data (e.g. list-only flows).
+		_ = webhookRef01Data
+
+		if setup.live {
+			livePace()
+		}
+		// LIST
+		webhookRef01Ent := client.Webhook(nil)
+		webhookRef01Match := map[string]any{
+			"account_id": setup.idmap["account01"],
+		}
+
+		webhookRef01ListResult, err := webhookRef01Ent.List(webhookRef01Match, nil)
+		if err != nil {
+			t.Fatalf("list failed: %v", err)
+		}
+		_, webhookRef01ListOk := webhookRef01ListResult.([]any)
+		if !webhookRef01ListOk {
+			t.Fatalf("expected list result to be an array, got %T", webhookRef01ListResult)
+		}
+
+		if setup.live {
+			livePace()
+		}
+		// LOAD
+		webhookRef01MatchDt0 := map[string]any{
+			"id": webhookRef01Data["id"],
+		}
+		if v := setup.idmap["account_id"]; v != nil {
+			webhookRef01MatchDt0["account_id"] = v
+		} else {
+			webhookRef01MatchDt0["account_id"] = setup.idmap["account01"]
+		}
+		webhookRef01DataDt0Loaded, err := webhookRef01Ent.Load(webhookRef01MatchDt0, nil)
+		if err != nil {
+			t.Fatalf("load failed: %v", err)
+		}
+		webhookRef01DataDt0LoadResult := core.ToMapAny(entityData(webhookRef01DataDt0Loaded))
+		if webhookRef01DataDt0LoadResult == nil {
+			t.Fatal("expected load result to be a map")
+		}
+		if !liveSameId(webhookRef01DataDt0LoadResult["id"], webhookRef01Data["id"]) {
+			t.Fatal("expected load result id to match")
+		}
+
+		return
+		}
+
 		if setup.live {
 			for _, _liveKey := range []string{"account01"} {
 				if setup.syntheticOnly || setup.idmap[_liveKey] == nil {
@@ -73,6 +199,9 @@ func TestWebhookEntity(t *testing.T) {
 		client := setup.client
 		_ = client
 
+		if setup.live {
+			livePace()
+		}
 		// CREATE
 		webhookRef01Ent := client.Webhook(nil)
 		webhookRef01Data := core.ToMapAny(vs.GetProp(
@@ -91,6 +220,9 @@ func TestWebhookEntity(t *testing.T) {
 			t.Fatal("expected created entity to have an id")
 		}
 
+		if setup.live {
+			livePace()
+		}
 		// LIST
 		webhookRef01Match := map[string]any{
 			"account_id": setup.idmap["account01"],
@@ -110,6 +242,9 @@ func TestWebhookEntity(t *testing.T) {
 			t.Fatal("expected to find created entity in list")
 		}
 
+		if setup.live {
+			livePace()
+		}
 		// UPDATE
 		webhookRef01DataUp0Up := map[string]any{
 			"id": webhookRef01Data["id"],
@@ -128,13 +263,16 @@ func TestWebhookEntity(t *testing.T) {
 		if webhookRef01ResdataUp0 == nil {
 			t.Fatal("expected update result to be a map")
 		}
-		if webhookRef01ResdataUp0["id"] != webhookRef01DataUp0Up["id"] {
+		if !liveSameId(webhookRef01ResdataUp0["id"], webhookRef01DataUp0Up["id"]) {
 			t.Fatal("expected update result id to match")
 		}
 		if webhookRef01ResdataUp0[webhookRef01MarkdefUp0Name] != webhookRef01MarkdefUp0Value {
 			t.Fatalf("expected %s to be updated, got %v", webhookRef01MarkdefUp0Name, webhookRef01ResdataUp0[webhookRef01MarkdefUp0Name])
 		}
 
+		if setup.live {
+			livePace()
+		}
 		// LOAD
 		webhookRef01MatchDt0 := map[string]any{
 			"id": webhookRef01Data["id"],
@@ -152,10 +290,13 @@ func TestWebhookEntity(t *testing.T) {
 		if webhookRef01DataDt0LoadResult == nil {
 			t.Fatal("expected load result to be a map")
 		}
-		if webhookRef01DataDt0LoadResult["id"] != webhookRef01Data["id"] {
+		if !liveSameId(webhookRef01DataDt0LoadResult["id"], webhookRef01Data["id"]) {
 			t.Fatal("expected load result id to match")
 		}
 
+		if setup.live {
+			livePace()
+		}
 		// REMOVE
 		webhookRef01MatchRm0 := map[string]any{
 			"id": webhookRef01Data["id"],
@@ -170,6 +311,9 @@ func TestWebhookEntity(t *testing.T) {
 			t.Fatalf("remove failed: %v", err)
 		}
 
+		if setup.live {
+			livePace()
+		}
 		// LIST
 		webhookRef01MatchRt0 := map[string]any{
 			"account_id": setup.idmap["account01"],
@@ -217,7 +361,7 @@ func webhookBasicSetup(extra map[string]any) *entityTestSetup {
 
 	// Generate idmap via transform, matching TS pattern.
 	idmap, _ := vs.Transform(
-		[]any{"webhook01", "webhook02", "webhook03", "account01"},
+		[]any{"webhook01", "webhook02", "webhook03", "account01", "account02", "account03"},
 		map[string]any{
 			"`$PACK`": []any{"", map[string]any{
 				"`$KEY`": "`$COPY`",
@@ -236,6 +380,7 @@ func webhookBasicSetup(extra map[string]any) *entityTestSetup {
 		"BLUEFIN_PAYCONEX_TEST_LIVE":      "FALSE",
 		"BLUEFIN_PAYCONEX_TEST_EXPLAIN":   "FALSE",
 		"BLUEFIN_PAYCONEX_APIKEY":         "",
+		"BLUEFIN_PAYCONEX_SECRET":         "",
 	})
 
 	idmapResolved := core.ToMapAny(env["BLUEFIN_PAYCONEX_TEST_WEBHOOK_ENTID"])
@@ -263,10 +408,11 @@ func webhookBasicSetup(extra map[string]any) *entityTestSetup {
 			liveClientOptions(),
 			map[string]any{
 				"apikey": env["BLUEFIN_PAYCONEX_APIKEY"],
+				"secret": env["BLUEFIN_PAYCONEX_SECRET"],
 			},
 			extraOpts,
 		})
-		client = sdk.NewBluefinPayconexSDK(core.ToMapAny(mergedOpts))
+		client = newClient(core.ToMapAny(mergedOpts))
 	}
 
 	live := env["BLUEFIN_PAYCONEX_TEST_LIVE"] == "TRUE"

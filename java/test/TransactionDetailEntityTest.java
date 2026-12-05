@@ -55,6 +55,17 @@ public class TransactionDetailEntityTest {
           reason == null || "".equals(reason)
               ? "skipped via sdk-test-control.json" : reason);
     }
+    if (setup.live && "TRUE".equals(System.getenv("VOXGIG_GETONLY_GUARD"))) {
+      System.out.println("LIVE STEP {\"id\":\"transaction_detail.update.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs PATCH /api/v4/accounts/{accountId}/payments/{transactionId}\"}");
+      Assumptions.abort("Live coverage incomplete: transaction_detail.update.0 excluded (GET-only live run: needs PATCH /api/v4/accounts/{accountId}/payments/{transactionId})");
+      return;
+    }
+
+    if (setup.live) {
+      Assumptions.abort("Live coverage incomplete: the flow has no step to run");
+      return;
+    }
+
     // Bootstrap entity data from existing test data (no create step in flow).
     List<List<Object>> transactionDetailRef01DataRaw = Struct.items(Helpers.toMapAny(
         Struct.getpath(setup.data, "existing.transaction_detail")));
@@ -101,6 +112,9 @@ public class TransactionDetailEntityTest {
     idnames.add("transaction_detail01");
     idnames.add("transaction_detail02");
     idnames.add("transaction_detail03");
+    idnames.add("account01");
+    idnames.add("account02");
+    idnames.add("account03");
     Object idmap = Struct.transform(idnames, Json.parse(
         "{\"`$PACK`\": [\"\", {"
         + "\"`$KEY`\": \"`$COPY`\","
@@ -118,6 +132,7 @@ public class TransactionDetailEntityTest {
     envm.put("BLUEFIN_PAYCONEX_TEST_LIVE", "FALSE");
     envm.put("BLUEFIN_PAYCONEX_TEST_EXPLAIN", "FALSE");
     envm.put("BLUEFIN_PAYCONEX_APIKEY", "");
+    envm.put("BLUEFIN_PAYCONEX_SECRET", "");
     Map<String, Object> env = RunnerSupport.envOverride(envm);
 
     Map<String, Object> idmapResolved = Helpers.toMapAny(env.get("BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID"));
@@ -132,6 +147,7 @@ public class TransactionDetailEntityTest {
       Map<String, Object> liveOpts =
           new LinkedHashMap<>(RunnerSupport.liveClientOptions());
       liveOpts.put("apikey", env.get("BLUEFIN_PAYCONEX_APIKEY"));
+      liveOpts.put("secret", env.get("BLUEFIN_PAYCONEX_SECRET"));
       // An empty map, not a null one: merge answers null when its last
       // entry is null, and basicSetup is normally called with no extras -
       // so a bare null silently discarded the apikey and server values

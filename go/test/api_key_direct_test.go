@@ -33,6 +33,11 @@ func TestApiKeyDirect(t *testing.T) {
 			t.Skip(_reason)
 			return
 		}
+		if setup.live && os.Getenv("VOXGIG_GETONLY_GUARD") == "TRUE" && setup.idmap["account01"] == nil {
+			t.Log("LIVE STEP {\"id\":\"direct-list-api_key\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives\"}")
+			t.Skip("Live coverage incomplete: direct-list-api_key excluded (GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives)")
+			return
+		}
 		if setup.live {
 			for _, _liveKey := range []string{"account01"} {
 				if v := setup.idmap[_liveKey]; v == nil {
@@ -41,9 +46,13 @@ func TestApiKeyDirect(t *testing.T) {
 				}
 			}
 		}
+		if setup.live {
+			livePace()
+		}
 		client := setup.client
 
 		params := map[string]any{}
+		query := map[string]any{}
 		if setup.live {
 			params["account_id"] = setup.idmap["account01"]
 		} else {
@@ -54,6 +63,7 @@ func TestApiKeyDirect(t *testing.T) {
 			"path":   "api/v4/accounts/{account_id}/api-keys",
 			"method": "GET",
 			"params": params,
+			"query":  query,
 		})
 		if setup.live {
 			if err != nil {
@@ -74,6 +84,9 @@ func TestApiKeyDirect(t *testing.T) {
 			}
 			if core.ToInt(result["status"]) != 200 {
 				t.Fatalf("expected status 200, got %v", result["status"])
+			}
+			if result["text"] != setup.body {
+				t.Fatalf("expected text to be the body sent, got %v", result["text"])
 			}
 		}
 
@@ -116,6 +129,9 @@ func TestApiKeyDirect(t *testing.T) {
 			t.Skip(_reason)
 			return
 		}
+		if setup.live {
+			livePace()
+		}
 		client := setup.client
 
 		params := map[string]any{}
@@ -157,6 +173,9 @@ func TestApiKeyDirect(t *testing.T) {
 			if result["data"] == nil {
 				t.Fatal("expected data to be non-nil")
 			}
+			if result["text"] != setup.body {
+				t.Fatalf("expected text to be the body sent, got %v", result["text"])
+			}
 		}
 
 		if !setup.live {
@@ -193,6 +212,7 @@ type api_keyDirectSetupResult struct {
 	calls  *[]map[string]any
 	live   bool
 	idmap  map[string]any
+	body   string
 }
 
 func api_keyDirectSetup(mockres any) *api_keyDirectSetupResult {
@@ -204,6 +224,7 @@ func api_keyDirectSetup(mockres any) *api_keyDirectSetupResult {
 		"BLUEFIN_PAYCONEX_TEST_API_KEY_ENTID": map[string]any{},
 		"BLUEFIN_PAYCONEX_TEST_LIVE":    "FALSE",
 		"BLUEFIN_PAYCONEX_APIKEY":       "",
+		"BLUEFIN_PAYCONEX_SECRET":       "",
 	})
 
 	live := env["BLUEFIN_PAYCONEX_TEST_LIVE"] == "TRUE"
@@ -217,10 +238,11 @@ func api_keyDirectSetup(mockres any) *api_keyDirectSetupResult {
 		}
 		for k, v := range map[string]any{
 			"apikey": env["BLUEFIN_PAYCONEX_APIKEY"],
+			"secret": env["BLUEFIN_PAYCONEX_SECRET"],
 		} {
 			mergedOpts[k] = v
 		}
-		client := sdk.NewBluefinPayconexSDK(mergedOpts)
+		client := newClient(mergedOpts)
 
 		idmap := map[string]any{}
 		if entidRaw, ok := env["BLUEFIN_PAYCONEX_TEST_API_KEY_ENTID"]; ok {
@@ -230,9 +252,21 @@ func api_keyDirectSetup(mockres any) *api_keyDirectSetupResult {
 				idmap = entidMap
 			}
 		}
+		// A path parameter's example stands in for an id *_ENTID does not give.
+		for k, v := range map[string]any{"account01": 180000027666, "api_key01": "api_d193148ac2624de7b43a191682a8822f"} {
+			if idmap[k] == nil {
+				idmap[k] = v
+			}
+		}
 
 		return &api_keyDirectSetupResult{client: client, calls: calls, live: true, idmap: idmap}
 	}
+
+	if mockres == nil {
+		mockres = map[string]any{"id": "direct01"}
+	}
+	sent, _ := json.Marshal(mockres)
+	body := string(sent)
 
 	mockFetch := func(url string, init map[string]any) (map[string]any, error) {
 		*calls = append(*calls, map[string]any{"url": url, "init": init})
@@ -240,23 +274,20 @@ func api_keyDirectSetup(mockres any) *api_keyDirectSetupResult {
 			"status":     200,
 			"statusText": "OK",
 			"headers":    map[string]any{},
-			"json": (func() any)(func() any {
-				if mockres != nil {
-					return mockres
-				}
-				return map[string]any{"id": "direct01"}
-			}),
+			"json":       (func() any)(func() any { return mockres }),
+			"body":       body,
 		}, nil
 	}
 
-	client := sdk.NewBluefinPayconexSDK(map[string]any{
+	client := newClient(map[string]any{
+		"auth": nil,
 		"base": "http://localhost:8080",
 		"system": map[string]any{
 			"fetch": (func(string, map[string]any) (map[string]any, error))(mockFetch),
 		},
 	})
 
-	return &api_keyDirectSetupResult{client: client, calls: calls, live: false, idmap: map[string]any{}}
+	return &api_keyDirectSetupResult{client: client, calls: calls, live: false, idmap: map[string]any{}, body: body}
 }
 
 var _ = os.Getenv

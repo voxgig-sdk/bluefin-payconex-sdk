@@ -44,6 +44,44 @@ describe("IframeEntity", function()
         return
       end
     end
+    if setup.live and os.getenv("VOXGIG_GETONLY_GUARD") == "TRUE" then
+      print("LIVE STEP {\"id\":\"iframe.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{accountId}/payment-iframe\"}")
+      print("LIVE STEP {\"id\":\"iframe.update.2\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs PATCH /api/v4/accounts/{accountId}/payment-iframe/{iframeId}\"}")
+      print("LIVE STEP {\"id\":\"iframe.remove.4\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs DELETE /api/v4/accounts/{accountId}/payment-iframe/{iframeId}\"}")
+      print("LIVE STEP {\"id\":\"iframe.list.5\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: checks a removal this run does not make\"}")
+    if setup.live then
+      for _live_key, _live_ex in pairs({["account01"] = "120615523104"}) do
+        if setup.synthetic_only or setup.idmap[_live_key] == nil then
+          setup.idmap[_live_key] = _live_ex
+        end
+      end
+    end
+    local client = setup.client
+
+    -- Bootstrap entity data from existing test data.
+    local iframe_ref01_data_raw = vs.items(helpers.to_map(
+      vs.getpath(setup.data, "existing.iframe")))
+    local iframe_ref01_data = nil
+    if #iframe_ref01_data_raw > 0 then
+      iframe_ref01_data = helpers.to_map(iframe_ref01_data_raw[1][2])
+    end
+
+    if setup.live then
+      runner.live_pace()
+    end
+    -- LIST
+    local iframe_ref01_ent = client:Iframe(nil)
+    local iframe_ref01_match = {
+      ["account_id"] = setup.idmap["account01"],
+    }
+
+    local iframe_ref01_list_result, err = iframe_ref01_ent:list(iframe_ref01_match, nil)
+    assert.is_nil(err)
+    assert.is_table(iframe_ref01_list_result)
+
+      return
+    end
+
     if setup.live then
       for _, _live_key in ipairs({"account01"}) do
         if setup.synthetic_only or setup.idmap[_live_key] == nil then
@@ -53,6 +91,9 @@ describe("IframeEntity", function()
     end
     local client = setup.client
 
+    if setup.live then
+      runner.live_pace()
+    end
     -- CREATE
     local iframe_ref01_ent = client:Iframe(nil)
     local iframe_ref01_data = helpers.to_map(vs.getprop(
@@ -65,6 +106,9 @@ describe("IframeEntity", function()
     assert.is_not_nil(iframe_ref01_data)
     assert.is_not_nil(iframe_ref01_data["id"])
 
+    if setup.live then
+      runner.live_pace()
+    end
     -- LIST
     local iframe_ref01_match = {
       ["account_id"] = setup.idmap["account01"],
@@ -102,7 +146,7 @@ function iframe_basic_setup(extra)
 
   -- Generate idmap via transform.
   local idmap = vs.transform(
-    { "iframe01", "iframe02", "iframe03", "payment_iframe01", "payment_iframe02", "payment_iframe03", "account01" },
+    { "iframe01", "iframe02", "iframe03", "account01", "account02", "account03" },
     {
       ["`$PACK`"] = { "", {
         ["`$KEY`"] = "`$COPY`",
@@ -121,6 +165,7 @@ function iframe_basic_setup(extra)
     ["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE",
     ["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] = "FALSE",
     ["BLUEFIN_PAYCONEX_APIKEY"] = "",
+    ["BLUEFIN_PAYCONEX_SECRET"] = "",
   })
 
   local idmap_resolved = helpers.to_map(
@@ -136,6 +181,7 @@ function iframe_basic_setup(extra)
       runner.live_client_options(),
       {
         apikey = env["BLUEFIN_PAYCONEX_APIKEY"],
+        secret = env["BLUEFIN_PAYCONEX_SECRET"],
       },
       extra or {},
     })

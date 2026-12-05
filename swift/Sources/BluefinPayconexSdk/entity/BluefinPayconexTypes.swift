@@ -10,49 +10,30 @@
 
 import Foundation
 
-/// AccountUpdater is the typed data model for the account_updater entity.
-public struct AccountUpdater {
+/// Account is the typed data model for the account entity.
+public struct Account {
+  public var id: String?
 }
 
-/// AccountUpdaterRemoveMatch is the typed request payload for AccountUpdater.remove.
-public struct AccountUpdaterRemoveMatch {
-  public var accountId: String
-  public var recordId: String?
-  public var subscriptionId: String
-}
-
-/// AccountUpdaterSchedule is the typed data model for the account_updater_schedule entity.
-public struct AccountUpdaterSchedule {
-  public var enabled: Bool?
-  public var periodDate: String?
-  public var periodId: String
-  public var responseFormat: String?
-  public var tokens: [Value]
-}
-
-/// AccountUpdaterScheduleCreateData is the typed request payload for AccountUpdaterSchedule.create.
-public struct AccountUpdaterScheduleCreateData {
-  public var accountId: String
-  public var enabled: Bool?
-  public var periodDate: String?
-  public var periodId: String
-  public var responseFormat: String?
-  public var tokens: [Value]
+/// AccountCreateData is the typed request payload for Account.create.
+public struct AccountCreateData {
+  public var id: String
+  public var cards: Value?
+  public var enabled: Value?
+  public var periodDate: Value?
+  public var periodId: Value?
+  public var responseFormat: Value?
+  public var tokens: Value?
 }
 
 /// AccountUpdaterScheduleWithResult is the typed data model for the account_updater_schedule_with_result entity.
 public struct AccountUpdaterScheduleWithResult {
-  public var cards: [Value]
   public var createdAt: String
-  public var enabled: Bool?
+  public var enabled: Bool
   public var expiry: String?
   public var id: String
   public var mostRecentUpdate: VMap?
-  public var periodDate: String?
-  public var periodId: String
-  public var responseFormat: String?
   public var token: String
-  public var tokens: [Value]
   public var type: String
   public var updatedAt: String
 }
@@ -63,29 +44,9 @@ public struct AccountUpdaterScheduleWithResultListMatch {
   public var scheduleId: String
 }
 
-/// AccountUpdaterScheduleWithResultCreateData is the typed request payload for AccountUpdaterScheduleWithResult.create.
-public struct AccountUpdaterScheduleWithResultCreateData {
-  public var accountId: String
-  public var cards: [Value]
-  public var createdAt: String
-  public var enabled: Bool?
-  public var expiry: String?
-  public var id: String
-  public var mostRecentUpdate: VMap?
-  public var periodDate: String?
-  public var periodId: String
-  public var responseFormat: String?
-  public var token: String
-  public var tokens: [Value]
-  public var type: String
-  public var updatedAt: String
-}
-
 /// AccountUpdaterSubscriptionWithResult is the typed data model for the account_updater_subscription_with_result entity.
 public struct AccountUpdaterSubscriptionWithResult {
   public var accountUpdaterPanUpdates: [Value]?
-  public var accountUpdaterShieldconexUpdates: [Value]?
-  public var accountUpdaterTokenUpdates: [Value]?
   public var createdAt: String?
   public var enabled: Bool?
   public var id: String?
@@ -95,12 +56,6 @@ public struct AccountUpdaterSubscriptionWithResult {
   public var responseFormat: String?
   public var templateRef: String?
   public var updatedAt: String?
-}
-
-/// AccountUpdaterSubscriptionWithResultLoadMatch is the typed request payload for AccountUpdaterSubscriptionWithResult.load.
-public struct AccountUpdaterSubscriptionWithResultLoadMatch {
-  public var accountId: String
-  public var subscriptionId: String
 }
 
 /// AccountUpdaterSubscriptionWithResultCreateData is the typed request payload for AccountUpdaterSubscriptionWithResult.create.
@@ -108,35 +63,6 @@ public struct AccountUpdaterSubscriptionWithResultCreateData {
   public var accountId: String
   public var subscriptionId: String
   public var accountUpdaterPanUpdates: [Value]?
-  public var accountUpdaterShieldconexUpdates: [Value]?
-  public var accountUpdaterTokenUpdates: [Value]?
-  public var createdAt: String?
-  public var enabled: Bool?
-  public var id: String?
-  public var periodDate: String?
-  public var periodId: String?
-  public var records: [Value]?
-  public var responseFormat: String?
-  public var templateRef: String?
-  public var updatedAt: String?
-}
-
-/// AccountUpdaterSubscriptionWithResultUpdateData is the typed request payload for AccountUpdaterSubscriptionWithResult.update.
-public struct AccountUpdaterSubscriptionWithResultUpdateData {
-  public var accountId: String
-  public var subscriptionId: String
-  public var accountUpdaterPanUpdates: [Value]?
-  public var accountUpdaterShieldconexUpdates: [Value]?
-  public var accountUpdaterTokenUpdates: [Value]?
-  public var createdAt: String?
-  public var enabled: Bool?
-  public var id: String?
-  public var periodDate: String?
-  public var periodId: String?
-  public var records: [Value]?
-  public var responseFormat: String?
-  public var templateRef: String?
-  public var updatedAt: String?
 }
 
 /// AccountUpdaterUpdate is the typed data model for the account_updater_update entity.
@@ -154,10 +80,10 @@ public struct AccountUpdaterUpdate {
   public var updatedAt: String?
 }
 
-/// AccountUpdaterUpdateLoadMatch is the typed request payload for AccountUpdaterUpdate.load.
-public struct AccountUpdaterUpdateLoadMatch {
+/// AccountUpdaterUpdateListMatch is the typed request payload for AccountUpdaterUpdate.list.
+public struct AccountUpdaterUpdateListMatch {
   public var accountId: String
-  public var id: String
+  public var updateId: String
 }
 
 /// ApiKey is the typed data model for the api_key entity.
@@ -194,11 +120,9 @@ public struct ApiKeyCreateData {
   public var enabled: Bool?
   public var expiresAt: String?
   public var expiresIn: String?
-  public var id: String?
-  public var label: String?
+  public var label: String
   public var methods: [Value]?
-  public var scopes: [Value]?
-  public var secret: String?
+  public var scopes: [Value]
 }
 
 /// ApiKeyUpdateData is the typed request payload for ApiKey.update.
@@ -212,13 +136,30 @@ public struct ApiKeyUpdateData {
   public var label: String?
   public var methods: [Value]?
   public var scopes: [Value]?
-  public var secret: String?
 }
 
 /// ApiKeyRemoveMatch is the typed request payload for ApiKey.remove.
 public struct ApiKeyRemoveMatch {
   public var accountId: String
   public var id: String
+}
+
+/// ApiKeyScope is the typed data model for the api_key_scope entity.
+public struct ApiKeyScope {
+  public var category: String?
+  public var description: String?
+  public var enabled: Bool?
+  public var level: Int?
+  public var scope: String?
+}
+
+/// ApiKeyScopeListMatch is the typed request payload for ApiKeyScope.list.
+public struct ApiKeyScopeListMatch {
+  public var category: String?
+  public var description: String?
+  public var enabled: Bool?
+  public var level: Int?
+  public var scope: String?
 }
 
 /// ApplePayMerchantDetail is the typed data model for the apple_pay_merchant_detail entity.
@@ -229,8 +170,8 @@ public struct ApplePayMerchantDetail {
   public var payconexAccountId: String
 }
 
-/// ApplePayMerchantDetailListMatch is the typed request payload for ApplePayMerchantDetail.list.
-public struct ApplePayMerchantDetailListMatch {
+/// ApplePayMerchantDetailLoadMatch is the typed request payload for ApplePayMerchantDetail.load.
+public struct ApplePayMerchantDetailLoadMatch {
   public var accountId: Int
 }
 
@@ -238,9 +179,7 @@ public struct ApplePayMerchantDetailListMatch {
 public struct ApplePayMerchantDetailCreateData {
   public var accountId: Int
   public var domains: [Value]
-  public var merchantUrl: String
-  public var partnerMerchantName: String?
-  public var payconexAccountId: String
+  public var merchantUrl: String?
 }
 
 /// ApplePaySession is the typed data model for the apple_pay_session entity.
@@ -262,16 +201,7 @@ public struct ApplePaySession {
 public struct ApplePaySessionCreateData {
   public var accountId: Int
   public var displayName: String?
-  public var domainName: String?
-  public var epochTimestamp: Int?
-  public var expiresAt: Int?
-  public var merchantIdentifier: String?
-  public var merchantSessionIdentifier: String?
-  public var nonce: Int?
-  public var operationalAnalyticsIdentifier: String?
   public var referrer: String
-  public var retries: Int?
-  public var signature: String?
 }
 
 /// DynamicDescriptor is the typed data model for the dynamic_descriptor entity.
@@ -300,11 +230,10 @@ public struct DynamicDescriptorListMatch {
 /// DynamicDescriptorCreateData is the typed request payload for DynamicDescriptor.create.
 public struct DynamicDescriptorCreateData {
   public var accountId: String
-  public var city: String?
-  public var descriptor: String?
-  public var id: String?
-  public var name: String?
-  public var state: String?
+  public var city: String
+  public var descriptor: String
+  public var name: String
+  public var state: String
 }
 
 /// DynamicDescriptorUpdateData is the typed request payload for DynamicDescriptor.update.
@@ -321,46 +250,6 @@ public struct DynamicDescriptorUpdateData {
 public struct DynamicDescriptorRemoveMatch {
   public var accountId: String
   public var id: String
-}
-
-/// IFrameCreateInstance is the typed data model for the i_frame_create_instance entity.
-public struct IFrameCreateInstance {
-  public var amount: String?
-  public var currency: String?
-  public var customer: VMap?
-  public var initializeTransaction: Bool?
-  public var label: String
-  public var language: String?
-  public var reference: String?
-  public var timeout: Double?
-  public var tokens: [Value]?
-}
-
-/// IFrameCreateInstanceCreateData is the typed request payload for IFrameCreateInstance.create.
-public struct IFrameCreateInstanceCreateData {
-  public var accountId: String
-  public var paymentIframeId: String
-  public var amount: String?
-  public var currency: String?
-  public var customer: VMap?
-  public var initializeTransaction: Bool?
-  public var label: String
-  public var language: String?
-  public var reference: String?
-  public var timeout: Double?
-  public var tokens: [Value]?
-}
-
-/// IFrameInstance is the typed data model for the i_frame_instance entity.
-public struct IFrameInstance {
-  public var id: String?
-}
-
-/// IFrameInstanceLoadMatch is the typed request payload for IFrameInstance.load.
-public struct IFrameInstanceLoadMatch {
-  public var accountId: String
-  public var id: String
-  public var paymentIframeId: String
 }
 
 /// Iframe is the typed data model for the iframe entity.
@@ -397,7 +286,6 @@ public struct IframeCreateData {
   public var cardSettings: VMap?
   public var clickToPaySettings: VMap?
   public var currency: String?
-  public var id: String?
   public var label: String
   public var language: String?
   public var timeout: Double?
@@ -413,100 +301,142 @@ public struct IframeUpdateData {
   public var cardSettings: VMap?
   public var clickToPaySettings: VMap?
   public var currency: String?
-  public var id: String?
   public var label: String?
   public var language: String?
   public var timeout: Double?
 }
 
-/// Init is the typed data model for the init entity.
-public struct Init {
-  public var customer: VMap?
-  public var description: String?
-  public var items: [Value]?
-  public var level2: VMap?
-  public var level3: VMap?
-  public var shippingAddress: VMap
-  public var trace: VMap?
-}
-
-/// InitCreateData is the typed request payload for Init.create.
-public struct InitCreateData {
+/// IframeRemoveMatch is the typed request payload for Iframe.remove.
+public struct IframeRemoveMatch {
   public var accountId: String
+  public var iframeId: String
+}
+
+/// IframeInstance is the typed data model for the iframe_instance entity.
+public struct IframeInstance {
+  public var amount: String?
+  public var currency: String?
   public var customer: VMap?
-  public var description: String?
-  public var items: [Value]?
-  public var level2: VMap?
-  public var level3: VMap?
-  public var shippingAddress: VMap
-  public var trace: VMap?
+  public var id: String?
+  public var initializeTransaction: Bool?
+  public var label: String
+  public var language: String?
+  public var reference: String?
+  public var timeout: Double?
+  public var tokens: [Value]?
 }
 
-/// ListApiKeyScopesEntry is the typed data model for the list_api_key_scopes_entry entity.
-public struct ListApiKeyScopesEntry {
-  public var category: String?
-  public var description: String?
-  public var enabled: Bool?
-  public var level: Int?
-  public var scope: String?
+/// IframeInstanceLoadMatch is the typed request payload for IframeInstance.load.
+public struct IframeInstanceLoadMatch {
+  public var accountId: String
+  public var id: String
+  public var paymentIframeId: String
 }
 
-/// ListApiKeyScopesEntryListMatch is the typed request payload for ListApiKeyScopesEntry.list.
-public struct ListApiKeyScopesEntryListMatch {
-  public var category: String?
-  public var description: String?
-  public var enabled: Bool?
-  public var level: Int?
-  public var scope: String?
+/// IframeInstanceCreateData is the typed request payload for IframeInstance.create.
+public struct IframeInstanceCreateData {
+  public var accountId: String
+  public var paymentIframeId: String
+  public var amount: String?
+  public var currency: String?
+  public var customer: VMap?
+  public var initializeTransaction: Bool?
+  public var label: String
+  public var language: String?
+  public var reference: String?
+  public var timeout: Double?
+  public var tokens: [Value]?
 }
 
-/// PaymentIframe is the typed data model for the payment_iframe entity.
-public struct PaymentIframe {
+/// N3D is the typed data model for the n3_d entity.
+public struct N3D {
+}
+
+/// N3DLoadMatch is the typed request payload for N3D.load.
+public struct N3DLoadMatch {
+  public var accountId: String
+  public var resourceId: String
+}
+
+/// Record is the typed data model for the record entity.
+public struct Record {
   public var id: String?
 }
 
-/// PaymentIframeRemoveMatch is the typed request payload for PaymentIframe.remove.
-public struct PaymentIframeRemoveMatch {
+/// RecordRemoveMatch is the typed request payload for Record.remove.
+public struct RecordRemoveMatch {
+  public var accountId: String
+  public var id: String
+  public var subscriptionId: String
+}
+
+/// Subscription is the typed data model for the subscription entity.
+public struct Subscription {
+  public var createdAt: String?
+  public var enabled: Bool?
+  public var id: String?
+  public var periodDate: String?
+  public var periodId: String?
+  public var records: [Value]?
+  public var responseFormat: String?
+  public var templateRef: String?
+  public var updatedAt: String?
+}
+
+/// SubscriptionLoadMatch is the typed request payload for Subscription.load.
+public struct SubscriptionLoadMatch {
   public var accountId: String
   public var id: String
 }
 
-/// ThreeDSecureAuth is the typed data model for the three_d_secure_auth entity.
-public struct ThreeDSecureAuth {
-  public var browser: VMap
-  public var card: VMap
+/// SubscriptionUpdateData is the typed request payload for Subscription.update.
+public struct SubscriptionUpdateData {
+  public var accountId: String
+  public var id: String
+  public var enabled: Bool?
+  public var periodDate: String?
+  public var periodId: String?
+  public var responseFormat: String?
+}
+
+/// SubscriptionRemoveMatch is the typed request payload for Subscription.remove.
+public struct SubscriptionRemoveMatch {
+  public var accountId: String
+  public var id: String
+}
+
+/// ThreeDSecureBrowserAuthenticate is the typed data model for the three_d_secure_browser_authenticate entity.
+public struct ThreeDSecureBrowserAuthenticate {
+  public var browser: VMap?
+  public var card: VMap?
   public var challenge: VMap?
-  public var customer: VMap?
-  public var purchase: VMap
+  public var customer: Value?
+  public var purchase: VMap?
   public var serverTransactionId: String?
-  public var shipping: VMap
+  public var shipping: VMap?
   public var status: String?
   public var threeDSecureChallengeIndicator: String?
   public var threeDSecureId: String?
   public var trace: VMap?
 }
 
-/// ThreeDSecureAuthCreateData is the typed request payload for ThreeDSecureAuth.create.
-public struct ThreeDSecureAuthCreateData {
+/// ThreeDSecureBrowserAuthenticateCreateData is the typed request payload for ThreeDSecureBrowserAuthenticate.create.
+public struct ThreeDSecureBrowserAuthenticateCreateData {
   public var accountId: String
   public var resourceId: String
-  public var browser: VMap
-  public var card: VMap
-  public var challenge: VMap?
-  public var customer: VMap?
-  public var purchase: VMap
-  public var serverTransactionId: String?
-  public var shipping: VMap
-  public var status: String?
+  public var browser: VMap?
+  public var card: VMap?
+  public var customer: Value?
+  public var purchase: VMap?
+  public var shipping: VMap?
   public var threeDSecureChallengeIndicator: String?
-  public var threeDSecureId: String?
   public var trace: VMap?
 }
 
 /// ThreeDSecureBrowserInit is the typed data model for the three_d_secure_browser_init entity.
 public struct ThreeDSecureBrowserInit {
-  public var acsResultUrl: String?
-  public var acsUrl: String?
+  public var acsResultUrl: Value?
+  public var acsUrl: Value?
   public var cvv: String?
   public var expiry: String
   public var pan: String
@@ -520,38 +450,15 @@ public struct ThreeDSecureBrowserInit {
 /// ThreeDSecureBrowserInitCreateData is the typed request payload for ThreeDSecureBrowserInit.create.
 public struct ThreeDSecureBrowserInitCreateData {
   public var accountId: String
-  public var acsResultUrl: String?
-  public var acsUrl: String?
   public var cvv: String?
   public var expiry: String
   public var pan: String
-  public var paymentDetailsReference: String?
-  public var serverTransactionId: String?
-  public var status: String?
-  public var threeDSecureData: String?
-  public var threeDSecureId: String?
-}
-
-/// ThreeDSecureStatus is the typed data model for the three_d_secure_status entity.
-public struct ThreeDSecureStatus {
-  public var error: VMap?
-  public var info: VMap?
-  public var serverTransactionId: String?
-  public var status: String?
-  public var threeDSecure: VMap?
-  public var threeDSecureId: String?
-}
-
-/// ThreeDSecureStatusLoadMatch is the typed request payload for ThreeDSecureStatus.load.
-public struct ThreeDSecureStatusLoadMatch {
-  public var accountId: String
-  public var resourceId: String
 }
 
 /// TransactionDetail is the typed data model for the transaction_detail entity.
 public struct TransactionDetail {
-  public var amounts: VMap
-  public var auth: VMap
+  public var amounts: VMap?
+  public var auth: VMap?
   public var card: VMap?
   public var customer: VMap?
   public var description: String?
@@ -560,7 +467,7 @@ public struct TransactionDetail {
   public var level2: VMap?
   public var level3: VMap?
   public var overrides: VMap?
-  public var shippingAddress: VMap
+  public var shippingAddress: VMap?
   public var status: String
   public var timestamp: String?
   public var trace: VMap?
@@ -576,19 +483,34 @@ public struct TransactionDetailLoadMatch {
 public struct TransactionDetailUpdateData {
   public var accountId: String
   public var transactionId: String
-  public var amounts: VMap?
-  public var auth: VMap?
-  public var card: VMap?
   public var customer: VMap?
   public var description: String?
-  public var id: String?
   public var items: [Value]?
-  public var level2: VMap?
   public var level3: VMap?
   public var overrides: VMap?
   public var shippingAddress: VMap?
-  public var status: String?
-  public var timestamp: String?
+}
+
+/// TransactionMeta is the typed data model for the transaction_meta entity.
+public struct TransactionMeta {
+  public var customer: VMap?
+  public var description: String?
+  public var items: [Value]?
+  public var level2: VMap?
+  public var level3: VMap?
+  public var shippingAddress: VMap?
+  public var trace: VMap?
+}
+
+/// TransactionMetaCreateData is the typed request payload for TransactionMeta.create.
+public struct TransactionMetaCreateData {
+  public var accountId: String
+  public var customer: VMap?
+  public var description: String?
+  public var items: [Value]?
+  public var level2: VMap?
+  public var level3: VMap?
+  public var shippingAddress: VMap?
   public var trace: VMap?
 }
 
@@ -614,7 +536,6 @@ public struct WebhookListMatch {
 public struct WebhookCreateData {
   public var accountId: String
   public var event: String
-  public var id: String?
   public var url: String
 }
 

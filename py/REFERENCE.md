@@ -21,12 +21,28 @@ Create a new SDK client instance.
 | --- | --- | --- |
 | `options` | `dict` | SDK configuration options. |
 | `options["apikey"]` | `str` | API key for authentication. |
-| `options["base"]` | `str` | Base URL for API requests. |
-| `options["prefix"]` | `str` | URL prefix appended after base. |
-| `options["suffix"]` | `str` | URL suffix appended after path. |
-| `options["headers"]` | `dict` | Custom headers for all requests. |
-| `options["feature"]` | `dict` | Feature configuration. |
-| `options["system"]` | `dict` | System overrides (e.g. custom fetch). |
+| `options["secret"]` | `str` | API secret for authentication. |
+| `options["base"]` | `str` | Base URL of the API server. |
+| `options["prefix"]` | `str` | URL path prefix prepended to all requests. |
+| `options["suffix"]` | `str` | URL path suffix appended to all requests. |
+| `options["headers"]` | `dict` | Headers sent with every request. |
+| `options["params"]` | `dict` | Defaults for the path and query parameters an operation declares, keyed by the model's name or the API's: used where the call and the entity give none, and for the placeholders of a direct request's path. A parameter no operation declares is never sent. |
+| `options["feature"]` | `dict` | Feature activation flags. |
+| `options["extend"]` | `list` | Additional feature instances to load. |
+| `options["system"]` | `dict` | System overrides, such as a custom fetch function. |
+| `options["tls"]` | `dict` | Trust for the transport's TLS: `fingerprint`, the server certificate's SHA-256, bare or colon-paired, or `ca`, a PEM trusted as the authority. Verification stays on. |
+
+
+### Servers
+
+The API declares these servers. Pass a name from the table as the `server`
+option to send each request to that server's URL. A `base` option wins over
+it, and with neither the client uses the first server.
+
+| Name | URL |
+| --- | --- |
+| `prod` | `https://api.payconex.net/` |
+| `cert` | `https://api-cert.payconex.net` |
 
 
 ### Static Methods
@@ -42,85 +58,119 @@ client = BluefinPayconexSDK.test()
 
 ### Instance Methods
 
-#### `AccountUpdater(data=None)`
+#### `Account(data=None)`
 
-Create a new `AccountUpdaterEntity` instance. Pass `None` for no initial data.
-
-#### `AccountUpdaterSchedule(data=None)`
-
-Create a new `AccountUpdaterScheduleEntity` instance. Pass `None` for no initial data.
+Create a new `AccountEntity` instance. Pass `None` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `AccountUpdaterScheduleWithResult(data=None)`
 
-Create a new `AccountUpdaterScheduleWithResultEntity` instance. Pass `None` for no initial data.
+Create a new `AccountUpdaterScheduleWithResultEntity` instance. Pass `None` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `AccountUpdaterSubscriptionWithResult(data=None)`
 
-Create a new `AccountUpdaterSubscriptionWithResultEntity` instance. Pass `None` for no initial data.
+Create a new `AccountUpdaterSubscriptionWithResultEntity` instance. Pass `None` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `AccountUpdaterUpdate(data=None)`
 
-Create a new `AccountUpdaterUpdateEntity` instance. Pass `None` for no initial data.
+Create a new `AccountUpdaterUpdateEntity` instance. Pass `None` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `ApiKey(data=None)`
 
-Create a new `ApiKeyEntity` instance. Pass `None` for no initial data.
+Create a new `ApiKeyEntity` instance. Pass `None` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
+
+#### `ApiKeyScope(data=None)`
+
+Create a new `ApiKeyScopeEntity` instance. Pass `None` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `ApplePayMerchantDetail(data=None)`
 
-Create a new `ApplePayMerchantDetailEntity` instance. Pass `None` for no initial data.
+Create a new `ApplePayMerchantDetailEntity` instance. Pass `None` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `ApplePaySession(data=None)`
 
-Create a new `ApplePaySessionEntity` instance. Pass `None` for no initial data.
+Create a new `ApplePaySessionEntity` instance. Pass `None` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `DynamicDescriptor(data=None)`
 
-Create a new `DynamicDescriptorEntity` instance. Pass `None` for no initial data.
-
-#### `IFrameCreateInstance(data=None)`
-
-Create a new `IFrameCreateInstanceEntity` instance. Pass `None` for no initial data.
-
-#### `IFrameInstance(data=None)`
-
-Create a new `IFrameInstanceEntity` instance. Pass `None` for no initial data.
+Create a new `DynamicDescriptorEntity` instance. Pass `None` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `Iframe(data=None)`
 
-Create a new `IframeEntity` instance. Pass `None` for no initial data.
+Create a new `IframeEntity` instance. Pass `None` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `Init(data=None)`
+#### `IframeInstance(data=None)`
 
-Create a new `InitEntity` instance. Pass `None` for no initial data.
+Create a new `IframeInstanceEntity` instance. Pass `None` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `ListApiKeyScopesEntry(data=None)`
+#### `N3D(data=None)`
 
-Create a new `ListApiKeyScopesEntryEntity` instance. Pass `None` for no initial data.
+Create a new `N3DEntity` instance. Pass `None` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `PaymentIframe(data=None)`
+#### `Record(data=None)`
 
-Create a new `PaymentIframeEntity` instance. Pass `None` for no initial data.
+Create a new `RecordEntity` instance. Pass `None` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `ThreeDSecureAuth(data=None)`
+#### `Subscription(data=None)`
 
-Create a new `ThreeDSecureAuthEntity` instance. Pass `None` for no initial data.
+Create a new `SubscriptionEntity` instance. Pass `None` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
+
+#### `ThreeDSecureBrowserAuthenticate(data=None)`
+
+Create a new `ThreeDSecureBrowserAuthenticateEntity` instance. Pass `None` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `ThreeDSecureBrowserInit(data=None)`
 
-Create a new `ThreeDSecureBrowserInitEntity` instance. Pass `None` for no initial data.
-
-#### `ThreeDSecureStatus(data=None)`
-
-Create a new `ThreeDSecureStatusEntity` instance. Pass `None` for no initial data.
+Create a new `ThreeDSecureBrowserInitEntity` instance. Pass `None` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `TransactionDetail(data=None)`
 
-Create a new `TransactionDetailEntity` instance. Pass `None` for no initial data.
+Create a new `TransactionDetailEntity` instance. Pass `None` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
+
+#### `TransactionMeta(data=None)`
+
+Create a new `TransactionMetaEntity` instance. Pass `None` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `Webhook(data=None)`
 
-Create a new `WebhookEntity` instance. Pass `None` for no initial data.
+Create a new `WebhookEntity` instance. Pass `None` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `options_map() -> dict`
 
@@ -132,7 +182,7 @@ Return a copy of the SDK utility object.
 
 #### `direct(fetchargs=None) -> dict`
 
-Make a direct HTTP request to any API endpoint. Returns a result `dict` with `ok`, `status`, `headers`, and `data` (or `err` on failure). This escape hatch never raises — branch on `result["ok"]`.
+Make a direct HTTP request to any API endpoint. Returns a result `dict` with `ok`, `status`, `headers`, `data`, and `text` (or `err` on failure). This escape hatch never raises — branch on `result["ok"]`.
 
 **Parameters:**
 
@@ -154,80 +204,17 @@ Prepare a fetch definition without sending. Returns the `fetchdef` and raises on
 
 ---
 
-## AccountUpdaterEntity
+## AccountEntity
 
 ```python
-account_updater = client.AccountUpdater()
-```
-
-### Operations
-
-#### `remove(reqmatch, ctrl=None) -> AccountUpdaterEntity`
-
-Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
-
-```python
-result = client.AccountUpdater().remove({"account_id": "account_id", "subscription_id": "subscription_id"})
-```
-
-### Common Methods
-
-#### `data_get() -> dict`
-
-Get the entity data.
-
-#### `data_set(data)`
-
-Set the entity data.
-
-#### `match_get() -> dict`
-
-Get the entity match criteria.
-
-#### `match_set(match)`
-
-Set the entity match criteria.
-
-#### `make() -> Entity`
-
-Create a new `AccountUpdaterEntity` instance with the same options.
-
-#### `get_name() -> str`
-
-Return the entity name.
-
-
----
-
-## AccountUpdaterScheduleEntity
-
-```python
-account_updater_schedule = client.AccountUpdaterSchedule()
+account = client.Account()
 ```
 
 ### Fields
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `enabled` | `bool` | No | Whether the schedule is enabled or disabled |
-| `periodDate` | `str` | No | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `str` | Yes | How often a specified action should happen. |
-| `responseFormat` | `str` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
-| `tokens` | `list` | Yes |  |
-
-### Operations
-
-#### `create(reqdata, ctrl=None) -> AccountUpdaterScheduleEntity`
-
-Create a new entity with the given data. Returns the created entity and raises on error.
-
-```python
-result = client.AccountUpdaterSchedule().create({
-    "account_id": "example_account_id",  # str
-    "periodId": "example_periodId",  # str
-    "tokens": [],  # list
-})
-```
+| `id` | `str` | No |  |
 
 ### Common Methods
 
@@ -249,7 +236,7 @@ Set the entity match criteria.
 
 #### `make() -> Entity`
 
-Create a new `AccountUpdaterScheduleEntity` instance with the same options.
+Create a new `AccountEntity` instance with the same options.
 
 #### `get_name() -> str`
 
@@ -268,61 +255,20 @@ account_updater_schedule_with_result = client.AccountUpdaterScheduleWithResult()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `cards` | `list` | Yes |  |
 | `createdAt` | `str` | Yes | When this record was created |
-| `enabled` | `bool` | No | Whether the schedule is enabled or disabled |
+| `enabled` | `bool` | Yes | Whether this record is enabled or not |
 | `expiry` | `str` | No | The card expiration of the record |
 | `id` | `str` | Yes | The ID of this record |
 | `mostRecentUpdate` | `dict` | No |  |
-| `periodDate` | `str` | No | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `str` | Yes | How often a specified action should happen. |
-| `responseFormat` | `str` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `token` | `str` | Yes | The token that can be used to fetch the real PAN to be updated |
-| `tokens` | `list` | Yes |  |
 | `type` | `str` | Yes | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `updatedAt` | `str` | Yes | When this record was updated |
 
-### Field Usage by Operation
-
-| Field | list | create |
-| --- | --- | --- |
-| `cards` | - | - |
-| `createdAt` | - | - |
-| `enabled` | Yes | - |
-| `expiry` | - | - |
-| `id` | - | - |
-| `mostRecentUpdate` | - | - |
-| `periodDate` | - | - |
-| `periodId` | - | - |
-| `responseFormat` | - | - |
-| `token` | - | - |
-| `tokens` | - | - |
-| `type` | - | - |
-| `updatedAt` | - | - |
-
 ### Operations
-
-#### `create(reqdata, ctrl=None) -> AccountUpdaterScheduleWithResultEntity`
-
-Create a new entity with the given data. Returns the created entity and raises on error.
-
-```python
-result = client.AccountUpdaterScheduleWithResult().create({
-    "account_id": "example_account_id",  # str
-    "cards": [],  # list
-    "createdAt": "example_createdAt",  # str
-    "id": "example_id",  # str
-    "periodId": "example_periodId",  # str
-    "token": "example_token",  # str
-    "tokens": [],  # list
-    "type": "example_type",  # str
-    "updatedAt": "example_updatedAt",  # str
-})
-```
 
 #### `list(reqmatch=None, ctrl=None) -> list[AccountUpdaterScheduleWithResultEntity]`
 
-List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entities, one per record, and raises on error.
+List entities matching the given criteria. The match must include `account_id`, `schedule_id`. Returns a list of entities, one per record, and raises on error.
 
 ```python
 results = client.AccountUpdaterScheduleWithResult().list({"account_id": "example", "schedule_id": "example"})
@@ -370,8 +316,6 @@ account_updater_subscription_with_result = client.AccountUpdaterSubscriptionWith
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `account_updater_pan_updates` | `list` | No | Details about the subscription to create |
-| `account_updater_shieldconex_updates` | `list` | No | Details about the records to add to the existing subscription |
-| `account_updater_token_updates` | `list` | No | Details about the subscription to create |
 | `createdAt` | `str` | No | When this schedule was created |
 | `enabled` | `bool` | No | Whether this schedule is enabled or not |
 | `id` | `str` | No | The ID of the schedule |
@@ -392,26 +336,6 @@ Create a new entity with the given data. Returns the created entity and raises o
 result = client.AccountUpdaterSubscriptionWithResult().create({
     "account_id": "example_account_id",  # str
     "subscription_id": "example_subscription_id",  # str
-})
-```
-
-#### `load(reqmatch, ctrl=None) -> AccountUpdaterSubscriptionWithResultEntity`
-
-Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, and raises on error.
-
-```python
-result = client.AccountUpdaterSubscriptionWithResult().load({"account_id": "account_id", "subscription_id": "subscription_id"})
-```
-
-#### `update(reqdata, ctrl=None) -> AccountUpdaterSubscriptionWithResultEntity`
-
-Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
-
-```python
-result = client.AccountUpdaterSubscriptionWithResult().update({
-    "account_id": "account_id",
-    "subscription_id": "subscription_id",
-    # Fields to update
 })
 ```
 
@@ -468,12 +392,14 @@ account_updater_update = client.AccountUpdaterUpdate()
 
 ### Operations
 
-#### `load(reqmatch, ctrl=None) -> AccountUpdaterUpdateEntity`
+#### `list(reqmatch=None, ctrl=None) -> list[AccountUpdaterUpdateEntity]`
 
-Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, and raises on error.
+List entities matching the given criteria. The match must include `account_id`, `update_id`. Returns a list of entities, one per record, and raises on error.
 
 ```python
-result = client.AccountUpdaterUpdate().load({"id": "account_updater_update_id", "account_id": "account_id"})
+results = client.AccountUpdaterUpdate().list({"account_id": "example", "update_id": "example"})
+for account_updater_update in results:
+    print(account_updater_update.data_get())
 ```
 
 ### Common Methods
@@ -541,19 +467,9 @@ api_key = client.ApiKey()
 
 ### Operations
 
-#### `create(reqdata, ctrl=None) -> ApiKeyEntity`
-
-Create a new entity with the given data. Returns the created entity and raises on error.
-
-```python
-result = client.ApiKey().create({
-    "account_id": "example_account_id",  # str
-})
-```
-
 #### `list(reqmatch=None, ctrl=None) -> list[ApiKeyEntity]`
 
-List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entities, one per record, and raises on error.
+List entities matching the given criteria. The match must include `account_id`. Returns a list of entities, one per record, and raises on error.
 
 ```python
 results = client.ApiKey().list({"account_id": "example"})
@@ -569,12 +485,16 @@ Load a single entity matching the given criteria. Returns the entity, whose reco
 result = client.ApiKey().load({"id": "api_key_id", "account_id": "account_id"})
 ```
 
-#### `remove(reqmatch, ctrl=None) -> ApiKeyEntity`
+#### `create(reqdata, ctrl=None) -> ApiKeyEntity`
 
-Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```python
-result = client.ApiKey().remove({"id": "api_key_id", "account_id": "account_id"})
+result = client.ApiKey().create({
+    "account_id": "example_account_id",  # str
+    "label": "example_label",  # str
+    "scopes": [],  # list
+})
 ```
 
 #### `update(reqdata, ctrl=None) -> ApiKeyEntity`
@@ -587,6 +507,14 @@ result = client.ApiKey().update({
     "account_id": "account_id",
     # Fields to update
 })
+```
+
+#### `remove(reqmatch, ctrl=None) -> ApiKeyEntity`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
+
+```python
+result = client.ApiKey().remove({"id": "api_key_id", "account_id": "account_id"})
 ```
 
 ### Common Methods
@@ -618,6 +546,63 @@ Return the entity name.
 
 ---
 
+## ApiKeyScopeEntity
+
+```python
+api_key_scope = client.ApiKeyScope()
+```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `category` | `str` | No | Scoped category |
+| `description` | `str` | No | A short description for the scope |
+| `enabled` | `bool` | No | Indicates if the scope is enabled. |
+| `level` | `int` | No | The scopes level. |
+| `scope` | `str` | No | \| **Scope** \| **Description** \| \|---------------------------------------\|------------------------------------\| \| `pcx:account_updater:results:read` \|View Account Updater results \| \| `pcx:account_updater:schedules:create` \|Create an… |
+
+### Operations
+
+#### `list(reqmatch=None, ctrl=None) -> list[ApiKeyScopeEntity]`
+
+List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entities, one per record, and raises on error.
+
+```python
+results = client.ApiKeyScope().list()
+for api_key_scope in results:
+    print(api_key_scope.data_get())
+```
+
+### Common Methods
+
+#### `data_get() -> dict`
+
+Get the entity data.
+
+#### `data_set(data)`
+
+Set the entity data.
+
+#### `match_get() -> dict`
+
+Get the entity match criteria.
+
+#### `match_set(match)`
+
+Set the entity match criteria.
+
+#### `make() -> Entity`
+
+Create a new `ApiKeyScopeEntity` instance with the same options.
+
+#### `get_name() -> str`
+
+Return the entity name.
+
+
+---
+
 ## ApplePayMerchantDetailEntity
 
 ```python
@@ -635,7 +620,7 @@ apple_pay_merchant_detail = client.ApplePayMerchantDetail()
 
 ### Field Usage by Operation
 
-| Field | list | create |
+| Field | load | create |
 | --- | --- | --- |
 | `domains` | - | - |
 | `merchantUrl` | - | Yes |
@@ -643,6 +628,14 @@ apple_pay_merchant_detail = client.ApplePayMerchantDetail()
 | `payconexAccountId` | - | - |
 
 ### Operations
+
+#### `load(reqmatch, ctrl=None) -> ApplePayMerchantDetailEntity`
+
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, and raises on error.
+
+```python
+result = client.ApplePayMerchantDetail().load({"account_id": 1})
+```
 
 #### `create(reqdata, ctrl=None) -> ApplePayMerchantDetailEntity`
 
@@ -652,19 +645,7 @@ Create a new entity with the given data. Returns the created entity and raises o
 result = client.ApplePayMerchantDetail().create({
     "account_id": 1,  # int
     "domains": [],  # list
-    "merchantUrl": "example_merchantUrl",  # str
-    "payconexAccountId": "example_payconexAccountId",  # str
 })
-```
-
-#### `list(reqmatch=None, ctrl=None) -> list[ApplePayMerchantDetailEntity]`
-
-List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entities, one per record, and raises on error.
-
-```python
-results = client.ApplePayMerchantDetail().list({"account_id": 1})
-for apple_pay_merchant_detail in results:
-    print(apple_pay_merchant_detail.data_get())
 ```
 
 ### Common Methods
@@ -789,19 +770,9 @@ dynamic_descriptor = client.DynamicDescriptor()
 
 ### Operations
 
-#### `create(reqdata, ctrl=None) -> DynamicDescriptorEntity`
-
-Create a new entity with the given data. Returns the created entity and raises on error.
-
-```python
-result = client.DynamicDescriptor().create({
-    "account_id": "example_account_id",  # str
-})
-```
-
 #### `list(reqmatch=None, ctrl=None) -> list[DynamicDescriptorEntity]`
 
-List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entities, one per record, and raises on error.
+List entities matching the given criteria. The match must include `account_id`. Returns a list of entities, one per record, and raises on error.
 
 ```python
 results = client.DynamicDescriptor().list({"account_id": "example"})
@@ -817,12 +788,18 @@ Load a single entity matching the given criteria. Returns the entity, whose reco
 result = client.DynamicDescriptor().load({"id": "dynamic_descriptor_id", "account_id": "account_id"})
 ```
 
-#### `remove(reqmatch, ctrl=None) -> DynamicDescriptorEntity`
+#### `create(reqdata, ctrl=None) -> DynamicDescriptorEntity`
 
-Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```python
-result = client.DynamicDescriptor().remove({"id": "dynamic_descriptor_id", "account_id": "account_id"})
+result = client.DynamicDescriptor().create({
+    "account_id": "example_account_id",  # str
+    "city": "example_city",  # str
+    "descriptor": "example_descriptor",  # str
+    "name": "example_name",  # str
+    "state": "example_state",  # str
+})
 ```
 
 #### `update(reqdata, ctrl=None) -> DynamicDescriptorEntity`
@@ -835,6 +812,14 @@ result = client.DynamicDescriptor().update({
     "account_id": "account_id",
     # Fields to update
 })
+```
+
+#### `remove(reqmatch, ctrl=None) -> DynamicDescriptorEntity`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
+
+```python
+result = client.DynamicDescriptor().remove({"id": "dynamic_descriptor_id", "account_id": "account_id"})
 ```
 
 ### Common Methods
@@ -866,120 +851,6 @@ Return the entity name.
 
 ---
 
-## IFrameCreateInstanceEntity
-
-```python
-i_frame_create_instance = client.IFrameCreateInstance()
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `amount` | `str` | No | The amount that the payment iFrame is for |
-| `currency` | `str` | No |  |
-| `customer` | `dict` | No |  |
-| `initializeTransaction` | `bool` | No | Make a tranaction init in the background |
-| `label` | `str` | Yes | A word or short phrase that describes the iframe instance. |
-| `language` | `str` | No |  |
-| `reference` | `str` | No | Merchant reference. |
-| `timeout` | `float` | No | timeout in seconds |
-| `tokens` | `list` | No |  |
-
-### Operations
-
-#### `create(reqdata, ctrl=None) -> IFrameCreateInstanceEntity`
-
-Create a new entity with the given data. Returns the created entity and raises on error.
-
-```python
-result = client.IFrameCreateInstance().create({
-    "account_id": "example_account_id",  # str
-    "payment_iframe_id": "example_payment_iframe_id",  # str
-    "label": "example_label",  # str
-})
-```
-
-### Common Methods
-
-#### `data_get() -> dict`
-
-Get the entity data.
-
-#### `data_set(data)`
-
-Set the entity data.
-
-#### `match_get() -> dict`
-
-Get the entity match criteria.
-
-#### `match_set(match)`
-
-Set the entity match criteria.
-
-#### `make() -> Entity`
-
-Create a new `IFrameCreateInstanceEntity` instance with the same options.
-
-#### `get_name() -> str`
-
-Return the entity name.
-
-
----
-
-## IFrameInstanceEntity
-
-```python
-i_frame_instance = client.IFrameInstance()
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `id` | `str` | No |  |
-
-### Operations
-
-#### `load(reqmatch, ctrl=None) -> IFrameInstanceEntity`
-
-Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, and raises on error.
-
-```python
-result = client.IFrameInstance().load({"id": "i_frame_instance_id", "account_id": "account_id", "payment_iframe_id": "payment_iframe_id"})
-```
-
-### Common Methods
-
-#### `data_get() -> dict`
-
-Get the entity data.
-
-#### `data_set(data)`
-
-Set the entity data.
-
-#### `match_get() -> dict`
-
-Get the entity match criteria.
-
-#### `match_set(match)`
-
-Set the entity match criteria.
-
-#### `make() -> Entity`
-
-Create a new `IFrameInstanceEntity` instance with the same options.
-
-#### `get_name() -> str`
-
-Return the entity name.
-
-
----
-
 ## IframeEntity
 
 ```python
@@ -1003,37 +874,24 @@ iframe = client.Iframe()
 
 ### Field Usage by Operation
 
-| Field | load | list | create | update |
-| --- | --- | --- | --- | --- |
-| `achSettings` | - | - | - | - |
-| `allowedParentDomains` | - | Yes | - | Yes |
-| `allowedPaymentMethods` | - | Yes | - | Yes |
-| `cardSettings` | - | - | - | - |
-| `clickToPaySettings` | - | - | - | - |
-| `currency` | - | - | - | - |
-| `id` | - | - | - | - |
-| `label` | - | Yes | - | Yes |
-| `language` | - | - | - | - |
-| `timeout` | - | - | - | - |
+| Field | load | list | create | update | remove |
+| --- | --- | --- | --- | --- | --- |
+| `achSettings` | - | - | - | - | - |
+| `allowedParentDomains` | - | Yes | - | Yes | - |
+| `allowedPaymentMethods` | - | Yes | - | Yes | - |
+| `cardSettings` | - | - | - | - | - |
+| `clickToPaySettings` | - | - | - | - | - |
+| `currency` | - | - | - | - | - |
+| `id` | - | - | - | - | - |
+| `label` | - | Yes | - | Yes | - |
+| `language` | - | - | - | - | - |
+| `timeout` | - | - | - | - | - |
 
 ### Operations
 
-#### `create(reqdata, ctrl=None) -> IframeEntity`
-
-Create a new entity with the given data. Returns the created entity and raises on error.
-
-```python
-result = client.Iframe().create({
-    "account_id": "example_account_id",  # str
-    "allowedParentDomains": [],  # list
-    "allowedPaymentMethods": [],  # list
-    "label": "example_label",  # str
-})
-```
-
 #### `list(reqmatch=None, ctrl=None) -> list[IframeEntity]`
 
-List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entities, one per record, and raises on error.
+List entities matching the given criteria. The match must include `account_id`. Returns a list of entities, one per record, and raises on error.
 
 ```python
 results = client.Iframe().list({"account_id": "example"})
@@ -1049,9 +907,22 @@ Load a single entity matching the given criteria. Returns the entity, whose reco
 result = client.Iframe().load({"account_id": "account_id", "iframe_id": "iframe_id"})
 ```
 
+#### `create(reqdata, ctrl=None) -> IframeEntity`
+
+Create a new entity with the given data. Returns the created entity and raises on error.
+
+```python
+result = client.Iframe().create({
+    "account_id": "example_account_id",  # str
+    "allowedParentDomains": [],  # list
+    "allowedPaymentMethods": [],  # list
+    "label": "example_label",  # str
+})
+```
+
 #### `update(reqdata, ctrl=None) -> IframeEntity`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
+Update an existing entity. Returns the updated entity and raises on error.
 
 ```python
 result = client.Iframe().update({
@@ -1059,6 +930,14 @@ result = client.Iframe().update({
     "iframe_id": "iframe_id",
     # Fields to update
 })
+```
+
+#### `remove(reqmatch, ctrl=None) -> IframeEntity`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
+
+```python
+result = client.Iframe().remove({"account_id": "account_id", "iframe_id": "iframe_id"})
 ```
 
 ### Common Methods
@@ -1090,34 +969,46 @@ Return the entity name.
 
 ---
 
-## InitEntity
+## IframeInstanceEntity
 
 ```python
-init = client.Init()
+iframe_instance = client.IframeInstance()
 ```
 
 ### Fields
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `amount` | `str` | No | The amount that the payment iFrame is for |
+| `currency` | `str` | No |  |
 | `customer` | `dict` | No |  |
-| `description` | `str` | No |  |
-| `items` | `list` | No |  |
-| `level2` | `dict` | No |  |
-| `level3` | `dict` | No |  |
-| `shippingAddress` | `dict` | Yes |  |
-| `trace` | `dict` | No |  |
+| `id` | `str` | No |  |
+| `initializeTransaction` | `bool` | No | Make a tranaction init in the background |
+| `label` | `str` | Yes | A word or short phrase that describes the iframe instance. |
+| `language` | `str` | No |  |
+| `reference` | `str` | No | Merchant reference. |
+| `timeout` | `float` | No | timeout in seconds |
+| `tokens` | `list` | No |  |
 
 ### Operations
 
-#### `create(reqdata, ctrl=None) -> InitEntity`
+#### `load(reqmatch, ctrl=None) -> IframeInstanceEntity`
+
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, and raises on error.
+
+```python
+result = client.IframeInstance().load({"id": "iframe_instance_id", "account_id": "account_id", "payment_iframe_id": "payment_iframe_id"})
+```
+
+#### `create(reqdata, ctrl=None) -> IframeInstanceEntity`
 
 Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```python
-result = client.Init().create({
+result = client.IframeInstance().create({
     "account_id": "example_account_id",  # str
-    "shippingAddress": {},  # dict
+    "payment_iframe_id": "example_payment_iframe_id",  # str
+    "label": "example_label",  # str
 })
 ```
 
@@ -1141,7 +1032,7 @@ Set the entity match criteria.
 
 #### `make() -> Entity`
 
-Create a new `InitEntity` instance with the same options.
+Create a new `IframeInstanceEntity` instance with the same options.
 
 #### `get_name() -> str`
 
@@ -1150,32 +1041,10 @@ Return the entity name.
 
 ---
 
-## ListApiKeyScopesEntryEntity
+## N3DEntity
 
 ```python
-list_api_key_scopes_entry = client.ListApiKeyScopesEntry()
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `category` | `str` | No | Scoped category |
-| `description` | `str` | No | A short description for the scope |
-| `enabled` | `bool` | No | Indicates if the scope is enabled. |
-| `level` | `int` | No | The scopes level. |
-| `scope` | `str` | No | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
-
-### Operations
-
-#### `list(reqmatch=None, ctrl=None) -> list[ListApiKeyScopesEntryEntity]`
-
-List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entities, one per record, and raises on error.
-
-```python
-results = client.ListApiKeyScopesEntry().list()
-for list_api_key_scopes_entry in results:
-    print(list_api_key_scopes_entry.data_get())
+n3_d = client.N3D()
 ```
 
 ### Common Methods
@@ -1198,7 +1067,7 @@ Set the entity match criteria.
 
 #### `make() -> Entity`
 
-Create a new `ListApiKeyScopesEntryEntity` instance with the same options.
+Create a new `N3DEntity` instance with the same options.
 
 #### `get_name() -> str`
 
@@ -1207,10 +1076,10 @@ Return the entity name.
 
 ---
 
-## PaymentIframeEntity
+## RecordEntity
 
 ```python
-payment_iframe = client.PaymentIframe()
+record = client.Record()
 ```
 
 ### Fields
@@ -1221,12 +1090,12 @@ payment_iframe = client.PaymentIframe()
 
 ### Operations
 
-#### `remove(reqmatch, ctrl=None) -> PaymentIframeEntity`
+#### `remove(reqmatch, ctrl=None) -> RecordEntity`
 
 Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```python
-result = client.PaymentIframe().remove({"id": "payment_iframe_id", "account_id": "account_id"})
+result = client.Record().remove({"id": "record_id", "account_id": "account_id", "subscription_id": "subscription_id"})
 ```
 
 ### Common Methods
@@ -1249,7 +1118,7 @@ Set the entity match criteria.
 
 #### `make() -> Entity`
 
-Create a new `PaymentIframeEntity` instance with the same options.
+Create a new `RecordEntity` instance with the same options.
 
 #### `get_name() -> str`
 
@@ -1258,23 +1127,102 @@ Return the entity name.
 
 ---
 
-## ThreeDSecureAuthEntity
+## SubscriptionEntity
 
 ```python
-three_d_secure_auth = client.ThreeDSecureAuth()
+subscription = client.Subscription()
 ```
 
 ### Fields
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `browser` | `dict` | Yes |  |
-| `card` | `dict` | Yes |  |
+| `createdAt` | `str` | No | When this schedule was created |
+| `enabled` | `bool` | No | Whether this schedule is enabled or not |
+| `id` | `str` | No | The ID of the schedule |
+| `periodDate` | `str` | No | The date that should be used to calculate when a schedule should run |
+| `periodId` | `str` | No | How often a specified action should happen. |
+| `records` | `list` | No |  |
+| `responseFormat` | `str` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | `str` | No | The ShieldConex template reference |
+| `updatedAt` | `str` | No | When this record was last updated |
+
+### Operations
+
+#### `load(reqmatch, ctrl=None) -> SubscriptionEntity`
+
+Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, and raises on error.
+
+```python
+result = client.Subscription().load({"id": "subscription_id", "account_id": "account_id"})
+```
+
+#### `update(reqdata, ctrl=None) -> SubscriptionEntity`
+
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
+
+```python
+result = client.Subscription().update({
+    "id": "subscription_id",
+    "account_id": "account_id",
+    # Fields to update
+})
+```
+
+#### `remove(reqmatch, ctrl=None) -> SubscriptionEntity`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
+
+```python
+result = client.Subscription().remove({"id": "subscription_id", "account_id": "account_id"})
+```
+
+### Common Methods
+
+#### `data_get() -> dict`
+
+Get the entity data.
+
+#### `data_set(data)`
+
+Set the entity data.
+
+#### `match_get() -> dict`
+
+Get the entity match criteria.
+
+#### `match_set(match)`
+
+Set the entity match criteria.
+
+#### `make() -> Entity`
+
+Create a new `SubscriptionEntity` instance with the same options.
+
+#### `get_name() -> str`
+
+Return the entity name.
+
+
+---
+
+## ThreeDSecureBrowserAuthenticateEntity
+
+```python
+three_d_secure_browser_authenticate = client.ThreeDSecureBrowserAuthenticate()
+```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `browser` | `dict` | No |  |
+| `card` | `dict` | No |  |
 | `challenge` | `dict` | No |  |
-| `customer` | `dict` | No |  |
-| `purchase` | `dict` | Yes |  |
+| `customer` | `dict \| None` | No |  |
+| `purchase` | `dict` | No |  |
 | `serverTransactionID` | `str` | No | server transaction id |
-| `shipping` | `dict` | Yes |  |
+| `shipping` | `dict` | No |  |
 | `status` | `str` | No | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `str` | No |  |
 | `threeDSecureId` | `str` | No | 3DSecure transaction id |
@@ -1282,18 +1230,14 @@ three_d_secure_auth = client.ThreeDSecureAuth()
 
 ### Operations
 
-#### `create(reqdata, ctrl=None) -> ThreeDSecureAuthEntity`
+#### `create(reqdata, ctrl=None) -> ThreeDSecureBrowserAuthenticateEntity`
 
 Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```python
-result = client.ThreeDSecureAuth().create({
+result = client.ThreeDSecureBrowserAuthenticate().create({
     "account_id": "example_account_id",  # str
     "resource_id": "example_resource_id",  # str
-    "browser": {},  # dict
-    "card": {},  # dict
-    "purchase": {},  # dict
-    "shipping": {},  # dict
 })
 ```
 
@@ -1317,7 +1261,7 @@ Set the entity match criteria.
 
 #### `make() -> Entity`
 
-Create a new `ThreeDSecureAuthEntity` instance with the same options.
+Create a new `ThreeDSecureBrowserAuthenticateEntity` instance with the same options.
 
 #### `get_name() -> str`
 
@@ -1336,8 +1280,8 @@ three_d_secure_browser_init = client.ThreeDSecureBrowserInit()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acsResultUrl` | `str` | No | acs result checker url |
-| `acsUrl` | `str` | No | acs url |
+| `acsResultUrl` | `str \| None` | No | acs result checker url |
+| `acsUrl` | `str \| None` | No | acs url |
 | `cvv` | `str` | No |  |
 | `expiry` | `str` | Yes | The expiration date of the card |
 | `pan` | `str` | Yes |  |
@@ -1390,62 +1334,6 @@ Return the entity name.
 
 ---
 
-## ThreeDSecureStatusEntity
-
-```python
-three_d_secure_status = client.ThreeDSecureStatus()
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `error` | `dict` | No |  |
-| `info` | `dict` | No |  |
-| `serverTransactionID` | `str` | No | server transaction id |
-| `status` | `str` | No | 3DS Internal status |
-| `threeDSecure` | `dict` | No |  |
-| `threeDSecureId` | `str` | No | 3DSecure transaction id |
-
-### Operations
-
-#### `load(reqmatch, ctrl=None) -> ThreeDSecureStatusEntity`
-
-Load a single entity matching the given criteria. Returns the entity, whose record `data_get()` reads, and raises on error.
-
-```python
-result = client.ThreeDSecureStatus().load({"account_id": "account_id", "resource_id": "resource_id"})
-```
-
-### Common Methods
-
-#### `data_get() -> dict`
-
-Get the entity data.
-
-#### `data_set(data)`
-
-Set the entity data.
-
-#### `match_get() -> dict`
-
-Get the entity match criteria.
-
-#### `match_set(match)`
-
-Set the entity match criteria.
-
-#### `make() -> Entity`
-
-Create a new `ThreeDSecureStatusEntity` instance with the same options.
-
-#### `get_name() -> str`
-
-Return the entity name.
-
-
----
-
 ## TransactionDetailEntity
 
 ```python
@@ -1456,8 +1344,8 @@ transaction_detail = client.TransactionDetail()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amounts` | `dict` | Yes |  |
-| `auth` | `dict` | Yes |  |
+| `amounts` | `dict` | No |  |
+| `auth` | `dict` | No |  |
 | `card` | `dict` | No | Details about the card used for the transaction |
 | `customer` | `dict` | No |  |
 | `description` | `str` | No |  |
@@ -1466,29 +1354,10 @@ transaction_detail = client.TransactionDetail()
 | `level2` | `dict` | No |  |
 | `level3` | `dict` | No |  |
 | `overrides` | `dict` | No |  |
-| `shippingAddress` | `dict` | Yes |  |
-| `status` | `str` | Yes | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
+| `shippingAddress` | `dict` | No |  |
+| `status` | `str` | Yes | The status of the transaction \| Status \| Description \| \| ------------- \| --------------------------------------------- \| \| `APPROVED` \| The transaction was approved \| \| `DECLINED` \| The transaction was declined \| \| `FAILED` \| ??? |
 | `timestamp` | `str` | No |  |
 | `trace` | `dict` | No |  |
-
-### Field Usage by Operation
-
-| Field | load | update |
-| --- | --- | --- |
-| `amounts` | - | - |
-| `auth` | - | - |
-| `card` | - | - |
-| `customer` | - | - |
-| `description` | - | - |
-| `id` | - | - |
-| `items` | - | - |
-| `level2` | - | - |
-| `level3` | - | - |
-| `overrides` | - | - |
-| `shippingAddress` | - | Yes |
-| `status` | - | - |
-| `timestamp` | - | - |
-| `trace` | - | - |
 
 ### Operations
 
@@ -1502,7 +1371,7 @@ result = client.TransactionDetail().load({"account_id": "account_id", "transacti
 
 #### `update(reqdata, ctrl=None) -> TransactionDetailEntity`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
+Update an existing entity. Returns the updated entity and raises on error.
 
 ```python
 result = client.TransactionDetail().update({
@@ -1541,6 +1410,65 @@ Return the entity name.
 
 ---
 
+## TransactionMetaEntity
+
+```python
+transaction_meta = client.TransactionMeta()
+```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `customer` | `dict` | No |  |
+| `description` | `str` | No |  |
+| `items` | `list` | No |  |
+| `level2` | `dict` | No |  |
+| `level3` | `dict` | No |  |
+| `shippingAddress` | `dict` | No |  |
+| `trace` | `dict` | No |  |
+
+### Operations
+
+#### `create(reqdata, ctrl=None) -> TransactionMetaEntity`
+
+Create a new entity with the given data. Returns the created entity and raises on error.
+
+```python
+result = client.TransactionMeta().create({
+    "account_id": "example_account_id",  # str
+})
+```
+
+### Common Methods
+
+#### `data_get() -> dict`
+
+Get the entity data.
+
+#### `data_set(data)`
+
+Set the entity data.
+
+#### `match_get() -> dict`
+
+Get the entity match criteria.
+
+#### `match_set(match)`
+
+Set the entity match criteria.
+
+#### `make() -> Entity`
+
+Create a new `TransactionMetaEntity` instance with the same options.
+
+#### `get_name() -> str`
+
+Return the entity name.
+
+
+---
+
 ## WebhookEntity
 
 ```python
@@ -1557,21 +1485,9 @@ webhook = client.Webhook()
 
 ### Operations
 
-#### `create(reqdata, ctrl=None) -> WebhookEntity`
-
-Create a new entity with the given data. Returns the created entity and raises on error.
-
-```python
-result = client.Webhook().create({
-    "account_id": "example_account_id",  # str
-    "event": "example_event",  # str
-    "url": "example_url",  # str
-})
-```
-
 #### `list(reqmatch=None, ctrl=None) -> list[WebhookEntity]`
 
-List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entities, one per record, and raises on error.
+List entities matching the given criteria. The match must include `account_id`. Returns a list of entities, one per record, and raises on error.
 
 ```python
 results = client.Webhook().list({"account_id": "example"})
@@ -1587,12 +1503,16 @@ Load a single entity matching the given criteria. Returns the entity, whose reco
 result = client.Webhook().load({"id": "webhook_id", "account_id": "account_id"})
 ```
 
-#### `remove(reqmatch, ctrl=None) -> WebhookEntity`
+#### `create(reqdata, ctrl=None) -> WebhookEntity`
 
-Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```python
-result = client.Webhook().remove({"id": "webhook_id", "account_id": "account_id"})
+result = client.Webhook().create({
+    "account_id": "example_account_id",  # str
+    "event": "example_event",  # str
+    "url": "example_url",  # str
+})
 ```
 
 #### `update(reqdata, ctrl=None) -> WebhookEntity`
@@ -1605,6 +1525,14 @@ result = client.Webhook().update({
     "account_id": "account_id",
     # Fields to update
 })
+```
+
+#### `remove(reqmatch, ctrl=None) -> WebhookEntity`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
+
+```python
+result = client.Webhook().remove({"id": "webhook_id", "account_id": "account_id"})
 ```
 
 ### Common Methods
@@ -1632,6 +1560,52 @@ Create a new `WebhookEntity` instance with the same options.
 #### `get_name() -> str`
 
 Return the entity name.
+
+
+---
+
+## Client options
+
+A client takes these options when it is created. Where you leave one out, it
+starts from the default shown: the SDK's own configuration where it sets one,
+else the option schema's.
+A dotted name is a key inside a block, so `allow.method` is the
+`method` key of `allow`.
+A credential's default is never printed.
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `allow.method` | string | `'GET,PUT,POST,PATCH,DELETE,OPTIONS'` | The HTTP methods the client may send, comma-separated. |
+| `allow.op` | string | `'create,update,patch,load,list,remove,command,direct,graphql'` | The operations the client may call, comma-separated, each an operation key such as `load` or `<entity>.<op>`. |
+| `apikey` | string | none | The API key the client authenticates with. |
+| `auth` | map | `{basic: true, in: '', name: '', prefix: 'Basic', scheme: ''}` | How the client sends its credential, set key by key in the `auth.*` rows. Null sends no credential, so a client that calls only endpoints needing none is created without one. |
+| `auth.basic` | boolean | `true` | Whether the API key is sent as an HTTP Basic credential. |
+| `auth.in` | string | `''` | Where the credential is sent: `header`, `query` or `cookie`. Empty is the header. |
+| `auth.name` | string | `''` | The header, query parameter or cookie that carries the credential. Empty is the name the API declares. |
+| `auth.prefix` | string | `'Basic'` | The scheme word sent before the credential, such as `Bearer`. Empty sends the credential alone. |
+| `base` | string | `'https://api.payconex.net/'` | The base URL every request path is joined to. |
+| `clean.active` | boolean | `true` | Whether the client masks credentials in everything it emits. |
+| `clean.hint` | string | `'0'` | How many trailing characters of a masked value stay visible. |
+| `clean.keys` | string | `'key,secret,token,refresh,password,passwd,authorization,cookie,credential,signature'` | Field names whose values are masked, comma-separated, matched by containment ignoring case, `-` and `_`. |
+| `clean.mask` | string | `'[redacted]'` | The text that replaces a masked value. |
+| `clean.min` | string | `'4'` | The length of the shortest value the client registers for masking. |
+| `clean.values` | string | `''` | Further values to mask wherever they appear, comma-separated. |
+| `entity` | map | none | Settings per entity, keyed by entity name. |
+| `extend` | any | none | Feature instances to add to the client, beside those its options switch on. |
+| `feature` | map | none | Settings per feature, keyed by feature name. Each feature lists its own options. |
+| `headers` | map | `{content-type: 'application/json'}` | Headers sent with every request, keyed by header name. |
+| `maxBuffer` | number \| nil | none | The most bytes a response body read into memory may hold. Unset, the client allows 16 MiB. |
+| `params` | map | none | Default values for path and query parameters, keyed by parameter name. A value given on the call or the entity wins, and an operation never receives a parameter it does not declare. |
+| `prefix` | string | `''` | A path added before every request path. |
+| `secret` | string | none | The API secret: the password sent with the API key as an HTTP Basic credential, or the key a signing scheme signs each request with. |
+| `server` | string \| map \| nil | none | The name of a declared server, or values for the variables in the base URL keyed by variable name. A non-empty `base` wins. |
+| `suffix` | string | `''` | A path added after every request path. |
+| `system.fetch` | any | none | A transport function the client sends every request through, in place of its own. |
+| `test.active` | boolean | `false` | Whether the client is in test mode. |
+| `test.entity` | map | none | Test-mode settings, keyed by entity name. |
+| `tls.ca` | string | `''` | A PEM certificate authority, trusted in place of the system's. |
+| `tls.fingerprint` | string | `''` | The SHA-256 fingerprint of the one server certificate to trust. |
+| `utility` | map | none | Utilities to use in place of the client's own, keyed by utility name. |
 
 
 ---
@@ -1679,10 +1653,10 @@ client = BluefinPayconexSDK({
 ### Configuring features
 
 Each feature is inactive until switched on, and an SDK with no feature
-configured does no feature work at all. Every option below keeps its default
-unless you name it.
+configured does no feature work at all.
+Every option below keeps its default unless you name it.
 
-The array form of \`feature\` is significant: several features wrap the
+The array form of `feature` is significant: several features wrap the
 transport, and the order you list them in is the order they nest.
 
 #### Ordering
@@ -1693,10 +1667,10 @@ a feature activated later sits OUTSIDE one activated earlier, and sees the call
 first.
 
 That decides behaviour, not just sequence: a feature that short-circuits the
-call, such as a cache serving a hit, stops every feature nested inside it from
+call stops every feature nested inside it from
 ever seeing that call.
 
-`audit`, `clienttrack`, `debug`, `idempotency`, `log`, `metrics`, `paging`, `telemetry`, `test` attach to pipeline hooks
+`audit`, `clienttrack`, `debug`, `idempotency`, `log`, `metrics`, `paging`, `telemetry` attach to pipeline hooks
 rather than the transport, so their order does not affect what they observe.
 
 #### `audit`
@@ -1773,6 +1747,7 @@ Debug capture.
 | `active` | `false` |
 | `max` | `100` |
 | `redact` | `['authorization', 'cookie', 'set-cookie', 'api-key', 'apikey', 'x-api-key', 'idempotency-key']` |
+| `trace` | `false` |
 
 | Option | Type |
 |---|---|
@@ -1832,7 +1807,7 @@ Logging.
 
 | Option | Default |
 |---|---|
-| `active` | `true` |
+| `active` | `false` |
 
 | Option | Type |
 |---|---|
@@ -1866,6 +1841,7 @@ Metrics.
 | Option | Type |
 |---|---|
 | `now` | function |
+| `sink` | function |
 
 These take no default: the feature behaves one way when you supply them and
 another when you do not.
@@ -1894,6 +1870,7 @@ Paging.
 | `cursorParam` | `'cursor'` |
 | `firstVar` | `'first'` |
 | `limitParam` | `'limit'` |
+| `next` | `'auto'` |
 | `pageParam` | `'page'` |
 | `startPage` | `1` |
 
@@ -1925,11 +1902,11 @@ Rate limiting.
 | Option | Default |
 |---|---|
 | `active` | `false` |
-| `burst` | `5` |
 | `rate` | `5` |
 
 | Option | Type |
 |---|---|
+| `burst` | number |
 | `now` | function |
 | `sleep` | function |
 
@@ -2037,10 +2014,9 @@ its default unless you name it.
 
 **Considerations**
 
-- Attaches to pipeline hooks, not the transport, so activation order does
-  not change what it observes.
 - Installs the BASE transport that the wrapping features wrap, so it must be
   activated before them.
+- Also attaches to pipeline hooks.
 - Inactive by default: leaving it out costs nothing at runtime.
 
 #### `timeout`

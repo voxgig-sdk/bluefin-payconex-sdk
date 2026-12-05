@@ -49,6 +49,8 @@ object ThreeDSecureBrowserInitEntityTest {
       idmap.put("three_d_secure_browser_init02", "THREE_D_SECURE_BROWSER_INIT02")
       idmap.put("three_d_secure_browser_init03", "THREE_D_SECURE_BROWSER_INIT03")
       idmap.put("account01", "ACCOUNT01")
+      idmap.put("account02", "ACCOUNT02")
+      idmap.put("account03", "ACCOUNT03")
       val now = System.currentTimeMillis()
 
       // CREATE

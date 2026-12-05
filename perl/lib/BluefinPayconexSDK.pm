@@ -64,34 +64,63 @@ sub new {
 
   # Add features in the resolved order (make_options records an explicit
   # array order, else defaults to test-first). Ordering matters: the `test`
-  # feature installs the base mock transport and the transport features
-  # (retry/cache/netsim/proxy/ratelimit) wrap whatever is current, so `test`
+  # feature installs the base mock transport and the features whose model
+  # declares `transport: 'wrap'` wrap whatever is current, so `test`
   # must be added before them to sit at the base of the wrapper chain.
   my $feature_opts = BluefinPayconexHelpers::to_map(
     BluefinPayconexHelpers::gp($self->{options}, 'feature')) || {};
   my $featureorder = BluefinPayconexHelpers::gpath(
     $self->{options}, '__derived__.featureorder');
   $featureorder = [] unless Voxgig::Struct::islist($featureorder);
-  for my $fname (@$featureorder) {
-    my $fopts = BluefinPayconexHelpers::to_map($feature_opts->{$fname});
-    if ($fopts && BluefinPayconexHelpers::is_true($fopts->{active})) {
-      $utility->{feature_add}->($self->{_rootctx},
-        BluefinPayconexFeatures::make_feature($fname));
-    }
-  }
-
-  # Add extension features.
   my $extend = BluefinPayconexHelpers::gp($self->{options}, 'extend');
-  if (Voxgig::Struct::islist($extend)) {
-    for my $f (@$extend) {
-      if (Scalar::Util::blessed($f) && $f->can('get_name')) {
-        $utility->{feature_add}->($self->{_rootctx}, $f);
-      }
+  my @extend = grep { Scalar::Util::blessed($_) && $_->can('get_name') }
+    (Voxgig::Struct::islist($extend) ? @$extend : ());
+  my $active = sub {
+    my $fopts = BluefinPayconexHelpers::to_map($feature_opts->{ $_[0] });
+    return $fopts && BluefinPayconexHelpers::is_true($fopts->{active});
+  };
+  my %placed;
+  for my $fname (@$featureorder) {
+    next unless $active->($fname);
+    my $gen = BluefinPayconexFeatures::make_feature($fname);
+    # An active name with no generated class is legal when an
+    # extend-supplied instance carries that name (station's adopt path):
+    # the instance takes the slot the order gives its name.
+    my ($carried) = $gen->get_name eq $fname ? () :
+      grep { $_->get_name eq $fname } @extend;
+    if ($carried) {
+      $placed{ Scalar::Util::refaddr($carried) } = 1;
+      $utility->{feature_add}->($self->{_rootctx}, $carried);
+      next;
     }
+    $utility->{feature_add}->($self->{_rootctx}, $gen);
   }
 
-  # Initialize features.
-  for my $f (@{ $self->{features} }) {
+  # An extend feature is active by its option, else by its own flag.
+  my $ext_active = sub {
+    my ($f) = @_;
+    my $fopts = BluefinPayconexHelpers::to_map($feature_opts->{ $f->get_name });
+    return BluefinPayconexHelpers::is_true($fopts->{active})
+      if $fopts && defined $fopts->{active};
+    return $f->can('get_active') && BluefinPayconexHelpers::is_true($f->get_active);
+  };
+  for my $f (@extend) {
+    next if $placed{ Scalar::Util::refaddr($f) } || !$ext_active->($f);
+    $utility->{feature_add}->($self->{_rootctx}, $f);
+  }
+
+  # A signer wraps the base transport wherever it sits in the order: it
+  # inits after the last base feature and before every wrapping one.
+  my $role = sub {
+    my ($f) = @_;
+    return '' unless Scalar::Util::blessed($f) && $f->can('get_name');
+    BluefinPayconexHelpers::gpath($config, 'feature.' . $f->get_name . '.transport') // '';
+  };
+  my @rest = grep { 'sign' ne $role->($_) } @{ $self->{features} };
+  my ($last) = reverse grep { 'base' eq $role->($rest[$_]) } 0 .. $#rest;
+  splice @rest, (defined $last ? $last + 1 : 0), 0,
+    grep { 'sign' eq $role->($_) } @{ $self->{features} };
+  for my $f (@rest) {
     $utility->{feature_init}->($self->{_rootctx}, $f);
   }
 
@@ -114,6 +143,12 @@ sub get_utility {
 sub get_root_ctx {
   my ($self) = @_;
   return $self->{_rootctx};
+}
+
+# Builds the file sources a binary field or a raw body takes:
+# `$client->binary->bytes($data, { name => ..., type => ... })`.
+sub binary {
+  return 'BluefinPayconexBinary';
 }
 
 # The options and the root context both hold the credential, so the
@@ -153,8 +188,8 @@ sub prepare {
     die $ctx->make_error('spec_method_allow',
       "Method \"$method_val\" not allowed by SDK option allow.method value: \"$allow_method\"");
   }
-  my $params = BluefinPayconexHelpers::to_map(
-    BluefinPayconexHelpers::gp($fetchargs, 'params')) || {};
+  my $params = BluefinPayconexUtilities::direct_params($ctx, $path,
+    BluefinPayconexHelpers::to_map(BluefinPayconexHelpers::gp($fetchargs, 'params')));
   my $query = BluefinPayconexHelpers::to_map(
     BluefinPayconexHelpers::gp($fetchargs, 'query')) || {};
   my $headers = $utility->{prepare_headers}->($ctx);
@@ -179,6 +214,12 @@ sub prepare {
   if (Voxgig::Struct::ismap($uh)) {
     $ctx->{spec}{headers}{$_} = $uh->{$_} for keys %$uh;
   }
+
+  # A raw request has no point to declare its response type, so it asks
+  # for the JSON it reads: an API that negotiates on Accept otherwise
+  # answers in its own default format. A caller's own accept wins.
+  $ctx->{spec}{headers}{'accept'} = 'application/json'
+    unless grep { 'accept' eq lc $_ } keys %{ $ctx->{spec}{headers} };
 
   my (undef, $err) = $utility->{prepare_auth}->($ctx);
   die $err if $err;
@@ -250,7 +291,12 @@ sub _raw_request {
   my $url = defined $fetchdef->{url} ? $fetchdef->{url} : '';
   my ($fetched, $fetch_err) = $utility->{fetcher}->($ctx, $url, $fetchdef);
 
-  return { 'ok' => 0, 'err' => $utility->{clean}->($ctx, $fetch_err) } if $fetch_err;
+  if ($fetch_err) {
+    # An error object of another class is the fetcher's own, and is handed
+    # back as it is: clean would hand back a copy of it.
+    my $own = Scalar::Util::blessed($fetch_err) && !$fetch_err->isa('BluefinPayconexError');
+    return { 'ok' => 0, 'err' => $own ? $fetch_err : $utility->{clean}->($ctx, $fetch_err) };
+  }
 
   if (!defined $fetched) {
     return {
@@ -295,6 +341,11 @@ sub _raw_request {
       'headers' => $headers,
       'data' => $json_data,
     };
+    # Bytes are not text: decoding them would invent characters.
+    my $text = $no_body ? '' : BluefinPayconexHelpers::gp($fetched, 'body');
+    $out->{text} = $text
+      if defined $text && !ref $text && !BluefinPayconexUtilities::is_binary_response(undef,
+        BluefinPayconexUtilities::header_value($headers, 'content-type'));
     $out->{err} = $utility->{clean}->($ctx, $body_err) if defined $body_err;
     return $out;
   }
@@ -314,8 +365,8 @@ sub _raw_request {
 # a top-level `errors` array, so status alone would report a failed query as
 # ok.
 #
-# NOTE: like direct, this bypasses the feature pipeline — no retry, ratelimit
-# or paging features apply.
+# NOTE: like direct, this bypasses the feature pipeline: no feature hook runs
+# on this path.
 sub graphql {
   my ($self, $query, $variables, $ctrl) = @_;
 
@@ -353,19 +404,11 @@ sub graphql {
 }
 
 
-# Canonical facade: $client->AccountUpdater->list / ->load({ 'id' => ... })
-sub AccountUpdater {
+# Canonical facade: $client->Account->list / ->load({ 'id' => ... })
+sub Account {
   my ($self, $data) = @_;
-  require(Cwd::abs_path("$DIR/../entity/account_updater_entity.pm"));
-  return AccountUpdaterEntity->new($self, $data);
-}
-
-
-# Canonical facade: $client->AccountUpdaterSchedule->list / ->load({ 'id' => ... })
-sub AccountUpdaterSchedule {
-  my ($self, $data) = @_;
-  require(Cwd::abs_path("$DIR/../entity/account_updater_schedule_entity.pm"));
-  return AccountUpdaterScheduleEntity->new($self, $data);
+  require(Cwd::abs_path("$DIR/../entity/account_entity.pm"));
+  return AccountEntity->new($self, $data);
 }
 
 
@@ -401,6 +444,14 @@ sub ApiKey {
 }
 
 
+# Canonical facade: $client->ApiKeyScope->list / ->load({ 'id' => ... })
+sub ApiKeyScope {
+  my ($self, $data) = @_;
+  require(Cwd::abs_path("$DIR/../entity/api_key_scope_entity.pm"));
+  return ApiKeyScopeEntity->new($self, $data);
+}
+
+
 # Canonical facade: $client->ApplePayMerchantDetail->list / ->load({ 'id' => ... })
 sub ApplePayMerchantDetail {
   my ($self, $data) = @_;
@@ -425,22 +476,6 @@ sub DynamicDescriptor {
 }
 
 
-# Canonical facade: $client->IFrameCreateInstance->list / ->load({ 'id' => ... })
-sub IFrameCreateInstance {
-  my ($self, $data) = @_;
-  require(Cwd::abs_path("$DIR/../entity/i_frame_create_instance_entity.pm"));
-  return IFrameCreateInstanceEntity->new($self, $data);
-}
-
-
-# Canonical facade: $client->IFrameInstance->list / ->load({ 'id' => ... })
-sub IFrameInstance {
-  my ($self, $data) = @_;
-  require(Cwd::abs_path("$DIR/../entity/i_frame_instance_entity.pm"));
-  return IFrameInstanceEntity->new($self, $data);
-}
-
-
 # Canonical facade: $client->Iframe->list / ->load({ 'id' => ... })
 sub Iframe {
   my ($self, $data) = @_;
@@ -449,35 +484,43 @@ sub Iframe {
 }
 
 
-# Canonical facade: $client->Init->list / ->load({ 'id' => ... })
-sub Init {
+# Canonical facade: $client->IframeInstance->list / ->load({ 'id' => ... })
+sub IframeInstance {
   my ($self, $data) = @_;
-  require(Cwd::abs_path("$DIR/../entity/init_entity.pm"));
-  return InitEntity->new($self, $data);
+  require(Cwd::abs_path("$DIR/../entity/iframe_instance_entity.pm"));
+  return IframeInstanceEntity->new($self, $data);
 }
 
 
-# Canonical facade: $client->ListApiKeyScopesEntry->list / ->load({ 'id' => ... })
-sub ListApiKeyScopesEntry {
+# Canonical facade: $client->N3D->list / ->load({ 'id' => ... })
+sub N3D {
   my ($self, $data) = @_;
-  require(Cwd::abs_path("$DIR/../entity/list_api_key_scopes_entry_entity.pm"));
-  return ListApiKeyScopesEntryEntity->new($self, $data);
+  require(Cwd::abs_path("$DIR/../entity/n3_d_entity.pm"));
+  return N3DEntity->new($self, $data);
 }
 
 
-# Canonical facade: $client->PaymentIframe->list / ->load({ 'id' => ... })
-sub PaymentIframe {
+# Canonical facade: $client->Record->list / ->load({ 'id' => ... })
+sub Record {
   my ($self, $data) = @_;
-  require(Cwd::abs_path("$DIR/../entity/payment_iframe_entity.pm"));
-  return PaymentIframeEntity->new($self, $data);
+  require(Cwd::abs_path("$DIR/../entity/record_entity.pm"));
+  return RecordEntity->new($self, $data);
 }
 
 
-# Canonical facade: $client->ThreeDSecureAuth->list / ->load({ 'id' => ... })
-sub ThreeDSecureAuth {
+# Canonical facade: $client->Subscription->list / ->load({ 'id' => ... })
+sub Subscription {
   my ($self, $data) = @_;
-  require(Cwd::abs_path("$DIR/../entity/three_d_secure_auth_entity.pm"));
-  return ThreeDSecureAuthEntity->new($self, $data);
+  require(Cwd::abs_path("$DIR/../entity/subscription_entity.pm"));
+  return SubscriptionEntity->new($self, $data);
+}
+
+
+# Canonical facade: $client->ThreeDSecureBrowserAuthenticate->list / ->load({ 'id' => ... })
+sub ThreeDSecureBrowserAuthenticate {
+  my ($self, $data) = @_;
+  require(Cwd::abs_path("$DIR/../entity/three_d_secure_browser_authenticate_entity.pm"));
+  return ThreeDSecureBrowserAuthenticateEntity->new($self, $data);
 }
 
 
@@ -489,19 +532,19 @@ sub ThreeDSecureBrowserInit {
 }
 
 
-# Canonical facade: $client->ThreeDSecureStatus->list / ->load({ 'id' => ... })
-sub ThreeDSecureStatus {
-  my ($self, $data) = @_;
-  require(Cwd::abs_path("$DIR/../entity/three_d_secure_status_entity.pm"));
-  return ThreeDSecureStatusEntity->new($self, $data);
-}
-
-
 # Canonical facade: $client->TransactionDetail->list / ->load({ 'id' => ... })
 sub TransactionDetail {
   my ($self, $data) = @_;
   require(Cwd::abs_path("$DIR/../entity/transaction_detail_entity.pm"));
   return TransactionDetailEntity->new($self, $data);
+}
+
+
+# Canonical facade: $client->TransactionMeta->list / ->load({ 'id' => ... })
+sub TransactionMeta {
+  my ($self, $data) = @_;
+  require(Cwd::abs_path("$DIR/../entity/transaction_meta_entity.pm"));
+  return TransactionMetaEntity->new($self, $data);
 }
 
 

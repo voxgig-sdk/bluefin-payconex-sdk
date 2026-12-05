@@ -1,8 +1,8 @@
 // The canary sweep: every credential slot holds a distinctive value, every
 // diagnostic feature this SDK ships is switched on with a capturing sink, a
 // real operation runs through every outcome, and every string that leaves
-// the SDK is searched for the canaries and their encoded forms. It also
-// proves its own sensitivity: with clean switched off the canary MUST show.
+// is searched for the canaries and their encoded forms; a second sweep does
+// the same for a body of bytes. With clean off the canary MUST show.
 
 const std = @import("std");
 const sdk = @import("sdk");
@@ -33,6 +33,13 @@ const CANARY_HEADER = "CANARY-HEADER-z1x4c7v0b3";
 const CANARY_VALUE = "CANARY-VALUE-n5m8b2v9c4";
 
 const MASK = "[redacted]";
+
+// The marker a body of bytes carries.
+const CONTENT = "CANARY-CONTENT-b7n3v9x1c5";
+
+// The marker a response of bytes carries, read into text and marked
+// unreadable, as a transport answering through the fetch seam hands it on.
+const RESPONSE = "CANARY-RESPONSE-k2m8q4w6z0";
 
 fn base64_std(text: []const u8) []const u8 {
     const enc = std.base64.standard.Encoder;
@@ -265,7 +272,8 @@ const DenyFeature = struct {
 
 // ---- scenarios: what the transport answers ------------------------------
 
-const Scenario = enum { ok, notfound, server, transport, notjson };
+// The bytes scenarios answer with a body of bytes at their status.
+const Scenario = enum { ok, notfound, server, transport, notjson, bytes200, bytes404, bytes500 };
 
 fn response(status: i64, data: Value, headers: Value) Value {
     const hh = h.omap();
@@ -283,10 +291,26 @@ fn response(status: i64, data: Value, headers: Value) Value {
     });
 }
 
+// A response of bytes under the type it declares.
+fn bytesResponse(status: i64, ctype: []const u8) Value {
+    return h.jo(&.{
+        .{ "status", h.vnum(status) },
+        .{ "statusText", h.vstr(if (status < 400) "OK" else "ERR") },
+        .{ "headers", h.jo(&.{.{ "content-type", h.vstr(ctype) }}) },
+        .{ "json", h.json_thunk(vnull()) },
+        .{ "body", h.vstr(RESPONSE) },
+        .{ "unreadable", h.vbool(true) },
+    });
+}
+
 fn notJsonThunk(_: *anyopaque, _: std.mem.Allocator, _: Value) anyerror!Value {
     return error.NotJson;
 }
 var notjson_dummy: u8 = 0;
+
+// The body the transport was last handed: where the bytes are meant to
+// arrive, whole.
+var sent: Value = .{ .null = {} };
 
 // The system.fetch seam: (url, fetchdef) -> transport-shaped response, or a
 // map carrying __err__ for a transport failure.
@@ -296,6 +320,7 @@ const Transport = struct {
     fn call(p: *anyopaque, _: std.mem.Allocator, arg: Value) anyerror!Value {
         const self: *Transport = @ptrCast(@alignCast(p));
         const url = h.scalar_str(h.get_elem(arg, h.vnum(0), vnull()));
+        sent = h.getp(h.get_elem(arg, h.vnum(1), vnull()), "body");
         return switch (self.scenario) {
             .ok => response(200, h.jo(&.{ .{ "id", h.vstr("i1") }, .{ "name", h.vstr("n1") } }),
                 h.jo(&.{.{ "x-session-token", h.vstr("RESP-TOKEN-a1b2c3d4e5") }})),
@@ -309,6 +334,9 @@ const Transport = struct {
                 .{ "json", h.callable(@ptrCast(&notjson_dummy), notJsonThunk) },
                 .{ "body", h.vstr("<html>") },
             }),
+            .bytes200 => bytesResponse(200, "audio/wav"),
+            .bytes404 => bytesResponse(404, "audio/wav"),
+            .bytes500 => bytesResponse(500, "audio/wav"),
         };
     }
 
@@ -321,6 +349,26 @@ const Transport = struct {
 
 // Offline, as every generated suite is: the test OPTION resolves a required
 // server variable to test-<name>, and installs no transport.
+// A signing scheme places no credential in the request: its signature is
+// written on the transport's own copy, which no diagnostic reads.
+fn signs() bool {
+    const client = sdk.SDK.new(offline(h.jo(&.{
+        .{ "apikey", h.vstr(CANARY_APIKEY) },
+        .{ "secret", h.vstr(CANARY_SECRET) },
+    }))).ok;
+    const name = h.getpath(&.{ "auth", "scheme" }, client.options_map());
+    const schemes = h.getp(client.get_root_ctx().config, "schemes");
+    if (name != .string or schemes != .array) return false;
+    for (schemes.array.data.items) |s| {
+        const sn = h.getp(s, "name");
+        const kind = h.getp(s, "kind");
+        if (sn == .string and std.mem.eql(u8, sn.string, name.string)) {
+            return kind == .string and std.mem.eql(u8, kind.string, "hmac");
+        }
+    }
+    return false;
+}
+
 fn offline(options: Value) Value {
     h.setp(options, "test", h.jo(&.{.{ "active", h.vbool(true) }}));
     return options;
@@ -336,6 +384,7 @@ fn makeSdkWith(scenario: Scenario, sinks: *Sinks, clean_active: bool, extra: ?sd
     if (fh.fh_has_feature("debug")) h.setp(feature, "debug", h.jo(&.{
         .{ "active", h.vbool(true) },
         .{ "onEntry", Capture.make(sinks, "debug") },
+        .{ "trace", h.vbool(true) },
     }));
     if (fh.fh_has_feature("audit")) h.setp(feature, "audit", h.jo(&.{
         .{ "active", h.vbool(true) },
@@ -365,8 +414,8 @@ fn makeSdkWith(scenario: Scenario, sinks: *Sinks, clean_active: bool, extra: ?sd
     }));
     if (auth == .object) h.setp(options, "auth", auth);
 
-    if (extra) |f| return sdk.SDK.new_with(options, &.{ CaptureFeature.make(sinks), f });
-    return sdk.SDK.new_with(options, &.{CaptureFeature.make(sinks)});
+    if (extra) |f| return sdk.SDK.new_with(options, &.{ CaptureFeature.make(sinks), f }).ok;
+    return sdk.SDK.new_with(options, &.{CaptureFeature.make(sinks)}).ok;
 }
 
 // ---- the candidate operations, from the model ---------------------------
@@ -382,16 +431,8 @@ const Outcome = struct {
 const Candidate = *const fn (client: *sdk.SDK, mtch: Value, ctrl: Value) Outcome;
 const Streamer = *const fn (client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult;
 
-fn try_account_updater_remove(client: *sdk.SDK, mtch: Value, ctrl: Value) Outcome {
-    const ent = client.account_updater(vnull());
-    switch (ent.remove(mtch, ctrl)) {
-        .ok => |res| return .{ .ok = true, .err = null, .result = res.asEntity().data(null), .match = ent.asEntity().matchv(null) },
-        .err => |e| return .{ .ok = false, .err = e, .result = vnull(), .match = ent.asEntity().matchv(null) },
-    }
-}
-
-fn try_account_updater_schedule_create(client: *sdk.SDK, mtch: Value, ctrl: Value) Outcome {
-    const ent = client.account_updater_schedule(vnull());
+fn try_account_create(client: *sdk.SDK, mtch: Value, ctrl: Value) Outcome {
+    const ent = client.account(vnull());
     switch (ent.create(mtch, ctrl)) {
         .ok => |res| return .{ .ok = true, .err = null, .result = res.asEntity().data(null), .match = ent.asEntity().matchv(null) },
         .err => |e| return .{ .ok = false, .err = e, .result = vnull(), .match = ent.asEntity().matchv(null) },
@@ -410,22 +451,6 @@ fn try_account_updater_schedule_with_result_list(client: *sdk.SDK, mtch: Value, 
     }
 }
 
-fn try_account_updater_schedule_with_result_create(client: *sdk.SDK, mtch: Value, ctrl: Value) Outcome {
-    const ent = client.account_updater_schedule_with_result(vnull());
-    switch (ent.create(mtch, ctrl)) {
-        .ok => |res| return .{ .ok = true, .err = null, .result = res.asEntity().data(null), .match = ent.asEntity().matchv(null) },
-        .err => |e| return .{ .ok = false, .err = e, .result = vnull(), .match = ent.asEntity().matchv(null) },
-    }
-}
-
-fn try_account_updater_subscription_with_result_load(client: *sdk.SDK, mtch: Value, ctrl: Value) Outcome {
-    const ent = client.account_updater_subscription_with_result(vnull());
-    switch (ent.load(mtch, ctrl)) {
-        .ok => |res| return .{ .ok = true, .err = null, .result = res.asEntity().data(null), .match = ent.asEntity().matchv(null) },
-        .err => |e| return .{ .ok = false, .err = e, .result = vnull(), .match = ent.asEntity().matchv(null) },
-    }
-}
-
 fn try_account_updater_subscription_with_result_create(client: *sdk.SDK, mtch: Value, ctrl: Value) Outcome {
     const ent = client.account_updater_subscription_with_result(vnull());
     switch (ent.create(mtch, ctrl)) {
@@ -434,18 +459,14 @@ fn try_account_updater_subscription_with_result_create(client: *sdk.SDK, mtch: V
     }
 }
 
-fn try_account_updater_subscription_with_result_update(client: *sdk.SDK, mtch: Value, ctrl: Value) Outcome {
-    const ent = client.account_updater_subscription_with_result(vnull());
-    switch (ent.update(mtch, ctrl)) {
-        .ok => |res| return .{ .ok = true, .err = null, .result = res.asEntity().data(null), .match = ent.asEntity().matchv(null) },
-        .err => |e| return .{ .ok = false, .err = e, .result = vnull(), .match = ent.asEntity().matchv(null) },
-    }
-}
-
-fn try_account_updater_update_load(client: *sdk.SDK, mtch: Value, ctrl: Value) Outcome {
+fn try_account_updater_update_list(client: *sdk.SDK, mtch: Value, ctrl: Value) Outcome {
     const ent = client.account_updater_update(vnull());
-    switch (ent.load(mtch, ctrl)) {
-        .ok => |res| return .{ .ok = true, .err = null, .result = res.asEntity().data(null), .match = ent.asEntity().matchv(null) },
+    switch (ent.list(mtch, ctrl)) {
+        .ok => |ents| {
+            const records = h.olist();
+            for (ents) |e| records.array.append(e.asEntity().data(null)) catch {};
+            return .{ .ok = true, .err = null, .result = records, .match = ent.asEntity().matchv(null) };
+        },
         .err => |e| return .{ .ok = false, .err = e, .result = vnull(), .match = ent.asEntity().matchv(null) },
     }
 }
@@ -494,14 +515,22 @@ fn try_api_key_update(client: *sdk.SDK, mtch: Value, ctrl: Value) Outcome {
     }
 }
 
-fn try_apple_pay_merchant_detail_list(client: *sdk.SDK, mtch: Value, ctrl: Value) Outcome {
-    const ent = client.apple_pay_merchant_detail(vnull());
+fn try_api_key_scope_list(client: *sdk.SDK, mtch: Value, ctrl: Value) Outcome {
+    const ent = client.api_key_scope(vnull());
     switch (ent.list(mtch, ctrl)) {
         .ok => |ents| {
             const records = h.olist();
             for (ents) |e| records.array.append(e.asEntity().data(null)) catch {};
             return .{ .ok = true, .err = null, .result = records, .match = ent.asEntity().matchv(null) };
         },
+        .err => |e| return .{ .ok = false, .err = e, .result = vnull(), .match = ent.asEntity().matchv(null) },
+    }
+}
+
+fn try_apple_pay_merchant_detail_load(client: *sdk.SDK, mtch: Value, ctrl: Value) Outcome {
+    const ent = client.apple_pay_merchant_detail(vnull());
+    switch (ent.load(mtch, ctrl)) {
+        .ok => |res| return .{ .ok = true, .err = null, .result = res.asEntity().data(null), .match = ent.asEntity().matchv(null) },
         .err => |e| return .{ .ok = false, .err = e, .result = vnull(), .match = ent.asEntity().matchv(null) },
     }
 }
@@ -566,22 +595,6 @@ fn try_dynamic_descriptor_update(client: *sdk.SDK, mtch: Value, ctrl: Value) Out
     }
 }
 
-fn try_i_frame_create_instance_create(client: *sdk.SDK, mtch: Value, ctrl: Value) Outcome {
-    const ent = client.i_frame_create_instance(vnull());
-    switch (ent.create(mtch, ctrl)) {
-        .ok => |res| return .{ .ok = true, .err = null, .result = res.asEntity().data(null), .match = ent.asEntity().matchv(null) },
-        .err => |e| return .{ .ok = false, .err = e, .result = vnull(), .match = ent.asEntity().matchv(null) },
-    }
-}
-
-fn try_i_frame_instance_load(client: *sdk.SDK, mtch: Value, ctrl: Value) Outcome {
-    const ent = client.i_frame_instance(vnull());
-    switch (ent.load(mtch, ctrl)) {
-        .ok => |res| return .{ .ok = true, .err = null, .result = res.asEntity().data(null), .match = ent.asEntity().matchv(null) },
-        .err => |e| return .{ .ok = false, .err = e, .result = vnull(), .match = ent.asEntity().matchv(null) },
-    }
-}
-
 fn try_iframe_list(client: *sdk.SDK, mtch: Value, ctrl: Value) Outcome {
     const ent = client.iframe(vnull());
     switch (ent.list(mtch, ctrl)) {
@@ -610,6 +623,14 @@ fn try_iframe_create(client: *sdk.SDK, mtch: Value, ctrl: Value) Outcome {
     }
 }
 
+fn try_iframe_remove(client: *sdk.SDK, mtch: Value, ctrl: Value) Outcome {
+    const ent = client.iframe(vnull());
+    switch (ent.remove(mtch, ctrl)) {
+        .ok => |res| return .{ .ok = true, .err = null, .result = res.asEntity().data(null), .match = ent.asEntity().matchv(null) },
+        .err => |e| return .{ .ok = false, .err = e, .result = vnull(), .match = ent.asEntity().matchv(null) },
+    }
+}
+
 fn try_iframe_update(client: *sdk.SDK, mtch: Value, ctrl: Value) Outcome {
     const ent = client.iframe(vnull());
     switch (ent.update(mtch, ctrl)) {
@@ -618,36 +639,64 @@ fn try_iframe_update(client: *sdk.SDK, mtch: Value, ctrl: Value) Outcome {
     }
 }
 
-fn try_init_create(client: *sdk.SDK, mtch: Value, ctrl: Value) Outcome {
-    const ent = client.init(vnull());
+fn try_iframe_instance_load(client: *sdk.SDK, mtch: Value, ctrl: Value) Outcome {
+    const ent = client.iframe_instance(vnull());
+    switch (ent.load(mtch, ctrl)) {
+        .ok => |res| return .{ .ok = true, .err = null, .result = res.asEntity().data(null), .match = ent.asEntity().matchv(null) },
+        .err => |e| return .{ .ok = false, .err = e, .result = vnull(), .match = ent.asEntity().matchv(null) },
+    }
+}
+
+fn try_iframe_instance_create(client: *sdk.SDK, mtch: Value, ctrl: Value) Outcome {
+    const ent = client.iframe_instance(vnull());
     switch (ent.create(mtch, ctrl)) {
         .ok => |res| return .{ .ok = true, .err = null, .result = res.asEntity().data(null), .match = ent.asEntity().matchv(null) },
         .err => |e| return .{ .ok = false, .err = e, .result = vnull(), .match = ent.asEntity().matchv(null) },
     }
 }
 
-fn try_list_api_key_scopes_entry_list(client: *sdk.SDK, mtch: Value, ctrl: Value) Outcome {
-    const ent = client.list_api_key_scopes_entry(vnull());
-    switch (ent.list(mtch, ctrl)) {
-        .ok => |ents| {
-            const records = h.olist();
-            for (ents) |e| records.array.append(e.asEntity().data(null)) catch {};
-            return .{ .ok = true, .err = null, .result = records, .match = ent.asEntity().matchv(null) };
-        },
+fn try_n3_d_load(client: *sdk.SDK, mtch: Value, ctrl: Value) Outcome {
+    const ent = client.n3_d(vnull());
+    switch (ent.load(mtch, ctrl)) {
+        .ok => |res| return .{ .ok = true, .err = null, .result = res.asEntity().data(null), .match = ent.asEntity().matchv(null) },
         .err => |e| return .{ .ok = false, .err = e, .result = vnull(), .match = ent.asEntity().matchv(null) },
     }
 }
 
-fn try_payment_iframe_remove(client: *sdk.SDK, mtch: Value, ctrl: Value) Outcome {
-    const ent = client.payment_iframe(vnull());
+fn try_record_remove(client: *sdk.SDK, mtch: Value, ctrl: Value) Outcome {
+    const ent = client.record(vnull());
     switch (ent.remove(mtch, ctrl)) {
         .ok => |res| return .{ .ok = true, .err = null, .result = res.asEntity().data(null), .match = ent.asEntity().matchv(null) },
         .err => |e| return .{ .ok = false, .err = e, .result = vnull(), .match = ent.asEntity().matchv(null) },
     }
 }
 
-fn try_three_d_secure_auth_create(client: *sdk.SDK, mtch: Value, ctrl: Value) Outcome {
-    const ent = client.three_d_secure_auth(vnull());
+fn try_subscription_load(client: *sdk.SDK, mtch: Value, ctrl: Value) Outcome {
+    const ent = client.subscription(vnull());
+    switch (ent.load(mtch, ctrl)) {
+        .ok => |res| return .{ .ok = true, .err = null, .result = res.asEntity().data(null), .match = ent.asEntity().matchv(null) },
+        .err => |e| return .{ .ok = false, .err = e, .result = vnull(), .match = ent.asEntity().matchv(null) },
+    }
+}
+
+fn try_subscription_remove(client: *sdk.SDK, mtch: Value, ctrl: Value) Outcome {
+    const ent = client.subscription(vnull());
+    switch (ent.remove(mtch, ctrl)) {
+        .ok => |res| return .{ .ok = true, .err = null, .result = res.asEntity().data(null), .match = ent.asEntity().matchv(null) },
+        .err => |e| return .{ .ok = false, .err = e, .result = vnull(), .match = ent.asEntity().matchv(null) },
+    }
+}
+
+fn try_subscription_update(client: *sdk.SDK, mtch: Value, ctrl: Value) Outcome {
+    const ent = client.subscription(vnull());
+    switch (ent.update(mtch, ctrl)) {
+        .ok => |res| return .{ .ok = true, .err = null, .result = res.asEntity().data(null), .match = ent.asEntity().matchv(null) },
+        .err => |e| return .{ .ok = false, .err = e, .result = vnull(), .match = ent.asEntity().matchv(null) },
+    }
+}
+
+fn try_three_d_secure_browser_authenticate_create(client: *sdk.SDK, mtch: Value, ctrl: Value) Outcome {
+    const ent = client.three_d_secure_browser_authenticate(vnull());
     switch (ent.create(mtch, ctrl)) {
         .ok => |res| return .{ .ok = true, .err = null, .result = res.asEntity().data(null), .match = ent.asEntity().matchv(null) },
         .err => |e| return .{ .ok = false, .err = e, .result = vnull(), .match = ent.asEntity().matchv(null) },
@@ -657,14 +706,6 @@ fn try_three_d_secure_auth_create(client: *sdk.SDK, mtch: Value, ctrl: Value) Ou
 fn try_three_d_secure_browser_init_create(client: *sdk.SDK, mtch: Value, ctrl: Value) Outcome {
     const ent = client.three_d_secure_browser_init(vnull());
     switch (ent.create(mtch, ctrl)) {
-        .ok => |res| return .{ .ok = true, .err = null, .result = res.asEntity().data(null), .match = ent.asEntity().matchv(null) },
-        .err => |e| return .{ .ok = false, .err = e, .result = vnull(), .match = ent.asEntity().matchv(null) },
-    }
-}
-
-fn try_three_d_secure_status_load(client: *sdk.SDK, mtch: Value, ctrl: Value) Outcome {
-    const ent = client.three_d_secure_status(vnull());
-    switch (ent.load(mtch, ctrl)) {
         .ok => |res| return .{ .ok = true, .err = null, .result = res.asEntity().data(null), .match = ent.asEntity().matchv(null) },
         .err => |e| return .{ .ok = false, .err = e, .result = vnull(), .match = ent.asEntity().matchv(null) },
     }
@@ -681,6 +722,14 @@ fn try_transaction_detail_load(client: *sdk.SDK, mtch: Value, ctrl: Value) Outco
 fn try_transaction_detail_update(client: *sdk.SDK, mtch: Value, ctrl: Value) Outcome {
     const ent = client.transaction_detail(vnull());
     switch (ent.update(mtch, ctrl)) {
+        .ok => |res| return .{ .ok = true, .err = null, .result = res.asEntity().data(null), .match = ent.asEntity().matchv(null) },
+        .err => |e| return .{ .ok = false, .err = e, .result = vnull(), .match = ent.asEntity().matchv(null) },
+    }
+}
+
+fn try_transaction_meta_create(client: *sdk.SDK, mtch: Value, ctrl: Value) Outcome {
+    const ent = client.transaction_meta(vnull());
+    switch (ent.create(mtch, ctrl)) {
         .ok => |res| return .{ .ok = true, .err = null, .result = res.asEntity().data(null), .match = ent.asEntity().matchv(null) },
         .err => |e| return .{ .ok = false, .err = e, .result = vnull(), .match = ent.asEntity().matchv(null) },
     }
@@ -730,36 +779,20 @@ fn try_webhook_update(client: *sdk.SDK, mtch: Value, ctrl: Value) Outcome {
     }
 }
 
-fn stream_account_updater_remove(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult {
-    return client.account_updater(vnull()).stream("remove", mtch, callopts);
-}
-
-fn stream_account_updater_schedule_create(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult {
-    return client.account_updater_schedule(vnull()).stream("create", mtch, callopts);
+fn stream_account_create(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult {
+    return client.account(vnull()).stream("create", mtch, callopts);
 }
 
 fn stream_account_updater_schedule_with_result_list(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult {
     return client.account_updater_schedule_with_result(vnull()).stream("list", mtch, callopts);
 }
 
-fn stream_account_updater_schedule_with_result_create(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult {
-    return client.account_updater_schedule_with_result(vnull()).stream("create", mtch, callopts);
-}
-
-fn stream_account_updater_subscription_with_result_load(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult {
-    return client.account_updater_subscription_with_result(vnull()).stream("load", mtch, callopts);
-}
-
 fn stream_account_updater_subscription_with_result_create(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult {
     return client.account_updater_subscription_with_result(vnull()).stream("create", mtch, callopts);
 }
 
-fn stream_account_updater_subscription_with_result_update(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult {
-    return client.account_updater_subscription_with_result(vnull()).stream("update", mtch, callopts);
-}
-
-fn stream_account_updater_update_load(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult {
-    return client.account_updater_update(vnull()).stream("load", mtch, callopts);
+fn stream_account_updater_update_list(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult {
+    return client.account_updater_update(vnull()).stream("list", mtch, callopts);
 }
 
 fn stream_api_key_list(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult {
@@ -782,8 +815,12 @@ fn stream_api_key_update(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.Str
     return client.api_key(vnull()).stream("update", mtch, callopts);
 }
 
-fn stream_apple_pay_merchant_detail_list(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult {
-    return client.apple_pay_merchant_detail(vnull()).stream("list", mtch, callopts);
+fn stream_api_key_scope_list(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult {
+    return client.api_key_scope(vnull()).stream("list", mtch, callopts);
+}
+
+fn stream_apple_pay_merchant_detail_load(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult {
+    return client.apple_pay_merchant_detail(vnull()).stream("load", mtch, callopts);
 }
 
 fn stream_apple_pay_merchant_detail_create(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult {
@@ -814,14 +851,6 @@ fn stream_dynamic_descriptor_update(client: *sdk.SDK, mtch: Value, callopts: Val
     return client.dynamic_descriptor(vnull()).stream("update", mtch, callopts);
 }
 
-fn stream_i_frame_create_instance_create(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult {
-    return client.i_frame_create_instance(vnull()).stream("create", mtch, callopts);
-}
-
-fn stream_i_frame_instance_load(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult {
-    return client.i_frame_instance(vnull()).stream("load", mtch, callopts);
-}
-
 fn stream_iframe_list(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult {
     return client.iframe(vnull()).stream("list", mtch, callopts);
 }
@@ -834,32 +863,48 @@ fn stream_iframe_create(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.Stre
     return client.iframe(vnull()).stream("create", mtch, callopts);
 }
 
+fn stream_iframe_remove(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult {
+    return client.iframe(vnull()).stream("remove", mtch, callopts);
+}
+
 fn stream_iframe_update(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult {
     return client.iframe(vnull()).stream("update", mtch, callopts);
 }
 
-fn stream_init_create(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult {
-    return client.init(vnull()).stream("create", mtch, callopts);
+fn stream_iframe_instance_load(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult {
+    return client.iframe_instance(vnull()).stream("load", mtch, callopts);
 }
 
-fn stream_list_api_key_scopes_entry_list(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult {
-    return client.list_api_key_scopes_entry(vnull()).stream("list", mtch, callopts);
+fn stream_iframe_instance_create(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult {
+    return client.iframe_instance(vnull()).stream("create", mtch, callopts);
 }
 
-fn stream_payment_iframe_remove(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult {
-    return client.payment_iframe(vnull()).stream("remove", mtch, callopts);
+fn stream_n3_d_load(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult {
+    return client.n3_d(vnull()).stream("load", mtch, callopts);
 }
 
-fn stream_three_d_secure_auth_create(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult {
-    return client.three_d_secure_auth(vnull()).stream("create", mtch, callopts);
+fn stream_record_remove(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult {
+    return client.record(vnull()).stream("remove", mtch, callopts);
+}
+
+fn stream_subscription_load(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult {
+    return client.subscription(vnull()).stream("load", mtch, callopts);
+}
+
+fn stream_subscription_remove(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult {
+    return client.subscription(vnull()).stream("remove", mtch, callopts);
+}
+
+fn stream_subscription_update(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult {
+    return client.subscription(vnull()).stream("update", mtch, callopts);
+}
+
+fn stream_three_d_secure_browser_authenticate_create(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult {
+    return client.three_d_secure_browser_authenticate(vnull()).stream("create", mtch, callopts);
 }
 
 fn stream_three_d_secure_browser_init_create(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult {
     return client.three_d_secure_browser_init(vnull()).stream("create", mtch, callopts);
-}
-
-fn stream_three_d_secure_status_load(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult {
-    return client.three_d_secure_status(vnull()).stream("load", mtch, callopts);
 }
 
 fn stream_transaction_detail_load(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult {
@@ -868,6 +913,10 @@ fn stream_transaction_detail_load(client: *sdk.SDK, mtch: Value, callopts: Value
 
 fn stream_transaction_detail_update(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult {
     return client.transaction_detail(vnull()).stream("update", mtch, callopts);
+}
+
+fn stream_transaction_meta_create(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult {
+    return client.transaction_meta(vnull()).stream("create", mtch, callopts);
 }
 
 fn stream_webhook_list(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.StreamResult {
@@ -890,51 +939,51 @@ fn stream_webhook_update(client: *sdk.SDK, mtch: Value, callopts: Value) sdk.Str
     return client.webhook(vnull()).stream("update", mtch, callopts);
 }
 
-const CandidateDef = struct { run: Candidate, stream: Streamer, params: []const []const u8 };
+const CandidateDef = struct { name: []const u8, run: Candidate, stream: Streamer, params: []const []const u8 };
 
 // Generated: every CRUD operation of every active entity, with the path
 // parameters its points declare.
 const CANDIDATES = [_]CandidateDef{
-    .{ .run = try_account_updater_remove, .stream = stream_account_updater_remove, .params = &.{"account_id", "record_id", "subscription_id"} },
-    .{ .run = try_account_updater_schedule_create, .stream = stream_account_updater_schedule_create, .params = &.{"account_id"} },
-    .{ .run = try_account_updater_schedule_with_result_list, .stream = stream_account_updater_schedule_with_result_list, .params = &.{"account_id", "schedule_id"} },
-    .{ .run = try_account_updater_schedule_with_result_create, .stream = stream_account_updater_schedule_with_result_create, .params = &.{"account_id"} },
-    .{ .run = try_account_updater_subscription_with_result_load, .stream = stream_account_updater_subscription_with_result_load, .params = &.{"account_id", "subscription_id"} },
-    .{ .run = try_account_updater_subscription_with_result_create, .stream = stream_account_updater_subscription_with_result_create, .params = &.{"account_id", "subscription_id"} },
-    .{ .run = try_account_updater_subscription_with_result_update, .stream = stream_account_updater_subscription_with_result_update, .params = &.{"account_id", "subscription_id"} },
-    .{ .run = try_account_updater_update_load, .stream = stream_account_updater_update_load, .params = &.{"account_id", "id"} },
-    .{ .run = try_api_key_list, .stream = stream_api_key_list, .params = &.{"account_id"} },
-    .{ .run = try_api_key_load, .stream = stream_api_key_load, .params = &.{"account_id", "id"} },
-    .{ .run = try_api_key_create, .stream = stream_api_key_create, .params = &.{"account_id"} },
-    .{ .run = try_api_key_remove, .stream = stream_api_key_remove, .params = &.{"account_id", "id"} },
-    .{ .run = try_api_key_update, .stream = stream_api_key_update, .params = &.{"account_id", "id"} },
-    .{ .run = try_apple_pay_merchant_detail_list, .stream = stream_apple_pay_merchant_detail_list, .params = &.{"account_id"} },
-    .{ .run = try_apple_pay_merchant_detail_create, .stream = stream_apple_pay_merchant_detail_create, .params = &.{"account_id"} },
-    .{ .run = try_apple_pay_session_create, .stream = stream_apple_pay_session_create, .params = &.{"account_id"} },
-    .{ .run = try_dynamic_descriptor_list, .stream = stream_dynamic_descriptor_list, .params = &.{"account_id"} },
-    .{ .run = try_dynamic_descriptor_load, .stream = stream_dynamic_descriptor_load, .params = &.{"account_id", "id"} },
-    .{ .run = try_dynamic_descriptor_create, .stream = stream_dynamic_descriptor_create, .params = &.{"account_id"} },
-    .{ .run = try_dynamic_descriptor_remove, .stream = stream_dynamic_descriptor_remove, .params = &.{"account_id", "id"} },
-    .{ .run = try_dynamic_descriptor_update, .stream = stream_dynamic_descriptor_update, .params = &.{"account_id", "id"} },
-    .{ .run = try_i_frame_create_instance_create, .stream = stream_i_frame_create_instance_create, .params = &.{"account_id", "payment_iframe_id"} },
-    .{ .run = try_i_frame_instance_load, .stream = stream_i_frame_instance_load, .params = &.{"account_id", "id", "payment_iframe_id"} },
-    .{ .run = try_iframe_list, .stream = stream_iframe_list, .params = &.{"account_id"} },
-    .{ .run = try_iframe_load, .stream = stream_iframe_load, .params = &.{"account_id", "iframe_id"} },
-    .{ .run = try_iframe_create, .stream = stream_iframe_create, .params = &.{"account_id"} },
-    .{ .run = try_iframe_update, .stream = stream_iframe_update, .params = &.{"account_id", "iframe_id"} },
-    .{ .run = try_init_create, .stream = stream_init_create, .params = &.{"account_id"} },
-    .{ .run = try_list_api_key_scopes_entry_list, .stream = stream_list_api_key_scopes_entry_list, .params = &.{} },
-    .{ .run = try_payment_iframe_remove, .stream = stream_payment_iframe_remove, .params = &.{"account_id", "id"} },
-    .{ .run = try_three_d_secure_auth_create, .stream = stream_three_d_secure_auth_create, .params = &.{"account_id", "resource_id"} },
-    .{ .run = try_three_d_secure_browser_init_create, .stream = stream_three_d_secure_browser_init_create, .params = &.{"account_id"} },
-    .{ .run = try_three_d_secure_status_load, .stream = stream_three_d_secure_status_load, .params = &.{"account_id", "resource_id"} },
-    .{ .run = try_transaction_detail_load, .stream = stream_transaction_detail_load, .params = &.{"account_id", "transaction_id"} },
-    .{ .run = try_transaction_detail_update, .stream = stream_transaction_detail_update, .params = &.{"account_id", "transaction_id"} },
-    .{ .run = try_webhook_list, .stream = stream_webhook_list, .params = &.{"account_id"} },
-    .{ .run = try_webhook_load, .stream = stream_webhook_load, .params = &.{"account_id", "id"} },
-    .{ .run = try_webhook_create, .stream = stream_webhook_create, .params = &.{"account_id"} },
-    .{ .run = try_webhook_remove, .stream = stream_webhook_remove, .params = &.{"account_id", "id"} },
-    .{ .run = try_webhook_update, .stream = stream_webhook_update, .params = &.{"account_id", "id"} },
+    .{ .name = "account.create", .run = try_account_create, .stream = stream_account_create, .params = &.{"id"} },
+    .{ .name = "account_updater_schedule_with_result.list", .run = try_account_updater_schedule_with_result_list, .stream = stream_account_updater_schedule_with_result_list, .params = &.{"account_id", "schedule_id"} },
+    .{ .name = "account_updater_subscription_with_result.create", .run = try_account_updater_subscription_with_result_create, .stream = stream_account_updater_subscription_with_result_create, .params = &.{"account_id", "subscription_id"} },
+    .{ .name = "account_updater_update.list", .run = try_account_updater_update_list, .stream = stream_account_updater_update_list, .params = &.{"account_id", "update_id"} },
+    .{ .name = "api_key.list", .run = try_api_key_list, .stream = stream_api_key_list, .params = &.{"account_id"} },
+    .{ .name = "api_key.load", .run = try_api_key_load, .stream = stream_api_key_load, .params = &.{"account_id", "id"} },
+    .{ .name = "api_key.create", .run = try_api_key_create, .stream = stream_api_key_create, .params = &.{"account_id"} },
+    .{ .name = "api_key.remove", .run = try_api_key_remove, .stream = stream_api_key_remove, .params = &.{"account_id", "id"} },
+    .{ .name = "api_key.update", .run = try_api_key_update, .stream = stream_api_key_update, .params = &.{"account_id", "id"} },
+    .{ .name = "api_key_scope.list", .run = try_api_key_scope_list, .stream = stream_api_key_scope_list, .params = &.{} },
+    .{ .name = "apple_pay_merchant_detail.load", .run = try_apple_pay_merchant_detail_load, .stream = stream_apple_pay_merchant_detail_load, .params = &.{"account_id"} },
+    .{ .name = "apple_pay_merchant_detail.create", .run = try_apple_pay_merchant_detail_create, .stream = stream_apple_pay_merchant_detail_create, .params = &.{"account_id"} },
+    .{ .name = "apple_pay_session.create", .run = try_apple_pay_session_create, .stream = stream_apple_pay_session_create, .params = &.{"account_id"} },
+    .{ .name = "dynamic_descriptor.list", .run = try_dynamic_descriptor_list, .stream = stream_dynamic_descriptor_list, .params = &.{"account_id"} },
+    .{ .name = "dynamic_descriptor.load", .run = try_dynamic_descriptor_load, .stream = stream_dynamic_descriptor_load, .params = &.{"account_id", "id"} },
+    .{ .name = "dynamic_descriptor.create", .run = try_dynamic_descriptor_create, .stream = stream_dynamic_descriptor_create, .params = &.{"account_id"} },
+    .{ .name = "dynamic_descriptor.remove", .run = try_dynamic_descriptor_remove, .stream = stream_dynamic_descriptor_remove, .params = &.{"account_id", "id"} },
+    .{ .name = "dynamic_descriptor.update", .run = try_dynamic_descriptor_update, .stream = stream_dynamic_descriptor_update, .params = &.{"account_id", "id"} },
+    .{ .name = "iframe.list", .run = try_iframe_list, .stream = stream_iframe_list, .params = &.{"account_id"} },
+    .{ .name = "iframe.load", .run = try_iframe_load, .stream = stream_iframe_load, .params = &.{"account_id", "iframe_id"} },
+    .{ .name = "iframe.create", .run = try_iframe_create, .stream = stream_iframe_create, .params = &.{"account_id"} },
+    .{ .name = "iframe.remove", .run = try_iframe_remove, .stream = stream_iframe_remove, .params = &.{"account_id", "iframe_id"} },
+    .{ .name = "iframe.update", .run = try_iframe_update, .stream = stream_iframe_update, .params = &.{"account_id", "iframe_id"} },
+    .{ .name = "iframe_instance.load", .run = try_iframe_instance_load, .stream = stream_iframe_instance_load, .params = &.{"account_id", "id", "payment_iframe_id"} },
+    .{ .name = "iframe_instance.create", .run = try_iframe_instance_create, .stream = stream_iframe_instance_create, .params = &.{"account_id", "payment_iframe_id"} },
+    .{ .name = "n3_d.load", .run = try_n3_d_load, .stream = stream_n3_d_load, .params = &.{"account_id", "resource_id"} },
+    .{ .name = "record.remove", .run = try_record_remove, .stream = stream_record_remove, .params = &.{"account_id", "id", "subscription_id"} },
+    .{ .name = "subscription.load", .run = try_subscription_load, .stream = stream_subscription_load, .params = &.{"account_id", "id"} },
+    .{ .name = "subscription.remove", .run = try_subscription_remove, .stream = stream_subscription_remove, .params = &.{"account_id", "id"} },
+    .{ .name = "subscription.update", .run = try_subscription_update, .stream = stream_subscription_update, .params = &.{"account_id", "id"} },
+    .{ .name = "three_d_secure_browser_authenticate.create", .run = try_three_d_secure_browser_authenticate_create, .stream = stream_three_d_secure_browser_authenticate_create, .params = &.{"account_id", "resource_id"} },
+    .{ .name = "three_d_secure_browser_init.create", .run = try_three_d_secure_browser_init_create, .stream = stream_three_d_secure_browser_init_create, .params = &.{"account_id"} },
+    .{ .name = "transaction_detail.load", .run = try_transaction_detail_load, .stream = stream_transaction_detail_load, .params = &.{"account_id", "transaction_id"} },
+    .{ .name = "transaction_detail.update", .run = try_transaction_detail_update, .stream = stream_transaction_detail_update, .params = &.{"account_id", "transaction_id"} },
+    .{ .name = "transaction_meta.create", .run = try_transaction_meta_create, .stream = stream_transaction_meta_create, .params = &.{"account_id"} },
+    .{ .name = "webhook.list", .run = try_webhook_list, .stream = stream_webhook_list, .params = &.{"account_id"} },
+    .{ .name = "webhook.load", .run = try_webhook_load, .stream = stream_webhook_load, .params = &.{"account_id", "id"} },
+    .{ .name = "webhook.create", .run = try_webhook_create, .stream = stream_webhook_create, .params = &.{"account_id"} },
+    .{ .name = "webhook.remove", .run = try_webhook_remove, .stream = stream_webhook_remove, .params = &.{"account_id", "id"} },
+    .{ .name = "webhook.update", .run = try_webhook_update, .stream = stream_webhook_update, .params = &.{"account_id", "id"} },
 };
 
 const Target = struct { run: Candidate, stream: Streamer, mtch: Value };
@@ -949,7 +998,7 @@ fn usableOp() ?Target {
             const plain = sdk.SDK.new(offline(h.jo(&.{
                 .{ "apikey", h.vstr(CANARY_APIKEY) },
                 .{ "system", h.jo(&.{.{ "fetch", Transport.make(.ok) }}) },
-            })));
+            }))).ok;
             if (cand.run(plain, h.clone(mtch), h.omap()).ok) {
                 return .{ .run = cand.run, .stream = cand.stream, .mtch = mtch };
             }
@@ -960,10 +1009,54 @@ fn usableOp() ?Target {
 
 const NOTHING_TO_SWEEP = "SKIP: no operation of this SDK completes against a plain 200; nothing to sweep\n";
 
+const NO_BINARY_BODY = "SKIP: no operation of this SDK sends a binary body; nothing to sweep\n";
+
+const BinaryTarget = struct { target: Target, media: Value };
+
+// The first operation with a point that sends a raw body the model marks
+// binary, with every path parameter of that point filled in, and the media
+// type the point declares.
+fn binaryOp() ?BinaryTarget {
+    const plain = sdk.SDK.new(offline(h.jo(&.{.{ "apikey", h.vstr(CANARY_APIKEY) }}))).ok;
+    const entities = h.getp(plain.get_root_ctx().config, "entity");
+    for (CANDIDATES) |cand| {
+        const dot = std.mem.indexOfScalar(u8, cand.name, '.') orelse continue;
+        const ops = h.getp(h.getp(entities, cand.name[0..dot]), "op");
+        const points = h.getp(h.getp(ops, cand.name[dot + 1 ..]), "points");
+        if (points != .array) continue;
+        for (points.array.data.items) |point| {
+            const body = h.getp(point, "body");
+            const kind = h.get_str(body, "kind") orelse continue;
+            if (!std.mem.eql(u8, kind, "raw") or !(h.get_bool(body, "binary") orelse false)) continue;
+            const mtch = h.omap();
+            const params = h.getp(h.getp(point, "args"), "params");
+            if (params == .array) {
+                for (params.array.data.items) |p| {
+                    if (h.get_str(p, "name")) |pname| h.setp(mtch, pname, h.vstr("p1"));
+                }
+            }
+            const action = h.getp(h.getp(point, "select"), "$action");
+            if (!h.is_noval(action)) h.setp(mtch, "$action", action);
+            return .{
+                .target = .{ .run = cand.run, .stream = cand.stream, .mtch = mtch },
+                .media = h.getp(body, "media"),
+            };
+        }
+    }
+    return null;
+}
+
 fn drive(client: *sdk.SDK, target: Target, ctrl: Value, sinks: *Sinks) ?*sdk.h.SdkError {
+    return driveWith(client, target, ctrl, sinks, vnull());
+}
+
+// The same call with a raw body beside the match, when one is given.
+fn driveWith(client: *sdk.SDK, target: Target, ctrl: Value, sinks: *Sinks, body: Value) ?*sdk.h.SdkError {
     // A caller may keep the record it passed rather than read ctrl.explain.
     const held = h.getp(ctrl, "explain");
-    const out = target.run(client, h.clone(target.mtch), ctrl);
+    const args = h.clone(target.mtch);
+    if (body != .null) h.setp(args, "$body", body);
+    const out = target.run(client, args, ctrl);
     if (out.err) |e| sinks.err("error", e);
     if (out.ok) sinks.value("result", out.result);
     // Raw, as a caller copying the match into another query reads it.
@@ -981,6 +1074,28 @@ fn leaks(text: []const u8) [][]const u8 {
     for (forms()) |f| {
         if (std.mem.indexOf(u8, text, f) != null) found.append(h.A(), f) catch {};
     }
+    return found.toOwnedSlice(h.A()) catch &.{};
+}
+
+// The forms bytes travel in once copied: the text, and with the whitespace
+// of a pretty print dropped, a list of byte values, hex, base64.
+fn contentLeaks(text: []const u8, marker: []const u8) [][]const u8 {
+    var flat: std.ArrayList(u8) = .empty;
+    for (text) |c| {
+        if (!std.ascii.isWhitespace(c)) flat.append(h.A(), c) catch {};
+    }
+    var values: std.ArrayList(u8) = .empty;
+    var hex: std.ArrayList(u8) = .empty;
+    for (marker, 0..) |c, i| {
+        if (0 < i) values.append(h.A(), ',') catch {};
+        values.appendSlice(h.A(), fmt("{d}", .{c})) catch {};
+        hex.appendSlice(h.A(), fmt("{x:0>2}", .{c})) catch {};
+    }
+    var found: std.ArrayList([]const u8) = .empty;
+    if (std.mem.indexOf(u8, text, marker) != null) found.append(h.A(), "text") catch {};
+    if (std.mem.indexOf(u8, flat.items, values.items) != null) found.append(h.A(), "byte values") catch {};
+    if (std.ascii.indexOfIgnoreCase(flat.items, hex.items) != null) found.append(h.A(), "hex") catch {};
+    if (std.mem.indexOf(u8, flat.items, base64_std(marker)) != null) found.append(h.A(), "base64") catch {};
     return found.toOwnedSlice(h.A()) catch &.{};
 }
 
@@ -1034,18 +1149,15 @@ test "clean: no credential leaves the SDK in any form" {
     _ = drive(makeSdkWith(.ok, &sinks, true, null, h.jo(&.{.{ "name", h.vstr("zzcred") }})),
         target, h.omap(), &sinks);
 
-    // A credential mistyped as a map. The zig validator's failure is not
-    // raised (make_options keeps its input), so what the constructor produced
-    // is swept instead: a string quoting the value, cleaned the way a
-    // validation message is.
-    const mistyped = sdk.SDK.new(offline(h.jo(&.{
+    // A credential mistyped as a map is rejected by validation, whose message
+    // quotes the value it rejected.
+    switch (sdk.SDK.new(offline(h.jo(&.{
         .{ "apikey", h.jo(&.{.{ "value", h.vstr(CANARY_APIKEY) }}) },
         .{ "clean", h.jo(&.{.{ "values", h.vstr(CANARY_VALUE) }}) },
-    })));
-    sinks.push("mistyped:quoted", sdk.utilmod.clean_str_util(
-        mistyped.get_root_ctx(),
-        fmt("apikey: expected string, got {{\"value\":\"{s}\"}}", .{CANARY_APIKEY}),
-    ));
+    })))) {
+        .ok => try testing.expect(false),
+        .err => |e| sinks.push("rejected", e.msg),
+    }
 
     // An error a feature hook raises, quoting the request, with explain on.
     const hooked = makeSdk(.ok, &sinks, true, ThrowFeature.make());
@@ -1084,7 +1196,7 @@ test "clean: no credential leaves the SDK in any form" {
         .{ "secret", h.vstr(CANARY_SECRET) },
         .{ "headers", h.jo(&.{.{ "X-Custom-Token", h.vstr(CANARY_HEADER) }}) },
         .{ "system", h.jo(&.{.{ "fetch", Transport.make(.notfound) }}) },
-    })));
+    }))).ok;
     const barerr = drive(bare, target, h.omap(), &sinks);
     try testing.expect(barerr != null);
 
@@ -1092,6 +1204,18 @@ test "clean: no credential leaves the SDK in any form" {
     const direct = makeSdk(.transport, &sinks, true, null).direct(h.jo(&.{.{ "path", h.vstr("raw") }}));
     try testing.expect(h.getp(direct, "ok") == .bool and !h.getp(direct, "ok").bool);
     sinks.value("direct", direct);
+
+    // The clean registry holds every credential in plain form, and is no option.
+    const held = sdk.SDK.new(offline(h.jo(&.{
+        .{ "apikey", h.vstr(CANARY_APIKEY) },
+        .{ "system", h.jo(&.{.{ "fetch", Transport.make(.ok) }}) },
+    }))).ok.options_map();
+    const heldjson = h.jsonify_compact(held);
+    try testing.expectEqualStrings(CANARY_APIKEY, h.get_str(held, "apikey") orelse "");
+    const heldat = std.mem.indexOf(u8, heldjson, CANARY_APIKEY) orelse heldjson.len;
+    const heldrest = fmt("{s}{s}", .{ heldjson[0..heldat], heldjson[@min(heldjson.len, heldat + CANARY_APIKEY.len)..] });
+    if (0 < leaks(heldrest).len) std.debug.print("clean: options_map carries {s}\n", .{heldjson});
+    try testing.expect(0 == leaks(heldrest).len);
 
     var leaked: usize = 0;
     for (sinks.items.items) |s| {
@@ -1116,7 +1240,7 @@ test "clean: no credential leaves the SDK in any form" {
     };
     try testing.expect(h.to_int(h.getp(nf.result, "status")) == 404);
     const spec = nf.spec;
-    if (!AUTH.suppressed) {
+    if (!AUTH.suppressed and !signs()) {
         if (std.mem.eql(u8, AUTH.where, "query")) {
             try testing.expect(std.mem.eql(u8, header(h.getp(spec, "query"), AUTH.name) orelse "", MASK));
         } else if (std.mem.eql(u8, AUTH.where, "cookie")) {
@@ -1152,7 +1276,7 @@ test "clean: the sweep can see a leak: clean switched off shows the credential" 
     }
     try testing.expect(0 < seen);
 
-    if (!AUTH.suppressed) {
+    if (!AUTH.suppressed and !signs()) {
         const text = h.jsonify_compact(err.?.spec);
         const basic = base64_std(fmt("{s}:{s}", .{ CANARY_APIKEY, CANARY_SECRET }));
         try testing.expect(std.mem.indexOf(u8, text, CANARY_APIKEY) != null or
@@ -1170,7 +1294,7 @@ test "clean: the sweep can see a leak: clean switched off shows the credential" 
 test "clean: a registered value used as a property name is masked, collisions kept" {
     const client = sdk.SDK.new(offline(h.jo(&.{
         .{ "clean", h.jo(&.{.{ "values", h.vstr("ZZVAL-abc123,ZZVAL-xyz789") }}) },
-    })));
+    }))).ok;
     const out = sdk.utilmod.clean_util(client.get_root_ctx(), h.jo(&.{
         .{ "ZZVAL-abc123", h.vnum(1) },
         .{ "ZZVAL-xyz789", h.vnum(2) },
@@ -1197,7 +1321,7 @@ test "clean: the generated config's own clean block is honoured" {
         .options = h.jo(&.{.{ "clean", h.jo(&.{.{ "values", h.vstr("CALLER-SEEDED-2") }}) }}),
         .config = config,
     }, null);
-    ctx.options = utility.make_options(ctx);
+    ctx.options = try utility.make_options(ctx);
     try testing.expectEqualStrings("a " ++ MASK ++ " b " ++ MASK,
         sdk.utilmod.clean_str_util(ctx, "a CONFIG-SEEDED-1 b CALLER-SEEDED-2"));
     const out = sdk.utilmod.clean_util(ctx, h.jo(&.{ .{ "my_zzsens", h.vstr("x") }, .{ "other", h.vstr("y") } }));
@@ -1220,7 +1344,10 @@ test "clean: a feature's name is read as a name" {
             .{ "secrets", h.jo(&.{
                 .{ "active", h.vbool(false) },
                 .{ "name", h.vstr("ZZNAME-feat123") },
-                .{ "token", h.vstr("ZZTOKEN-feat456") },
+                .{ "providers", h.ja(&.{h.jo(&.{
+                    .{ "name", h.vstr("static") },
+                    .{ "token", h.vstr("ZZTOKEN-feat456") },
+                })}) },
             }) },
             .{ "rbac", h.jo(&.{
                 .{ "active", h.vbool(false) },
@@ -1236,7 +1363,7 @@ test "clean: a feature's name is read as a name" {
         .{ "entity", h.jo(&.{.{ "zztoken", h.jo(&.{.{ "alias", h.jo(&.{
             .{ "zzkey", h.vstr("PLAINALIAS-m2n4b6v8") },
         }) }}) }}) },
-    })));
+    }))).ok;
     const ctx = client.get_root_ctx();
     try testing.expectEqualStrings("ZZNAME-feat123 " ++ MASK,
         sdk.utilmod.clean_str_util(ctx, "ZZNAME-feat123 ZZTOKEN-feat456"));
@@ -1246,4 +1373,136 @@ test "clean: a feature's name is read as a name" {
         sdk.utilmod.clean_str_util(ctx, "alias PLAINALIAS-m2n4b6v8"));
     try testing.expectEqualStrings("rule PLAINRULE-k7j5h3g1",
         sdk.utilmod.clean_str_util(ctx, "rule PLAINRULE-k7j5h3g1"));
+}
+
+test "clean: no body of bytes leaves the SDK in any form" {
+    const binary = binaryOp() orelse {
+        std.debug.print(NO_BINARY_BODY, .{});
+        return error.SkipZigTest;
+    };
+
+    var sinks = Sinks{};
+    var handed: Value = vnull();
+    var failed: ?*sdk.h.SdkError = null;
+    var explained: Value = vnull();
+
+    // A string value holding the bytes is the one raw body this SDK accepts.
+    for ([_]Scenario{ .ok, .notfound, .server, .transport }) |scenario| {
+        for ([_]Variant{ .throw, .explain, .nothrow }) |variant| {
+            const client = makeSdk(scenario, &sinks, true, null);
+            const ctrl = ctrlFor(variant);
+            sent = vnull();
+            const err = driveWith(client, binary.target, ctrl, &sinks, h.vstr(CONTENT));
+            if (scenario == .notfound and variant == .throw) {
+                failed = err;
+                handed = sent;
+            }
+            if (scenario == .ok and variant == .explain) explained = h.getp(ctrl, "explain");
+        }
+    }
+
+    var leaked: usize = 0;
+    for (sinks.items.items) |s| {
+        const found = contentLeaks(s.text, CONTENT);
+        if (0 < found.len) {
+            leaked += 1;
+            std.debug.print("clean: a body of bytes leaked through {s}: {s}\n", .{ s.name, found[0] });
+        }
+    }
+
+    std.debug.print("clean: content swept {d} surface(s), {d} leak(s)\n", .{ sinks.items.items.len, leaked });
+
+    try testing.expect(0 < sinks.items.items.len);
+    try testing.expect(leaked == 0);
+
+    // The request itself is untouched: what the transport was handed is the body.
+    try testing.expectEqualStrings(CONTENT, if (handed == .string) handed.string else "");
+
+    // The positive half: where the body was, what describes it now is.
+    const desc = h.jo(&.{ .{ "binary$", h.vstr("bytes") }, .{ "size", h.vnum(CONTENT.len) } });
+    if (binary.media == .string) h.setp(desc, "type", binary.media);
+    const nf = failed orelse {
+        std.debug.print("clean: the 404 scenario must fail\n", .{});
+        try testing.expect(false);
+        return;
+    };
+    try testing.expect(h.veq(h.getp(nf.spec, "body"), desc));
+    try testing.expect(h.veq(h.getp(h.getp(explained, "spec"), "body"), desc));
+}
+
+test "clean: the sweep can see a body: clean switched off shows the bytes" {
+    const binary = binaryOp() orelse {
+        std.debug.print(NO_BINARY_BODY, .{});
+        return error.SkipZigTest;
+    };
+
+    var sinks = Sinks{};
+    const client = makeSdk(.notfound, &sinks, false, null);
+    const err = driveWith(client, binary.target, h.omap(), &sinks, h.vstr(CONTENT));
+    try testing.expect(err != null);
+
+    var seen: usize = 0;
+    for (sinks.items.items) |s| {
+        if (0 < contentLeaks(s.text, CONTENT).len) seen += 1;
+    }
+    try testing.expect(0 < seen);
+}
+
+test "clean: no response of bytes leaves the SDK in any form" {
+    const target = usableOp() orelse {
+        std.debug.print(NOTHING_TO_SWEEP, .{});
+        return error.SkipZigTest;
+    };
+
+    var sinks = Sinks{};
+    var failed: ?*sdk.h.SdkError = null;
+
+    for ([_]Scenario{ .bytes200, .bytes404, .bytes500 }) |scenario| {
+        for ([_]Variant{ .throw, .explain, .nothrow }) |variant| {
+            const client = makeSdk(scenario, &sinks, true, null);
+            const err = drive(client, target, ctrlFor(variant), &sinks);
+            if (scenario == .bytes200 and variant == .throw) failed = err;
+        }
+    }
+
+    var leaked: usize = 0;
+    for (sinks.items.items) |s| {
+        const found = contentLeaks(s.text, RESPONSE);
+        if (0 < found.len) {
+            leaked += 1;
+            std.debug.print("clean: a response of bytes leaked through {s}: {s}\n", .{ s.name, found[0] });
+        }
+    }
+
+    std.debug.print("clean: response swept {d} surface(s), {d} leak(s)\n", .{ sinks.items.items.len, leaked });
+
+    try testing.expect(0 < sinks.items.items.len);
+    try testing.expect(leaked == 0);
+
+    // The failure still names what it could not read.
+    const f = failed orelse {
+        std.debug.print("clean: a response of bytes must fail the operation\n", .{});
+        try testing.expect(false);
+        return;
+    };
+    try testing.expectEqualStrings("response_content_type", f.code);
+    try testing.expect(std.mem.indexOf(u8, f.msg, "audio/wav") != null);
+}
+
+test "clean: the sweep can see a response: clean switched off shows the bytes" {
+    const target = usableOp() orelse {
+        std.debug.print(NOTHING_TO_SWEEP, .{});
+        return error.SkipZigTest;
+    };
+
+    var sinks = Sinks{};
+    const client = makeSdk(.bytes200, &sinks, false, null);
+    const err = drive(client, target, h.omap(), &sinks);
+    try testing.expect(err != null);
+
+    var seen: usize = 0;
+    for (sinks.items.items) |s| {
+        if (0 < contentLeaks(s.text, RESPONSE).len) seen += 1;
+    }
+    try testing.expect(0 < seen);
 }

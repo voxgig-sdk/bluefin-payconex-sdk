@@ -60,12 +60,30 @@ public static partial class SdkUtility
         ctx.Spec.Query = utility.PrepareQuery(ctx);
         ctx.Spec.Headers = utility.PrepareHeaders(ctx);
 
+        // A call's accept names one declared response type, and wins over the client's.
+        if (ctx.Ctrl?.Accept is string want)
+        {
+            var accept = ChosenMedia(point, want);
+            if (null == accept)
+            {
+                var declared = string.Join(", ", DeclaredMedia(point));
+                throw ctx.MakeError("spec_accept_undeclared", "Accept \"" + want +
+                    "\" is not a response type operation \"" + ctx.Op.Name + "\" declares (declared: " +
+                    ("" == declared ? "none" : declared) + ").");
+            }
+            foreach (var key in ctx.Spec.Headers.Keys.Where(k => "accept" == k.ToLowerInvariant()).ToList())
+            {
+                ctx.Spec.Headers.Remove(key);
+            }
+            ctx.Spec.Headers["accept"] = accept;
+        }
+
         if ("graphql" == StructUtils.GetProp(point, "kind") as string)
         {
             // GraphQL addresses one endpoint: no path parts, no query
             // string, and the body carries the operation. PrepareBody is
-            // skipped deliberately — it only emits a body for data-input
-            // ops, whereas every GraphQL op posts one, including
+            // skipped deliberately — it builds only a REST body,
+            // whereas every GraphQL op posts one, including
             // load/list/remove.
             ctx.Spec.Body = utility.GraphqlBody(ctx);
             ctx.Spec.Path = "";

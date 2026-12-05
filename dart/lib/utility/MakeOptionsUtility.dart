@@ -1,4 +1,5 @@
 import '../BluefinPayconexError.dart';
+import '../Schema.dart';
 
 import 'voxgig_struct.dart' as vs;
 
@@ -23,11 +24,7 @@ dynamic makeOptions(dynamic ctx) {
     cfgclean is Map ? vs.clone(cfgclean) : {},
     rawclean is Map ? vs.clone(rawclean) : {},
   ]));
-  final cleanctx = {
-    'options': {
-      '__derived__': {'clean': cleancfg}
-    }
-  };
+  final cleanctx = {'cleancfg': cleancfg};
   _addSensitiveOptions(cleanctx, options, ['clean']);
   for (final raw in [
     ...splitvalues(cfgclean is Map ? cfgclean['values'] : null),
@@ -42,60 +39,7 @@ dynamic makeOptions(dynamic ctx) {
     utility.setUtility(item[0], item[1]);
   }
 
-  // Standard SDK option values.
-  final optspec = {
-    'apikey': '',
-    'base': 'http://localhost:8000',
-    'secret': '',
-    'prefix': '',
-    'suffix': '',
-    // `basic` and `secret`: HTTP Basic Auth needs a second credential and a
-    // flag to say the pair is Basic rather than a single bearer token.
-    'auth': {
-      'prefix': '',
-      'basic': false,
-    },
-    'headers': {
-      '`\$CHILD`': '`\$STRING`',
-    },
-    'allow': {
-      'method': 'GET,PUT,POST,PATCH,DELETE,OPTIONS',
-      'op': 'create,update,patch,load,list,remove,command,direct,graphql',
-    },
-    'entity': {
-      '`\$CHILD`': {
-        '`\$OPEN`': true,
-        'active': false,
-        'alias': {},
-      },
-    },
-    'feature': {
-      '`\$CHILD`': {
-        '`\$OPEN`': true,
-        'active': false,
-      },
-    },
-    'utility': {},
-    // Feature INSTANCES supplied at construction (the station adopt
-    // path): consumed by the constructor's featureAdd loop, so they are
-    // class instances, not data - `$ANY` accepts them verbatim. Without
-    // this entry the seam is dead: the constructor reads
-    // options.extend, but validate rejected the key.
-    'extend': '`\$ANY`',
-    'system': {},
-    'test': {
-      'active': false,
-      'entity': {
-        '`\$OPEN`': true,
-      },
-    },
-    'clean': CLEAN_OPTSPEC,
-    // Server-variable values for a templated base URL (OpenAPI server
-    // variables): {name} placeholders in "base" are substituted from this
-    // map at construction. Spec defaults arrive via the generated config;
-    // user values override them. Mirrors go's make_options optspec.
-    'server': {'`\$CHILD`': ''},
-  };
+  final optspec = makeOptspec();
 
   // Dart specific: preserve the (function-valued) system.fetch across
   // merge/validate, defaulting to the dart:io transport.
@@ -129,6 +73,14 @@ dynamic makeOptions(dynamic ctx) {
     mergeOptions['feature'] = fmap;
   }
 
+  // The model's options for a feature sit beneath the caller's, key by key.
+  final given = vs.getprop(mergeOptions, 'feature');
+  final fdefaults = _featureDefaults(vs.getprop(config, 'feature'), given);
+  if (!identical(fdefaults, given)) {
+    mergeOptions = mergeOptions is Map ? vs.clone(mergeOptions) : {};
+    mergeOptions['feature'] = fdefaults;
+  }
+
   // `auth: null` is the documented way to disable auth outright, and
   // prepareAuth honours it before it ever reads the apikey. It cannot survive
   // validate: depending on the struct port a stored null is either REPLACED
@@ -153,6 +105,7 @@ dynamic makeOptions(dynamic ctx) {
   }
 
   try {
+    _refuseStrayKeys(opts, vs.getprop(config, 'feature'));
     opts = vs.validate(opts, optspec);
   } catch (err) {
     // The rejection quotes the offending value. StructError's message is
@@ -212,48 +165,107 @@ dynamic makeOptions(dynamic ctx) {
     opts['system'] = {'fetch': sysFetch};
   }
 
-  // Resolve the feature add-order: an explicit List order (above) wins;
-  // otherwise order the map test-first, then the remaining names sorted, so
-  // the outcome is deterministic and `test` is always the base transport.
-  if (0 == featureorder.length) {
+  // Resolve the feature add-order: an explicit List order (above) wins, and
+  // the names it leaves out follow it test-first, then sorted, so the
+  // outcome is deterministic and `test` is the base transport of a map.
+  {
     final featureMap = vs.getprop(opts, 'feature') ?? {};
     final names = <String>[];
     for (final it in vs.items(featureMap)) {
-      names.add(it[0].toString());
+      final n = it[0].toString();
+      if (!featureorder.contains(n)) {
+        names.add(n);
+      }
     }
     names.sort();
-    if (names.contains('test')) {
-      featureorder.add('test');
-      for (final n in names) {
-        if ('test' != n) {
-          featureorder.add(n);
-        }
-      }
-    } else {
-      featureorder.addAll(names);
+    if (names.remove('test')) {
+      names.insert(0, 'test');
     }
-    // Station special case, mirroring test's: its transport wrap must
-    // sit immediately outside the base transport (inside retry/cache/
-    // netsim), so map-form activation hoists it to just after test -
-    // or first, when no test entry exists. Without this the sorted
-    // default would init station last and wrap OUTSIDE the recording
-    // features, turning its wire-truth events into fiction.
-    if (featureorder.contains('station')) {
-      featureorder.remove('station');
-      final ti = featureorder.indexOf('test');
-      featureorder.insert(-1 == ti ? 0 : ti + 1, 'station');
+    // Station sits just outside the base transport (inside retry, cache and
+    // netsim), or its wire-truth events would be recorded outside them.
+    if (names.remove('station')) {
+      names.insert(names.indexOf('test') + 1, 'station');
     }
+    featureorder.addAll(names);
   }
 
   opts['__derived__'] = {
-    'clean': cleancfg,
     'featureorder': featureorder,
   };
 
+  // Beside the options, not in them: options() hands them to callers.
+  ctx.cleancfg = cleancfg;
+
   // Again over the merged result: the config's own defaults can carry one.
-  _addSensitiveOptions({'options': opts}, opts, ['clean', '__derived__']);
+  _addSensitiveOptions(cleanctx, opts, ['clean', '__derived__']);
 
   return opts;
+}
+
+// A key the caller sets replaces the model's default whole, so a list is
+// never merged.
+dynamic _featureDefaults(dynamic cfgfeature, dynamic feature) {
+  if (null != feature && feature is! Map) {
+    return feature;
+  }
+  final out = <String, dynamic>{};
+  if (feature is Map) {
+    feature.forEach((k, v) => out[k.toString()] = v);
+  }
+  if (cfgfeature is Map) {
+    for (final name in cfgfeature.keys) {
+      final dflt = vs.getprop(cfgfeature[name], 'options');
+      final given = out[name.toString()];
+      if (dflt is! Map ||
+          (null == given && true != dflt['active']) ||
+          (null != given && given is! Map)) {
+        continue;
+      }
+      final merged = <String, dynamic>{};
+      (vs.clone(dflt) as Map).forEach((k, v) => merged[k.toString()] = v);
+      if (given is Map) {
+        given.forEach((k, v) => merged[k.toString()] = v);
+      }
+      out[name.toString()] = merged;
+    }
+  }
+  return null == feature && out.isEmpty ? feature : out;
+}
+
+// The struct port does not read the feature specs, so the keys a feature
+// declares are checked here; a feature whose model says `strict: false`, and
+// a name the SDK has no class for, stay open.
+void _refuseStrayKeys(dynamic opts, dynamic cfgfeature) {
+  final feature = vs.getprop(opts, 'feature');
+  if (feature is! Map || cfgfeature is! Map) {
+    return;
+  }
+  for (final name in feature.keys) {
+    final fdef = cfgfeature[name];
+    final fopts = feature[name];
+    if (fdef is! Map || false == fdef['strict'] || fopts is! Map) {
+      continue;
+    }
+    final declared = <String>{'active'};
+    for (final part in ['options', 'optspec']) {
+      final decl = fdef[part];
+      if (decl is Map) {
+        declared.addAll(decl.keys.map((k) => k.toString()));
+      }
+    }
+    final stray = fopts.keys
+        .map((k) => k.toString())
+        .where((k) => !declared.contains(k))
+        .toList();
+    if (stray.isNotEmpty) {
+      throw BluefinPayconexError(
+          'options_invalid',
+          'Unexpected keys at field feature.' +
+              name.toString() +
+              ': ' +
+              stray.join(', '));
+    }
+  }
 }
 
 // The keys directly under `feature` name features, not fields: `secrets` is

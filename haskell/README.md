@@ -4,7 +4,7 @@
 
 The Haskell SDK for the BluefinPayconex API — an entity-oriented client following idiomatic Haskell conventions (pure functions, explicit `IO`, and the dependency-free vendored `Value` struct model).
 
-The SDK exposes the API as capitalised, semantic **Entities** — for example `account_updater sdk VNoval` — each
+The SDK exposes the API as capitalised, semantic **Entities** — for example `account sdk VNoval` — each
 carrying a small, uniform set of operations (`eList`, `eLoad`, `eCreate`, `eUpdate`, `eRemove`) instead of raw URL
 paths and query strings. You work with named resources and verbs, which
 keeps the cognitive load low.
@@ -15,32 +15,46 @@ keeps the cognitive load low.
 
 ## Install
 This package is not yet published to Hackage. Install it from the GitHub
-release tag (`haskell/vX.Y.Z`, see [Releases](https://github.com/voxgig-sdk/bluefin-payconex-sdk/releases)) or
-from a source checkout. The runtime has no third-party dependencies (only the
-GHC boot libraries: `base`, `containers`, `array`, `time`), so the
-bundled Makefile drives stock GHC with no cabal solve:
+release tag (`haskell/vX.Y.Z`, see [Tags](https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags)) or from a source checkout. The
+runtime has no third-party dependencies (only the GHC boot libraries:
+`base`, `containers`, `array`, `time`), so the bundled Makefile drives
+stock GHC with no cabal solve:
 
 ```bash
 cd haskell && make test
 ```
 
-A `.cabal` file is also generated for use with `cabal`/`stack`:
+The generated `voxgig-bluefin-payconex-sdk.cabal` builds it with `cabal` or `stack`:
 
 ```bash
 cd haskell && cabal build
 ```
 
 
+## Set up with a coding agent
+
+To add this SDK to a project with a coding agent, paste this prompt into
+the agent in that project:
+
+```text
+Add the PayConex 4 SDK for Haskell to this project.
+Install it from the release tag at https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags. Its test client is its test-mode constructor, as its README shows.
+Write one test that builds the test client, which answers from an
+in-memory mock with no network or credentials, calls one entity
+operation and checks the result. Entity operations return the entity,
+not plain data. Run the test until it passes.
+Then show me how to build the live client with my API key.
+```
+
+
 ## Tutorial: your first API call
 
-This tutorial walks through creating a client, listing entities, and
-loading a specific record.
+This tutorial walks through creating a client.
 
 ### 1. Create a client
 
 ```haskell
 import System.Environment (lookupEnv)
-import Data.IORef (readIORef)
 import qualified SdkClient as Sdk
 import VoxgigStruct (Value (..), emptyMap, stringify)
 import SdkHelpers (jo)
@@ -48,7 +62,8 @@ import SdkHelpers (jo)
 main :: IO ()
 main = do
   mkey <- lookupEnv "BLUEFIN_PAYCONEX_APIKEY"
-  opts <- jo [("apikey", maybe VNoval VStr mkey)]
+  msecret <- lookupEnv "BLUEFIN_PAYCONEX_SECRET"
+  opts <- jo [("apikey", maybe VNoval VStr mkey), ("secret", maybe VNoval VStr msecret)]
   sdk <- Sdk.newSdk opts
 ```
 
@@ -56,59 +71,75 @@ Entity operations return the entity, whose record `eDataGet` reads, and
 raise on error (via `Control.Exception.throwIO`). Wrap a call in
 `Control.Exception.try` to recover from failures.
 
-### 3. Load an iframeinstance
+### 2. Load an apikey
 
-IFrameInstance is nested under account, so provide the `account_id`.
+ApiKey is nested under account, so provide the `account_id`.
 `eLoad` resolves to the ENTITY and raises on error; `eDataGet` gives the
 record.
 
 ```haskell
-  i_frame_instanceEnt <- Sdk.i_frame_instance sdk VNoval
-  m <- jo [("account_id", VStr "example_account_id"), ("payment_iframe_id", VStr "example_payment_iframe_id"), ("id", VStr "example_id")]
+  api_keyEnt <- Sdk.api_key sdk VNoval
+  m <- jo [("account_id", VStr "example_account_id"), ("id", VStr "example_id")]
   ctrl2 <- emptyMap
-  i_frame_instance <- Sdk.eLoad i_frame_instanceEnt m ctrl2
-  putStrLn =<< stringify =<< Sdk.eDataGet i_frame_instance
-```
-
-### 4. Create, update, and remove
-
-```haskell
-  removeEnt <- Sdk.account_updater sdk VNoval
-  rm <- jo [("account_id", VStr "example_account_id"), ("subscription_id", VStr "example_subscription_id")]
-  rctrl <- emptyMap
-  -- Resolves to the entity, marked as deleted; it keeps the data it held.
-  removed <- Sdk.eRemove removeEnt rm rctrl
-  print =<< readIORef (Sdk.eDeleted removed)
+  api_key <- Sdk.eLoad api_keyEnt m ctrl2
+  putStrLn =<< stringify =<< Sdk.eDataGet api_key
 ```
 
 
 ## Error handling
 
-Entity operations reject on failure, so wrap them in `try` / `catch`:
+Entity operations raise on failure (via `Control.Exception.throwIO`), so
+catch the exception with `Control.Exception.try`:
 
-```ts
-try {
-  const threedsecurestatus = await client.ThreeDSecureStatus().load({ account_id: "example", resource_id: "example" })
-  console.log(threedsecurestatus.data())
-} catch (err) {
-  console.error('load failed:', err)
-}
+```haskell
+import Control.Exception (SomeException, try)
+import System.Environment (lookupEnv)
+import qualified SdkClient as Sdk
+import VoxgigStruct (Value (..), emptyMap, stringify)
+import SdkHelpers (jo)
+
+main :: IO ()
+main = do
+  mkey <- lookupEnv "BLUEFIN_PAYCONEX_APIKEY"
+  msecret <- lookupEnv "BLUEFIN_PAYCONEX_SECRET"
+  opts <- jo [("apikey", maybe VNoval VStr mkey), ("secret", maybe VNoval VStr msecret)]
+  sdk <- Sdk.newSdk opts
+  ent <- Sdk.iframe_instance sdk VNoval
+  arg <- jo [("account_id", VStr "example"), ("id", VStr "example_id"), ("payment_iframe_id", VStr "example")]
+  ctrl <- emptyMap
+  got <- try (Sdk.eLoad ent arg ctrl)
+  case got of
+    Left err -> putStrLn ("load failed: " ++ show (err :: SomeException))
+    Right iframe_instance -> putStrLn =<< stringify =<< Sdk.eDataGet iframe_instance
 ```
 
-The low-level `direct()` method does **not** throw — it returns the
-result envelope. Branch on `ok`; on failure `status` holds the HTTP status
-(for error responses) and `err` holds the error:
+`F.direct` does **not** raise — it returns the result `Value`. Branch on
+`ok`; on failure `status` holds the HTTP status (for error responses) and
+`err` holds a transport error:
 
-```ts
-const result = await client.direct({
-  path: '/api/resource/{id}',
-  method: 'GET',
-  params: { id: 'example_id' },
-})
+```haskell
+import System.Environment (lookupEnv)
+import qualified SdkClient as Sdk
+import qualified SdkFeatures as F
+import VoxgigStruct (Value (..), stringify)
+import SdkHelpers (jo, getp)
 
-if (!result.ok) {
-  console.error('request failed:', result.status, result.err)
-}
+main :: IO ()
+main = do
+  mkey <- lookupEnv "BLUEFIN_PAYCONEX_APIKEY"
+  msecret <- lookupEnv "BLUEFIN_PAYCONEX_SECRET"
+  opts <- jo [("apikey", maybe VNoval VStr mkey), ("secret", maybe VNoval VStr msecret)]
+  sdk <- Sdk.newSdk opts
+  params <- jo [("accountId", VStr "example_id")]
+  args <- jo [("path", VStr "/api/v4/accounts/{accountId}/account-updater/pan/subscribe"), ("method", VStr "POST"), ("params", params)]
+  result <- F.direct sdk args
+  ok <- getp result "ok"
+  case ok of
+    VBool True -> pure ()
+    _ -> do
+      status <- stringify =<< getp result "status"
+      err <- stringify =<< getp result "err"
+      putStrLn ("request failed: " ++ status ++ " " ++ err)
 ```
 
 
@@ -120,6 +151,7 @@ For endpoints not covered by entity accessors, use `direct` — it never
 raises and returns a result `Value` you branch on via its `ok` field:
 
 ```haskell
+import System.Environment (lookupEnv)
 import qualified SdkClient as Sdk
 import qualified SdkFeatures as F
 import VoxgigStruct (Value (..), stringify)
@@ -127,9 +159,12 @@ import SdkHelpers (jo, getp)
 
 main :: IO ()
 main = do
-  sdk <- Sdk.newSdk0
-  params <- jo [("id", VStr "example")]
-  args <- jo [("path", VStr "/api/resource/{id}"), ("method", VStr "GET"), ("params", params)]
+  mkey <- lookupEnv "BLUEFIN_PAYCONEX_APIKEY"
+  msecret <- lookupEnv "BLUEFIN_PAYCONEX_SECRET"
+  opts <- jo [("apikey", maybe VNoval VStr mkey), ("secret", maybe VNoval VStr msecret)]
+  sdk <- Sdk.newSdk opts
+  params <- jo [("accountId", VStr "example")]
+  args <- jo [("path", VStr "/api/v4/accounts/{accountId}/account-updater/pan/subscribe"), ("method", VStr "POST"), ("params", params)]
   result <- F.direct sdk args
   ok <- getp result "ok"
   case ok of
@@ -150,6 +185,7 @@ main = do
 ### Prepare a request without sending it
 
 ```haskell
+import System.Environment (lookupEnv)
 import qualified SdkClient as Sdk
 import qualified SdkFeatures as F
 import VoxgigStruct (Value (..), stringify)
@@ -157,9 +193,12 @@ import SdkHelpers (jo, getp)
 
 main :: IO ()
 main = do
-  sdk <- Sdk.newSdk0
-  params <- jo [("id", VStr "example")]
-  args <- jo [("path", VStr "/api/resource/{id}"), ("method", VStr "DELETE"), ("params", params)]
+  mkey <- lookupEnv "BLUEFIN_PAYCONEX_APIKEY"
+  msecret <- lookupEnv "BLUEFIN_PAYCONEX_SECRET"
+  opts <- jo [("apikey", maybe VNoval VStr mkey), ("secret", maybe VNoval VStr msecret)]
+  sdk <- Sdk.newSdk opts
+  params <- jo [("accountId", VStr "example")]
+  args <- jo [("path", VStr "/api/v4/accounts/{accountId}/account-updater/pan/subscribe"), ("method", VStr "POST"), ("params", params)]
   -- prepare returns the fetch definition and raises on error.
   fetchdef <- F.prepare sdk args
   url <- getp fetchdef "url"
@@ -180,14 +219,19 @@ import SdkHelpers (jo)
 
 main :: IO ()
 main = do
-  sdk <- Sdk.testSdk0
-  ent <- Sdk.three_d_secure_status sdk VNoval
-  arg <- emptyMap
+  -- The offline mock starts empty: seed the record the call reads.
+  seedRecord <- jo [("id", VStr "test01"), ("account_id", VStr "example"), ("payment_iframe_id", VStr "example")]
+  seedRecords <- jo [("test01", seedRecord)]
+  seedEntities <- jo [("iframe_instance", seedRecords)]
+  seed <- jo [("entity", seedEntities)]
+  sdk <- Sdk.testSdk seed VNoval
+  ent <- Sdk.iframe_instance sdk VNoval
+  arg <- jo [("id", VStr "test01"), ("account_id", VStr "example"), ("payment_iframe_id", VStr "example")]
   ctrl <- emptyMap
   -- Entity ops return the entity and raise on error;
   -- eDataGet reads its mock record.
-  three_d_secure_status <- Sdk.eLoad ent arg ctrl
-  putStrLn =<< stringify =<< Sdk.eDataGet three_d_secure_status
+  iframe_instance <- Sdk.eLoad ent arg ctrl
+  putStrLn =<< stringify =<< Sdk.eDataGet iframe_instance
 ```
 
 ### Use a custom fetch function
@@ -209,16 +253,10 @@ customClient = do
   Sdk.newSdk opts
 ```
 
-### Run live tests
+### Run the test suite
 
-Create a `.env.local` file at the project root:
-
-```
-BLUEFIN_PAYCONEX_TEST_LIVE=TRUE
-BLUEFIN_PAYCONEX_APIKEY=<your-key>
-```
-
-Then run the suite (stock GHC, no third-party dependencies):
+The generated suite runs offline, against the mock transport. This SDK
+has no live tests.
 
 ```bash
 cd haskell && make test
@@ -246,12 +284,13 @@ makeClient = do
 | Option (map key) | Type | Description |
 | --- | --- | --- |
 | `apikey` | `String` | API key for authentication. |
+| `secret` | `String` | API secret for authentication. |
 | `base` | `String` | Base URL of the API server. |
 | `prefix` | `String` | URL path prefix prepended to all requests. |
 | `suffix` | `String` | URL path suffix appended to all requests. |
-| `headers` | `Value` | Custom headers for all requests. |
+| `headers` | `Value` | Headers sent with every request. |
 | `feature` | `Value` | Feature activation flags. |
-| `system` | `Value` | System overrides (e.g. custom `fetch` function). |
+| `system` | `Value` | System overrides, such as a custom fetch function. |
 
 ### Test client
 
@@ -272,30 +311,29 @@ mock transport (`testSdk0 :: IO Client` for the no-argument form). Pass
 | `testSdk` | `Value -> Value -> IO Client` | Construct a test-mode client. |
 | `prepare` | `Client -> Value -> IO Value` | Build an HTTP request definition without sending. Raises on error. |
 | `direct` | `Client -> Value -> IO Value` | Build and send an HTTP request. Returns a result `Value` (branch on `ok`). |
-| `account_updater` | `Client -> Value -> IO Entity` | Create an AccountUpdater entity instance. |
-| `account_updater_schedule` | `Client -> Value -> IO Entity` | Create an AccountUpdaterSchedule entity instance. |
+| `account` | `Client -> Value -> IO Entity` | Create an Account entity instance. |
 | `account_updater_schedule_with_result` | `Client -> Value -> IO Entity` | Create an AccountUpdaterScheduleWithResult entity instance. |
 | `account_updater_subscription_with_result` | `Client -> Value -> IO Entity` | Create an AccountUpdaterSubscriptionWithResult entity instance. |
 | `account_updater_update` | `Client -> Value -> IO Entity` | Create an AccountUpdaterUpdate entity instance. |
 | `api_key` | `Client -> Value -> IO Entity` | Create an ApiKey entity instance. |
+| `api_key_scope` | `Client -> Value -> IO Entity` | Create an ApiKeyScope entity instance. |
 | `apple_pay_merchant_detail` | `Client -> Value -> IO Entity` | Create an ApplePayMerchantDetail entity instance. |
 | `apple_pay_session` | `Client -> Value -> IO Entity` | Create an ApplePaySession entity instance. |
 | `dynamic_descriptor` | `Client -> Value -> IO Entity` | Create a DynamicDescriptor entity instance. |
-| `i_frame_create_instance` | `Client -> Value -> IO Entity` | Create an IFrameCreateInstance entity instance. |
-| `i_frame_instance` | `Client -> Value -> IO Entity` | Create an IFrameInstance entity instance. |
 | `iframe` | `Client -> Value -> IO Entity` | Create an Iframe entity instance. |
-| `init` | `Client -> Value -> IO Entity` | Create an Init entity instance. |
-| `list_api_key_scopes_entry` | `Client -> Value -> IO Entity` | Create a ListApiKeyScopesEntry entity instance. |
-| `payment_iframe` | `Client -> Value -> IO Entity` | Create a PaymentIframe entity instance. |
-| `three_d_secure_auth` | `Client -> Value -> IO Entity` | Create a ThreeDSecureAuth entity instance. |
+| `iframe_instance` | `Client -> Value -> IO Entity` | Create an IframeInstance entity instance. |
+| `n3_d` | `Client -> Value -> IO Entity` | Create a N3D entity instance. |
+| `record` | `Client -> Value -> IO Entity` | Create a Record entity instance. |
+| `subscription` | `Client -> Value -> IO Entity` | Create a Subscription entity instance. |
+| `three_d_secure_browser_authenticate` | `Client -> Value -> IO Entity` | Create a ThreeDSecureBrowserAuthenticate entity instance. |
 | `three_d_secure_browser_init` | `Client -> Value -> IO Entity` | Create a ThreeDSecureBrowserInit entity instance. |
-| `three_d_secure_status` | `Client -> Value -> IO Entity` | Create a ThreeDSecureStatus entity instance. |
 | `transaction_detail` | `Client -> Value -> IO Entity` | Create a TransactionDetail entity instance. |
+| `transaction_meta` | `Client -> Value -> IO Entity` | Create a TransactionMeta entity instance. |
 | `webhook` | `Client -> Value -> IO Entity` | Create a Webhook entity instance. |
 
 ### Entity interface
 
-All entities share the same record interface (fields of the `Entity` type).
+Each entity has only the operations its model declares; see its section below.
 
 | Field | Signature | Description |
 | --- | --- | --- |
@@ -327,63 +365,44 @@ you branch on via its `ok` field (read with `getp result "ok"`):
 | `status` | `Int` | HTTP status code. |
 | `headers` | `Value` | Response headers. |
 | `data` | `Value` | Parsed JSON response body. |
+| `text` | `String` | Response body as received, before parsing. |
 
+`text` is empty when the response has no body, and absent when the body is
+bytes rather than text.
 On error, `ok` is `False` and `err` carries the error value.
 
 ### Entities
 
-#### AccountUpdater
+#### Account
 
 | Field | Description |
 | --- | --- |
+| `id` |  |
 
-Operations: Remove.
-
-API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}`
-
-#### AccountUpdaterSchedule
-
-| Field | Description |
-| --- | --- |
-| `enabled` | Whether the schedule is enabled or disabled |
-| `periodDate` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | How often a specified action should happen. |
-| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
-| `tokens` |  |
-
-Operations: Create.
-
-API path: `/api/v4/accounts/{accountId}/account-updater/payconex/subscribe`
+API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 #### AccountUpdaterScheduleWithResult
 
 | Field | Description |
 | --- | --- |
-| `cards` |  |
 | `createdAt` | When this record was created |
-| `enabled` | Whether the schedule is enabled or disabled |
+| `enabled` | Whether this record is enabled or not |
 | `expiry` | The card expiration of the record |
 | `id` | The ID of this record |
 | `mostRecentUpdate` |  |
-| `periodDate` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | How often a specified action should happen. |
-| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `token` | The token that can be used to fetch the real PAN to be updated |
-| `tokens` |  |
 | `type` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `updatedAt` | When this record was updated |
 
-Operations: Create, List.
+Operations: eList.
 
-API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
+API path: `/api/v4/accounts/{account}/account-updater/schedules/{scheduleId}/results`
 
 #### AccountUpdaterSubscriptionWithResult
 
 | Field | Description |
 | --- | --- |
 | `account_updater_pan_updates` | Details about the subscription to create |
-| `account_updater_shieldconex_updates` | Details about the records to add to the existing subscription |
-| `account_updater_token_updates` | Details about the subscription to create |
 | `createdAt` | When this schedule was created |
 | `enabled` | Whether this schedule is enabled or not |
 | `id` | The ID of the schedule |
@@ -394,7 +413,7 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 | `templateRef` | The ShieldConex template reference |
 | `updatedAt` | When this record was last updated |
 
-Operations: Create, Load, Update.
+Operations: eCreate.
 
 API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan`
 
@@ -414,7 +433,7 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 | `updateId` | The ID linking updates together |
 | `updatedAt` | The time that the record was updated at |
 
-Operations: Load.
+Operations: eList.
 
 API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 
@@ -432,9 +451,23 @@ API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 | `scopes` |  |
 | `secret` | Secret Key. |
 
-Operations: Create, List, Load, Remove, Update.
+Operations: eList, eLoad, eCreate, eUpdate, eRemove.
 
 API path: `/api/v4/accounts/{accountId}/api-keys`
+
+#### ApiKeyScope
+
+| Field | Description |
+| --- | --- |
+| `category` | Scoped category |
+| `description` | A short description for the scope |
+| `enabled` | Indicates if the scope is enabled. |
+| `level` | The scopes level. |
+| `scope` | \| **Scope** \| **Description** \| \|---------------------------------------\|------------------------------------\| \| `pcx:account_updater:results:read` \|View Account Updater results \| \| `pcx:account_updater:schedules:create` \|Create an… |
+
+Operations: eList.
+
+API path: `/api/v4/api-key-scopes`
 
 #### ApplePayMerchantDetail
 
@@ -445,7 +478,7 @@ API path: `/api/v4/accounts/{accountId}/api-keys`
 | `partnerMerchantName` | The display name of the merchant |
 | `payconexAccountId` | The Account ID of the account that made the request |
 
-Operations: Create, List.
+Operations: eLoad, eCreate.
 
 API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 
@@ -466,7 +499,7 @@ API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 | `retries` | The number of retries |
 | `signature` | The signature returned by Apple |
 
-Operations: Create.
+Operations: eCreate.
 
 API path: `/api/v4/accounts/{accountId}/applePay/session`
 
@@ -480,37 +513,9 @@ API path: `/api/v4/accounts/{accountId}/applePay/session`
 | `name` | Name of the dynamic descriptor |
 | `state` |  |
 
-Operations: Create, List, Load, Remove, Update.
+Operations: eList, eLoad, eCreate, eUpdate, eRemove.
 
 API path: `/api/v4/accounts/{accountId}/dynamic_descriptors`
-
-#### IFrameCreateInstance
-
-| Field | Description |
-| --- | --- |
-| `amount` | The amount that the payment iFrame is for |
-| `currency` |  |
-| `customer` |  |
-| `initializeTransaction` | Make a tranaction init in the background |
-| `label` | A word or short phrase that describes the iframe instance. |
-| `language` |  |
-| `reference` | Merchant reference. |
-| `timeout` | timeout in seconds |
-| `tokens` |  |
-
-Operations: Create.
-
-API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init`
-
-#### IFrameInstance
-
-| Field | Description |
-| --- | --- |
-| `id` |  |
-
-Operations: Load.
-
-API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}`
 
 #### Iframe
 
@@ -527,51 +532,63 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{ifra
 | `language` | The language to render the payment form in |
 | `timeout` | timeout in seconds |
 
-Operations: Create, List, Load, Update.
+Operations: eList, eLoad, eCreate, eUpdate, eRemove.
 
 API path: `/api/v4/accounts/{accountId}/payment-iframe`
 
-#### Init
+#### IframeInstance
 
 | Field | Description |
 | --- | --- |
+| `amount` | The amount that the payment iFrame is for |
+| `currency` |  |
 | `customer` |  |
-| `description` |  |
-| `items` |  |
-| `level2` |  |
-| `level3` |  |
-| `shippingAddress` |  |
-| `trace` |  |
+| `id` |  |
+| `initializeTransaction` | Make a tranaction init in the background |
+| `label` | A word or short phrase that describes the iframe instance. |
+| `language` |  |
+| `reference` | Merchant reference. |
+| `timeout` | timeout in seconds |
+| `tokens` |  |
 
-Operations: Create.
+Operations: eLoad, eCreate.
 
-API path: `/api/v4/accounts/{accountId}/payments/init`
+API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}`
 
-#### ListApiKeyScopesEntry
+#### N3D
 
-| Field | Description |
-| --- | --- |
-| `category` | Scoped category |
-| `description` | A short description for the scope |
-| `enabled` | Indicates if the scope is enabled. |
-| `level` | The scopes level. |
-| `scope` | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
 
-Operations: List.
+API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 
-API path: `/api/v4/api-key-scopes`
-
-#### PaymentIframe
+#### Record
 
 | Field | Description |
 | --- | --- |
 | `id` |  |
 
-Operations: Remove.
+Operations: eRemove.
 
-API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
+API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}`
 
-#### ThreeDSecureAuth
+#### Subscription
+
+| Field | Description |
+| --- | --- |
+| `createdAt` | When this schedule was created |
+| `enabled` | Whether this schedule is enabled or not |
+| `id` | The ID of the schedule |
+| `periodDate` | The date that should be used to calculate when a schedule should run |
+| `periodId` | How often a specified action should happen. |
+| `records` |  |
+| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | The ShieldConex template reference |
+| `updatedAt` | When this record was last updated |
+
+Operations: eLoad, eUpdate, eRemove.
+
+API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}`
+
+#### ThreeDSecureBrowserAuthenticate
 
 | Field | Description |
 | --- | --- |
@@ -587,7 +604,7 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | `threeDSecureId` | 3DSecure transaction id |
 | `trace` |  |
 
-Operations: Create.
+Operations: eCreate.
 
 API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 
@@ -606,24 +623,9 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 | `threeDSecureData` | Acs method base 64 encoded url and token |
 | `threeDSecureId` | 3DSecure transaction id |
 
-Operations: Create.
+Operations: eCreate.
 
 API path: `/api/v4/accounts/{accountId}/3DS/init-card-details`
-
-#### ThreeDSecureStatus
-
-| Field | Description |
-| --- | --- |
-| `error` |  |
-| `info` |  |
-| `serverTransactionID` | server transaction id |
-| `status` | 3DS Internal status |
-| `threeDSecure` |  |
-| `threeDSecureId` | 3DSecure transaction id |
-
-Operations: Load.
-
-API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 
 #### TransactionDetail
 
@@ -640,13 +642,29 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 | `level3` |  |
 | `overrides` |  |
 | `shippingAddress` |  |
-| `status` | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
+| `status` | The status of the transaction \| Status \| Description \| \| ------------- \| --------------------------------------------- \| \| `APPROVED` \| The transaction was approved \| \| `DECLINED` \| The transaction was declined \| \| `FAILED` \| ??? |
 | `timestamp` |  |
 | `trace` |  |
 
-Operations: Load, Update.
+Operations: eLoad, eUpdate.
 
 API path: `/api/v4/accounts/{accountId}/payments/{transactionId}`
+
+#### TransactionMeta
+
+| Field | Description |
+| --- | --- |
+| `customer` |  |
+| `description` |  |
+| `items` |  |
+| `level2` |  |
+| `level3` |  |
+| `shippingAddress` |  |
+| `trace` |  |
+
+Operations: eCreate.
+
+API path: `/api/v4/accounts/{accountId}/payments/init`
 
 #### Webhook
 
@@ -656,7 +674,7 @@ API path: `/api/v4/accounts/{accountId}/payments/{transactionId}`
 | `id` |  |
 | `url` | Where we should sent a notification about updates |
 
-Operations: Create, List, Load, Remove, Update.
+Operations: eList, eLoad, eCreate, eUpdate, eRemove.
 
 API path: `/api/v4/accounts/{accountId}/webhooks`
 
@@ -665,50 +683,15 @@ API path: `/api/v4/accounts/{accountId}/webhooks`
 ## Entities
 
 
-### AccountUpdater
+### Account
 
-Create an instance: `account_updater <- Sdk.account_updater sdk VNoval`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `eRemove ent match ctrl` | Remove the matching entity. Resolves to the entity, marked as deleted. |
-
-
-### AccountUpdaterSchedule
-
-Create an instance: `account_updater_schedule <- Sdk.account_updater_schedule sdk VNoval`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `eCreate ent data ctrl` | Create a new entity with the given data. Resolves to the entity. |
+Create an instance: `account <- Sdk.account sdk VNoval`
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `enabled` | `Bool` | Whether the schedule is enabled or disabled |
-| `periodDate` | `String` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `String` | How often a specified action should happen. |
-| `responseFormat` | `String` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
-| `tokens` | `[Value]` |  |
-
-#### Example: Create
-
-```haskell
-  ent <- Sdk.account_updater_schedule sdk VNoval
-  d <- jo
-    [ ("account_id", VStr "example_account_id")   -- String
-    , ("periodId", VStr "example_periodId")   -- String
-    , ("tokens", VNoval)   -- [Value]
-    ]
-  ctrl <- emptyMap
-  account_updater_schedule <- Sdk.eCreate ent d ctrl
-  account_updater_scheduleData <- Sdk.eDataGet account_updater_schedule
-```
+| `id` | `String` |  |
 
 
 ### AccountUpdaterScheduleWithResult
@@ -719,24 +702,18 @@ Create an instance: `account_updater_schedule_with_result <- Sdk.account_updater
 
 | Method | Description |
 | --- | --- |
-| `eCreate ent data ctrl` | Create a new entity with the given data. Resolves to the entity. |
 | `eList ent match ctrl` | List entities, optionally matching the given criteria. Resolves to one entity per record. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `cards` | `[Value]` |  |
 | `createdAt` | `String` | When this record was created |
-| `enabled` | `Bool` | Whether the schedule is enabled or disabled |
+| `enabled` | `Bool` | Whether this record is enabled or not |
 | `expiry` | `String` | The card expiration of the record |
 | `id` | `String` | The ID of this record |
 | `mostRecentUpdate` | `Value` |  |
-| `periodDate` | `String` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `String` | How often a specified action should happen. |
-| `responseFormat` | `String` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `token` | `String` | The token that can be used to fetch the real PAN to be updated |
-| `tokens` | `[Value]` |  |
 | `type` | `String` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `updatedAt` | `String` | When this record was updated |
 
@@ -747,28 +724,8 @@ Create an instance: `account_updater_schedule_with_result <- Sdk.account_updater
   match <- emptyMap
   ctrl <- emptyMap
   -- One ENTITY per record.
-  account_updater_schedule_with_results <- Sdk.eList ent match ctrl
-  account_updater_schedule_with_resultDatas <- mapM Sdk.eDataGet account_updater_schedule_with_results
-```
-
-#### Example: Create
-
-```haskell
-  ent <- Sdk.account_updater_schedule_with_result sdk VNoval
-  d <- jo
-    [ ("account_id", VStr "example_account_id")   -- String
-    , ("cards", VNoval)   -- [Value]
-    , ("createdAt", VStr "example_createdAt")   -- String
-    , ("id", VStr "example_id")   -- String
-    , ("periodId", VStr "example_periodId")   -- String
-    , ("token", VStr "example_token")   -- String
-    , ("tokens", VNoval)   -- [Value]
-    , ("type", VStr "example_type")   -- String
-    , ("updatedAt", VStr "example_updatedAt")   -- String
-    ]
-  ctrl <- emptyMap
-  account_updater_schedule_with_result <- Sdk.eCreate ent d ctrl
-  account_updater_schedule_with_resultData <- Sdk.eDataGet account_updater_schedule_with_result
+  account_updater_schedule_with_resultList <- Sdk.eList ent match ctrl
+  account_updater_schedule_with_resultDatas <- mapM Sdk.eDataGet account_updater_schedule_with_resultList
 ```
 
 
@@ -781,16 +738,12 @@ Create an instance: `account_updater_subscription_with_result <- Sdk.account_upd
 | Method | Description |
 | --- | --- |
 | `eCreate ent data ctrl` | Create a new entity with the given data. Resolves to the entity. |
-| `eLoad ent match ctrl` | Load a single entity by match criteria. Resolves to the entity. |
-| `eUpdate ent data ctrl` | Update an existing entity. Resolves to the entity. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
 | `account_updater_pan_updates` | `[Value]` | Details about the subscription to create |
-| `account_updater_shieldconex_updates` | `[Value]` | Details about the records to add to the existing subscription |
-| `account_updater_token_updates` | `[Value]` | Details about the subscription to create |
 | `createdAt` | `String` | When this schedule was created |
 | `enabled` | `Bool` | Whether this schedule is enabled or not |
 | `id` | `String` | The ID of the schedule |
@@ -800,17 +753,6 @@ Create an instance: `account_updater_subscription_with_result <- Sdk.account_upd
 | `responseFormat` | `String` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `templateRef` | `String` | The ShieldConex template reference |
 | `updatedAt` | `String` | When this record was last updated |
-
-#### Example: Load
-
-```haskell
-  ent <- Sdk.account_updater_subscription_with_result sdk VNoval
-  match <- jo [("account_id", VStr "account_id"), ("subscription_id", VStr "subscription_id")]
-  ctrl <- emptyMap
-  account_updater_subscription_with_result <- Sdk.eLoad ent match ctrl
-  -- The op resolves to the ENTITY; the record is inside it.
-  account_updater_subscription_with_resultData <- Sdk.eDataGet account_updater_subscription_with_result
-```
 
 #### Example: Create
 
@@ -834,7 +776,7 @@ Create an instance: `account_updater_update <- Sdk.account_updater_update sdk VN
 
 | Method | Description |
 | --- | --- |
-| `eLoad ent match ctrl` | Load a single entity by match criteria. Resolves to the entity. |
+| `eList ent match ctrl` | List entities, optionally matching the given criteria. Resolves to one entity per record. |
 
 #### Fields
 
@@ -852,15 +794,15 @@ Create an instance: `account_updater_update <- Sdk.account_updater_update sdk VN
 | `updateId` | `String` | The ID linking updates together |
 | `updatedAt` | `String` | The time that the record was updated at |
 
-#### Example: Load
+#### Example: List
 
 ```haskell
   ent <- Sdk.account_updater_update sdk VNoval
-  match <- jo [("id", VStr "account_updater_update_id"), ("account_id", VStr "account_id")]
+  match <- emptyMap
   ctrl <- emptyMap
-  account_updater_update <- Sdk.eLoad ent match ctrl
-  -- The op resolves to the ENTITY; the record is inside it.
-  account_updater_updateData <- Sdk.eDataGet account_updater_update
+  -- One ENTITY per record.
+  account_updater_updateList <- Sdk.eList ent match ctrl
+  account_updater_updateDatas <- mapM Sdk.eDataGet account_updater_updateList
 ```
 
 
@@ -872,11 +814,11 @@ Create an instance: `api_key <- Sdk.api_key sdk VNoval`
 
 | Method | Description |
 | --- | --- |
-| `eCreate ent data ctrl` | Create a new entity with the given data. Resolves to the entity. |
 | `eList ent match ctrl` | List entities, optionally matching the given criteria. Resolves to one entity per record. |
 | `eLoad ent match ctrl` | Load a single entity by match criteria. Resolves to the entity. |
-| `eRemove ent match ctrl` | Remove the matching entity. Resolves to the entity, marked as deleted. |
+| `eCreate ent data ctrl` | Create a new entity with the given data. Resolves to the entity. |
 | `eUpdate ent data ctrl` | Update an existing entity. Resolves to the entity. |
+| `eRemove ent match ctrl` | Remove the matching entity. Resolves to the entity, marked as deleted. |
 
 #### Fields
 
@@ -910,8 +852,8 @@ Create an instance: `api_key <- Sdk.api_key sdk VNoval`
   match <- emptyMap
   ctrl <- emptyMap
   -- One ENTITY per record.
-  api_keys <- Sdk.eList ent match ctrl
-  api_keyDatas <- mapM Sdk.eDataGet api_keys
+  api_keyList <- Sdk.eList ent match ctrl
+  api_keyDatas <- mapM Sdk.eDataGet api_keyList
 ```
 
 #### Example: Create
@@ -920,10 +862,44 @@ Create an instance: `api_key <- Sdk.api_key sdk VNoval`
   ent <- Sdk.api_key sdk VNoval
   d <- jo
     [ ("account_id", VStr "example_account_id")   -- String
+    , ("label", VStr "example_label")   -- String
+    , ("scopes", VNoval)   -- [Value]
     ]
   ctrl <- emptyMap
   api_key <- Sdk.eCreate ent d ctrl
   api_keyData <- Sdk.eDataGet api_key
+```
+
+
+### ApiKeyScope
+
+Create an instance: `api_key_scope <- Sdk.api_key_scope sdk VNoval`
+
+#### Operations
+
+| Method | Description |
+| --- | --- |
+| `eList ent match ctrl` | List entities, optionally matching the given criteria. Resolves to one entity per record. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `category` | `String` | Scoped category |
+| `description` | `String` | A short description for the scope |
+| `enabled` | `Bool` | Indicates if the scope is enabled. |
+| `level` | `Int` | The scopes level. |
+| `scope` | `String` | \| **Scope** \| **Description** \| \|---------------------------------------\|------------------------------------\| \| `pcx:account_updater:results:read` \|View Account Updater results \| \| `pcx:account_updater:schedules:create` \|Create an… |
+
+#### Example: List
+
+```haskell
+  ent <- Sdk.api_key_scope sdk VNoval
+  match <- emptyMap
+  ctrl <- emptyMap
+  -- One ENTITY per record.
+  api_key_scopeList <- Sdk.eList ent match ctrl
+  api_key_scopeDatas <- mapM Sdk.eDataGet api_key_scopeList
 ```
 
 
@@ -935,8 +911,8 @@ Create an instance: `apple_pay_merchant_detail <- Sdk.apple_pay_merchant_detail 
 
 | Method | Description |
 | --- | --- |
+| `eLoad ent match ctrl` | Load a single entity by match criteria. Resolves to the entity. |
 | `eCreate ent data ctrl` | Create a new entity with the given data. Resolves to the entity. |
-| `eList ent match ctrl` | List entities, optionally matching the given criteria. Resolves to one entity per record. |
 
 #### Fields
 
@@ -947,15 +923,15 @@ Create an instance: `apple_pay_merchant_detail <- Sdk.apple_pay_merchant_detail 
 | `partnerMerchantName` | `String` | The display name of the merchant |
 | `payconexAccountId` | `String` | The Account ID of the account that made the request |
 
-#### Example: List
+#### Example: Load
 
 ```haskell
   ent <- Sdk.apple_pay_merchant_detail sdk VNoval
-  match <- emptyMap
+  match <- jo [("account_id", VNum 1)]
   ctrl <- emptyMap
-  -- One ENTITY per record.
-  apple_pay_merchant_details <- Sdk.eList ent match ctrl
-  apple_pay_merchant_detailDatas <- mapM Sdk.eDataGet apple_pay_merchant_details
+  apple_pay_merchant_detail <- Sdk.eLoad ent match ctrl
+  -- The op resolves to the ENTITY; the record is inside it.
+  apple_pay_merchant_detailData <- Sdk.eDataGet apple_pay_merchant_detail
 ```
 
 #### Example: Create
@@ -965,8 +941,6 @@ Create an instance: `apple_pay_merchant_detail <- Sdk.apple_pay_merchant_detail 
   d <- jo
     [ ("account_id", VNum 1)   -- Int
     , ("domains", VNoval)   -- [Value]
-    , ("merchantUrl", VStr "example_merchantUrl")   -- String
-    , ("payconexAccountId", VStr "example_payconexAccountId")   -- String
     ]
   ctrl <- emptyMap
   apple_pay_merchant_detail <- Sdk.eCreate ent d ctrl
@@ -1023,11 +997,11 @@ Create an instance: `dynamic_descriptor <- Sdk.dynamic_descriptor sdk VNoval`
 
 | Method | Description |
 | --- | --- |
-| `eCreate ent data ctrl` | Create a new entity with the given data. Resolves to the entity. |
 | `eList ent match ctrl` | List entities, optionally matching the given criteria. Resolves to one entity per record. |
 | `eLoad ent match ctrl` | Load a single entity by match criteria. Resolves to the entity. |
-| `eRemove ent match ctrl` | Remove the matching entity. Resolves to the entity, marked as deleted. |
+| `eCreate ent data ctrl` | Create a new entity with the given data. Resolves to the entity. |
 | `eUpdate ent data ctrl` | Update an existing entity. Resolves to the entity. |
+| `eRemove ent match ctrl` | Remove the matching entity. Resolves to the entity, marked as deleted. |
 
 #### Fields
 
@@ -1057,8 +1031,8 @@ Create an instance: `dynamic_descriptor <- Sdk.dynamic_descriptor sdk VNoval`
   match <- emptyMap
   ctrl <- emptyMap
   -- One ENTITY per record.
-  dynamic_descriptors <- Sdk.eList ent match ctrl
-  dynamic_descriptorDatas <- mapM Sdk.eDataGet dynamic_descriptors
+  dynamic_descriptorList <- Sdk.eList ent match ctrl
+  dynamic_descriptorDatas <- mapM Sdk.eDataGet dynamic_descriptorList
 ```
 
 #### Example: Create
@@ -1067,77 +1041,14 @@ Create an instance: `dynamic_descriptor <- Sdk.dynamic_descriptor sdk VNoval`
   ent <- Sdk.dynamic_descriptor sdk VNoval
   d <- jo
     [ ("account_id", VStr "example_account_id")   -- String
+    , ("city", VStr "example_city")   -- String
+    , ("descriptor", VStr "example_descriptor")   -- String
+    , ("name", VStr "example_name")   -- String
+    , ("state", VStr "example_state")   -- String
     ]
   ctrl <- emptyMap
   dynamic_descriptor <- Sdk.eCreate ent d ctrl
   dynamic_descriptorData <- Sdk.eDataGet dynamic_descriptor
-```
-
-
-### IFrameCreateInstance
-
-Create an instance: `i_frame_create_instance <- Sdk.i_frame_create_instance sdk VNoval`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `eCreate ent data ctrl` | Create a new entity with the given data. Resolves to the entity. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `amount` | `String` | The amount that the payment iFrame is for |
-| `currency` | `String` |  |
-| `customer` | `Value` |  |
-| `initializeTransaction` | `Bool` | Make a tranaction init in the background |
-| `label` | `String` | A word or short phrase that describes the iframe instance. |
-| `language` | `String` |  |
-| `reference` | `String` | Merchant reference. |
-| `timeout` | `Double` | timeout in seconds |
-| `tokens` | `[Value]` |  |
-
-#### Example: Create
-
-```haskell
-  ent <- Sdk.i_frame_create_instance sdk VNoval
-  d <- jo
-    [ ("account_id", VStr "example_account_id")   -- String
-    , ("payment_iframe_id", VStr "example_payment_iframe_id")   -- String
-    , ("label", VStr "example_label")   -- String
-    ]
-  ctrl <- emptyMap
-  i_frame_create_instance <- Sdk.eCreate ent d ctrl
-  i_frame_create_instanceData <- Sdk.eDataGet i_frame_create_instance
-```
-
-
-### IFrameInstance
-
-Create an instance: `i_frame_instance <- Sdk.i_frame_instance sdk VNoval`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `eLoad ent match ctrl` | Load a single entity by match criteria. Resolves to the entity. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `id` | `String` |  |
-
-#### Example: Load
-
-```haskell
-  ent <- Sdk.i_frame_instance sdk VNoval
-  match <- jo [("id", VStr "i_frame_instance_id"), ("account_id", VStr "account_id"), ("payment_iframe_id", VStr "payment_iframe_id")]
-  ctrl <- emptyMap
-  i_frame_instance <- Sdk.eLoad ent match ctrl
-  -- The op resolves to the ENTITY; the record is inside it.
-  i_frame_instanceData <- Sdk.eDataGet i_frame_instance
 ```
 
 
@@ -1149,10 +1060,11 @@ Create an instance: `iframe <- Sdk.iframe sdk VNoval`
 
 | Method | Description |
 | --- | --- |
-| `eCreate ent data ctrl` | Create a new entity with the given data. Resolves to the entity. |
 | `eList ent match ctrl` | List entities, optionally matching the given criteria. Resolves to one entity per record. |
 | `eLoad ent match ctrl` | Load a single entity by match criteria. Resolves to the entity. |
+| `eCreate ent data ctrl` | Create a new entity with the given data. Resolves to the entity. |
 | `eUpdate ent data ctrl` | Update an existing entity. Resolves to the entity. |
+| `eRemove ent match ctrl` | Remove the matching entity. Resolves to the entity, marked as deleted. |
 
 #### Fields
 
@@ -1187,8 +1099,8 @@ Create an instance: `iframe <- Sdk.iframe sdk VNoval`
   match <- emptyMap
   ctrl <- emptyMap
   -- One ENTITY per record.
-  iframes <- Sdk.eList ent match ctrl
-  iframeDatas <- mapM Sdk.eDataGet iframes
+  iframeList <- Sdk.eList ent match ctrl
+  iframeDatas <- mapM Sdk.eDataGet iframeList
 ```
 
 #### Example: Create
@@ -1207,77 +1119,66 @@ Create an instance: `iframe <- Sdk.iframe sdk VNoval`
 ```
 
 
-### Init
+### IframeInstance
 
-Create an instance: `init <- Sdk.init sdk VNoval`
+Create an instance: `iframe_instance <- Sdk.iframe_instance sdk VNoval`
 
 #### Operations
 
 | Method | Description |
 | --- | --- |
+| `eLoad ent match ctrl` | Load a single entity by match criteria. Resolves to the entity. |
 | `eCreate ent data ctrl` | Create a new entity with the given data. Resolves to the entity. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `amount` | `String` | The amount that the payment iFrame is for |
+| `currency` | `String` |  |
 | `customer` | `Value` |  |
-| `description` | `String` |  |
-| `items` | `[Value]` |  |
-| `level2` | `Value` |  |
-| `level3` | `Value` |  |
-| `shippingAddress` | `Value` |  |
-| `trace` | `Value` |  |
+| `id` | `String` |  |
+| `initializeTransaction` | `Bool` | Make a tranaction init in the background |
+| `label` | `String` | A word or short phrase that describes the iframe instance. |
+| `language` | `String` |  |
+| `reference` | `String` | Merchant reference. |
+| `timeout` | `Double` | timeout in seconds |
+| `tokens` | `[Value]` |  |
+
+#### Example: Load
+
+```haskell
+  ent <- Sdk.iframe_instance sdk VNoval
+  match <- jo [("id", VStr "iframe_instance_id"), ("account_id", VStr "account_id"), ("payment_iframe_id", VStr "payment_iframe_id")]
+  ctrl <- emptyMap
+  iframe_instance <- Sdk.eLoad ent match ctrl
+  -- The op resolves to the ENTITY; the record is inside it.
+  iframe_instanceData <- Sdk.eDataGet iframe_instance
+```
 
 #### Example: Create
 
 ```haskell
-  ent <- Sdk.init sdk VNoval
+  ent <- Sdk.iframe_instance sdk VNoval
   d <- jo
     [ ("account_id", VStr "example_account_id")   -- String
-    , ("shippingAddress", VNoval)   -- Value
+    , ("payment_iframe_id", VStr "example_payment_iframe_id")   -- String
+    , ("label", VStr "example_label")   -- String
     ]
   ctrl <- emptyMap
-  init <- Sdk.eCreate ent d ctrl
-  initData <- Sdk.eDataGet init
+  iframe_instance <- Sdk.eCreate ent d ctrl
+  iframe_instanceData <- Sdk.eDataGet iframe_instance
 ```
 
 
-### ListApiKeyScopesEntry
+### N3D
 
-Create an instance: `list_api_key_scopes_entry <- Sdk.list_api_key_scopes_entry sdk VNoval`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `eList ent match ctrl` | List entities, optionally matching the given criteria. Resolves to one entity per record. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `category` | `String` | Scoped category |
-| `description` | `String` | A short description for the scope |
-| `enabled` | `Bool` | Indicates if the scope is enabled. |
-| `level` | `Int` | The scopes level. |
-| `scope` | `String` | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
-
-#### Example: List
-
-```haskell
-  ent <- Sdk.list_api_key_scopes_entry sdk VNoval
-  match <- emptyMap
-  ctrl <- emptyMap
-  -- One ENTITY per record.
-  list_api_key_scopes_entrys <- Sdk.eList ent match ctrl
-  list_api_key_scopes_entryDatas <- mapM Sdk.eDataGet list_api_key_scopes_entrys
-```
+Create an instance: `n3_d <- Sdk.n3_d sdk VNoval`
 
 
-### PaymentIframe
+### Record
 
-Create an instance: `payment_iframe <- Sdk.payment_iframe sdk VNoval`
+Create an instance: `record <- Sdk.record sdk VNoval`
 
 #### Operations
 
@@ -1292,9 +1193,47 @@ Create an instance: `payment_iframe <- Sdk.payment_iframe sdk VNoval`
 | `id` | `String` |  |
 
 
-### ThreeDSecureAuth
+### Subscription
 
-Create an instance: `three_d_secure_auth <- Sdk.three_d_secure_auth sdk VNoval`
+Create an instance: `subscription <- Sdk.subscription sdk VNoval`
+
+#### Operations
+
+| Method | Description |
+| --- | --- |
+| `eLoad ent match ctrl` | Load a single entity by match criteria. Resolves to the entity. |
+| `eUpdate ent data ctrl` | Update an existing entity. Resolves to the entity. |
+| `eRemove ent match ctrl` | Remove the matching entity. Resolves to the entity, marked as deleted. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `createdAt` | `String` | When this schedule was created |
+| `enabled` | `Bool` | Whether this schedule is enabled or not |
+| `id` | `String` | The ID of the schedule |
+| `periodDate` | `String` | The date that should be used to calculate when a schedule should run |
+| `periodId` | `String` | How often a specified action should happen. |
+| `records` | `[Value]` |  |
+| `responseFormat` | `String` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | `String` | The ShieldConex template reference |
+| `updatedAt` | `String` | When this record was last updated |
+
+#### Example: Load
+
+```haskell
+  ent <- Sdk.subscription sdk VNoval
+  match <- jo [("id", VStr "subscription_id"), ("account_id", VStr "account_id")]
+  ctrl <- emptyMap
+  subscription <- Sdk.eLoad ent match ctrl
+  -- The op resolves to the ENTITY; the record is inside it.
+  subscriptionData <- Sdk.eDataGet subscription
+```
+
+
+### ThreeDSecureBrowserAuthenticate
+
+Create an instance: `three_d_secure_browser_authenticate <- Sdk.three_d_secure_browser_authenticate sdk VNoval`
 
 #### Operations
 
@@ -1321,18 +1260,14 @@ Create an instance: `three_d_secure_auth <- Sdk.three_d_secure_auth sdk VNoval`
 #### Example: Create
 
 ```haskell
-  ent <- Sdk.three_d_secure_auth sdk VNoval
+  ent <- Sdk.three_d_secure_browser_authenticate sdk VNoval
   d <- jo
     [ ("account_id", VStr "example_account_id")   -- String
     , ("resource_id", VStr "example_resource_id")   -- String
-    , ("browser", VNoval)   -- Value
-    , ("card", VNoval)   -- Value
-    , ("purchase", VNoval)   -- Value
-    , ("shipping", VNoval)   -- Value
     ]
   ctrl <- emptyMap
-  three_d_secure_auth <- Sdk.eCreate ent d ctrl
-  three_d_secure_authData <- Sdk.eDataGet three_d_secure_auth
+  three_d_secure_browser_authenticate <- Sdk.eCreate ent d ctrl
+  three_d_secure_browser_authenticateData <- Sdk.eDataGet three_d_secure_browser_authenticate
 ```
 
 
@@ -1350,8 +1285,8 @@ Create an instance: `three_d_secure_browser_init <- Sdk.three_d_secure_browser_i
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `acsResultUrl` | `String` | acs result checker url |
-| `acsUrl` | `String` | acs url |
+| `acsResultUrl` | `Value` | acs result checker url |
+| `acsUrl` | `Value` | acs url |
 | `cvv` | `String` |  |
 | `expiry` | `String` | The expiration date of the card |
 | `pan` | `String` |  |
@@ -1373,39 +1308,6 @@ Create an instance: `three_d_secure_browser_init <- Sdk.three_d_secure_browser_i
   ctrl <- emptyMap
   three_d_secure_browser_init <- Sdk.eCreate ent d ctrl
   three_d_secure_browser_initData <- Sdk.eDataGet three_d_secure_browser_init
-```
-
-
-### ThreeDSecureStatus
-
-Create an instance: `three_d_secure_status <- Sdk.three_d_secure_status sdk VNoval`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `eLoad ent match ctrl` | Load a single entity by match criteria. Resolves to the entity. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `error` | `Value` |  |
-| `info` | `Value` |  |
-| `serverTransactionID` | `String` | server transaction id |
-| `status` | `String` | 3DS Internal status |
-| `threeDSecure` | `Value` |  |
-| `threeDSecureId` | `String` | 3DSecure transaction id |
-
-#### Example: Load
-
-```haskell
-  ent <- Sdk.three_d_secure_status sdk VNoval
-  match <- jo [("account_id", VStr "account_id"), ("resource_id", VStr "resource_id")]
-  ctrl <- emptyMap
-  three_d_secure_status <- Sdk.eLoad ent match ctrl
-  -- The op resolves to the ENTITY; the record is inside it.
-  three_d_secure_statusData <- Sdk.eDataGet three_d_secure_status
 ```
 
 
@@ -1435,7 +1337,7 @@ Create an instance: `transaction_detail <- Sdk.transaction_detail sdk VNoval`
 | `level3` | `Value` |  |
 | `overrides` | `Value` |  |
 | `shippingAddress` | `Value` |  |
-| `status` | `String` | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
+| `status` | `String` | The status of the transaction \| Status \| Description \| \| ------------- \| --------------------------------------------- \| \| `APPROVED` \| The transaction was approved \| \| `DECLINED` \| The transaction was declined \| \| `FAILED` \| ??? |
 | `timestamp` | `String` |  |
 | `trace` | `Value` |  |
 
@@ -1451,6 +1353,41 @@ Create an instance: `transaction_detail <- Sdk.transaction_detail sdk VNoval`
 ```
 
 
+### TransactionMeta
+
+Create an instance: `transaction_meta <- Sdk.transaction_meta sdk VNoval`
+
+#### Operations
+
+| Method | Description |
+| --- | --- |
+| `eCreate ent data ctrl` | Create a new entity with the given data. Resolves to the entity. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `customer` | `Value` |  |
+| `description` | `String` |  |
+| `items` | `[Value]` |  |
+| `level2` | `Value` |  |
+| `level3` | `Value` |  |
+| `shippingAddress` | `Value` |  |
+| `trace` | `Value` |  |
+
+#### Example: Create
+
+```haskell
+  ent <- Sdk.transaction_meta sdk VNoval
+  d <- jo
+    [ ("account_id", VStr "example_account_id")   -- String
+    ]
+  ctrl <- emptyMap
+  transaction_meta <- Sdk.eCreate ent d ctrl
+  transaction_metaData <- Sdk.eDataGet transaction_meta
+```
+
+
 ### Webhook
 
 Create an instance: `webhook <- Sdk.webhook sdk VNoval`
@@ -1459,11 +1396,11 @@ Create an instance: `webhook <- Sdk.webhook sdk VNoval`
 
 | Method | Description |
 | --- | --- |
-| `eCreate ent data ctrl` | Create a new entity with the given data. Resolves to the entity. |
 | `eList ent match ctrl` | List entities, optionally matching the given criteria. Resolves to one entity per record. |
 | `eLoad ent match ctrl` | Load a single entity by match criteria. Resolves to the entity. |
-| `eRemove ent match ctrl` | Remove the matching entity. Resolves to the entity, marked as deleted. |
+| `eCreate ent data ctrl` | Create a new entity with the given data. Resolves to the entity. |
 | `eUpdate ent data ctrl` | Update an existing entity. Resolves to the entity. |
+| `eRemove ent match ctrl` | Remove the matching entity. Resolves to the entity, marked as deleted. |
 
 #### Fields
 
@@ -1491,8 +1428,8 @@ Create an instance: `webhook <- Sdk.webhook sdk VNoval`
   match <- emptyMap
   ctrl <- emptyMap
   -- One ENTITY per record.
-  webhooks <- Sdk.eList ent match ctrl
-  webhookDatas <- mapM Sdk.eDataGet webhooks
+  webhookList <- Sdk.eList ent match ctrl
+  webhookDatas <- mapM Sdk.eDataGet webhookList
 ```
 
 #### Example: Create
@@ -1511,12 +1448,11 @@ Create an instance: `webhook <- Sdk.webhook sdk VNoval`
 
 ## Features
 
-This SDK ships 12 optional features. Each is **inactive until you
-switch it on**, so an SDK you have not configured behaves exactly as if none of
-them existed — no retries, no cache, no logging, no measurable overhead.
+This SDK ships 12 optional features.
+Each is **inactive until you switch it on**, so an SDK you have not
+configured behaves exactly as if none of them existed, with no measurable overhead.
 
-Activate a feature by name in the client options, alongside the options shown
-above:
+Activate a feature by name in the `feature` client option:
 
 | Feature | What it does |
 |---|---|
@@ -1548,6 +1484,11 @@ Audit trail.
 | `actor` | `'anonymous'` |
 | `max` | `1000` |
 
+| Option | Type |
+|---|---|
+| `now` | function |
+| `sink` | function |
+
 Set `feature.audit.active` to enable it, then override any of the options above.
 
 ### clienttrack
@@ -1558,6 +1499,13 @@ Client tracking.
 |---|---|
 | `active` | `false` |
 | `clientVersion` | `'0.0.1'` |
+
+| Option | Type |
+|---|---|
+| `clientName` | string |
+| `headers` | map |
+| `idgen` | function |
+| `sessionId` | string |
 
 Set `feature.clienttrack.active` to enable it, then override any of the options above.
 
@@ -1570,6 +1518,12 @@ Debug capture.
 | `active` | `false` |
 | `max` | `100` |
 | `redact` | `['authorization', 'cookie', 'set-cookie', 'api-key', 'apikey', 'x-api-key', 'idempotency-key']` |
+| `trace` | `false` |
+
+| Option | Type |
+|---|---|
+| `now` | function |
+| `onEntry` | function |
 
 Set `feature.debug.active` to enable it, then override any of the options above.
 
@@ -1584,6 +1538,10 @@ Idempotency.
 | `methods` | `['POST', 'PUT', 'PATCH', 'DELETE']` |
 | `ops` | `['create', 'update', 'remove']` |
 
+| Option | Type |
+|---|---|
+| `keygen` | function |
+
 Set `feature.idempotency.active` to enable it, then override any of the options above.
 
 ### log
@@ -1592,7 +1550,12 @@ Logging.
 
 | Option | Default |
 |---|---|
-| `active` | `true` |
+| `active` | `false` |
+
+| Option | Type |
+|---|---|
+| `level` | string |
+| `logger` | any |
 
 Set `feature.log.active` to enable it, then override any of the options above.
 
@@ -1603,6 +1566,11 @@ Metrics.
 | Option | Default |
 |---|---|
 | `active` | `false` |
+
+| Option | Type |
+|---|---|
+| `now` | function |
+| `sink` | function |
 
 Set `feature.metrics.active` to enable it, then override any of the options above.
 
@@ -1617,8 +1585,14 @@ Paging.
 | `cursorParam` | `'cursor'` |
 | `firstVar` | `'first'` |
 | `limitParam` | `'limit'` |
+| `next` | `'auto'` |
 | `pageParam` | `'page'` |
 | `startPage` | `1` |
+
+| Option | Type |
+|---|---|
+| `limit` | number |
+| `ops` | list |
 
 Set `feature.paging.active` to enable it, then override any of the options above.
 
@@ -1629,8 +1603,13 @@ Rate limiting.
 | Option | Default |
 |---|---|
 | `active` | `false` |
-| `burst` | `5` |
 | `rate` | `5` |
+
+| Option | Type |
+|---|---|
+| `burst` | number |
+| `now` | function |
+| `sleep` | function |
 
 Set `feature.ratelimit.active` to enable it, then override any of the options above.
 
@@ -1651,6 +1630,11 @@ Retry.
 | `retries` | `2` |
 | `statuses` | `[408, 425, 429, 500, 502, 503, 504]` |
 
+| Option | Type |
+|---|---|
+| `jitter` | boolean |
+| `sleep` | function |
+
 Set `feature.retry.active` to enable it, then override any of the options above.
 
 `retry` wraps the transport, so its position among the other
@@ -1665,6 +1649,13 @@ Telemetry.
 |---|---|
 | `active` | `false` |
 
+| Option | Type |
+|---|---|
+| `exporter` | function |
+| `headers` | map |
+| `idgen` | function |
+| `now` | function |
+
 Set `feature.telemetry.active` to enable it, then override any of the options above.
 
 ### test
@@ -1674,6 +1665,11 @@ Test transport.
 | Option | Default |
 |---|---|
 | `active` | `false` |
+
+| Option | Type |
+|---|---|
+| `entity` | map |
+| `net` | map |
 
 Set `feature.test.active` to enable it, then override any of the options above.
 
@@ -1685,6 +1681,12 @@ Timeout.
 |---|---|
 | `active` | `false` |
 | `ms` | `30000` |
+
+| Option | Type |
+|---|---|
+| `clearTimer` | function |
+| `now` | function |
+| `setTimer` | function |
 
 Set `feature.timeout.active` to enable it, then override any of the options above.
 
@@ -1708,16 +1710,12 @@ feature hook before executing:
 PrePoint → PreSpec → PreRequest → PreResponse → PreResult → PreDone
 ```
 
-- **PrePoint**: Resolves which API endpoint to call based on the
-  operation name and entity configuration.
-- **PreSpec**: Builds the HTTP spec — URL, method, headers, body —
-  from the resolved point and the caller's parameters.
-- **PreRequest**: Sends the HTTP request. Features can intercept here
-  to replace the transport (as TestFeature does with mocks).
+- **PrePoint**: Resolves which API endpoint to call based on the operation name and entity configuration.
+- **PreSpec**: Builds the HTTP spec — URL, method, headers, body — from the resolved point and the caller's parameters.
+- **PreRequest**: Sends the HTTP request. Features can intercept here to replace the transport.
 - **PreResponse**: Parses the raw HTTP response.
 - **PreResult**: Extracts the business data from the parsed response.
-- **PreDone**: Final stage before returning to the caller. Entity
-  state (match, data) is updated here.
+- **PreDone**: Final stage before returning to the caller. Entity state (match, data) is updated here.
 
 If any stage errors, the pipeline short-circuits and the error surfaces
 to the caller — see [Error handling](#error-handling) for how that looks
@@ -1725,9 +1723,8 @@ in this language.
 
 ### Features and hooks
 
-Features are the extension mechanism. A feature is an object with a
-`hooks` map. Each hook key is a pipeline stage name, and the value is
-a function that receives the context.
+Features are the extension mechanism. A feature implements hooks named
+after the pipeline stages, and each hook receives the context.
 
 The SDK ships with built-in features:
 
@@ -1751,8 +1748,8 @@ were added, so later features can override earlier ones.
 
 The Haskell SDK models every API record as the dynamic `Value` type (from
 the vendored `VoxgigStruct` module) rather than bespoke Haskell records.
-This mirrors the dynamic nature of the API and keeps the SDK flexible — no
-new datatypes or code generation are needed when the API schema changes.
+This mirrors the dynamic nature of the API and keeps the SDK flexible: code
+that works with `Value` needs no new datatypes when the API schema changes.
 
 Build request maps with `jo [(key, value)]` and read fields back with
 `getp value "field"`; scalars are the `VStr` / `VNum` / `VBool`
@@ -1773,7 +1770,7 @@ haskell/
 │   └── SdkClient.hs      -- generated public client (newSdk, entity accessors)
 ├── test/                 -- test suites
 ├── Makefile              -- stock-GHC build/test (no third-party deps)
-└── bluefinpayconex-sdk.cabal      -- package manifest (for Hackage)
+└── voxgig-bluefin-payconex-sdk.cabal      -- package manifest (for Hackage)
 ```
 
 The public module (`SdkClient`) exports the SDK constructors (`newSdk`,
@@ -1782,25 +1779,25 @@ The public module (`SdkClient`) exports the SDK constructors (`newSdk`,
 
 ### Entity state
 
-Entity instances are stateful. After a successful `load`, the entity
-stores the returned data and match criteria internally. Subsequent
-calls on the same instance can rely on this state.
+Entity instances are stateful. After a successful `eLoad`, the entity
+stores the returned data and match criteria internally.
 
-```ts
-const threedsecurestatus = client.ThreeDSecureStatus()
-await threedsecurestatus.load({ account_id: "example", resource_id: "example" })
-
-// threedsecurestatus.data() now returns the threedsecurestatus data from the last `load`
-// threedsecurestatus.match() returns the last match criteria
+```haskell
+  ent <- Sdk.iframe_instance sdk VNoval
+  arg <- jo [("id", VStr "test01"), ("account_id", VStr "example"), ("payment_iframe_id", VStr "example")]
+  ctrl <- emptyMap
+  _ <- Sdk.eLoad ent arg ctrl
+  -- eDataGet ent now returns the iframe_instance data from the last eLoad
 ```
 
-Call `make()` to create a fresh instance with the same configuration
+Call `eMake` to create a fresh instance with the same configuration
 but no stored state.
 
 ### Direct vs entity access
 
 The entity interface handles URL construction, parameter placement,
-and response parsing automatically. Use it for standard CRUD operations.
+and response parsing automatically. Use it for the operations each
+entity declares.
 
 The `direct` method gives full control over the HTTP request. Use it
 for non-standard endpoints, bulk operations, or any path not modelled

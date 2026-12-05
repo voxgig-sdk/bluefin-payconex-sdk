@@ -25,6 +25,7 @@ struct ApiKeyDirectSetup {
     calls: Rc<RefCell<Vec<Value>>>,
     live: bool,
     idmap: Value,
+    body: String,
 }
 
 fn api_key_direct_setup(mockres: Value) -> ApiKeyDirectSetup {
@@ -36,6 +37,7 @@ fn api_key_direct_setup(mockres: Value) -> ApiKeyDirectSetup {
         ("BLUEFIN_PAYCONEX_TEST_API_KEY_ENTID", Value::empty_map()),
         ("BLUEFIN_PAYCONEX_TEST_LIVE", Value::str("FALSE")),
         ("BLUEFIN_PAYCONEX_APIKEY", Value::str("")),
+        ("BLUEFIN_PAYCONEX_SECRET", Value::str("")),
     ]));
 
     let live = getp(&env, "BLUEFIN_PAYCONEX_TEST_LIVE") == Value::str("TRUE");
@@ -47,50 +49,66 @@ fn api_key_direct_setup(mockres: Value) -> ApiKeyDirectSetup {
         let client = BluefinPayconexSDK::new(to_map(&vs::merge(
             &ja(vec![
                 live_client_options(),
-                jo(vec![("apikey", getp(&env, "BLUEFIN_PAYCONEX_APIKEY"))]),
+                jo(vec![("apikey", getp(&env, "BLUEFIN_PAYCONEX_APIKEY")), ("secret", getp(&env, "BLUEFIN_PAYCONEX_SECRET"))]),
             ]),
             None,
-        )));
+        )))
+        .unwrap();
         let idmap = match to_map(&getp(&env, "BLUEFIN_PAYCONEX_TEST_API_KEY_ENTID")) {
             Value::Map(m) => Value::Map(m),
             _ => Value::empty_map(),
         };
+        // A path parameter's example stands in for an id *_ENTID does not give.
+        if getp(&idmap, "account01").is_noval() {
+            setp(&idmap, "account01", json_parse(r##"180000027666"##).unwrap_or(Value::Noval));
+        }
+        if getp(&idmap, "api_key01").is_noval() {
+            setp(&idmap, "api_key01", json_parse(r##""api_d193148ac2624de7b43a191682a8822f""##).unwrap_or(Value::Noval));
+        }
         return ApiKeyDirectSetup {
             client,
             calls,
             live: true,
             idmap,
+            body: String::new(),
         };
     }
+
+    let data = if mockres.is_noval() || mockres.is_null() {
+        jo(vec![("id", Value::str("direct01"))])
+    } else {
+        mockres
+    };
+    let body = vs::jsonify(&data, None);
+    let sent = body.clone();
 
     let c = calls.clone();
     let mock_fetch = Value::func(move |_inj, args, _r, _s| {
         let url = vs::get_elem(args, &Value::Num(0.0), Value::Noval);
         let init = vs::get_elem(args, &Value::Num(1.0), Value::Noval);
         c.borrow_mut().push(jo(vec![("url", url), ("init", init)]));
-        let data = if mockres.is_noval() || mockres.is_null() {
-            jo(vec![("id", Value::str("direct01"))])
-        } else {
-            mockres.clone()
-        };
         jo(vec![
             ("status", Value::Num(200.0)),
             ("statusText", Value::str("OK")),
             ("headers", Value::empty_map()),
-            ("json", json_thunk(data)),
+            ("json", json_thunk(data.clone())),
+            ("body", Value::str(sent.clone())),
         ])
     });
 
     let client = BluefinPayconexSDK::new(jo(vec![
+        ("auth", Value::Null),
         ("base", Value::str("http://localhost:8080")),
         ("system", jo(vec![("fetch", mock_fetch)])),
-    ]));
+    ]))
+    .unwrap();
 
     ApiKeyDirectSetup {
         client,
         calls,
         live: false,
         idmap: Value::empty_map(),
+        body,
     }
 }
 
@@ -113,6 +131,12 @@ fn api_key_direct_list() {
         );
         return;
     }
+    if setup.live && std::env::var("VOXGIG_GETONLY_GUARD").map(|v| v == "TRUE").unwrap_or(false)
+        && getp(&setup.idmap, "account01").is_noval() {
+        println!("{}", "LIVE STEP {\"id\":\"direct-list-api_key\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives\"}");
+        eprintln!("skip: {}", "Live coverage incomplete: direct-list-api_key excluded (GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives)");
+        return;
+    }
     if setup.live {
         for live_key in ["account01"] {
             if getp(&setup.idmap, live_key).is_noval() {
@@ -121,9 +145,13 @@ fn api_key_direct_list() {
             }
         }
     }
+    if setup.live {
+        live_pace();
+    }
     let client = setup.client.clone();
 
     let params = Value::empty_map();
+    let query = Value::empty_map();
     if setup.live {
         setp(&params, "account_id", getp(&setup.idmap, "account01"));
     } else {
@@ -134,6 +162,7 @@ fn api_key_direct_list() {
         ("path", Value::str("api/v4/accounts/{account_id}/api-keys")),
         ("method", Value::str("GET")),
         ("params", params.clone()),
+        ("query", query.clone()),
     ])) {
         Ok(result) => result,
         Err(err) if setup.live => {
@@ -162,6 +191,7 @@ fn api_key_direct_list() {
             "expected data to be an array"
         );
         assert_eq!(vs::size(&data), 2, "expected 2 items");
+        assert_eq!(getp(&result, "text"), Value::str(setup.body.clone()), "expected text to be the body sent");
 
         assert_eq!(setup.calls.borrow().len(), 1, "expected 1 call");
 
@@ -199,9 +229,13 @@ fn api_key_direct_load() {
         );
         return;
     }
+    if setup.live {
+        live_pace();
+    }
     let client = setup.client.clone();
 
     let params = Value::empty_map();
+    let query = Value::empty_map();
     if setup.live {
         setp(&params, "account_id", json_parse(r##"180000027666"##).unwrap_or(Value::Noval));
         setp(&params, "id", json_parse(r##""api_d193148ac2624de7b43a191682a8822f""##).unwrap_or(Value::Noval));
@@ -214,6 +248,7 @@ fn api_key_direct_load() {
         ("path", Value::str("api/v4/accounts/{account_id}/api-keys/{id}")),
         ("method", Value::str("GET")),
         ("params", params.clone()),
+        ("query", query.clone()),
     ])) {
         Ok(result) => result,
         Err(err) if setup.live => {
@@ -248,6 +283,7 @@ fn api_key_direct_load() {
                 "expected data.id to be direct01"
             );
         }
+        assert_eq!(getp(&result, "text"), Value::str(setup.body.clone()), "expected text to be the body sent");
 
         assert_eq!(setup.calls.borrow().len(), 1, "expected 1 call");
         let call = setup.calls.borrow()[0].clone();

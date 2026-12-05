@@ -10,6 +10,7 @@ local Response = require("core.response")
 local BluefinPayconexError = require("core.error")
 local helpers = require("core.helpers")
 
+---@class BluefinPayconexContext
 local Context = {}
 Context.__index = Context
 
@@ -19,6 +20,9 @@ function Context.new(ctxmap, basectx)
 
   self.id = "C" .. tostring(math.random(10000000, 99999999))
   self.out = {}
+  -- Set by make_error as it fires PreUnexpected, which fires once per
+  -- operation.
+  self.unexpected_fired = false
 
   ctxmap = ctxmap or {}
 
@@ -53,8 +57,17 @@ function Context.new(ctxmap, basectx)
     if ctrl_raw.actor ~= nil then
       self.ctrl.actor = ctrl_raw.actor
     end
+    if type(ctrl_raw.accept) == "string" then
+      self.ctrl.accept = ctrl_raw.accept
+    end
     if type(ctrl_raw.paging) == "table" then
       self.ctrl.paging = ctrl_raw.paging
+    end
+    if type(ctrl_raw.transfer) == "table" then
+      self.ctrl.transfer = ctrl_raw.transfer
+    end
+    if type(ctrl_raw.signal) == "function" then
+      self.ctrl.signal = ctrl_raw.signal
     end
   elseif basectx ~= nil and basectx.ctrl ~= nil
       and helpers.get_ctx_prop(ctxmap, "opname") == nil then
@@ -94,6 +107,12 @@ function Context.new(ctxmap, basectx)
     self.options = basectx.options
   end
 
+  -- The clean registry, beside the options rather than in them.
+  self.cleancfg = helpers.get_ctx_prop(ctxmap, "cleancfg")
+  if self.cleancfg == nil and basectx ~= nil then
+    self.cleancfg = basectx.cleancfg
+  end
+
   -- Entity
   local e = helpers.get_ctx_prop(ctxmap, "entity")
   if e ~= nil then
@@ -126,6 +145,9 @@ function Context.new(ctxmap, basectx)
   self.reqdata = helpers.to_map(helpers.get_ctx_prop(ctxmap, "reqdata")) or {}
   self.match = helpers.to_map(helpers.get_ctx_prop(ctxmap, "match")) or {}
   self.reqmatch = helpers.to_map(helpers.get_ctx_prop(ctxmap, "reqmatch")) or {}
+
+  -- The values of the point's binary fields, lifted out of reqdata.
+  self.sources = helpers.to_map(helpers.get_ctx_prop(ctxmap, "sources"))
 
   -- Point
   local pt = helpers.get_ctx_prop(ctxmap, "point")

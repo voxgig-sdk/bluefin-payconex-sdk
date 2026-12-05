@@ -4,7 +4,11 @@ local vs = require("utility.struct.struct")
 local graphql = require("utility.graphql")
 local Spec = require("core.spec")
 local helpers = require("core.helpers")
+local media = require("utility.media")
 
+---@param ctx BluefinPayconexContext
+---@return BluefinPayconexSpec?
+---@return BluefinPayconexError?
 local function make_spec_util(ctx)
   if ctx.out["spec"] ~= nil then
     local preset = ctx.out["spec"]
@@ -63,10 +67,30 @@ local function make_spec_util(ctx)
   ctx.spec.query = utility.prepare_query(ctx)
   ctx.spec.headers = utility.prepare_headers(ctx)
 
+  -- A call's accept names one declared response type, and wins over the client's.
+  local want = ctx.ctrl ~= nil and ctx.ctrl.accept or nil
+  if want ~= nil then
+    local accept = media.chosen_media(ctx.point, want)
+    if accept == nil then
+      local declared = table.concat(media.declared_media(ctx.point), ", ")
+      return nil, ctx:make_error("spec_accept_undeclared",
+        'Accept "' .. tostring(want) .. '" is not a response type operation "' ..
+        ctx.op.name .. '" declares (declared: ' .. (declared == "" and "none" or declared) .. ').')
+    end
+    local headers = type(ctx.spec.headers) == "table" and ctx.spec.headers or {}
+    local drop = {}
+    for key in pairs(headers) do
+      if string.lower(tostring(key)) == "accept" then drop[#drop + 1] = key end
+    end
+    for _, key in ipairs(drop) do headers[key] = nil end
+    headers["accept"] = accept
+    ctx.spec.headers = headers
+  end
+
   if "graphql" == vs.getprop(ctx.point, "kind") then
     -- GraphQL addresses one endpoint: no path parts, no query string, and
     -- the body carries the operation. prepare_body is skipped deliberately
-    -- — it only emits a body for data-input ops, whereas every GraphQL op
+    -- — it builds only a REST body, whereas every GraphQL op
     -- posts one, including load/list/remove.
     ctx.spec.body = utility.graphql_body(ctx)
     ctx.spec.path = ""
@@ -76,7 +100,11 @@ local function make_spec_util(ctx)
     ctx.spec.query = {}
     ctx.spec.headers["content-type"] = graphql.CONTENT_TYPE
   else
-    ctx.spec.body = utility.prepare_body(ctx)
+    local body, berr = utility.prepare_body(ctx)
+    if berr ~= nil then
+      return nil, berr
+    end
+    ctx.spec.body = body
     ctx.spec.path = utility.prepare_path(ctx)
   end
 

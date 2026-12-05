@@ -11,12 +11,13 @@ use common::*;
 
 use bluefin_payconex_sdk::core::helpers::{getp, getpath, ja, jo, now_ms, setp, to_map};
 use bluefin_payconex_sdk::utility::voxgigstruct as vs;
-use bluefin_payconex_sdk::{test_sdk, Entity, BluefinPayconexEntity, BluefinPayconexSDK, Value};
+use bluefin_payconex_sdk::{test_sdk, Entity, BluefinPayconexEntityBase, BluefinPayconexSDK, Value};
 
 // main.kit.test.live.strict is true (the default is true): a live
 // request that fails, or a live test missing an input it needs,
 // fails the test.
 // An account with no record for a test to read skips it either way.
+#[allow(dead_code)]
 const LIVE_STRICT: bool = true;
 
 #[test]
@@ -31,16 +32,49 @@ fn account_updater_subscription_with_result_entity_validate() {
     if getp(&getp(&bluefin_payconex_sdk::make_config(), "feature"), "validate").is_noval() {
         return;
     }
+    let called = Rc::new(std::cell::Cell::new(0));
+    let seen = called.clone();
+    let on_invalid = bluefin_payconex_sdk::core::helpers::vfn(move |_: &Value| -> Value {
+        seen.set(seen.get() + 1);
+        panic!("onInvalid failure")
+    });
     let client = test_sdk(Value::Noval, jo(vec![(
         "feature",
-        jo(vec![("validate", jo(vec![("active", Value::Bool(true))]))]),
+        jo(vec![("validate", jo(vec![("active", Value::Bool(true)), ("onInvalid", on_invalid)]))]),
     )]));
     let err = client
         .account_updater_subscription_with_result(Value::Noval)
-        .load(jo(vec![("account_id", Value::Num(1.0)), ("subscription_id", Value::str("x"))]), Value::Noval)
+        .create(jo(vec![("account_id", Value::Num(1.0)), ("subscription_id", Value::str("x"))]), Value::Noval)
         .err()
         .expect("an invalid request should fail");
     assert_eq!(err.code, "validate_failed");
+    assert_eq!(called.get(), 1, "onInvalid was not called once");
+}
+
+#[test]
+fn account_updater_subscription_with_result_entity_create_route() {
+    let client = test_sdk(Value::Noval, Value::Noval);
+    let dflt = test_sdk(Value::Noval, jo(vec![("params", jo(vec![("account_id", Value::str("route101")), ("subscription_id", Value::str("route102"))]))]));
+    for (ent, data) in [(client.account_updater_subscription_with_result(jo(vec![("account_id", Value::str("route101")), ("subscription_id", Value::str("route102"))])), jo(vec![])), (client.account_updater_subscription_with_result(Value::Noval), jo(vec![("account_id", Value::str("route101")), ("subscription_id", Value::str("route102"))])),
+        (dflt.account_updater_subscription_with_result(Value::Noval), jo(vec![]))] {
+        let out = ent.create(data, Value::Noval).expect("create should reach its route");
+        assert!(Rc::ptr_eq(&out, &ent));
+    }
+}
+
+#[test]
+fn account_updater_subscription_with_result_entity_direct_route() {
+    let dflt = test_sdk(Value::Noval, jo(vec![("params", jo(vec![("account_id", Value::str("route101")), ("subscription_id", Value::str("route102"))]))]));
+    let fetchdef = dflt
+        .prepare(jo(vec![("path", Value::str("/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan")), ("method", Value::str("GET"))]))
+        .expect("prepare should fill its route");
+    let url = match getp(&fetchdef, "url") {
+        Value::Str(s) => s,
+        _ => String::new(),
+    };
+    for val in ["route101", "route102"] {
+        assert!(url.contains(val), "{} lacks {}", url, val);
+    }
 }
 
 #[test]
@@ -49,7 +83,7 @@ fn account_updater_subscription_with_result_entity_basic() {
     // Per-op sdk-test-control.json skip — the basic test exercises a flow
     // with multiple ops; skipping any op skips the whole flow.
     let mode = if setup.live { "live" } else { "unit" };
-    for op in ["create", "update", "load"] {
+    for op in ["create"] {
         let (skip, reason) = is_control_skipped("entityOp", &format!("account_updater_subscription_with_result.{}", op), mode);
         if skip {
             let reason = if reason.is_empty() {
@@ -61,6 +95,12 @@ fn account_updater_subscription_with_result_entity_basic() {
             return;
         }
     }
+    if setup.live && std::env::var("VOXGIG_GETONLY_GUARD").map(|v| v == "TRUE").unwrap_or(false) {
+        println!("{}", "LIVE STEP {\"id\":\"account_updater_subscription_with_result.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan\"}");
+        eprintln!("skip: {}", "Live coverage incomplete: account_updater_subscription_with_result.create.0 excluded (GET-only live run: needs POST /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan)");
+        return;
+    }
+
     if setup.live {
         for live_key in ["account01", "subscription01"] {
             if setup.synthetic_only || getp(&setup.idmap, live_key).is_noval() {
@@ -70,6 +110,9 @@ fn account_updater_subscription_with_result_entity_basic() {
         }
     }
     let client = setup.client.clone();
+    if setup.live {
+        live_pace();
+    }
     // CREATE
     let account_updater_subscription_with_result_ref01_ent = client.account_updater_subscription_with_result(Value::Noval);
     let account_updater_subscription_with_result_ref01_data = to_map(&getp(
@@ -90,59 +133,6 @@ fn account_updater_subscription_with_result_entity_basic() {
     assert!(
         !getp(&account_updater_subscription_with_result_ref01_data, "id").is_noval(),
         "expected created entity to have an id"
-    );
-
-    // UPDATE
-    let account_updater_subscription_with_result_ref01_data_up0_up = Value::empty_map();
-    setp(&account_updater_subscription_with_result_ref01_data_up0_up, "id", getp(&account_updater_subscription_with_result_ref01_data, "id"));
-    setp(&account_updater_subscription_with_result_ref01_data_up0_up, "account_id", getp(&setup.idmap, "account_id"));
-
-    let account_updater_subscription_with_result_ref01_markdef_up0_name = "createdAt";
-    let account_updater_subscription_with_result_ref01_markdef_up0_value = format!("Mark01-account_updater_subscription_with_result_ref01_{}", setup.now);
-    setp(
-        &account_updater_subscription_with_result_ref01_data_up0_up,
-        account_updater_subscription_with_result_ref01_markdef_up0_name,
-        Value::str(account_updater_subscription_with_result_ref01_markdef_up0_value.clone()),
-    );
-
-    let account_updater_subscription_with_result_ref01_resdata_up0_result = account_updater_subscription_with_result_ref01_ent
-        .update(account_updater_subscription_with_result_ref01_data_up0_up.clone(), Value::Noval)
-        .expect("update failed");
-    let account_updater_subscription_with_result_ref01_resdata_up0 = to_map(&account_updater_subscription_with_result_ref01_resdata_up0_result.data(None));
-    assert!(
-        matches!(account_updater_subscription_with_result_ref01_resdata_up0, Value::Map(_)),
-        "expected update result to be a map"
-    );
-    assert_eq!(
-        getp(&account_updater_subscription_with_result_ref01_resdata_up0, "id"),
-        getp(&account_updater_subscription_with_result_ref01_data_up0_up, "id"),
-        "expected update result id to match"
-    );
-    assert_eq!(
-        getp(&account_updater_subscription_with_result_ref01_resdata_up0, account_updater_subscription_with_result_ref01_markdef_up0_name),
-        Value::str(account_updater_subscription_with_result_ref01_markdef_up0_value.clone()),
-        "expected {} to be updated",
-        account_updater_subscription_with_result_ref01_markdef_up0_name
-    );
-
-    // LOAD
-    let account_updater_subscription_with_result_ref01_match_dt0 = jo(vec![("id", getp(&account_updater_subscription_with_result_ref01_data, "id"))]);
-    setp(&account_updater_subscription_with_result_ref01_match_dt0, "account_id", match getp(&setup.idmap, "account_id") {
-        v if v.is_nullish() => getp(&setup.idmap, "account01"),
-        v => v,
-    });
-    let account_updater_subscription_with_result_ref01_data_dt0_loaded = account_updater_subscription_with_result_ref01_ent
-        .load(account_updater_subscription_with_result_ref01_match_dt0.clone(), Value::Noval)
-        .expect("load failed");
-    let account_updater_subscription_with_result_ref01_data_dt0_load_result = to_map(&account_updater_subscription_with_result_ref01_data_dt0_loaded.data(None));
-    assert!(
-        matches!(account_updater_subscription_with_result_ref01_data_dt0_load_result, Value::Map(_)),
-        "expected load result to be a map"
-    );
-    assert_eq!(
-        getp(&account_updater_subscription_with_result_ref01_data_dt0_load_result, "id"),
-        getp(&account_updater_subscription_with_result_ref01_data, "id"),
-        "expected load result id to match"
     );
 
 }
@@ -166,7 +156,7 @@ fn account_updater_subscription_with_result_basic_setup(extra: Value) -> EntityT
 
     // Generate idmap via transform, matching the TS pattern.
     let idmap = vs::transform(
-        &ja(vec![Value::str("account_updater_subscription_with_result01"), Value::str("account_updater_subscription_with_result02"), Value::str("account_updater_subscription_with_result03"), Value::str("account01"), Value::str("subscription01")]),
+        &ja(vec![Value::str("account_updater_subscription_with_result01"), Value::str("account_updater_subscription_with_result02"), Value::str("account_updater_subscription_with_result03"), Value::str("account01"), Value::str("account02"), Value::str("account03"), Value::str("subscription01"), Value::str("subscription02"), Value::str("subscription03")]),
         &jo(vec![(
             "`$PACK`",
             ja(vec![
@@ -199,18 +189,13 @@ fn account_updater_subscription_with_result_basic_setup(extra: Value) -> EntityT
         ("BLUEFIN_PAYCONEX_TEST_LIVE", Value::str("FALSE")),
         ("BLUEFIN_PAYCONEX_TEST_EXPLAIN", Value::str("FALSE")),
         ("BLUEFIN_PAYCONEX_APIKEY", Value::str("")),
+        ("BLUEFIN_PAYCONEX_SECRET", Value::str("")),
     ]));
 
     let idmap_resolved = match to_map(&getp(&env, "BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID")) {
         Value::Map(m) => Value::Map(m),
         _ => to_map(&idmap),
     };
-
-    // Add account_id alias for the update test.
-    if getp(&idmap_resolved, "account_id").is_noval() {
-        let aliased = getp(&idmap_resolved, "account01");
-        setp(&idmap_resolved, "account_id", aliased);
-    }
 
     let live = getp(&env, "BLUEFIN_PAYCONEX_TEST_LIVE") == Value::str("TRUE");
 
@@ -221,7 +206,7 @@ fn account_updater_subscription_with_result_basic_setup(extra: Value) -> EntityT
             // client, it does not redirect it.
             &ja(vec![
                 live_client_options(),
-                jo(vec![("apikey", getp(&env, "BLUEFIN_PAYCONEX_APIKEY"))]),
+                jo(vec![("apikey", getp(&env, "BLUEFIN_PAYCONEX_APIKEY")), ("secret", getp(&env, "BLUEFIN_PAYCONEX_SECRET"))]),
                 // A NON-NODE later entry REPLACES the accumulated map in
                 // vs::merge, and the normal call passes Value::Noval - so a
                 // a bare extra discarded live_client_options() and the
@@ -234,7 +219,7 @@ fn account_updater_subscription_with_result_basic_setup(extra: Value) -> EntityT
             ]),
             None,
         );
-        BluefinPayconexSDK::new(to_map(&merged))
+        BluefinPayconexSDK::new(to_map(&merged)).unwrap()
     } else {
         client
     };

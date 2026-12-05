@@ -5,7 +5,7 @@ require "json"
 require_relative "../BluefinPayconex_sdk"
 require_relative "runner"
 
-class AccountUpdaterSubscriptionWithResultEntityTest < Minitest::Test
+class BluefinPayconex::AccountUpdaterSubscriptionWithResultEntityTest < Minitest::Test
   # main.kit.test.live.strict is true (the default is true): a live
   # request that fails, or a live test missing an input it needs,
   # fails the test.
@@ -25,22 +25,43 @@ class AccountUpdaterSubscriptionWithResultEntityTest < Minitest::Test
     end
     client = BluefinPayconexSDK.test(nil, { "feature" => { "validate" => { "active" => true } } })
     err = assert_raises(StandardError) do
-      client.AccountUpdaterSubscriptionWithResult(nil).load({ "account_id" => 1, "subscription_id" => "x" }, nil)
+      client.AccountUpdaterSubscriptionWithResult(nil).create({ "account_id" => 1, "subscription_id" => "x" }, nil)
     end
     assert_equal "validate_failed", err.code
+  end
+
+  def test_create_route
+    client = BluefinPayconexSDK.test(nil, nil)
+    dflt = BluefinPayconexSDK.test(nil, { "params" => { "account_id" => "route101", "subscription_id" => "route102" } })
+    [[client.AccountUpdaterSubscriptionWithResult({ "account_id" => "route101", "subscription_id" => "route102" }), {}], [client.AccountUpdaterSubscriptionWithResult(nil), { "account_id" => "route101", "subscription_id" => "route102" }],
+     [dflt.AccountUpdaterSubscriptionWithResult(nil), {}]].each do |ent, data|
+      assert_same ent, ent.create(data, nil)
+    end
+  end
+
+  def test_direct_route
+    given = { "account_id" => "route101", "subscription_id" => "route102" }
+    fetchdef = BluefinPayconexSDK.test(nil, { "params" => given })
+      .prepare({ "path" => "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan", "method" => "GET" })
+    given.each_value { |val| assert_includes fetchdef["url"], val.to_s }
   end
 
   def test_basic_flow
     setup = account_updater_subscription_with_result_basic_setup(nil)
     # Per-op sdk-test-control.json skip.
     _live = setup[:live] || false
-    ["create", "update", "load"].each do |_op|
+    ["create"].each do |_op|
       _should_skip, _reason = Runner.is_control_skipped("entityOp", "account_updater_subscription_with_result." + _op, _live ? "live" : "unit")
       if _should_skip
         skip(_reason || "skipped via sdk-test-control.json")
         return
       end
     end
+    if setup[:live] && ENV["VOXGIG_GETONLY_GUARD"] == "TRUE"
+      puts "LIVE STEP {\"id\":\"account_updater_subscription_with_result.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan\"}"
+      skip("Live coverage incomplete: account_updater_subscription_with_result.create.0 excluded (GET-only live run: needs POST /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan)")
+    end
+
     if setup[:live]
       ["account01", "subscription01"].each do |_live_key|
         if setup[:synthetic_only] || setup[:idmap][_live_key].nil?
@@ -50,6 +71,7 @@ class AccountUpdaterSubscriptionWithResultEntityTest < Minitest::Test
     end
     client = setup[:client]
 
+    Runner.live_pace if setup[:live]
     # CREATE
     account_updater_subscription_with_result_ref01_ent = client.AccountUpdaterSubscriptionWithResult(nil)
     account_updater_subscription_with_result_ref01_data = Helpers.to_map(Vs.getprop(
@@ -61,32 +83,6 @@ class AccountUpdaterSubscriptionWithResultEntityTest < Minitest::Test
     account_updater_subscription_with_result_ref01_data = Helpers.to_map(account_updater_subscription_with_result_ref01_data_result.respond_to?(:data_get) ? account_updater_subscription_with_result_ref01_data_result.data_get : account_updater_subscription_with_result_ref01_data_result)
     assert !account_updater_subscription_with_result_ref01_data.nil?
     assert !account_updater_subscription_with_result_ref01_data["id"].nil?
-
-    # UPDATE
-    account_updater_subscription_with_result_ref01_data_up0_up = {
-      "id" => account_updater_subscription_with_result_ref01_data["id"],
-      "account_id" => setup[:idmap]["account_id"],
-    }
-
-    account_updater_subscription_with_result_ref01_markdef_up0_name = "createdAt"
-    account_updater_subscription_with_result_ref01_markdef_up0_value = "Mark01-account_updater_subscription_with_result_ref01_#{setup[:now]}"
-    account_updater_subscription_with_result_ref01_data_up0_up[account_updater_subscription_with_result_ref01_markdef_up0_name] = account_updater_subscription_with_result_ref01_markdef_up0_value
-
-    account_updater_subscription_with_result_ref01_resdata_up0_result = account_updater_subscription_with_result_ref01_ent.update(account_updater_subscription_with_result_ref01_data_up0_up, nil)
-    account_updater_subscription_with_result_ref01_resdata_up0 = Helpers.to_map(account_updater_subscription_with_result_ref01_resdata_up0_result.respond_to?(:data_get) ? account_updater_subscription_with_result_ref01_resdata_up0_result.data_get : account_updater_subscription_with_result_ref01_resdata_up0_result)
-    assert !account_updater_subscription_with_result_ref01_resdata_up0.nil?
-    assert_equal account_updater_subscription_with_result_ref01_resdata_up0["id"], account_updater_subscription_with_result_ref01_data_up0_up["id"]
-    assert_equal account_updater_subscription_with_result_ref01_resdata_up0[account_updater_subscription_with_result_ref01_markdef_up0_name], account_updater_subscription_with_result_ref01_markdef_up0_value
-
-    # LOAD
-    account_updater_subscription_with_result_ref01_match_dt0 = {
-      "id" => account_updater_subscription_with_result_ref01_data["id"],
-    }
-    account_updater_subscription_with_result_ref01_match_dt0["account_id"] = setup[:idmap]["account_id"] || setup[:idmap]["account01"]
-    account_updater_subscription_with_result_ref01_data_dt0_loaded = account_updater_subscription_with_result_ref01_ent.load(account_updater_subscription_with_result_ref01_match_dt0, nil)
-    account_updater_subscription_with_result_ref01_data_dt0_load_result = Helpers.to_map(account_updater_subscription_with_result_ref01_data_dt0_loaded.respond_to?(:data_get) ? account_updater_subscription_with_result_ref01_data_dt0_loaded.data_get : account_updater_subscription_with_result_ref01_data_dt0_loaded)
-    assert !account_updater_subscription_with_result_ref01_data_dt0_load_result.nil?
-    assert_equal account_updater_subscription_with_result_ref01_data_dt0_load_result["id"], account_updater_subscription_with_result_ref01_data["id"]
 
   end
 end
@@ -105,7 +101,7 @@ def account_updater_subscription_with_result_basic_setup(extra)
 
   # Generate idmap via transform.
   idmap = Vs.transform(
-    ["account_updater_subscription_with_result01", "account_updater_subscription_with_result02", "account_updater_subscription_with_result03", "account01", "subscription01"],
+    ["account_updater_subscription_with_result01", "account_updater_subscription_with_result02", "account_updater_subscription_with_result03", "account01", "account02", "account03", "subscription01", "subscription02", "subscription03"],
     {
       "`$PACK`" => ["", {
         "`$KEY`" => "`$COPY`",
@@ -124,15 +120,13 @@ def account_updater_subscription_with_result_basic_setup(extra)
     "BLUEFIN_PAYCONEX_TEST_LIVE" => "FALSE",
     "BLUEFIN_PAYCONEX_TEST_EXPLAIN" => "FALSE",
     "BLUEFIN_PAYCONEX_APIKEY" => "",
+    "BLUEFIN_PAYCONEX_SECRET" => "",
   })
 
   idmap_resolved = Helpers.to_map(
     env["BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID"])
   if idmap_resolved.nil?
     idmap_resolved = Helpers.to_map(idmap)
-  end
-  if idmap_resolved["account_id"].nil?
-    idmap_resolved["account_id"] = idmap_resolved["account01"]
   end
 
   if env["BLUEFIN_PAYCONEX_TEST_LIVE"] == "TRUE"
@@ -142,6 +136,7 @@ def account_updater_subscription_with_result_basic_setup(extra)
       Runner.live_client_options,
       {
         "apikey" => env["BLUEFIN_PAYCONEX_APIKEY"],
+        "secret" => env["BLUEFIN_PAYCONEX_SECRET"],
       },
       extra || {},
     ])

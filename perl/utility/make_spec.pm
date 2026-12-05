@@ -13,11 +13,13 @@ require(Cwd::abs_path("$__dir/../lib/Voxgig/Struct.pm"));
 require(Cwd::abs_path("$__dir/../core/helpers.pm"));
 require(Cwd::abs_path("$__dir/../core/spec.pm"));
 require(Cwd::abs_path("$__dir/prepare_method.pm"));
+require(Cwd::abs_path("$__dir/media.pm"));
 
 package BluefinPayconexUtilities;
 
 our %REGISTRY;
 
+# (BluefinPayconexContext $ctx) -> (BluefinPayconexSpec|undef, BluefinPayconexError|undef)
 $REGISTRY{make_spec} = sub {
   my ($ctx) = @_;
 
@@ -66,11 +68,27 @@ $REGISTRY{make_spec} = sub {
   $ctx->{spec}{query} = $utility->{prepare_query}->($ctx);
   $ctx->{spec}{headers} = $utility->{prepare_headers}->($ctx);
 
+  # A call's accept names one declared response type, and wins over the client's.
+  my $want = ref $ctx->{ctrl} ? $ctx->{ctrl}{accept} : undef;
+  if (defined $want) {
+    my $accept = BluefinPayconexUtilities::chosen_media($ctx->{point}, $want);
+    unless (defined $accept) {
+      my $declared = join(', ', BluefinPayconexUtilities::declared_media($ctx->{point}));
+      return (undef, $ctx->make_error('spec_accept_undeclared',
+        'Accept "' . $want . '" is not a response type operation "' . $ctx->{op}{name}
+        . '" declares (declared: ' . ('' eq $declared ? 'none' : $declared) . ').'));
+    }
+    my $headers = ref $ctx->{spec}{headers} eq 'HASH' ? $ctx->{spec}{headers} : {};
+    delete $headers->{$_} for grep { 'accept' eq lc $_ } keys %$headers;
+    $headers->{accept} = $accept;
+    $ctx->{spec}{headers} = $headers;
+  }
+
   my $pkind = BluefinPayconexHelpers::gp($ctx->{point}, 'kind');
   if (defined $pkind && 'graphql' eq $pkind) {
     # GraphQL addresses one endpoint: no path parts, no query string, and
     # the body carries the operation. prepare_body is skipped deliberately
-    # — it only emits a body for data-input ops, whereas every GraphQL op
+    # — it builds only a REST body, whereas every GraphQL op
     # posts one, including load/list/remove.
     $ctx->{spec}{body} = $utility->{graphql_body}->($ctx);
     $ctx->{spec}{path} = '';
@@ -82,7 +100,9 @@ $REGISTRY{make_spec} = sub {
       $BluefinPayconexUtilities::GRAPHQL_CONTENT_TYPE;
   }
   else {
-    $ctx->{spec}{body} = $utility->{prepare_body}->($ctx);
+    my $body = $utility->{prepare_body}->($ctx);
+    return (undef, $body) if Scalar::Util::blessed($body) && $body->isa('BluefinPayconexError');
+    $ctx->{spec}{body} = $body;
     $ctx->{spec}{path} = $utility->{prepare_path}->($ctx);
   }
 

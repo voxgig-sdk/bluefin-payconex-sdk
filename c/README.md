@@ -4,7 +4,7 @@
 
 The C SDK for the BluefinPayconex API — an entity-oriented client following idiomatic C conventions (explicit structs, function-pointer vtables, and a trailing `PNError**` out-param for errors).
 
-The SDK exposes the API as capitalised, semantic **Entities** — for example `bluefinpayconex_account_updater(client, NULL)` — each
+The SDK exposes the API as semantic **Entities** — for example `bluefinpayconex_account(client, NULL)` — each
 carrying a small, uniform set of operations (`list`, `load`, `create`, `update`, `remove`) instead of raw URL
 paths and query strings. You work with named resources and verbs, which
 keeps the cognitive load low.
@@ -21,42 +21,80 @@ vendored under `utility/struct`, so there are no external dependencies to
 fetch:
 
 ```bash
-cd c && make          # builds libsdk.a
+cd c && make lib      # builds libsdk.a
 cd c && make test     # builds + runs the test binaries
 ```
 
-Link your program against `libsdk.a` and include `core/api.h`:
+Link your program against `libsdk.a` and the libraries `make -s ldlibs`
+prints, and include `core/api.h`:
 
 ```bash
-cc -I c/core -I c/utility/struct \
-   myapp.c c/libsdk.a -lm -o myapp
+cc -iquote c -I c/core -I c/utility/struct \
+   myapp.c c/libsdk.a $(make -s -C c ldlibs) -o myapp
+```
+
+Every global name in `libsdk.a` carries this SDK's prefix
+(`bluefinpayconex_sdk_prepare`, `bluefinpayconex_cmap`, ...), so one program can link several
+generated SDKs. `make` maps each short name to its prefixed one in
+`c/core/prefix.h`, which the SDK is compiled with, and each name its
+headers declare in `c/core/prefix_api.h`, which `core/api.h` includes,
+so your code keeps the short names and the SDK's private names never rename
+your own. Include `core/api.h` before any other SDK header, and give each SDK
+a source file of its own: the headers of two SDKs declare the same type names.
+
+
+### On Windows
+
+The Makefile's `all`, `build`, `check-tls`, `clean`, `lib`, and `test` recipes run Unix shell commands: on Windows, run
+them from Git Bash or WSL. Its other recipes call the toolchain
+directly and run from any shell, and each one names the command it runs.
+
+## Set up with a coding agent
+
+To add this SDK to a project with a coding agent, paste this prompt into
+the agent in that project:
+
+```text
+Add the PayConex 4 SDK for C to this project.
+Install it from the release tag at https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags. Its test client is `test_sdk(NULL, NULL)`.
+Write one test that builds the test client, which answers from an
+in-memory mock with no network or credentials, calls one entity
+operation and checks the result. Entity operations return the entity,
+not plain data. Run the test until it passes.
+Then show me how to build the live client with my API key.
 ```
 
 
 ## Tutorial: your first API call
 
-This tutorial walks through creating a client, listing entities, and
-loading a specific record.
+This tutorial walks through creating a client.
 
 ### 1. Create a client
 
 ```c
+#include <stdio.h>
+#include <stdlib.h>
 #include "core/api.h"
 
-BluefinPayconexSDK* client = bluefinpayconex_sdk_new(cmap(1,
-    "apikey", v_str(getenv("BLUEFIN_PAYCONEX_APIKEY"))));
 PNError* err = NULL;
+BluefinPayconexSDK* client = bluefinpayconex_sdk_new(cmap(2,
+    "apikey", v_str(getenv("BLUEFIN_PAYCONEX_APIKEY")),
+    "secret", v_str(getenv("BLUEFIN_PAYCONEX_SECRET"))), &err);
+if (NULL == client) {
+    fprintf(stderr, "%s\n", err->msg);
+    exit(1);
+}
 ```
 
-### 3. Load an iframeinstance
+### 2. Load an apikey
 
-IFrameInstance is nested under account, so provide the `account_id`.
+ApiKey is nested under account, so provide the `account_id`.
 `load()` returns the entity and sets `*err` on failure; `vt->data` reads
 its record.
 
 ```c
-Entity* i_frame_instance = bluefinpayconex_i_frame_instance(client, NULL);
-Entity* loaded = i_frame_instance->vt->load(i_frame_instance, cmap(3, "account_id", v_str("example_account_id"), "payment_iframe_id", v_str("example_payment_iframe_id"), "id", v_str("example_id")), NULL, &err);
+Entity* api_key = bluefinpayconex_api_key(client, NULL);
+Entity* loaded = api_key->vt->load(api_key, cmap(2, "account_id", v_str("example_account_id"), "id", v_str("example_id")), NULL, &err);
 if (err) {
     fprintf(stderr, "load failed: %s\n", err->msg);
 } else {
@@ -64,41 +102,36 @@ if (err) {
 }
 ```
 
-### 4. Create, update, and remove
-
-```c
-Entity* account_updater = bluefinpayconex_account_updater(client, NULL);
-// Remove
-account_updater->vt->remove(account_updater, cmap(2, "account_id", v_str("example_account_id"), "subscription_id", v_str("example_subscription_id")), NULL, &err);
-```
-
 
 ## Error handling
 
-Entity operations reject on failure, so wrap them in `try` / `catch`:
+Entity operations set `*err` on failure, so check `err` after each call:
 
-```ts
-try {
-  const threedsecurestatus = await client.ThreeDSecureStatus().load({ account_id: "example", resource_id: "example" })
-  console.log(threedsecurestatus.data())
-} catch (err) {
-  console.error('load failed:', err)
+```c
+Entity* iframe_instance = bluefinpayconex_iframe_instance(client, NULL);
+PNError* err = NULL;
+iframe_instance->vt->load(iframe_instance, cmap(3, "account_id", v_str("example"), "id", v_str("example_id"), "payment_iframe_id", v_str("example")), NULL, &err);
+if (err) {
+    fprintf(stderr, "load failed: %s\n", err->msg);
+} else {
+    printf("%s\n", voxgig_to_json(iframe_instance->vt->data(iframe_instance, NULL)));
 }
 ```
 
-The low-level `direct()` method does **not** throw — it returns the
-result envelope. Branch on `ok`; on failure `status` holds the HTTP status
-(for error responses) and `err` holds the error:
+`sdk_direct()` does **not** set `*err` for an error response — it
+returns the result map. Branch on `ok`; on failure `status` holds the HTTP
+status (for error responses) and `err` holds a transport error:
 
-```ts
-const result = await client.direct({
-  path: '/api/resource/{id}',
-  method: 'GET',
-  params: { id: 'example_id' },
-})
+```c
+PNError* err = NULL;
+voxgig_value* result = sdk_direct(client, cmap(3,
+    "path", v_str("/api/v4/accounts/{accountId}/account-updater/pan/subscribe"),
+    "method", v_str("POST"),
+    "params", cmap(1, "accountId", v_str("example_id"))), &err);
 
-if (!result.ok) {
-  console.error('request failed:', result.status, result.err)
+if (!voxgig_as_bool(getp(result, "ok"))) {
+    fprintf(stderr, "request failed: %lld %s\n",
+        (long long)to_int(getp(result, "status")), voxgig_to_json(getp(result, "err")));
 }
 ```
 
@@ -112,9 +145,9 @@ For endpoints not covered by entity operations:
 ```c
 PNError* err = NULL;
 voxgig_value* result = sdk_direct(client, cmap(3,
-    "path", v_str("/api/resource/{id}"),
-    "method", v_str("GET"),
-    "params", cmap(1, "id", v_str("example"))), &err);
+    "path", v_str("/api/v4/accounts/{accountId}/account-updater/pan/subscribe"),
+    "method", v_str("POST"),
+    "params", cmap(1, "accountId", v_str("example"))), &err);
 
 if (voxgig_as_bool(getp(result, "ok"))) {
     printf("%lld\n", (long long)to_int(getp(result, "status")));  // 200
@@ -134,9 +167,9 @@ a result map you branch on via `getp(result, "ok")`.
 ```c
 PNError* err = NULL;
 voxgig_value* fetchdef = sdk_prepare(client, cmap(3,
-    "path", v_str("/api/resource/{id}"),
-    "method", v_str("DELETE"),
-    "params", cmap(1, "id", v_str("example"))), &err);
+    "path", v_str("/api/v4/accounts/{accountId}/account-updater/pan/subscribe"),
+    "method", v_str("POST"),
+    "params", cmap(1, "accountId", v_str("example"))), &err);
 
 printf("%s\n", get_str(fetchdef, "url"));
 printf("%s\n", get_str(fetchdef, "method"));
@@ -152,29 +185,64 @@ BluefinPayconexSDK* client = test_sdk(NULL, NULL);
 PNError* err = NULL;
 
 // Entity ops return the entity and set *err on failure.
-Entity* three_d_secure_status = bluefinpayconex_three_d_secure_status(client, NULL);
-Entity* result = three_d_secure_status->vt->load(three_d_secure_status, NULL, NULL, &err);
+Entity* iframe_instance = bluefinpayconex_iframe_instance(client, NULL);
+Entity* result = iframe_instance->vt->load(iframe_instance, cmap(3, "id", v_str("test01"), "account_id", v_str("example"), "payment_iframe_id", v_str("example")), NULL, &err);
 // result->vt->data(result, NULL) is the mock response record
 ```
+
+### Send requests over HTTP and HTTPS
+
+On a POSIX system the SDK sends each request itself: HTTP/1.1 on a
+socket, one request per connection. It reads a response framed by
+`Content-Length`, by chunks or by the connection closing, gives up on an
+exchange 30 seconds after it starts to connect, refuses a response larger
+than 32 MiB, and follows no redirect. Looking up the host comes before those
+30 seconds, and is bounded by the system resolver alone. A failure to
+connect, send or read is a `fetch_transport` error. On Windows there is no
+default transport: supply `options.system.fetch`, described next.
+
+`https://` binds the platform's OpenSSL: `make` uses it wherever its headers
+are installed (`make TLS=openssl` insists on it), and a program linking
+`libsdk.a` links what `make -s ldlibs` prints. The server's certificate is
+verified against the system's trust store and its name against the host, and
+nothing turns that off. A build made with `TLS=none` links no TLS library and
+refuses every `https://` request. The `tls` client option changes what is
+trusted, for a local service with a self-signed certificate:
+
+- `tls.fingerprint` is the SHA-256 fingerprint of the one certificate to
+  trust in place of any store, bare or colon-paired.
+  `openssl x509 -noout -fingerprint -sha256 -in cert.pem` prints it, and the
+  host name is still checked against that certificate.
+- `tls.ca` is PEM text, the only authority trusted; with a fingerprint
+  beside it, both must hold.
+
+Where the option sets neither, two environment variables do:
+`BLUEFIN_PAYCONEX_CA_BUNDLE` names a PEM file of roots added to the system's, and
+`BLUEFIN_PAYCONEX_TLS_PIN` is a fingerprint, as `tls.fingerprint` is.
+
 
 ### Use a custom fetch function
 
 Replace the HTTP transport with your own function (the same shape the test
-transport uses):
+transport uses). A response is read through its `json` only when it carries
+a `body`:
 
 ```c
 static voxgig_value* mock_fetch(void* ud, voxgig_value* args) {
     (void)ud; (void)args;
-    return cmap(4,
+    return cmap(5,
         "status", v_num(200),
         "statusText", v_str("OK"),
         "headers", v_map(),
+        "body", v_str("{\"id\":\"mock01\"}"),
         "json", json_thunk(cmap(1, "id", v_str("mock01"))));
 }
 
+PNError* err = NULL;
 BluefinPayconexSDK* client = bluefinpayconex_sdk_new(cmap(2,
     "base", v_str("http://localhost:8080"),
-    "system", cmap(1, "fetch", vfn(mock_fetch, NULL))));
+    "system", cmap(1, "fetch", vfn(mock_fetch, NULL))), &err);
+if (NULL == client) fprintf(stderr, "%s\n", err->msg);
 ```
 
 ### Point at a different server
@@ -182,20 +250,16 @@ BluefinPayconexSDK* client = bluefinpayconex_sdk_new(cmap(2,
 Override the base URL to reach a local or staging server:
 
 ```c
+PNError* err = NULL;
 BluefinPayconexSDK* client = bluefinpayconex_sdk_new(cmap(1,
-    "base", v_str("http://localhost:8080")));
+    "base", v_str("http://localhost:8080")), &err);
+if (NULL == client) fprintf(stderr, "%s\n", err->msg);
 ```
 
-### Run live tests
+### Run the test suite
 
-Create a `.env.local` file at the project root:
-
-```
-BLUEFIN_PAYCONEX_TEST_LIVE=TRUE
-BLUEFIN_PAYCONEX_APIKEY=<your-key>
-```
-
-Then run:
+The generated suite runs offline, against the mock transport. This SDK
+has no live tests.
 
 ```bash
 cd c && make test
@@ -209,7 +273,8 @@ cd c && make test
 ```c
 #include "core/api.h"
 
-BluefinPayconexSDK* client = bluefinpayconex_sdk_new(options);
+PNError* err = NULL;
+BluefinPayconexSDK* client = bluefinpayconex_sdk_new(options, &err);
 ```
 
 Creates a new SDK client. `options` is a `voxgig_value*` map (`NULL` for
@@ -218,11 +283,15 @@ none) carrying any of the following keys:
 | Option | Value type | Description |
 | --- | --- | --- |
 | `apikey` | `string` | API key for authentication. |
+| `secret` | `string` | API secret for authentication. |
 | `base` | `string` | Base URL of the API server. |
 | `prefix` | `string` | URL path prefix prepended to all requests. |
 | `suffix` | `string` | URL path suffix appended to all requests. |
+| `headers` | `map` | Headers sent with every request. |
+| `params` | `map` | Defaults for the path and query parameters an operation declares, keyed by the model's name or the API's: used where the call and the entity give none, and for the placeholders of a direct request's path. A parameter no operation declares is never sent. |
 | `feature` | `map` | Feature activation flags. |
-| `system` | `map` | System overrides (e.g. a custom `fetch`). |
+| `system` | `map` | System overrides, such as a custom fetch function. |
+| `tls` | `map` | Trust for the transport's TLS: `fingerprint`, the server certificate's SHA-256, bare or colon-paired, or `ca`, a PEM trusted as the authority. Verification stays on. |
 
 ### test_sdk
 
@@ -239,25 +308,24 @@ Creates a test-mode client with mock transport. Both arguments may be
 | --- | --- | --- |
 | `sdk_prepare` | `(BluefinPayconexSDK*, fetchargs, PNError**) -> voxgig_value*` | Build an HTTP request definition without sending. |
 | `sdk_direct` | `(BluefinPayconexSDK*, fetchargs, PNError**) -> voxgig_value*` | Build and send an HTTP request. Returns a result map (branch on `ok`). |
-| `bluefinpayconex_account_updater` | `(BluefinPayconexSDK*, entopts) -> Entity*` | Create an AccountUpdater entity instance. |
-| `bluefinpayconex_account_updater_schedule` | `(BluefinPayconexSDK*, entopts) -> Entity*` | Create an AccountUpdaterSchedule entity instance. |
+| `bluefinpayconex_account` | `(BluefinPayconexSDK*, entopts) -> Entity*` | Create an Account entity instance. |
 | `bluefinpayconex_account_updater_schedule_with_result` | `(BluefinPayconexSDK*, entopts) -> Entity*` | Create an AccountUpdaterScheduleWithResult entity instance. |
 | `bluefinpayconex_account_updater_subscription_with_result` | `(BluefinPayconexSDK*, entopts) -> Entity*` | Create an AccountUpdaterSubscriptionWithResult entity instance. |
 | `bluefinpayconex_account_updater_update` | `(BluefinPayconexSDK*, entopts) -> Entity*` | Create an AccountUpdaterUpdate entity instance. |
 | `bluefinpayconex_api_key` | `(BluefinPayconexSDK*, entopts) -> Entity*` | Create an ApiKey entity instance. |
+| `bluefinpayconex_api_key_scope` | `(BluefinPayconexSDK*, entopts) -> Entity*` | Create an ApiKeyScope entity instance. |
 | `bluefinpayconex_apple_pay_merchant_detail` | `(BluefinPayconexSDK*, entopts) -> Entity*` | Create an ApplePayMerchantDetail entity instance. |
 | `bluefinpayconex_apple_pay_session` | `(BluefinPayconexSDK*, entopts) -> Entity*` | Create an ApplePaySession entity instance. |
 | `bluefinpayconex_dynamic_descriptor` | `(BluefinPayconexSDK*, entopts) -> Entity*` | Create a DynamicDescriptor entity instance. |
-| `bluefinpayconex_i_frame_create_instance` | `(BluefinPayconexSDK*, entopts) -> Entity*` | Create an IFrameCreateInstance entity instance. |
-| `bluefinpayconex_i_frame_instance` | `(BluefinPayconexSDK*, entopts) -> Entity*` | Create an IFrameInstance entity instance. |
 | `bluefinpayconex_iframe` | `(BluefinPayconexSDK*, entopts) -> Entity*` | Create an Iframe entity instance. |
-| `bluefinpayconex_init` | `(BluefinPayconexSDK*, entopts) -> Entity*` | Create an Init entity instance. |
-| `bluefinpayconex_list_api_key_scopes_entry` | `(BluefinPayconexSDK*, entopts) -> Entity*` | Create a ListApiKeyScopesEntry entity instance. |
-| `bluefinpayconex_payment_iframe` | `(BluefinPayconexSDK*, entopts) -> Entity*` | Create a PaymentIframe entity instance. |
-| `bluefinpayconex_three_d_secure_auth` | `(BluefinPayconexSDK*, entopts) -> Entity*` | Create a ThreeDSecureAuth entity instance. |
+| `bluefinpayconex_iframe_instance` | `(BluefinPayconexSDK*, entopts) -> Entity*` | Create an IframeInstance entity instance. |
+| `bluefinpayconex_n3_d` | `(BluefinPayconexSDK*, entopts) -> Entity*` | Create a N3D entity instance. |
+| `bluefinpayconex_record` | `(BluefinPayconexSDK*, entopts) -> Entity*` | Create a Record entity instance. |
+| `bluefinpayconex_subscription` | `(BluefinPayconexSDK*, entopts) -> Entity*` | Create a Subscription entity instance. |
+| `bluefinpayconex_three_d_secure_browser_authenticate` | `(BluefinPayconexSDK*, entopts) -> Entity*` | Create a ThreeDSecureBrowserAuthenticate entity instance. |
 | `bluefinpayconex_three_d_secure_browser_init` | `(BluefinPayconexSDK*, entopts) -> Entity*` | Create a ThreeDSecureBrowserInit entity instance. |
-| `bluefinpayconex_three_d_secure_status` | `(BluefinPayconexSDK*, entopts) -> Entity*` | Create a ThreeDSecureStatus entity instance. |
 | `bluefinpayconex_transaction_detail` | `(BluefinPayconexSDK*, entopts) -> Entity*` | Create a TransactionDetail entity instance. |
+| `bluefinpayconex_transaction_meta` | `(BluefinPayconexSDK*, entopts) -> Entity*` | Create a TransactionMeta entity instance. |
 | `bluefinpayconex_webhook` | `(BluefinPayconexSDK*, entopts) -> Entity*` | Create a Webhook entity instance. |
 
 ### Entity interface (vtable)
@@ -292,63 +360,44 @@ it returns a result map you branch on via `getp(result, "ok")`:
 | `status` | `number` | HTTP status code. |
 | `headers` | `map` | Response headers. |
 | `data` | `any` | Parsed JSON response body. |
+| `text` | `string` | Response body as received, before parsing. |
 
+`text` is empty when the response has no body, and absent when the body is
+bytes rather than text or the client is in test mode.
 On error, `ok` is `false` and `err` carries the error value.
 
 ### Entities
 
-#### AccountUpdater
+#### Account
 
 | Field | Description |
 | --- | --- |
+| `id` |  |
 
-Operations: Remove.
-
-API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}`
-
-#### AccountUpdaterSchedule
-
-| Field | Description |
-| --- | --- |
-| `enabled` | Whether the schedule is enabled or disabled |
-| `periodDate` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | How often a specified action should happen. |
-| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
-| `tokens` |  |
-
-Operations: Create.
-
-API path: `/api/v4/accounts/{accountId}/account-updater/payconex/subscribe`
+API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 #### AccountUpdaterScheduleWithResult
 
 | Field | Description |
 | --- | --- |
-| `cards` |  |
 | `createdAt` | When this record was created |
-| `enabled` | Whether the schedule is enabled or disabled |
+| `enabled` | Whether this record is enabled or not |
 | `expiry` | The card expiration of the record |
 | `id` | The ID of this record |
 | `mostRecentUpdate` |  |
-| `periodDate` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | How often a specified action should happen. |
-| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `token` | The token that can be used to fetch the real PAN to be updated |
-| `tokens` |  |
 | `type` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `updatedAt` | When this record was updated |
 
-Operations: Create, List.
+Operations: list.
 
-API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
+API path: `/api/v4/accounts/{account}/account-updater/schedules/{scheduleId}/results`
 
 #### AccountUpdaterSubscriptionWithResult
 
 | Field | Description |
 | --- | --- |
 | `account_updater_pan_updates` | Details about the subscription to create |
-| `account_updater_shieldconex_updates` | Details about the records to add to the existing subscription |
-| `account_updater_token_updates` | Details about the subscription to create |
 | `createdAt` | When this schedule was created |
 | `enabled` | Whether this schedule is enabled or not |
 | `id` | The ID of the schedule |
@@ -359,7 +408,7 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 | `templateRef` | The ShieldConex template reference |
 | `updatedAt` | When this record was last updated |
 
-Operations: Create, Load, Update.
+Operations: create.
 
 API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan`
 
@@ -379,7 +428,7 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 | `updateId` | The ID linking updates together |
 | `updatedAt` | The time that the record was updated at |
 
-Operations: Load.
+Operations: list.
 
 API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 
@@ -397,9 +446,23 @@ API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 | `scopes` |  |
 | `secret` | Secret Key. |
 
-Operations: Create, List, Load, Remove, Update.
+Operations: list, load, create, update, remove.
 
 API path: `/api/v4/accounts/{accountId}/api-keys`
+
+#### ApiKeyScope
+
+| Field | Description |
+| --- | --- |
+| `category` | Scoped category |
+| `description` | A short description for the scope |
+| `enabled` | Indicates if the scope is enabled. |
+| `level` | The scopes level. |
+| `scope` | \| **Scope** \| **Description** \| \|---------------------------------------\|------------------------------------\| \| `pcx:account_updater:results:read` \|View Account Updater results \| \| `pcx:account_updater:schedules:create` \|Create an… |
+
+Operations: list.
+
+API path: `/api/v4/api-key-scopes`
 
 #### ApplePayMerchantDetail
 
@@ -410,7 +473,7 @@ API path: `/api/v4/accounts/{accountId}/api-keys`
 | `partnerMerchantName` | The display name of the merchant |
 | `payconexAccountId` | The Account ID of the account that made the request |
 
-Operations: Create, List.
+Operations: load, create.
 
 API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 
@@ -431,7 +494,7 @@ API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 | `retries` | The number of retries |
 | `signature` | The signature returned by Apple |
 
-Operations: Create.
+Operations: create.
 
 API path: `/api/v4/accounts/{accountId}/applePay/session`
 
@@ -445,37 +508,9 @@ API path: `/api/v4/accounts/{accountId}/applePay/session`
 | `name` | Name of the dynamic descriptor |
 | `state` |  |
 
-Operations: Create, List, Load, Remove, Update.
+Operations: list, load, create, update, remove.
 
 API path: `/api/v4/accounts/{accountId}/dynamic_descriptors`
-
-#### IFrameCreateInstance
-
-| Field | Description |
-| --- | --- |
-| `amount` | The amount that the payment iFrame is for |
-| `currency` |  |
-| `customer` |  |
-| `initializeTransaction` | Make a tranaction init in the background |
-| `label` | A word or short phrase that describes the iframe instance. |
-| `language` |  |
-| `reference` | Merchant reference. |
-| `timeout` | timeout in seconds |
-| `tokens` |  |
-
-Operations: Create.
-
-API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init`
-
-#### IFrameInstance
-
-| Field | Description |
-| --- | --- |
-| `id` |  |
-
-Operations: Load.
-
-API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}`
 
 #### Iframe
 
@@ -492,51 +527,63 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{ifra
 | `language` | The language to render the payment form in |
 | `timeout` | timeout in seconds |
 
-Operations: Create, List, Load, Update.
+Operations: list, load, create, update, remove.
 
 API path: `/api/v4/accounts/{accountId}/payment-iframe`
 
-#### Init
+#### IframeInstance
 
 | Field | Description |
 | --- | --- |
+| `amount` | The amount that the payment iFrame is for |
+| `currency` |  |
 | `customer` |  |
-| `description` |  |
-| `items` |  |
-| `level2` |  |
-| `level3` |  |
-| `shippingAddress` |  |
-| `trace` |  |
+| `id` |  |
+| `initializeTransaction` | Make a tranaction init in the background |
+| `label` | A word or short phrase that describes the iframe instance. |
+| `language` |  |
+| `reference` | Merchant reference. |
+| `timeout` | timeout in seconds |
+| `tokens` |  |
 
-Operations: Create.
+Operations: load, create.
 
-API path: `/api/v4/accounts/{accountId}/payments/init`
+API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}`
 
-#### ListApiKeyScopesEntry
+#### N3D
 
-| Field | Description |
-| --- | --- |
-| `category` | Scoped category |
-| `description` | A short description for the scope |
-| `enabled` | Indicates if the scope is enabled. |
-| `level` | The scopes level. |
-| `scope` | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
 
-Operations: List.
+API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 
-API path: `/api/v4/api-key-scopes`
-
-#### PaymentIframe
+#### Record
 
 | Field | Description |
 | --- | --- |
 | `id` |  |
 
-Operations: Remove.
+Operations: remove.
 
-API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
+API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}`
 
-#### ThreeDSecureAuth
+#### Subscription
+
+| Field | Description |
+| --- | --- |
+| `createdAt` | When this schedule was created |
+| `enabled` | Whether this schedule is enabled or not |
+| `id` | The ID of the schedule |
+| `periodDate` | The date that should be used to calculate when a schedule should run |
+| `periodId` | How often a specified action should happen. |
+| `records` |  |
+| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | The ShieldConex template reference |
+| `updatedAt` | When this record was last updated |
+
+Operations: load, update, remove.
+
+API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}`
+
+#### ThreeDSecureBrowserAuthenticate
 
 | Field | Description |
 | --- | --- |
@@ -552,7 +599,7 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
 | `threeDSecureId` | 3DSecure transaction id |
 | `trace` |  |
 
-Operations: Create.
+Operations: create.
 
 API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 
@@ -571,24 +618,9 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate`
 | `threeDSecureData` | Acs method base 64 encoded url and token |
 | `threeDSecureId` | 3DSecure transaction id |
 
-Operations: Create.
+Operations: create.
 
 API path: `/api/v4/accounts/{accountId}/3DS/init-card-details`
-
-#### ThreeDSecureStatus
-
-| Field | Description |
-| --- | --- |
-| `error` |  |
-| `info` |  |
-| `serverTransactionID` | server transaction id |
-| `status` | 3DS Internal status |
-| `threeDSecure` |  |
-| `threeDSecureId` | 3DSecure transaction id |
-
-Operations: Load.
-
-API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 
 #### TransactionDetail
 
@@ -605,13 +637,29 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 | `level3` |  |
 | `overrides` |  |
 | `shippingAddress` |  |
-| `status` | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
+| `status` | The status of the transaction \| Status \| Description \| \| ------------- \| --------------------------------------------- \| \| `APPROVED` \| The transaction was approved \| \| `DECLINED` \| The transaction was declined \| \| `FAILED` \| ??? |
 | `timestamp` |  |
 | `trace` |  |
 
-Operations: Load, Update.
+Operations: load, update.
 
 API path: `/api/v4/accounts/{accountId}/payments/{transactionId}`
+
+#### TransactionMeta
+
+| Field | Description |
+| --- | --- |
+| `customer` |  |
+| `description` |  |
+| `items` |  |
+| `level2` |  |
+| `level3` |  |
+| `shippingAddress` |  |
+| `trace` |  |
+
+Operations: create.
+
+API path: `/api/v4/accounts/{accountId}/payments/init`
 
 #### Webhook
 
@@ -621,7 +669,7 @@ API path: `/api/v4/accounts/{accountId}/payments/{transactionId}`
 | `id` |  |
 | `url` | Where we should sent a notification about updates |
 
-Operations: Create, List, Load, Remove, Update.
+Operations: list, load, create, update, remove.
 
 API path: `/api/v4/accounts/{accountId}/webhooks`
 
@@ -630,47 +678,15 @@ API path: `/api/v4/accounts/{accountId}/webhooks`
 ## Entities
 
 
-### AccountUpdater
+### Account
 
-Create an instance: `Entity* account_updater = bluefinpayconex_account_updater(client, NULL);`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `Entity* vt->remove(e, reqmatch, ctrl, &err)` | Remove the matching entity, which is returned marked as deleted. |
-
-
-### AccountUpdaterSchedule
-
-Create an instance: `Entity* account_updater_schedule = bluefinpayconex_account_updater_schedule(client, NULL);`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `Entity* vt->create(e, reqdata, ctrl, &err)` | Create a new entity with the given data. |
+Create an instance: `Entity* account = bluefinpayconex_account(client, NULL);`
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `enabled` | `bool` | Whether the schedule is enabled or disabled |
-| `periodDate` | `char*` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `char*` | How often a specified action should happen. |
-| `responseFormat` | `char*` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
-| `tokens` | `voxgig_value* (list)` |  |
-
-#### Example: Create
-
-```c
-Entity* account_updater_schedule = bluefinpayconex_account_updater_schedule(client, NULL);
-Entity* created = account_updater_schedule->vt->create(account_updater_schedule, cmap(3,
-    "account_id", v_str("example_account_id"),  // char*
-    "periodId", v_str("example_periodId"),  // char*
-    "tokens", v_list())  // voxgig_value* (list)
-, NULL, &err);
-```
+| `id` | `char*` |  |
 
 
 ### AccountUpdaterScheduleWithResult
@@ -681,24 +697,18 @@ Create an instance: `Entity* account_updater_schedule_with_result = bluefinpayco
 
 | Method | Description |
 | --- | --- |
-| `Entity* vt->create(e, reqdata, ctrl, &err)` | Create a new entity with the given data. |
 | `Entity** vt->list(e, reqmatch, ctrl, &err)` | List entities, optionally matching the given criteria: a `NULL`-terminated array, one per record. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `cards` | `voxgig_value* (list)` |  |
 | `createdAt` | `char*` | When this record was created |
-| `enabled` | `bool` | Whether the schedule is enabled or disabled |
+| `enabled` | `bool` | Whether this record is enabled or not |
 | `expiry` | `char*` | The card expiration of the record |
 | `id` | `char*` | The ID of this record |
 | `mostRecentUpdate` | `voxgig_value* (map)` |  |
-| `periodDate` | `char*` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `char*` | How often a specified action should happen. |
-| `responseFormat` | `char*` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `token` | `char*` | The token that can be used to fetch the real PAN to be updated |
-| `tokens` | `voxgig_value* (list)` |  |
 | `type` | `char*` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `updatedAt` | `char*` | When this record was updated |
 
@@ -706,27 +716,10 @@ Create an instance: `Entity* account_updater_schedule_with_result = bluefinpayco
 
 ```c
 Entity* account_updater_schedule_with_result = bluefinpayconex_account_updater_schedule_with_result(client, NULL);
-Entity** account_updater_schedule_with_results = account_updater_schedule_with_result->vt->list(account_updater_schedule_with_result, cmap(2, "account_id", v_str("example"), "schedule_id", v_str("example")), NULL, &err);
-for (size_t i = 0; account_updater_schedule_with_results && account_updater_schedule_with_results[i]; i++) {
-    printf("%s\n", voxgig_to_json(account_updater_schedule_with_results[i]->vt->data(account_updater_schedule_with_results[i], NULL)));
+Entity** account_updater_schedule_with_result_list = account_updater_schedule_with_result->vt->list(account_updater_schedule_with_result, cmap(2, "account_id", v_str("example"), "schedule_id", v_str("example")), NULL, &err);
+for (size_t i = 0; account_updater_schedule_with_result_list && account_updater_schedule_with_result_list[i]; i++) {
+    printf("%s\n", voxgig_to_json(account_updater_schedule_with_result_list[i]->vt->data(account_updater_schedule_with_result_list[i], NULL)));
 }
-```
-
-#### Example: Create
-
-```c
-Entity* account_updater_schedule_with_result = bluefinpayconex_account_updater_schedule_with_result(client, NULL);
-Entity* created = account_updater_schedule_with_result->vt->create(account_updater_schedule_with_result, cmap(9,
-    "account_id", v_str("example_account_id"),  // char*
-    "cards", v_list(),  // voxgig_value* (list)
-    "createdAt", v_str("example_createdAt"),  // char*
-    "id", v_str("example_id"),  // char*
-    "periodId", v_str("example_periodId"),  // char*
-    "token", v_str("example_token"),  // char*
-    "tokens", v_list(),  // voxgig_value* (list)
-    "type", v_str("example_type"),  // char*
-    "updatedAt", v_str("example_updatedAt"))  // char*
-, NULL, &err);
 ```
 
 
@@ -739,16 +732,12 @@ Create an instance: `Entity* account_updater_subscription_with_result = bluefinp
 | Method | Description |
 | --- | --- |
 | `Entity* vt->create(e, reqdata, ctrl, &err)` | Create a new entity with the given data. |
-| `Entity* vt->load(e, reqmatch, ctrl, &err)` | Load a single entity by match criteria. |
-| `Entity* vt->update(e, reqdata, ctrl, &err)` | Update an existing entity. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
 | `account_updater_pan_updates` | `voxgig_value* (list)` | Details about the subscription to create |
-| `account_updater_shieldconex_updates` | `voxgig_value* (list)` | Details about the records to add to the existing subscription |
-| `account_updater_token_updates` | `voxgig_value* (list)` | Details about the subscription to create |
 | `createdAt` | `char*` | When this schedule was created |
 | `enabled` | `bool` | Whether this schedule is enabled or not |
 | `id` | `char*` | The ID of the schedule |
@@ -758,16 +747,6 @@ Create an instance: `Entity* account_updater_subscription_with_result = bluefinp
 | `responseFormat` | `char*` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `templateRef` | `char*` | The ShieldConex template reference |
 | `updatedAt` | `char*` | When this record was last updated |
-
-#### Example: Load
-
-```c
-Entity* account_updater_subscription_with_result = bluefinpayconex_account_updater_subscription_with_result(client, NULL);
-Entity* loaded = account_updater_subscription_with_result->vt->load(account_updater_subscription_with_result, cmap(2, "account_id", v_str("account_id"), "subscription_id", v_str("subscription_id")), NULL, &err);
-if (loaded) {
-    printf("%s\n", voxgig_to_json(loaded->vt->data(loaded, NULL)));
-}
-```
 
 #### Example: Create
 
@@ -788,7 +767,7 @@ Create an instance: `Entity* account_updater_update = bluefinpayconex_account_up
 
 | Method | Description |
 | --- | --- |
-| `Entity* vt->load(e, reqmatch, ctrl, &err)` | Load a single entity by match criteria. |
+| `Entity** vt->list(e, reqmatch, ctrl, &err)` | List entities, optionally matching the given criteria: a `NULL`-terminated array, one per record. |
 
 #### Fields
 
@@ -806,13 +785,13 @@ Create an instance: `Entity* account_updater_update = bluefinpayconex_account_up
 | `updateId` | `char*` | The ID linking updates together |
 | `updatedAt` | `char*` | The time that the record was updated at |
 
-#### Example: Load
+#### Example: List
 
 ```c
 Entity* account_updater_update = bluefinpayconex_account_updater_update(client, NULL);
-Entity* loaded = account_updater_update->vt->load(account_updater_update, cmap(2, "id", v_str("account_updater_update_id"), "account_id", v_str("account_id")), NULL, &err);
-if (loaded) {
-    printf("%s\n", voxgig_to_json(loaded->vt->data(loaded, NULL)));
+Entity** account_updater_update_list = account_updater_update->vt->list(account_updater_update, cmap(2, "account_id", v_str("example"), "update_id", v_str("example")), NULL, &err);
+for (size_t i = 0; account_updater_update_list && account_updater_update_list[i]; i++) {
+    printf("%s\n", voxgig_to_json(account_updater_update_list[i]->vt->data(account_updater_update_list[i], NULL)));
 }
 ```
 
@@ -825,11 +804,11 @@ Create an instance: `Entity* api_key = bluefinpayconex_api_key(client, NULL);`
 
 | Method | Description |
 | --- | --- |
-| `Entity* vt->create(e, reqdata, ctrl, &err)` | Create a new entity with the given data. |
 | `Entity** vt->list(e, reqmatch, ctrl, &err)` | List entities, optionally matching the given criteria: a `NULL`-terminated array, one per record. |
 | `Entity* vt->load(e, reqmatch, ctrl, &err)` | Load a single entity by match criteria. |
-| `Entity* vt->remove(e, reqmatch, ctrl, &err)` | Remove the matching entity, which is returned marked as deleted. |
+| `Entity* vt->create(e, reqdata, ctrl, &err)` | Create a new entity with the given data. |
 | `Entity* vt->update(e, reqdata, ctrl, &err)` | Update an existing entity. |
+| `Entity* vt->remove(e, reqmatch, ctrl, &err)` | Remove the matching entity, which is returned marked as deleted. |
 
 #### Fields
 
@@ -859,9 +838,9 @@ if (loaded) {
 
 ```c
 Entity* api_key = bluefinpayconex_api_key(client, NULL);
-Entity** api_keys = api_key->vt->list(api_key, cmap(1, "account_id", v_str("example")), NULL, &err);
-for (size_t i = 0; api_keys && api_keys[i]; i++) {
-    printf("%s\n", voxgig_to_json(api_keys[i]->vt->data(api_keys[i], NULL)));
+Entity** api_key_list = api_key->vt->list(api_key, cmap(1, "account_id", v_str("example")), NULL, &err);
+for (size_t i = 0; api_key_list && api_key_list[i]; i++) {
+    printf("%s\n", voxgig_to_json(api_key_list[i]->vt->data(api_key_list[i], NULL)));
 }
 ```
 
@@ -869,9 +848,42 @@ for (size_t i = 0; api_keys && api_keys[i]; i++) {
 
 ```c
 Entity* api_key = bluefinpayconex_api_key(client, NULL);
-Entity* created = api_key->vt->create(api_key, cmap(1,
-    "account_id", v_str("example_account_id"))  // char*
+Entity* created = api_key->vt->create(api_key, cmap(3,
+    "account_id", v_str("example_account_id"),  // char*
+    "label", v_str("example_label"),  // char*
+    "scopes", v_list())  // voxgig_value* (list)
 , NULL, &err);
+```
+
+
+### ApiKeyScope
+
+Create an instance: `Entity* api_key_scope = bluefinpayconex_api_key_scope(client, NULL);`
+
+#### Operations
+
+| Method | Description |
+| --- | --- |
+| `Entity** vt->list(e, reqmatch, ctrl, &err)` | List entities, optionally matching the given criteria: a `NULL`-terminated array, one per record. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `category` | `char*` | Scoped category |
+| `description` | `char*` | A short description for the scope |
+| `enabled` | `bool` | Indicates if the scope is enabled. |
+| `level` | `int64_t` | The scopes level. |
+| `scope` | `char*` | \| **Scope** \| **Description** \| \|---------------------------------------\|------------------------------------\| \| `pcx:account_updater:results:read` \|View Account Updater results \| \| `pcx:account_updater:schedules:create` \|Create an… |
+
+#### Example: List
+
+```c
+Entity* api_key_scope = bluefinpayconex_api_key_scope(client, NULL);
+Entity** api_key_scope_list = api_key_scope->vt->list(api_key_scope, NULL, NULL, &err);
+for (size_t i = 0; api_key_scope_list && api_key_scope_list[i]; i++) {
+    printf("%s\n", voxgig_to_json(api_key_scope_list[i]->vt->data(api_key_scope_list[i], NULL)));
+}
 ```
 
 
@@ -883,8 +895,8 @@ Create an instance: `Entity* apple_pay_merchant_detail = bluefinpayconex_apple_p
 
 | Method | Description |
 | --- | --- |
+| `Entity* vt->load(e, reqmatch, ctrl, &err)` | Load a single entity by match criteria. |
 | `Entity* vt->create(e, reqdata, ctrl, &err)` | Create a new entity with the given data. |
-| `Entity** vt->list(e, reqmatch, ctrl, &err)` | List entities, optionally matching the given criteria: a `NULL`-terminated array, one per record. |
 
 #### Fields
 
@@ -895,13 +907,13 @@ Create an instance: `Entity* apple_pay_merchant_detail = bluefinpayconex_apple_p
 | `partnerMerchantName` | `char*` | The display name of the merchant |
 | `payconexAccountId` | `char*` | The Account ID of the account that made the request |
 
-#### Example: List
+#### Example: Load
 
 ```c
 Entity* apple_pay_merchant_detail = bluefinpayconex_apple_pay_merchant_detail(client, NULL);
-Entity** apple_pay_merchant_details = apple_pay_merchant_detail->vt->list(apple_pay_merchant_detail, cmap(1, "account_id", v_num(1)), NULL, &err);
-for (size_t i = 0; apple_pay_merchant_details && apple_pay_merchant_details[i]; i++) {
-    printf("%s\n", voxgig_to_json(apple_pay_merchant_details[i]->vt->data(apple_pay_merchant_details[i], NULL)));
+Entity* loaded = apple_pay_merchant_detail->vt->load(apple_pay_merchant_detail, cmap(1, "account_id", v_num(1)), NULL, &err);
+if (loaded) {
+    printf("%s\n", voxgig_to_json(loaded->vt->data(loaded, NULL)));
 }
 ```
 
@@ -909,11 +921,9 @@ for (size_t i = 0; apple_pay_merchant_details && apple_pay_merchant_details[i]; 
 
 ```c
 Entity* apple_pay_merchant_detail = bluefinpayconex_apple_pay_merchant_detail(client, NULL);
-Entity* created = apple_pay_merchant_detail->vt->create(apple_pay_merchant_detail, cmap(4,
+Entity* created = apple_pay_merchant_detail->vt->create(apple_pay_merchant_detail, cmap(2,
     "account_id", v_num(1),  // int64_t
-    "domains", v_list(),  // voxgig_value* (list)
-    "merchantUrl", v_str("example_merchantUrl"),  // char*
-    "payconexAccountId", v_str("example_payconexAccountId"))  // char*
+    "domains", v_list())  // voxgig_value* (list)
 , NULL, &err);
 ```
 
@@ -964,11 +974,11 @@ Create an instance: `Entity* dynamic_descriptor = bluefinpayconex_dynamic_descri
 
 | Method | Description |
 | --- | --- |
-| `Entity* vt->create(e, reqdata, ctrl, &err)` | Create a new entity with the given data. |
 | `Entity** vt->list(e, reqmatch, ctrl, &err)` | List entities, optionally matching the given criteria: a `NULL`-terminated array, one per record. |
 | `Entity* vt->load(e, reqmatch, ctrl, &err)` | Load a single entity by match criteria. |
-| `Entity* vt->remove(e, reqmatch, ctrl, &err)` | Remove the matching entity, which is returned marked as deleted. |
+| `Entity* vt->create(e, reqdata, ctrl, &err)` | Create a new entity with the given data. |
 | `Entity* vt->update(e, reqdata, ctrl, &err)` | Update an existing entity. |
+| `Entity* vt->remove(e, reqmatch, ctrl, &err)` | Remove the matching entity, which is returned marked as deleted. |
 
 #### Fields
 
@@ -994,9 +1004,9 @@ if (loaded) {
 
 ```c
 Entity* dynamic_descriptor = bluefinpayconex_dynamic_descriptor(client, NULL);
-Entity** dynamic_descriptors = dynamic_descriptor->vt->list(dynamic_descriptor, cmap(1, "account_id", v_str("example")), NULL, &err);
-for (size_t i = 0; dynamic_descriptors && dynamic_descriptors[i]; i++) {
-    printf("%s\n", voxgig_to_json(dynamic_descriptors[i]->vt->data(dynamic_descriptors[i], NULL)));
+Entity** dynamic_descriptor_list = dynamic_descriptor->vt->list(dynamic_descriptor, cmap(1, "account_id", v_str("example")), NULL, &err);
+for (size_t i = 0; dynamic_descriptor_list && dynamic_descriptor_list[i]; i++) {
+    printf("%s\n", voxgig_to_json(dynamic_descriptor_list[i]->vt->data(dynamic_descriptor_list[i], NULL)));
 }
 ```
 
@@ -1004,72 +1014,13 @@ for (size_t i = 0; dynamic_descriptors && dynamic_descriptors[i]; i++) {
 
 ```c
 Entity* dynamic_descriptor = bluefinpayconex_dynamic_descriptor(client, NULL);
-Entity* created = dynamic_descriptor->vt->create(dynamic_descriptor, cmap(1,
-    "account_id", v_str("example_account_id"))  // char*
-, NULL, &err);
-```
-
-
-### IFrameCreateInstance
-
-Create an instance: `Entity* i_frame_create_instance = bluefinpayconex_i_frame_create_instance(client, NULL);`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `Entity* vt->create(e, reqdata, ctrl, &err)` | Create a new entity with the given data. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `amount` | `char*` | The amount that the payment iFrame is for |
-| `currency` | `char*` |  |
-| `customer` | `voxgig_value* (map)` |  |
-| `initializeTransaction` | `bool` | Make a tranaction init in the background |
-| `label` | `char*` | A word or short phrase that describes the iframe instance. |
-| `language` | `char*` |  |
-| `reference` | `char*` | Merchant reference. |
-| `timeout` | `double` | timeout in seconds |
-| `tokens` | `voxgig_value* (list)` |  |
-
-#### Example: Create
-
-```c
-Entity* i_frame_create_instance = bluefinpayconex_i_frame_create_instance(client, NULL);
-Entity* created = i_frame_create_instance->vt->create(i_frame_create_instance, cmap(3,
+Entity* created = dynamic_descriptor->vt->create(dynamic_descriptor, cmap(5,
     "account_id", v_str("example_account_id"),  // char*
-    "payment_iframe_id", v_str("example_payment_iframe_id"),  // char*
-    "label", v_str("example_label"))  // char*
+    "city", v_str("example_city"),  // char*
+    "descriptor", v_str("example_descriptor"),  // char*
+    "name", v_str("example_name"),  // char*
+    "state", v_str("example_state"))  // char*
 , NULL, &err);
-```
-
-
-### IFrameInstance
-
-Create an instance: `Entity* i_frame_instance = bluefinpayconex_i_frame_instance(client, NULL);`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `Entity* vt->load(e, reqmatch, ctrl, &err)` | Load a single entity by match criteria. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `id` | `char*` |  |
-
-#### Example: Load
-
-```c
-Entity* i_frame_instance = bluefinpayconex_i_frame_instance(client, NULL);
-Entity* loaded = i_frame_instance->vt->load(i_frame_instance, cmap(3, "id", v_str("i_frame_instance_id"), "account_id", v_str("account_id"), "payment_iframe_id", v_str("payment_iframe_id")), NULL, &err);
-if (loaded) {
-    printf("%s\n", voxgig_to_json(loaded->vt->data(loaded, NULL)));
-}
 ```
 
 
@@ -1081,10 +1032,11 @@ Create an instance: `Entity* iframe = bluefinpayconex_iframe(client, NULL);`
 
 | Method | Description |
 | --- | --- |
-| `Entity* vt->create(e, reqdata, ctrl, &err)` | Create a new entity with the given data. |
 | `Entity** vt->list(e, reqmatch, ctrl, &err)` | List entities, optionally matching the given criteria: a `NULL`-terminated array, one per record. |
 | `Entity* vt->load(e, reqmatch, ctrl, &err)` | Load a single entity by match criteria. |
+| `Entity* vt->create(e, reqdata, ctrl, &err)` | Create a new entity with the given data. |
 | `Entity* vt->update(e, reqdata, ctrl, &err)` | Update an existing entity. |
+| `Entity* vt->remove(e, reqmatch, ctrl, &err)` | Remove the matching entity, which is returned marked as deleted. |
 
 #### Fields
 
@@ -1115,9 +1067,9 @@ if (loaded) {
 
 ```c
 Entity* iframe = bluefinpayconex_iframe(client, NULL);
-Entity** iframes = iframe->vt->list(iframe, cmap(1, "account_id", v_str("example")), NULL, &err);
-for (size_t i = 0; iframes && iframes[i]; i++) {
-    printf("%s\n", voxgig_to_json(iframes[i]->vt->data(iframes[i], NULL)));
+Entity** iframe_list = iframe->vt->list(iframe, cmap(1, "account_id", v_str("example")), NULL, &err);
+for (size_t i = 0; iframe_list && iframe_list[i]; i++) {
+    printf("%s\n", voxgig_to_json(iframe_list[i]->vt->data(iframe_list[i], NULL)));
 }
 ```
 
@@ -1134,73 +1086,62 @@ Entity* created = iframe->vt->create(iframe, cmap(4,
 ```
 
 
-### Init
+### IframeInstance
 
-Create an instance: `Entity* init = bluefinpayconex_init(client, NULL);`
+Create an instance: `Entity* iframe_instance = bluefinpayconex_iframe_instance(client, NULL);`
 
 #### Operations
 
 | Method | Description |
 | --- | --- |
+| `Entity* vt->load(e, reqmatch, ctrl, &err)` | Load a single entity by match criteria. |
 | `Entity* vt->create(e, reqdata, ctrl, &err)` | Create a new entity with the given data. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `amount` | `char*` | The amount that the payment iFrame is for |
+| `currency` | `char*` |  |
 | `customer` | `voxgig_value* (map)` |  |
-| `description` | `char*` |  |
-| `items` | `voxgig_value* (list)` |  |
-| `level2` | `voxgig_value* (map)` |  |
-| `level3` | `voxgig_value* (map)` |  |
-| `shippingAddress` | `voxgig_value* (map)` |  |
-| `trace` | `voxgig_value* (map)` |  |
+| `id` | `char*` |  |
+| `initializeTransaction` | `bool` | Make a tranaction init in the background |
+| `label` | `char*` | A word or short phrase that describes the iframe instance. |
+| `language` | `char*` |  |
+| `reference` | `char*` | Merchant reference. |
+| `timeout` | `double` | timeout in seconds |
+| `tokens` | `voxgig_value* (list)` |  |
+
+#### Example: Load
+
+```c
+Entity* iframe_instance = bluefinpayconex_iframe_instance(client, NULL);
+Entity* loaded = iframe_instance->vt->load(iframe_instance, cmap(3, "id", v_str("iframe_instance_id"), "account_id", v_str("account_id"), "payment_iframe_id", v_str("payment_iframe_id")), NULL, &err);
+if (loaded) {
+    printf("%s\n", voxgig_to_json(loaded->vt->data(loaded, NULL)));
+}
+```
 
 #### Example: Create
 
 ```c
-Entity* init = bluefinpayconex_init(client, NULL);
-Entity* created = init->vt->create(init, cmap(2,
+Entity* iframe_instance = bluefinpayconex_iframe_instance(client, NULL);
+Entity* created = iframe_instance->vt->create(iframe_instance, cmap(3,
     "account_id", v_str("example_account_id"),  // char*
-    "shippingAddress", v_map())  // voxgig_value* (map)
+    "payment_iframe_id", v_str("example_payment_iframe_id"),  // char*
+    "label", v_str("example_label"))  // char*
 , NULL, &err);
 ```
 
 
-### ListApiKeyScopesEntry
+### N3D
 
-Create an instance: `Entity* list_api_key_scopes_entry = bluefinpayconex_list_api_key_scopes_entry(client, NULL);`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `Entity** vt->list(e, reqmatch, ctrl, &err)` | List entities, optionally matching the given criteria: a `NULL`-terminated array, one per record. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `category` | `char*` | Scoped category |
-| `description` | `char*` | A short description for the scope |
-| `enabled` | `bool` | Indicates if the scope is enabled. |
-| `level` | `int64_t` | The scopes level. |
-| `scope` | `char*` | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
-
-#### Example: List
-
-```c
-Entity* list_api_key_scopes_entry = bluefinpayconex_list_api_key_scopes_entry(client, NULL);
-Entity** list_api_key_scopes_entrys = list_api_key_scopes_entry->vt->list(list_api_key_scopes_entry, NULL, NULL, &err);
-for (size_t i = 0; list_api_key_scopes_entrys && list_api_key_scopes_entrys[i]; i++) {
-    printf("%s\n", voxgig_to_json(list_api_key_scopes_entrys[i]->vt->data(list_api_key_scopes_entrys[i], NULL)));
-}
-```
+Create an instance: `Entity* n3_d = bluefinpayconex_n3_d(client, NULL);`
 
 
-### PaymentIframe
+### Record
 
-Create an instance: `Entity* payment_iframe = bluefinpayconex_payment_iframe(client, NULL);`
+Create an instance: `Entity* record = bluefinpayconex_record(client, NULL);`
 
 #### Operations
 
@@ -1215,9 +1156,46 @@ Create an instance: `Entity* payment_iframe = bluefinpayconex_payment_iframe(cli
 | `id` | `char*` |  |
 
 
-### ThreeDSecureAuth
+### Subscription
 
-Create an instance: `Entity* three_d_secure_auth = bluefinpayconex_three_d_secure_auth(client, NULL);`
+Create an instance: `Entity* subscription = bluefinpayconex_subscription(client, NULL);`
+
+#### Operations
+
+| Method | Description |
+| --- | --- |
+| `Entity* vt->load(e, reqmatch, ctrl, &err)` | Load a single entity by match criteria. |
+| `Entity* vt->update(e, reqdata, ctrl, &err)` | Update an existing entity. |
+| `Entity* vt->remove(e, reqmatch, ctrl, &err)` | Remove the matching entity, which is returned marked as deleted. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `createdAt` | `char*` | When this schedule was created |
+| `enabled` | `bool` | Whether this schedule is enabled or not |
+| `id` | `char*` | The ID of the schedule |
+| `periodDate` | `char*` | The date that should be used to calculate when a schedule should run |
+| `periodId` | `char*` | How often a specified action should happen. |
+| `records` | `voxgig_value* (list)` |  |
+| `responseFormat` | `char*` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | `char*` | The ShieldConex template reference |
+| `updatedAt` | `char*` | When this record was last updated |
+
+#### Example: Load
+
+```c
+Entity* subscription = bluefinpayconex_subscription(client, NULL);
+Entity* loaded = subscription->vt->load(subscription, cmap(2, "id", v_str("subscription_id"), "account_id", v_str("account_id")), NULL, &err);
+if (loaded) {
+    printf("%s\n", voxgig_to_json(loaded->vt->data(loaded, NULL)));
+}
+```
+
+
+### ThreeDSecureBrowserAuthenticate
+
+Create an instance: `Entity* three_d_secure_browser_authenticate = bluefinpayconex_three_d_secure_browser_authenticate(client, NULL);`
 
 #### Operations
 
@@ -1232,7 +1210,7 @@ Create an instance: `Entity* three_d_secure_auth = bluefinpayconex_three_d_secur
 | `browser` | `voxgig_value* (map)` |  |
 | `card` | `voxgig_value* (map)` |  |
 | `challenge` | `voxgig_value* (map)` |  |
-| `customer` | `voxgig_value* (map)` |  |
+| `customer` | `voxgig_value*` |  |
 | `purchase` | `voxgig_value* (map)` |  |
 | `serverTransactionID` | `char*` | server transaction id |
 | `shipping` | `voxgig_value* (map)` |  |
@@ -1244,14 +1222,10 @@ Create an instance: `Entity* three_d_secure_auth = bluefinpayconex_three_d_secur
 #### Example: Create
 
 ```c
-Entity* three_d_secure_auth = bluefinpayconex_three_d_secure_auth(client, NULL);
-Entity* created = three_d_secure_auth->vt->create(three_d_secure_auth, cmap(6,
+Entity* three_d_secure_browser_authenticate = bluefinpayconex_three_d_secure_browser_authenticate(client, NULL);
+Entity* created = three_d_secure_browser_authenticate->vt->create(three_d_secure_browser_authenticate, cmap(2,
     "account_id", v_str("example_account_id"),  // char*
-    "resource_id", v_str("example_resource_id"),  // char*
-    "browser", v_map(),  // voxgig_value* (map)
-    "card", v_map(),  // voxgig_value* (map)
-    "purchase", v_map(),  // voxgig_value* (map)
-    "shipping", v_map())  // voxgig_value* (map)
+    "resource_id", v_str("example_resource_id"))  // char*
 , NULL, &err);
 ```
 
@@ -1270,8 +1244,8 @@ Create an instance: `Entity* three_d_secure_browser_init = bluefinpayconex_three
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `acsResultUrl` | `char*` | acs result checker url |
-| `acsUrl` | `char*` | acs url |
+| `acsResultUrl` | `voxgig_value*` | acs result checker url |
+| `acsUrl` | `voxgig_value*` | acs url |
 | `cvv` | `char*` |  |
 | `expiry` | `char*` | The expiration date of the card |
 | `pan` | `char*` |  |
@@ -1290,38 +1264,6 @@ Entity* created = three_d_secure_browser_init->vt->create(three_d_secure_browser
     "expiry", v_str("example_expiry"),  // char*
     "pan", v_str("example_pan"))  // char*
 , NULL, &err);
-```
-
-
-### ThreeDSecureStatus
-
-Create an instance: `Entity* three_d_secure_status = bluefinpayconex_three_d_secure_status(client, NULL);`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `Entity* vt->load(e, reqmatch, ctrl, &err)` | Load a single entity by match criteria. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `error` | `voxgig_value* (map)` |  |
-| `info` | `voxgig_value* (map)` |  |
-| `serverTransactionID` | `char*` | server transaction id |
-| `status` | `char*` | 3DS Internal status |
-| `threeDSecure` | `voxgig_value* (map)` |  |
-| `threeDSecureId` | `char*` | 3DSecure transaction id |
-
-#### Example: Load
-
-```c
-Entity* three_d_secure_status = bluefinpayconex_three_d_secure_status(client, NULL);
-Entity* loaded = three_d_secure_status->vt->load(three_d_secure_status, cmap(2, "account_id", v_str("account_id"), "resource_id", v_str("resource_id")), NULL, &err);
-if (loaded) {
-    printf("%s\n", voxgig_to_json(loaded->vt->data(loaded, NULL)));
-}
 ```
 
 
@@ -1351,7 +1293,7 @@ Create an instance: `Entity* transaction_detail = bluefinpayconex_transaction_de
 | `level3` | `voxgig_value* (map)` |  |
 | `overrides` | `voxgig_value* (map)` |  |
 | `shippingAddress` | `voxgig_value* (map)` |  |
-| `status` | `char*` | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
+| `status` | `char*` | The status of the transaction \| Status \| Description \| \| ------------- \| --------------------------------------------- \| \| `APPROVED` \| The transaction was approved \| \| `DECLINED` \| The transaction was declined \| \| `FAILED` \| ??? |
 | `timestamp` | `char*` |  |
 | `trace` | `voxgig_value* (map)` |  |
 
@@ -1366,6 +1308,38 @@ if (loaded) {
 ```
 
 
+### TransactionMeta
+
+Create an instance: `Entity* transaction_meta = bluefinpayconex_transaction_meta(client, NULL);`
+
+#### Operations
+
+| Method | Description |
+| --- | --- |
+| `Entity* vt->create(e, reqdata, ctrl, &err)` | Create a new entity with the given data. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `customer` | `voxgig_value* (map)` |  |
+| `description` | `char*` |  |
+| `items` | `voxgig_value* (list)` |  |
+| `level2` | `voxgig_value* (map)` |  |
+| `level3` | `voxgig_value* (map)` |  |
+| `shippingAddress` | `voxgig_value* (map)` |  |
+| `trace` | `voxgig_value* (map)` |  |
+
+#### Example: Create
+
+```c
+Entity* transaction_meta = bluefinpayconex_transaction_meta(client, NULL);
+Entity* created = transaction_meta->vt->create(transaction_meta, cmap(1,
+    "account_id", v_str("example_account_id"))  // char*
+, NULL, &err);
+```
+
+
 ### Webhook
 
 Create an instance: `Entity* webhook = bluefinpayconex_webhook(client, NULL);`
@@ -1374,11 +1348,11 @@ Create an instance: `Entity* webhook = bluefinpayconex_webhook(client, NULL);`
 
 | Method | Description |
 | --- | --- |
-| `Entity* vt->create(e, reqdata, ctrl, &err)` | Create a new entity with the given data. |
 | `Entity** vt->list(e, reqmatch, ctrl, &err)` | List entities, optionally matching the given criteria: a `NULL`-terminated array, one per record. |
 | `Entity* vt->load(e, reqmatch, ctrl, &err)` | Load a single entity by match criteria. |
-| `Entity* vt->remove(e, reqmatch, ctrl, &err)` | Remove the matching entity, which is returned marked as deleted. |
+| `Entity* vt->create(e, reqdata, ctrl, &err)` | Create a new entity with the given data. |
 | `Entity* vt->update(e, reqdata, ctrl, &err)` | Update an existing entity. |
+| `Entity* vt->remove(e, reqmatch, ctrl, &err)` | Remove the matching entity, which is returned marked as deleted. |
 
 #### Fields
 
@@ -1402,9 +1376,9 @@ if (loaded) {
 
 ```c
 Entity* webhook = bluefinpayconex_webhook(client, NULL);
-Entity** webhooks = webhook->vt->list(webhook, cmap(1, "account_id", v_str("example")), NULL, &err);
-for (size_t i = 0; webhooks && webhooks[i]; i++) {
-    printf("%s\n", voxgig_to_json(webhooks[i]->vt->data(webhooks[i], NULL)));
+Entity** webhook_list = webhook->vt->list(webhook, cmap(1, "account_id", v_str("example")), NULL, &err);
+for (size_t i = 0; webhook_list && webhook_list[i]; i++) {
+    printf("%s\n", voxgig_to_json(webhook_list[i]->vt->data(webhook_list[i], NULL)));
 }
 ```
 
@@ -1421,12 +1395,11 @@ Entity* created = webhook->vt->create(webhook, cmap(3,
 
 ## Features
 
-This SDK ships 12 optional features. Each is **inactive until you
-switch it on**, so an SDK you have not configured behaves exactly as if none of
-them existed — no retries, no cache, no logging, no measurable overhead.
+This SDK ships 12 optional features.
+Each is **inactive until you switch it on**, so an SDK you have not
+configured behaves exactly as if none of them existed, with no measurable overhead.
 
-Activate a feature by name in the client options, alongside the options shown
-above:
+Activate a feature by name in the `feature` client option:
 
 | Feature | What it does |
 |---|---|
@@ -1458,6 +1431,11 @@ Audit trail.
 | `actor` | `'anonymous'` |
 | `max` | `1000` |
 
+| Option | Type |
+|---|---|
+| `now` | function |
+| `sink` | function |
+
 Set `feature.audit.active` to enable it, then override any of the options above.
 
 ### clienttrack
@@ -1468,6 +1446,13 @@ Client tracking.
 |---|---|
 | `active` | `false` |
 | `clientVersion` | `'0.0.1'` |
+
+| Option | Type |
+|---|---|
+| `clientName` | string |
+| `headers` | map |
+| `idgen` | function |
+| `sessionId` | string |
 
 Set `feature.clienttrack.active` to enable it, then override any of the options above.
 
@@ -1480,6 +1465,12 @@ Debug capture.
 | `active` | `false` |
 | `max` | `100` |
 | `redact` | `['authorization', 'cookie', 'set-cookie', 'api-key', 'apikey', 'x-api-key', 'idempotency-key']` |
+| `trace` | `false` |
+
+| Option | Type |
+|---|---|
+| `now` | function |
+| `onEntry` | function |
 
 Set `feature.debug.active` to enable it, then override any of the options above.
 
@@ -1494,6 +1485,10 @@ Idempotency.
 | `methods` | `['POST', 'PUT', 'PATCH', 'DELETE']` |
 | `ops` | `['create', 'update', 'remove']` |
 
+| Option | Type |
+|---|---|
+| `keygen` | function |
+
 Set `feature.idempotency.active` to enable it, then override any of the options above.
 
 ### log
@@ -1502,7 +1497,12 @@ Logging.
 
 | Option | Default |
 |---|---|
-| `active` | `true` |
+| `active` | `false` |
+
+| Option | Type |
+|---|---|
+| `level` | string |
+| `logger` | any |
 
 Set `feature.log.active` to enable it, then override any of the options above.
 
@@ -1513,6 +1513,11 @@ Metrics.
 | Option | Default |
 |---|---|
 | `active` | `false` |
+
+| Option | Type |
+|---|---|
+| `now` | function |
+| `sink` | function |
 
 Set `feature.metrics.active` to enable it, then override any of the options above.
 
@@ -1527,8 +1532,14 @@ Paging.
 | `cursorParam` | `'cursor'` |
 | `firstVar` | `'first'` |
 | `limitParam` | `'limit'` |
+| `next` | `'auto'` |
 | `pageParam` | `'page'` |
 | `startPage` | `1` |
+
+| Option | Type |
+|---|---|
+| `limit` | number |
+| `ops` | list |
 
 Set `feature.paging.active` to enable it, then override any of the options above.
 
@@ -1539,8 +1550,13 @@ Rate limiting.
 | Option | Default |
 |---|---|
 | `active` | `false` |
-| `burst` | `5` |
 | `rate` | `5` |
+
+| Option | Type |
+|---|---|
+| `burst` | number |
+| `now` | function |
+| `sleep` | function |
 
 Set `feature.ratelimit.active` to enable it, then override any of the options above.
 
@@ -1561,6 +1577,11 @@ Retry.
 | `retries` | `2` |
 | `statuses` | `[408, 425, 429, 500, 502, 503, 504]` |
 
+| Option | Type |
+|---|---|
+| `jitter` | boolean |
+| `sleep` | function |
+
 Set `feature.retry.active` to enable it, then override any of the options above.
 
 `retry` wraps the transport, so its position among the other
@@ -1575,6 +1596,13 @@ Telemetry.
 |---|---|
 | `active` | `false` |
 
+| Option | Type |
+|---|---|
+| `exporter` | function |
+| `headers` | map |
+| `idgen` | function |
+| `now` | function |
+
 Set `feature.telemetry.active` to enable it, then override any of the options above.
 
 ### test
@@ -1584,6 +1612,11 @@ Test transport.
 | Option | Default |
 |---|---|
 | `active` | `false` |
+
+| Option | Type |
+|---|---|
+| `entity` | map |
+| `net` | map |
 
 Set `feature.test.active` to enable it, then override any of the options above.
 
@@ -1595,6 +1628,12 @@ Timeout.
 |---|---|
 | `active` | `false` |
 | `ms` | `30000` |
+
+| Option | Type |
+|---|---|
+| `clearTimer` | function |
+| `now` | function |
+| `setTimer` | function |
 
 Set `feature.timeout.active` to enable it, then override any of the options above.
 
@@ -1618,16 +1657,12 @@ feature hook before executing:
 PrePoint → PreSpec → PreRequest → PreResponse → PreResult → PreDone
 ```
 
-- **PrePoint**: Resolves which API endpoint to call based on the
-  operation name and entity configuration.
-- **PreSpec**: Builds the HTTP spec — URL, method, headers, body —
-  from the resolved point and the caller's parameters.
-- **PreRequest**: Sends the HTTP request. Features can intercept here
-  to replace the transport (as TestFeature does with mocks).
+- **PrePoint**: Resolves which API endpoint to call based on the operation name and entity configuration.
+- **PreSpec**: Builds the HTTP spec — URL, method, headers, body — from the resolved point and the caller's parameters.
+- **PreRequest**: Sends the HTTP request. Features can intercept here to replace the transport.
 - **PreResponse**: Parses the raw HTTP response.
 - **PreResult**: Extracts the business data from the parsed response.
-- **PreDone**: Final stage before returning to the caller. Entity
-  state (match, data) is updated here.
+- **PreDone**: Final stage before returning to the caller. Entity state (match, data) is updated here.
 
 If any stage errors, the pipeline short-circuits and the error surfaces
 to the caller — see [Error handling](#error-handling) for how that looks
@@ -1635,9 +1670,9 @@ in this language.
 
 ### Features and hooks
 
-Features are the extension mechanism. A feature is an object with a
-`hooks` map. Each hook key is a pipeline stage name, and the value is
-a function that receives the context.
+Features are the extension mechanism. A feature is a struct whose first
+member is a `Feature` holding its vtable. The vtable's `hook` function
+receives each pipeline stage's name and the context.
 
 The SDK ships with built-in features:
 
@@ -1663,7 +1698,9 @@ The C SDK uses a single dynamic `voxgig_value*` type throughout rather than
 a typed struct per entity. `voxgig_value` is the vendored voxgig struct
 port (a JSON-shaped tagged union: string, number, bool, list, map, null,
 undef). This mirrors the dynamic nature of the API and keeps the SDK
-flexible — no code generation is needed when the API schema changes.
+flexible: code that works with `voxgig_value` needs no regeneration when
+the API schema changes. The typed models in `entity/types.h` follow the
+schema only when the SDK is regenerated.
 
 Build request maps with the `cmap` / `clist` / `v_str` / `v_num` /
 `v_bool` helper builders, and read fields back with `getp` (or the typed
@@ -1687,7 +1724,7 @@ Always initialise `PNError* err = NULL;` and branch on it after each call.
 c/
 ├── core/          -- Pipeline types, config, client (client.c), api.h + sdk.h
 ├── entity/        -- Per-entity implementations (one .c each)
-├── feature/       -- Built-in features (base, test, log, ...)
+├── feature/       -- Feature implementations
 ├── utility/       -- Utilities + the vendored voxgig struct port (utility/struct)
 ├── tests/         -- Test binaries (each a standalone main())
 └── Makefile       -- Builds libsdk.a and runs every tests/*.c
@@ -1700,29 +1737,30 @@ accessor. Include it and link against `libsdk.a`.
 ### Entity state
 
 Entity instances are stateful. After a successful `load`, the entity
-stores the returned data and match criteria internally. Subsequent
-calls on the same instance can rely on this state.
+stores the returned data and match criteria internally.
 
-```ts
-const threedsecurestatus = client.ThreeDSecureStatus()
-await threedsecurestatus.load({ account_id: "example", resource_id: "example" })
+```c
+Entity* iframe_instance = bluefinpayconex_iframe_instance(client, NULL);
+PNError* err = NULL;
+iframe_instance->vt->load(iframe_instance, cmap(3, "account_id", v_str("example"), "id", v_str("example_id"), "payment_iframe_id", v_str("example")), NULL, &err);
 
-// threedsecurestatus.data() now returns the threedsecurestatus data from the last `load`
-// threedsecurestatus.match() returns the last match criteria
+// iframe_instance->vt->data(iframe_instance, NULL) now returns the iframe_instance data from the last load
+// iframe_instance->vt->matchv(iframe_instance, NULL) returns the last match criteria
 ```
 
-Call `make()` to create a fresh instance with the same configuration
+Call `vt->make` to create a fresh instance with the same configuration
 but no stored state.
 
 ### Direct vs entity access
 
 The entity interface handles URL construction, parameter placement,
-and response parsing automatically. Use it for standard CRUD operations.
+and response parsing automatically. Use it for the operations each
+entity declares.
 
-The `direct` method gives full control over the HTTP request. Use it
-for non-standard endpoints, bulk operations, or any path not modelled
-as an entity. The `prepare` method is useful for debugging — it
-shows exactly what `direct` would send.
+`sdk_direct()` gives full control over the HTTP request. Use it for
+non-standard endpoints, bulk operations, or any path not modelled as
+an entity. `sdk_prepare()` builds the request without sending it — useful
+for debugging or custom transport.
 
 
 ## Full Reference

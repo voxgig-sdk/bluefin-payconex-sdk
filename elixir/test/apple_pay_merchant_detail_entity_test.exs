@@ -17,7 +17,7 @@ defmodule BluefinPayconex.ApplePayMerchantDetailEntityTest do
 
       err =
         assert_raise BluefinPayconex.Error, fn ->
-          BluefinPayconex.Entity.ApplePayMerchantDetail.list(BluefinPayconex.apple_pay_merchant_detail(client), S.jm(["account_id", "x"]))
+          BluefinPayconex.Entity.ApplePayMerchantDetail.load(BluefinPayconex.apple_pay_merchant_detail(client), S.jm(["account_id", "x"]))
         end
 
       assert err.code == "validate_failed"

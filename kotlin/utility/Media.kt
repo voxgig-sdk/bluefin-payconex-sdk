@@ -17,6 +17,26 @@ object Media {
     return "application/json" == m || "text/json" == m || m.endsWith("+json")
   }
 
+  // Every response type a point declares, in model order.
+  fun declaredMedia(point: Any?): List<String> {
+    val res = Struct.getprop(point, "response", null)
+    val types = mutableListOf<String>()
+    (Struct.getprop(res, "media", null) as? String)?.takeIf { it.isNotEmpty() }?.let { types.add(it) }
+    val alts = Struct.getprop(res, "alternatives", null)
+    if (alts is List<*>) {
+      for (alt in alts) {
+        (Struct.getprop(alt, "media", null) as? String)?.takeIf { it.isNotEmpty() }?.let { types.add(it) }
+      }
+    }
+    return types
+  }
+
+  // The declared type a call names with ctrl.accept, in its declared spelling.
+  fun chosenMedia(point: Any?, accept: String): String? {
+    val want = accept.trim().lowercase()
+    return declaredMedia(point).firstOrNull { want == it.lowercase() }
+  }
+
   // The declared JSON type alone, else every declared type in the model's
   // order; null when no success response declares a body.
   fun acceptOf(point: Any?): String? {
@@ -76,8 +96,7 @@ object Media {
   // Bytes, an InputStream or a String, sent as they are. An InputStream can be
   // read once, so it is read here, before the first attempt, and a retry sends
   // the same bytes again.
-  fun rawBody(reqdata: Map<String, Any?>?): Any? {
-    val body = reqdata?.get(RAW_BODY)
+  fun rawBody(body: Any?): Any? {
     return if (body is InputStream) body.readBytes() else body
   }
 }

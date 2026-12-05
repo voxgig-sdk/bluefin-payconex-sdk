@@ -2,6 +2,9 @@
 
 local media = require("utility.media")
 
+---@param ctx BluefinPayconexContext
+---@return table?
+---@return BluefinPayconexError?
 local function make_fetch_def_util(ctx)
   local spec = ctx.spec
   if spec == nil then
@@ -28,6 +31,10 @@ local function make_fetch_def_util(ctx)
     method = spec.method,
     headers = spec.headers,
   }
+
+  if ctx.ctrl ~= nil and type(ctx.ctrl.signal) == "function" then
+    fetchdef["signal"] = ctx.ctrl.signal
+  end
 
   if spec.body ~= nil then
     fetchdef["body"] = media.request_body(ctx.point, spec.body)

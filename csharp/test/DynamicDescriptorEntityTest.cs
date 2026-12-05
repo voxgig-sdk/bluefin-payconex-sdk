@@ -40,6 +40,16 @@ public class DynamicDescriptorEntityTest
                 return; // skipped via sdk-test-control.json
             }
         }
+        if (setup.Live && Environment.GetEnvironmentVariable("VOXGIG_GETONLY_GUARD") == "TRUE")
+        {
+            Console.WriteLine("LIVE STEP {\"id\":\"dynamic_descriptor.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{accountId}/dynamic_descriptors\"}");
+            Console.WriteLine("LIVE STEP {\"id\":\"dynamic_descriptor.update.2\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs PATCH /api/v4/accounts/{accountId}/dynamic_descriptors/{id}\"}");
+            Console.WriteLine("LIVE STEP {\"id\":\"dynamic_descriptor.remove.4\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs DELETE /api/v4/accounts/{accountId}/dynamic_descriptors/{id}\"}");
+            Console.WriteLine("LIVE STEP {\"id\":\"dynamic_descriptor.list.5\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: checks a removal this run does not make\"}");
+            BasicGetOnly(setup);
+            return;
+        }
+
         if (setup.Live)
         {
             foreach (var liveKey in new[] { "account01" })
@@ -53,6 +63,10 @@ public class DynamicDescriptorEntityTest
         }
         var client = setup.Client;
 
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
+        }
         // CREATE
         var dynamicDescriptorRef01Ent = client.DynamicDescriptor();
         var dynamicDescriptorRef01Data = Helpers.ToMapAny(StructUtils.GetProp(
@@ -61,10 +75,14 @@ public class DynamicDescriptorEntityTest
         dynamicDescriptorRef01Data!["account_id"] = setup.Idmap["account01"];
 
         var dynamicDescriptorRef01DataResult = dynamicDescriptorRef01Ent.Create(dynamicDescriptorRef01Data, null);
-        dynamicDescriptorRef01Data = Helpers.ToMapAny(dynamicDescriptorRef01DataResult is IEntity ce ? ce.Data() : dynamicDescriptorRef01DataResult);
+        dynamicDescriptorRef01Data = Helpers.ToMapAny(dynamicDescriptorRef01DataResult is IEntity dynamicDescriptorRef01DataEntity ? dynamicDescriptorRef01DataEntity.Data() : dynamicDescriptorRef01DataResult);
         Assert.True(dynamicDescriptorRef01Data != null, "expected create result to be a map");
         Assert.True(dynamicDescriptorRef01Data!["id"] != null, "expected created entity to have an id");
 
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
+        }
         // LIST
         var dynamicDescriptorRef01Match = new Dictionary<string, object?>
         {
@@ -82,6 +100,10 @@ public class DynamicDescriptorEntityTest
         Assert.False(StructUtils.IsEmpty(dynamicDescriptorRef01ListFound),
             "expected to find created entity in list");
 
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
+        }
         // UPDATE
         var dynamicDescriptorRef01DataUp0Up = new Dictionary<string, object?>
         {
@@ -94,13 +116,16 @@ public class DynamicDescriptorEntityTest
         dynamicDescriptorRef01DataUp0Up[dynamicDescriptorRef01MarkdefUp0Name] = dynamicDescriptorRef01MarkdefUp0Value;
 
         var dynamicDescriptorRef01ResdataUp0Result = dynamicDescriptorRef01Ent.Update(dynamicDescriptorRef01DataUp0Up, null);
-        var dynamicDescriptorRef01ResdataUp0 = Helpers.ToMapAny(dynamicDescriptorRef01ResdataUp0Result is IEntity ue ? ue.Data() : dynamicDescriptorRef01ResdataUp0Result);
+        var dynamicDescriptorRef01ResdataUp0 = Helpers.ToMapAny(dynamicDescriptorRef01ResdataUp0Result is IEntity dynamicDescriptorRef01ResdataUp0Entity ? dynamicDescriptorRef01ResdataUp0Entity.Data() : dynamicDescriptorRef01ResdataUp0Result);
         Assert.True(dynamicDescriptorRef01ResdataUp0 != null, "expected update result to be a map");
-        Assert.True(StructRunner.DeepEqual(dynamicDescriptorRef01ResdataUp0!["id"], dynamicDescriptorRef01DataUp0Up["id"]),
-            "expected update result id to match");
+        Assert.True(TestRunner.LiveSameId(StructUtils.GetProp(dynamicDescriptorRef01ResdataUp0, "id"), dynamicDescriptorRef01DataUp0Up["id"]), "expected update result id to match");
         Assert.True(Equals(dynamicDescriptorRef01ResdataUp0![dynamicDescriptorRef01MarkdefUp0Name], dynamicDescriptorRef01MarkdefUp0Value),
             $"expected {dynamicDescriptorRef01MarkdefUp0Name} to be updated, got {dynamicDescriptorRef01ResdataUp0[dynamicDescriptorRef01MarkdefUp0Name]}");
 
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
+        }
         // LOAD
         var dynamicDescriptorRef01MatchDt0 = new Dictionary<string, object?>
         {
@@ -108,11 +133,14 @@ public class DynamicDescriptorEntityTest
         };
         dynamicDescriptorRef01MatchDt0["account_id"] = StructUtils.GetProp(setup.Idmap, "account_id") ?? StructUtils.GetProp(setup.Idmap, "account01");
         var dynamicDescriptorRef01DataDt0Loaded = dynamicDescriptorRef01Ent.Load(dynamicDescriptorRef01MatchDt0, null);
-        var dynamicDescriptorRef01DataDt0LoadResult = Helpers.ToMapAny(dynamicDescriptorRef01DataDt0Loaded is IEntity le ? le.Data() : dynamicDescriptorRef01DataDt0Loaded);
+        var dynamicDescriptorRef01DataDt0LoadResult = Helpers.ToMapAny(dynamicDescriptorRef01DataDt0Loaded is IEntity dynamicDescriptorRef01DataDt0LoadedEntity ? dynamicDescriptorRef01DataDt0LoadedEntity.Data() : dynamicDescriptorRef01DataDt0Loaded);
         Assert.True(dynamicDescriptorRef01DataDt0LoadResult != null, "expected load result to be a map");
-        Assert.True(StructRunner.DeepEqual(dynamicDescriptorRef01DataDt0LoadResult!["id"], dynamicDescriptorRef01Data["id"]),
-            "expected load result id to match");
+        Assert.True(TestRunner.LiveSameId(StructUtils.GetProp(dynamicDescriptorRef01DataDt0LoadResult, "id"), StructUtils.GetProp(dynamicDescriptorRef01Data, "id")), "expected load result id to match");
 
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
+        }
         // REMOVE
         var dynamicDescriptorRef01MatchRm0 = new Dictionary<string, object?>
         {
@@ -121,6 +149,10 @@ public class DynamicDescriptorEntityTest
         dynamicDescriptorRef01MatchRm0["account_id"] = StructUtils.GetProp(setup.Idmap, "account_id") ?? StructUtils.GetProp(setup.Idmap, "account01");
         dynamicDescriptorRef01Ent.Remove(dynamicDescriptorRef01MatchRm0, null);
 
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
+        }
         // LIST
         var dynamicDescriptorRef01MatchRt0 = new Dictionary<string, object?>
         {
@@ -137,6 +169,66 @@ public class DynamicDescriptorEntityTest
             new Dictionary<string, object?> { ["id"] = dynamicDescriptorRef01Data!["id"] });
         Assert.True(StructUtils.IsEmpty(dynamicDescriptorRef01ListRt0NotFound),
             "expected removed entity to not be in list");
+
+    }
+
+    private static void BasicGetOnly(EntityTestSetup setup)
+    {
+        if (setup.Live && (setup.SyntheticOnly || StructUtils.GetProp(setup.Idmap, "account01") == null))
+        {
+            setup.Idmap["account01"] = 180000027666L;
+        }
+        var client = setup.Client;
+        if (setup.Live)
+        {
+            var liveId = setup.SyntheticOnly ? null : StructUtils.GetProp(setup.Idmap, "dynamic_descriptor01");
+            liveId ??= "ddesc_1669911404412ae74cd5eef8f463495d6b";
+            TestRunner.LivePace();
+            if (!TestRunner.LiveExisting(setup.Data, LIVE_STRICT, "dynamic_descriptor",
+                "id", liveId,
+                () => client.DynamicDescriptor().List(new Dictionary<string, object?> { ["account_id"] = setup.Idmap["account01"], }, null)))
+            {
+                return;
+            }
+        }
+
+        // Bootstrap entity data from existing test data (no create step in flow).
+        var dynamicDescriptorRef01DataRaw = StructUtils.Items(
+            Helpers.ToMapAny(StructUtils.GetPath(setup.Data, "existing.dynamic_descriptor")));
+        var dynamicDescriptorRef01Data = dynamicDescriptorRef01DataRaw.Count > 0
+            ? Helpers.ToMapAny(dynamicDescriptorRef01DataRaw[0][1])
+            : null;
+
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
+        }
+        // LIST
+        var dynamicDescriptorRef01Ent = client.DynamicDescriptor();
+        var dynamicDescriptorRef01Match = new Dictionary<string, object?>
+        {
+            ["account_id"] = setup.Idmap["account01"],
+        };
+
+        var dynamicDescriptorRef01ListResult = dynamicDescriptorRef01Ent.List(dynamicDescriptorRef01Match, null);
+        var dynamicDescriptorRef01List = dynamicDescriptorRef01ListResult as List<object?>;
+        Assert.True(dynamicDescriptorRef01List != null,
+            $"expected list result to be a list, got {dynamicDescriptorRef01ListResult?.GetType()}");
+
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
+        }
+        // LOAD
+        var dynamicDescriptorRef01MatchDt0 = new Dictionary<string, object?>
+        {
+            ["id"] = dynamicDescriptorRef01Data!["id"],
+        };
+        dynamicDescriptorRef01MatchDt0["account_id"] = StructUtils.GetProp(setup.Idmap, "account_id") ?? StructUtils.GetProp(setup.Idmap, "account01");
+        var dynamicDescriptorRef01DataDt0Loaded = dynamicDescriptorRef01Ent.Load(dynamicDescriptorRef01MatchDt0, null);
+        var dynamicDescriptorRef01DataDt0LoadResult = Helpers.ToMapAny(dynamicDescriptorRef01DataDt0Loaded is IEntity dynamicDescriptorRef01DataDt0LoadedEntity ? dynamicDescriptorRef01DataDt0LoadedEntity.Data() : dynamicDescriptorRef01DataDt0Loaded);
+        Assert.True(dynamicDescriptorRef01DataDt0LoadResult != null, "expected load result to be a map");
+        Assert.True(TestRunner.LiveSameId(StructUtils.GetProp(dynamicDescriptorRef01DataDt0LoadResult, "id"), StructUtils.GetProp(dynamicDescriptorRef01Data, "id")), "expected load result id to match");
 
     }
 
@@ -180,7 +272,7 @@ public class DynamicDescriptorEntityTest
 
         // Generate idmap via transform, matching the TS pattern.
         var idmap = StructUtils.Transform(
-            new List<object?> { "dynamic_descriptor01", "dynamic_descriptor02", "dynamic_descriptor03", "account01" },
+            new List<object?> { "dynamic_descriptor01", "dynamic_descriptor02", "dynamic_descriptor03", "account01", "account02", "account03" },
             new Dictionary<string, object?>
             {
                 ["`$PACK`"] = new List<object?>
@@ -207,6 +299,7 @@ public class DynamicDescriptorEntityTest
             ["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE",
             ["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] = "FALSE",
             ["BLUEFIN_PAYCONEX_APIKEY"] = "",
+            ["BLUEFIN_PAYCONEX_SECRET"] = "",
         });
 
         var idmapResolved = Helpers.ToMapAny(env["BLUEFIN_PAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID"])
@@ -234,6 +327,7 @@ public class DynamicDescriptorEntityTest
                 new Dictionary<string, object?>
                 {
                     ["apikey"] = env["BLUEFIN_PAYCONEX_APIKEY"],
+                    ["secret"] = env["BLUEFIN_PAYCONEX_SECRET"],
                 },
                 extraOpts,
             });

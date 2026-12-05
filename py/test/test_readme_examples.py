@@ -76,27 +76,29 @@ _CLIENT_VARS = ("client", "sdk")
 
 # The API's capitalised semantic entities -> lowercase fixture key.
 _ENTITIES = {
-    "AccountUpdater": "account_updater",
-    "AccountUpdaterSchedule": "account_updater_schedule",
+    "Account": "account",
     "AccountUpdaterScheduleWithResult": "account_updater_schedule_with_result",
     "AccountUpdaterSubscriptionWithResult": "account_updater_subscription_with_result",
     "AccountUpdaterUpdate": "account_updater_update",
     "ApiKey": "api_key",
+    "ApiKeyScope": "api_key_scope",
     "ApplePayMerchantDetail": "apple_pay_merchant_detail",
     "ApplePaySession": "apple_pay_session",
     "DynamicDescriptor": "dynamic_descriptor",
-    "IFrameCreateInstance": "i_frame_create_instance",
-    "IFrameInstance": "i_frame_instance",
     "Iframe": "iframe",
-    "Init": "init",
-    "ListApiKeyScopesEntry": "list_api_key_scopes_entry",
-    "PaymentIframe": "payment_iframe",
-    "ThreeDSecureAuth": "three_d_secure_auth",
+    "IframeInstance": "iframe_instance",
+    "N3D": "n3_d",
+    "Record": "record",
+    "Subscription": "subscription",
+    "ThreeDSecureBrowserAuthenticate": "three_d_secure_browser_authenticate",
     "ThreeDSecureBrowserInit": "three_d_secure_browser_init",
-    "ThreeDSecureStatus": "three_d_secure_status",
     "TransactionDetail": "transaction_detail",
+    "TransactionMeta": "transaction_meta",
     "Webhook": "webhook",
 }
+
+# Fixture key -> the entity's declared identity field, where it is not "id".
+_ID_FIELDS = {}
 
 # The three documents held to the gate, tagged by human label.
 _DOCS = (
@@ -107,7 +109,7 @@ _DOCS = (
 
 
 def _read_doc(path, label):
-    if not os.path.exists(path):
+    if path is None or not os.path.exists(path):
         pytest.skip(label + " not found: " + path)
     with open(path, "r", encoding="utf-8") as fh:
         return fh.read()
@@ -369,7 +371,10 @@ def _seed_literal(block):
     seeded = {}
     for cap, key in _ENTITIES.items():
         if ("." + cap + "(") in block:
-            seeded[key] = {"test01": {"id": "test01"}}
+            record = {"id": "test01"}
+            if key in _ID_FIELDS:
+                record[_ID_FIELDS[key]] = "test01"
+            seeded[key] = {"test01": record}
     return {"entity": seeded}
 
 

@@ -79,6 +79,40 @@ main: kit: flow: BasicIframeFlow:
         }
       ]
     }
+
+    {
+      i: {
+        ref: "iframe_ref01",
+        suffix: "_rm0"
+      }
+
+      m: {
+        account_id: "account01",
+        id: "iframe01"
+      }
+
+      o: "remove"
+    }
+
+    {
+      i: {
+        suffix: "_rt0"
+      }
+
+      m: {
+        account_id: "account01"
+      }
+
+      o: "list",
+      v: [
+        {
+          apply: "ItemNotExists",
+          def: {
+            ref: "iframe_ref01"
+          }
+        }
+      ]
+    }
   ],
   "key$": "BasicIframeFlow"
 }

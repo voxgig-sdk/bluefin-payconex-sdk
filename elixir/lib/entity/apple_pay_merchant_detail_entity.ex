@@ -20,26 +20,26 @@ defmodule BluefinPayconex.Entity.ApplePayMerchantDetail do
   def match_set(ent, args \\ nil), do: EntityBase.match_set(ent, args)
   def match_get(ent), do: EntityBase.match_get(ent)
 
+  
+
   # Streaming operation (see EntityBase.stream): runs `action` through the
   # pipeline and returns a lazy Stream over result items.
   def stream(ent, action, args \\ nil, callopts \\ nil),
     do: EntityBase.stream(ent, action, args, callopts)
 
   
-
-  
-  # Returns a list of apple_pay_merchant_detail entities, one per record, whose data_get/1
-  # reads each record (BluefinPayconex.Types.apple_pay_merchant_detail/0), on success; pipeline
-  # errors surface as the error value built by Utility.make_error (shape is
+  # Returns the apple_pay_merchant_detail entity, whose data_get/1 reads its record
+  # (BluefinPayconex.Types.apple_pay_merchant_detail/0), on success; pipeline errors surface as
+  # the error value built by Utility.make_error (shape is
   # utility-configurable), hence term().
-  @spec list(map(), BluefinPayconex.Types.apple_pay_merchant_detail_list_match() | nil, map() | nil) :: term()
-  def list(ent, reqmatch \\ nil, ctrl \\ nil) do
+  @spec load(map(), BluefinPayconex.Types.apple_pay_merchant_detail_load_match() | nil, map() | nil) :: term()
+  def load(ent, reqmatch \\ nil, ctrl \\ nil) do
     reqmatch = if reqmatch == nil, do: S.jm([]), else: reqmatch
 
     ctx =
       Context.new(
         S.jm([
-          "opname", "list",
+          "opname", "load",
           "ctrl", ctrl,
           "match", S.getprop(ent, "_match"),
           "data", S.getprop(ent, "_data"),
@@ -54,14 +54,18 @@ defmodule BluefinPayconex.Entity.ApplePayMerchantDetail do
       if result != nil do
         rm = S.getprop(result, "resmatch")
         if rm != nil, do: S.setprop(ent, "_match", rm)
+        rd = S.getprop(result, "resdata")
+        if rd != nil, do: S.setprop(ent, "_data", H.or_(H.to_map(S.clone(rd)), S.jm([])))
       end
     end
 
-    # `list` resolves to one ENTITY per record — make_result builds them.
-    Pipeline.run_op(ctx, post_done)
+    out = Pipeline.run_op(ctx, post_done)
+    EntityBase.op_return(ent, ctx, out)
   end
 
 
+
+  
 
   
   # Returns the created apple_pay_merchant_detail entity, whose data_get/1 reads its record

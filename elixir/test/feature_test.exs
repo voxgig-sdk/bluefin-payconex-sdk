@@ -24,7 +24,10 @@ defmodule BluefinPayconex.FeatureTest do
 
   defp harness(specs, opts \\ %{}), do: FH.new(specs, opts)
 
-  defp has?(name), do: FH.has_feature(name)
+  defp has?(name) do
+    FH.has_feature(name) or
+      (IO.puts(:stderr, "skip: feature not present in this SDK: " <> name) && false)
+  end
 
   defp track(h, key), do: S.getprop(h.client, key)
 
@@ -273,6 +276,52 @@ defmodule BluefinPayconex.FeatureTest do
     end
   end
 
+  # === cancel ===
+
+  # A signal that answers true soon after the call starts ends each wait at
+  # once, and the call fails as request_aborted.
+  defp cancelling do
+    finish = System.monotonic_time(:millisecond) + 50
+    S.jm(["signal", fn -> System.monotonic_time(:millisecond) >= finish end])
+  end
+
+  defp assert_aborted(res, started) do
+    assert res.ok == false
+    assert res.error.code == "request_aborted"
+    assert System.monotonic_time(:millisecond) - started < 5000
+  end
+
+  test "cancel ends the retry backoff" do
+    if has?("retry") do
+      {server, calls} = FH.recording_server(fn _n, _fd -> {FH.make_response(503), nil} end)
+
+      h =
+        harness([fspec("retry", %{"retries" => 3, "minDelay" => 20000, "maxDelay" => 20000, "jitter" => false})],
+          %{server: server})
+
+      started = System.monotonic_time(:millisecond)
+      assert_aborted(FH.op(h, %{ctrl: cancelling()}), started)
+      assert S.size(calls) == 1
+    end
+  end
+
+  test "cancel ends the netsim latency" do
+    if has?("netsim") do
+      h = harness([fspec("netsim", %{"latency" => 20000})])
+      started = System.monotonic_time(:millisecond)
+      assert_aborted(FH.op(h, %{ctrl: cancelling()}), started)
+    end
+  end
+
+  test "cancel ends the ratelimit wait" do
+    if has?("ratelimit") do
+      h = harness([fspec("ratelimit", %{"rate" => 0.05, "burst" => 1})])
+      assert FH.op(h, %{}).ok == true
+      started = System.monotonic_time(:millisecond)
+      assert_aborted(FH.op(h, %{ctrl: cancelling()}), started)
+    end
+  end
+
   # === timeout ===
 
   test "timeout expires a slow request" do
@@ -405,6 +454,26 @@ defmodule BluefinPayconex.FeatureTest do
     end
   end
 
+  test "cache passes a body that declares another type than JSON by, unread" do
+    if has?("cache") do
+      {server, calls} =
+        FH.recording_server(fn n, _fd ->
+          res = FH.make_response(200, nil, S.jm(["content-type", "audio/wav"]))
+          S.setprop(res, "sent", n)
+          {res, nil}
+        end)
+
+      h = harness([fspec("cache")], %{server: server})
+      a = FH.op(h, %{path: "/w/1/audio"})
+      b = FH.op(h, %{path: "/w/1/audio"})
+      assert S.size(calls) == 2, "the body was stored"
+      assert S.getprop(S.getprop(a.ctx, "response"), "sent") == 1,
+             "the cache handed on a copy it had read"
+      assert S.getprop(S.getprop(b.ctx, "response"), "sent") == 2
+      assert S.getprop(track(h, "_cache"), "bypass") == 2
+    end
+  end
+
   test "cache refetches after the ttl" do
     if has?("cache") do
       clock = FH.make_clock()
@@ -434,6 +503,67 @@ defmodule BluefinPayconex.FeatureTest do
       h = harness([fspec("cache", %{"active" => false})], %{server: server})
       FH.op(h, %{path: "/x"})
       FH.op(h, %{path: "/x"})
+      assert S.size(calls) == 2
+    end
+  end
+
+  test "cache keys on the request headers" do
+    if has?("cache") do
+      {server, calls} = FH.recording_server()
+      h = harness([fspec("cache", %{"ttl" => 10000})], %{server: server})
+      FH.op(h, %{path: "/w/1", headers: S.jm(["x-tenant", "tenant-a"])})
+      FH.op(h, %{path: "/w/1", headers: S.jm(["X-Tenant", "tenant-b"])})
+      assert S.size(calls) == 2
+      FH.op(h, %{path: "/w/1", headers: S.jm(["x-tenant", "tenant-b"])})
+      assert S.size(calls) == 2
+    end
+  end
+
+  test "cache drops a write's collection" do
+    if has?("cache") do
+      {server, calls} = FH.recording_server()
+      h = harness([fspec("cache", %{"ttl" => 10000})], %{server: server})
+      paths = ["/w/1", "/w", "/w/1/part", "/other/1", "/w/2"]
+      Enum.each(paths, fn p -> FH.op(h, %{path: p}) end)
+      FH.op(h, %{op: "update", method: "PUT", path: "/w/1"})
+      Enum.each(paths, fn p -> FH.op(h, %{path: p}) end)
+      assert S.size(calls) == 9
+      assert S.getprop(track(h, "_cache"), "hit") == 2
+    end
+  end
+
+  test "cache does not store what Cache-Control forbids" do
+    if has?("cache") do
+      for control <- ["no-store", "private", "No-Cache", "max-age=60, private"] do
+        {server, calls} =
+          FH.recording_server(fn _n, _fd ->
+            {FH.make_response(200, S.jm(["ok", true]), S.jm(["Cache-Control", control])), nil}
+          end)
+
+        h = harness([fspec("cache", %{"ttl" => 10000})], %{server: server})
+        FH.op(h, %{path: "/w"})
+        FH.op(h, %{path: "/w"})
+        assert S.size(calls) == 2, control
+      end
+    end
+  end
+
+  test "cache caps the ttl by max-age" do
+    if has?("cache") do
+      clock = FH.make_clock()
+
+      {server, calls} =
+        FH.recording_server(fn _n, _fd ->
+          {FH.make_response(200, S.jm(["ok", true]), S.jm(["cache-control", "max-age=1"])), nil}
+        end)
+
+      h = harness([fspec("cache", %{"ttl" => 10000, "now" => FH.clock_now(clock)})], %{server: server})
+      FH.op(h, %{path: "/w"})
+      FH.clock_advance(clock, 500)
+      FH.op(h, %{path: "/w"})
+      assert S.size(calls) == 1
+      FH.clock_advance(clock, 600)
+      FH.op(h, %{path: "/w"})
       assert S.size(calls) == 2
     end
   end
@@ -558,6 +688,43 @@ defmodule BluefinPayconex.FeatureTest do
     end
   end
 
+  # === sensitive names ===
+  # clean masks a value by the name of its field, and an operation or an actor
+  # is no field: a name holding a sensitive word reaches the sink in full.
+
+  test "sensitive names metrics: the sink gets the counters of each such operation" do
+    if has?("metrics") do
+      seen = S.jt([])
+      sink_fn = fn m -> S.setprop(seen, S.size(seen), m) end
+      h = harness([fspec("metrics", %{"sink" => sink_fn})])
+      FH.op(h, %{entity: "api_key_scope", op: "list"})
+      FH.op(h, %{entity: "token"})
+      assert S.size(seen) == 2
+      ops = S.getprop(S.getelem(seen, 1), "ops")
+      assert S.getprop(S.getprop(ops, "api_key_scope.list"), "count") == 1
+      assert S.getprop(S.getprop(ops, "token.load"), "count") == 1
+      assert S.getprop(S.getprop(S.getelem(seen, 1), "total"), "count") == 2
+    end
+  end
+
+  test "sensitive names cost: the sink gets each such actor and operation" do
+    if has?("cost") do
+      sink = S.jt([])
+      sink_fn = fn r -> S.setprop(sink, S.size(sink), r) end
+      h = harness([fspec("cost", %{"unit" => 1, "sink" => sink_fn})])
+      FH.op(h, %{entity: "api_key_scope", op: "list", ctrl: S.jm(["actor", "token-bot"])})
+      assert S.getprop(S.getelem(sink, 0), "entity") == "api_key_scope"
+      assert S.getprop(S.getelem(sink, 0), "actor") == "token-bot"
+      cost = track(h, "_cost")
+      op = S.getprop(S.getprop(cost, "ops"), "api_key_scope.list")
+      assert S.getprop(op, "calls") == 1
+      assert S.getprop(op, "amount") == 1
+      actor = S.getprop(S.getprop(cost, "actors"), "token-bot")
+      assert S.getprop(actor, "calls") == 1
+      assert S.getprop(actor, "amount") == 1
+    end
+  end
+
   # === telemetry ===
 
   test "telemetry opens spans and propagates trace headers" do
@@ -646,6 +813,64 @@ defmodule BluefinPayconex.FeatureTest do
     end
   end
 
+  test "debug trace is off by default, and on records the context, spec and fetch definition" do
+    if has?("debug") do
+      off = harness([fspec("debug")])
+      FH.op(off)
+      assert S.getprop(S.getelem(S.getprop(track(off, "_debug"), "entries"), 0), "trace") == nil
+
+      h = harness([fspec("debug", %{"trace" => true})])
+
+      FH.op(h, %{
+        op: "create",
+        reqdata: S.jm(["name", "w1"]),
+        query: S.jm(["q", "x"]),
+        body: S.jm(["name", "w1"]),
+        headers: S.jm(["authorization", "Bearer secret", "x-plain", "kept"])
+      })
+
+      trace = S.getprop(S.getelem(S.getprop(track(h, "_debug"), "entries"), 0), "trace")
+      context = S.getprop(trace, "context")
+      spec = S.getprop(trace, "spec")
+      fetchdef = S.getprop(trace, "fetchdef")
+      assert S.getprop(context, "op") == "create"
+      assert S.getelem(S.getprop(context, "reqdata"), 0) == "name"
+      assert S.size(S.getprop(context, "reqdata")) == 1
+      assert S.getprop(spec, "method") == "POST"
+      assert S.getprop(S.getprop(spec, "query"), "q") == "x"
+      assert S.getprop(S.getprop(spec, "body"), "name") == "w1"
+      assert S.getprop(S.getprop(spec, "headers"), "authorization") == "[redacted]"
+      assert S.getprop(fetchdef, "method") == "POST"
+      assert String.contains?(to_string(S.getprop(fetchdef, "url")), "q=x")
+      assert S.getprop(S.getprop(fetchdef, "headers"), "x-plain") == "kept"
+    end
+  end
+
+  test "debug trace keeps the size of the body sent, never a field under a sensitive name" do
+    if has?("debug") do
+      field = "CANARY-PW-j4k8m2n6p0"
+      seen = S.jt([])
+      on_entry = fn e -> S.setprop(seen, S.size(seen), e) end
+      {server, calls} = FH.recording_server()
+      h = harness([fspec("debug", %{"trace" => true, "onEntry" => on_entry})], %{server: server})
+      data = S.jm(["name", "w1", "password", field])
+      FH.op(h, %{op: "create", reqdata: data, body: data})
+      sent = S.getprop(S.getprop(S.getelem(calls, 0), "fetchdef"), "body")
+      assert is_binary(sent) and String.contains?(sent, field)
+      entries = S.getprop(track(h, "_debug"), "entries")
+
+      for out <- [entries, seen] do
+        text = S.jsonify(out)
+        assert String.contains?(text, "fetchdef")
+        refute String.contains?(text, field)
+      end
+
+      fetchdef = S.getprop(S.getprop(S.getelem(entries, 0), "trace"), "fetchdef")
+      assert S.getprop(fetchdef, "bodySize") == byte_size(sent)
+      assert S.getprop(fetchdef, "body") == nil
+    end
+  end
+
   # === audit ===
 
   test "audit one record per op with sink and actor" do
@@ -691,6 +916,215 @@ defmodule BluefinPayconex.FeatureTest do
       assert S.size(recs) == 2
       seqs = Enum.map(0..(S.size(recs) - 1), fn i -> S.getprop(S.getelem(recs, i), "seq") end)
       assert seqs == [2, 3]
+    end
+  end
+
+  # === action keys ===
+  # A custom action is `$action` in the request argument, and its keys name
+  # it: `<entity>.<op>:<action>`, most specific first.
+
+  defp audio, do: S.jm(["$action", "audio", "id", "e1"])
+  defp record, do: S.jm(["id", "e1"])
+  defp episode(h, req), do: FH.op(h, %{entity: "episode", op: "load", reqmatch: req})
+
+  test "action-keys rbac: the record is granted and the action refused" do
+    if has?("rbac") do
+      {server, calls} = FH.recording_server()
+
+      h =
+        harness([fspec("rbac", %{
+          "rules" => %{"episode.load" => "read", "episode.load:audio" => "audio"},
+          "permissions" => ["read"]})], %{server: server})
+
+      assert episode(h, record()).ok == true
+      res = episode(h, audio())
+      assert res.error.code == "rbac_denied"
+      assert String.contains?(res.error.msg, "operation \"load:audio\"")
+      assert S.size(calls) == 1
+      assert S.getprop(S.getprop(track(h, "_rbac"), "last"), "action") == "audio"
+    end
+  end
+
+  test "action-keys rbac: the action is granted and the record refused" do
+    if has?("rbac") do
+      h =
+        harness([fspec("rbac", %{
+          "rules" => %{"episode.load" => "read", "episode.load:audio" => "audio"},
+          "permissions" => ["audio"]})])
+
+      assert episode(h, record()).error.code == "rbac_denied"
+      assert episode(h, audio()).ok == true
+    end
+  end
+
+  test "action-keys rbac: with no action rule an action falls back to its operation" do
+    if has?("rbac") do
+      h = harness([fspec("rbac", %{"rules" => %{"episode.load" => "read"}, "permissions" => []})])
+      assert episode(h, audio()).error.code == "rbac_denied"
+    end
+  end
+
+  test "action-keys metrics: an action is counted apart from its operation" do
+    if has?("metrics") do
+      h = harness([fspec("metrics")])
+      episode(h, record())
+      episode(h, audio())
+      episode(h, audio())
+      m = track(h, "_metrics")
+      assert S.getpath(m, "total.count") == 3
+      assert S.getprop(S.getprop(S.getprop(m, "ops"), "episode.load"), "count") == 1
+      assert S.getprop(S.getprop(S.getprop(m, "ops"), "episode.load:audio"), "count") == 2
+    end
+  end
+
+  test "action-keys audit: a record names its action, and a plain one has none" do
+    if has?("audit") do
+      h = harness([fspec("audit")])
+      episode(h, record())
+      episode(h, audio())
+      recs = S.getprop(track(h, "_audit"), "records")
+      assert "action" not in S.keysof(S.getelem(recs, 0))
+      assert S.getprop(S.getelem(recs, 0), "op") == "load"
+      assert S.getprop(S.getelem(recs, 1), "action") == "audio"
+      assert S.getprop(S.getelem(recs, 1), "op") == "load"
+    end
+  end
+
+  test "action-keys cost: an action is priced and attributed apart from its operation" do
+    if has?("cost") do
+      sink = S.jt([])
+      sink_fn = fn r -> S.setprop(sink, S.size(sink), r) end
+
+      h =
+        harness([fspec("cost", %{
+          "rates" => %{"episode.load" => 1, "episode.load:audio" => 5},
+          "sink" => sink_fn})])
+
+      episode(h, record())
+      episode(h, audio())
+      cost = track(h, "_cost")
+      ops = S.getprop(cost, "ops")
+      assert S.getpath(cost, "total.amount") == 6
+      assert S.getprop(S.getprop(ops, "episode.load"), "calls") == 1
+      assert S.getprop(S.getprop(ops, "episode.load"), "amount") == 1
+      assert S.getprop(S.getprop(ops, "episode.load:audio"), "calls") == 1
+      assert S.getprop(S.getprop(ops, "episode.load:audio"), "amount") == 5
+      assert "action" not in S.keysof(S.getelem(sink, 0))
+      assert S.getprop(S.getelem(sink, 1), "action") == "audio"
+      assert S.getprop(S.getprop(cost, "last"), "action") == "audio"
+    end
+  end
+
+  # An action holding a registered secret is cleaned wherever a consumer reads
+  # it; a rule still matches the raw action.
+  @action_secret "ACTSECRET77"
+
+  defp secret_options(clean \\ true, keys \\ nil) do
+    ctx = BluefinPayconex.Context.new(S.jm(["opname", "load", "ctrl", S.jm([])]),
+      BluefinPayconex.get_root_ctx(BluefinPayconex.test()))
+    cleanopts = S.jm(["active", clean])
+    if keys != nil, do: S.setprop(cleanopts, "keys", keys)
+    S.setprop(ctx, "options", S.jm(["apikey", @action_secret, "clean", cleanopts]))
+    S.setprop(ctx, "config", S.jm(["options", S.jm([])]))
+    opts = BluefinPayconex.Utility.make_options(ctx)
+    %{options: opts, cleancfg: S.getprop(ctx, "cleancfg")}
+  end
+
+  defp secret_action, do: S.jm(["$action", @action_secret, "id", "e1"])
+
+  defp keys_hold_secret(ops), do: Enum.any?(S.keysof(ops), &String.contains?(&1, @action_secret))
+
+  test "action-keys rbac: an action holding a secret is cleaned in the record" do
+    if has?("rbac") do
+      opts = secret_options()
+
+      h =
+        harness([fspec("rbac", %{
+          "rules" => %{("episode.load:" <> @action_secret) => "audio"},
+          "permissions" => ["audio"]})], opts)
+
+      assert episode(h, secret_action()).ok == true
+      last = S.getprop(track(h, "_rbac"), "last")
+      assert S.getprop(last, "action") == S.getprop(opts.cleancfg, "mask")
+      assert S.getprop(last, "required") == "audio"
+      assert S.getprop(track(h, "_rbac"), "allowed") == 1
+
+      plain = harness([fspec("rbac", %{"rules" => %{"episode.load:audio" => "audio"},
+        "permissions" => ["audio"]})], secret_options(false))
+      assert episode(plain, audio()).ok == true
+      assert S.getprop(S.getprop(track(plain, "_rbac"), "last"), "action") == "audio"
+    end
+  end
+
+  test "action-keys metrics: an action holding a secret is cleaned in the bucket name" do
+    if has?("metrics") do
+      h = harness([fspec("metrics")], secret_options())
+      episode(h, secret_action())
+      episode(h, audio())
+      ops = S.getprop(track(h, "_metrics"), "ops")
+      assert not keys_hold_secret(ops)
+      assert S.getprop(S.getprop(ops, "episode.load:audio"), "count") == 1
+
+      off = harness([fspec("metrics")], secret_options(false))
+      episode(off, secret_action())
+      assert keys_hold_secret(S.getprop(track(off, "_metrics"), "ops"))
+    end
+  end
+
+  test "action-keys: an action under a sensitive key name is masked in the record and bucket names" do
+    if has?("rbac") and has?("metrics") and has?("cost") do
+      opts = secret_options(true, "apikey,action")
+      mask = S.getprop(opts.cleancfg, "mask")
+
+      h =
+        harness([
+          fspec("rbac", %{"rules" => %{"episode.load:audio" => "audio"}, "permissions" => ["audio"]}),
+          fspec("metrics"),
+          fspec("cost", %{"rates" => %{"episode.load:audio" => 5}})
+        ], opts)
+
+      assert episode(h, audio()).ok == true
+      assert S.getprop(S.getprop(track(h, "_rbac"), "last"), "action") == mask
+      assert S.keysof(S.getprop(track(h, "_metrics"), "ops")) == ["episode.load:" <> mask]
+      assert S.keysof(S.getprop(track(h, "_cost"), "ops")) == ["episode.load:" <> mask]
+      assert S.getpath(track(h, "_cost"), "total.amount") == 5
+    end
+  end
+
+  test "action-keys cost: an action holding a secret is cleaned in the bucket name" do
+    if has?("cost") do
+      rates = %{("episode.load:" <> @action_secret) => 7, "episode.load:audio" => 5}
+      h = harness([fspec("cost", %{"rates" => rates})], secret_options())
+      episode(h, secret_action())
+      episode(h, audio())
+      cost = track(h, "_cost")
+      ops = S.getprop(cost, "ops")
+      assert not keys_hold_secret(ops)
+      assert S.getpath(cost, "total.amount") == 12
+      assert S.getprop(S.getprop(ops, "episode.load:audio"), "amount") == 5
+    end
+  end
+
+  # === one call, one id ===
+
+  test "telemetry, debug and audit carry one call's context id" do
+    if has?("telemetry") and has?("debug") and has?("audit") do
+      h = harness([fspec("telemetry"), fspec("debug"), fspec("audit")])
+      FH.op(h, %{op: "load"})
+      FH.op(h, %{op: "list"})
+
+      ids = fn recs ->
+        Enum.map(0..(S.size(recs) - 1)//1, fn i ->
+          S.getprop(S.getelem(recs, i), "correlationId")
+        end)
+      end
+
+      calls = ids.(S.getprop(track(h, "_audit"), "records"))
+      assert length(calls) == 2
+      assert Enum.all?(calls, fn id -> is_binary(id) and id != "" end), inspect(calls)
+      assert Enum.at(calls, 0) != Enum.at(calls, 1)
+      assert ids.(S.getprop(track(h, "_telemetry"), "spans")) == calls
+      assert ids.(S.getprop(track(h, "_debug"), "entries")) == calls
     end
   end
 
@@ -777,6 +1211,124 @@ defmodule BluefinPayconex.FeatureTest do
     end
   end
 
+  # The documented hasMore loop, one request per page.
+  defp paging_walk(reply, options \\ %{}) do
+    {server, calls} = FH.recording_server(fn n, _fd -> {reply.(n), nil} end)
+    h = harness([fspec("paging", options)], %{server: server})
+    paging = S.jm([])
+    ctrl = S.jm(["paging", paging])
+    FH.op(h, %{op: "list", path: "/w", ctrl: ctrl})
+
+    Enum.reduce_while(1..3, nil, fn _, _ ->
+      if S.getprop(paging, "hasMore") == true and S.size(calls) < 4 do
+        FH.op(h, %{op: "list", path: "/w", ctrl: ctrl})
+        {:cont, nil}
+      else
+        {:halt, nil}
+      end
+    end)
+
+    {for(i <- 0..(S.size(calls) - 1), do: call_url(calls, i)), paging}
+  end
+
+  test "paging body next that is not a URL is sent back as the cursor" do
+    if has?("paging") do
+      pages = ["c3", "c6", nil]
+      {urls, paging} = paging_walk(fn n -> FH.make_response(200, H.deep(%{"next" => Enum.at(pages, n - 1)})) end)
+      assert urls == ["http://api.test/w?page=1", "http://api.test/w?cursor=c3", "http://api.test/w?cursor=c6"]
+      assert S.getprop(paging, "hasMore") == false
+    end
+  end
+
+  test "paging body next URL is the next request" do
+    if has?("paging") do
+      pages = ["http://api.test/v2/w?cursor=c%2F3&limit=3", "/v2/w?cursor=c6", nil]
+      {urls, paging} = paging_walk(fn n -> FH.make_response(200, H.deep(%{"next" => Enum.at(pages, n - 1)})) end)
+
+      assert urls == [
+               "http://api.test/w?page=1",
+               "http://api.test/v2/w?cursor=c%2F3&limit=3",
+               "http://api.test/v2/w?cursor=c6"
+             ]
+
+      assert S.getprop(paging, "hasMore") == false
+    end
+  end
+
+  test "paging a query-only Link keeps the path" do
+    if has?("paging") do
+      links = ["</v1/items?page=2>; rel=\"next\"", "<?page=3>; rel=\"next\""]
+
+      {urls, _paging} =
+        paging_walk(fn n ->
+          case Enum.at(links, n - 1) do
+            nil -> FH.make_response(200, H.deep([]))
+            link -> FH.make_response(200, H.deep([]), H.deep(%{"link" => link}))
+          end
+        end)
+
+      assert urls == ["http://api.test/w?page=1", "http://api.test/v1/items?page=2", "http://api.test/v1/items?page=3"]
+    end
+  end
+
+  test "paging a path-relative Link resolves against the request" do
+    if has?("paging") do
+      links = ["</v1/items?page=2>; rel=\"next\"", "<more?page=3>; rel=\"next\""]
+
+      {urls, _paging} =
+        paging_walk(fn n ->
+          case Enum.at(links, n - 1) do
+            nil -> FH.make_response(200, H.deep([]))
+            link -> FH.make_response(200, H.deep([]), H.deep(%{"link" => link}))
+          end
+        end)
+
+      assert urls == ["http://api.test/w?page=1", "http://api.test/v1/items?page=2", "http://api.test/v1/more?page=3"]
+    end
+  end
+
+  test "paging Link next URL is the next request" do
+    if has?("paging") do
+      links = ["<http://api.test/w?after=b3>; rel=\"next\"", "</w?after=b6>; rel=\"next\""]
+
+      {urls, paging} =
+        paging_walk(fn n ->
+          case Enum.at(links, n - 1) do
+            nil -> FH.make_response(200, H.deep([]))
+            link -> FH.make_response(200, H.deep([]), H.deep(%{"link" => link}))
+          end
+        end)
+
+      assert urls == ["http://api.test/w?page=1", "http://api.test/w?after=b3", "http://api.test/w?after=b6"]
+      assert S.getprop(paging, "hasMore") == false
+    end
+  end
+
+  test "paging a link to another origin ends the walk" do
+    if has?("paging") do
+      {urls, paging} =
+        paging_walk(fn _n ->
+          FH.make_response(200, H.deep([]), H.deep(%{"link" => "<https://elsewhere.test/w?after=b3>; rel=\"next\""}))
+        end)
+
+      assert urls == ["http://api.test/w?page=1"]
+      assert S.getprop(paging, "hasMore") == false
+      assert S.getprop(paging, "foreign") == "https://elsewhere.test/w?after=b3"
+    end
+  end
+
+  test "paging next cursor sends a value starting with a slash as the cursor" do
+    if has?("paging") do
+      pages = ["/c3", nil]
+
+      {urls, paging} =
+        paging_walk(fn n -> FH.make_response(200, H.deep(%{"next" => Enum.at(pages, n - 1)})) end, %{"next" => "cursor"})
+
+      assert urls == ["http://api.test/w?page=1", "http://api.test/w?cursor=%2Fc3"]
+      assert S.getprop(paging, "hasMore") == false
+    end
+  end
+
   test "paging non-list op is not paged" do
     if has?("paging") do
       {server, calls} = FH.recording_server()
@@ -811,6 +1363,25 @@ defmodule BluefinPayconex.FeatureTest do
       h = harness([fspec("streaming", %{"chunkSize" => 2})], %{server: server})
       res = FH.op(h, %{op: "list", path: "/w"})
       assert S.getprop(res.result, "stream").() == [[1, 2], [3, 4], [5]]
+    end
+  end
+
+  test "streaming keeps no stream on a failed result" do
+    if has?("streaming") do
+      {server, _calls} = FH.recording_server(fn _n, _fd -> {FH.make_response(503, H.deep([])), nil} end)
+      h = harness([fspec("streaming")], %{server: server})
+      res = FH.op(h, %{op: "list", path: "/w"})
+      assert S.getprop(res.result, "stream") == nil
+      assert S.getprop(res.result, "streaming") == nil
+    end
+  end
+
+  test "streaming an empty list streams nothing" do
+    if has?("streaming") do
+      {server, _calls} = FH.recording_server(fn _n, _fd -> {FH.make_response(200, H.deep([])), nil} end)
+      h = harness([fspec("streaming")], %{server: server})
+      res = FH.op(h, %{op: "list", path: "/w"})
+      assert S.getprop(res.result, "stream").() == []
     end
   end
 

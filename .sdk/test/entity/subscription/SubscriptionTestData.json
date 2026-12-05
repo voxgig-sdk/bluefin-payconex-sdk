@@ -1,0 +1,73 @@
+{
+  "existing": {
+    "subscription": {
+      "SUBSCRIPTION00": {
+        "createdAt": "s5a",
+        "enabled": false,
+        "id": "SUBSCRIPTION00",
+        "periodDate": "s5d",
+        "periodId": "s5e",
+        "records": [],
+        "responseFormat": "s60",
+        "templateRef": "s61",
+        "updatedAt": "s62",
+        "account_id": "ACCOUNT01"
+      },
+      "SUBSCRIPTION01": {
+        "createdAt": "sb4",
+        "enabled": false,
+        "id": "SUBSCRIPTION01",
+        "periodDate": "sb7",
+        "periodId": "sb8",
+        "records": [],
+        "responseFormat": "sba",
+        "templateRef": "sbb",
+        "updatedAt": "sbc",
+        "account_id": "ACCOUNT01"
+      },
+      "SUBSCRIPTION02": {
+        "createdAt": "s10e",
+        "enabled": false,
+        "id": "SUBSCRIPTION02",
+        "periodDate": "s111",
+        "periodId": "s112",
+        "records": [],
+        "responseFormat": "s114",
+        "templateRef": "s115",
+        "updatedAt": "s116",
+        "account_id": "ACCOUNT01"
+      }
+    }
+  },
+  "new": {
+    "subscription": {
+      "subscription_ref01": {
+        "createdAt": "s168",
+        "enabled": false,
+        "periodDate": "s16b",
+        "periodId": "s16c",
+        "records": [],
+        "responseFormat": "s16e",
+        "templateRef": "s16f",
+        "updatedAt": "s170"
+      }
+    }
+  },
+  "requests": {
+    "GET /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}": {
+      "provenance": "operation-contract",
+      "version": 2,
+      "source": "openapi3"
+    },
+    "DELETE /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}": {
+      "provenance": "operation-contract",
+      "version": 2,
+      "source": "openapi3"
+    },
+    "PATCH /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}": {
+      "provenance": "operation-contract",
+      "version": 2,
+      "source": "openapi3"
+    }
+  }
+}

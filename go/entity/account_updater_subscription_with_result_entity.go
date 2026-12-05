@@ -14,15 +14,24 @@ type AccountUpdaterSubscriptionWithResultEntity struct {
 	client  *core.BluefinPayconexSDK
 	utility *core.Utility
 	entopts map[string]any
-	data    map[string]any
+	data    any
 	match   map[string]any
 	entctx  *core.Context
 	deleted bool
 }
 
-func NewAccountUpdaterSubscriptionWithResultEntity(client *core.BluefinPayconexSDK, entopts map[string]any) *AccountUpdaterSubscriptionWithResultEntity {
-	if entopts == nil {
-		entopts = map[string]any{}
+// `active` is the one entity option; any other member of the accessor's
+// argument starts the match, so `client.Moon(map[string]any{"planet_id": ...})`
+// names the parent.
+func NewAccountUpdaterSubscriptionWithResultEntity(client *core.BluefinPayconexSDK, entarg map[string]any) *AccountUpdaterSubscriptionWithResultEntity {
+	entopts := map[string]any{}
+	match := map[string]any{}
+	for k, v := range entarg {
+		if k == "active" {
+			entopts[k] = v
+		} else {
+			match[k] = v
+		}
 	}
 	if _, ok := entopts["active"]; !ok {
 		entopts["active"] = true
@@ -38,7 +47,10 @@ func NewAccountUpdaterSubscriptionWithResultEntity(client *core.BluefinPayconexS
 		utility: client.GetUtility(),
 		entopts: entopts,
 		data:    map[string]any{},
-		match:   map[string]any{},
+		match:   match,
+	}
+	if cloned := core.ToMapAny(vs.Clone(match)); cloned != nil {
+		e.match = cloned
 	}
 
 	e.entctx = e.utility.MakeContext(map[string]any{
@@ -64,8 +76,12 @@ func (e *AccountUpdaterSubscriptionWithResultEntity) GoString() string {
 }
 
 func (e *AccountUpdaterSubscriptionWithResultEntity) MarshalJSON() ([]byte, error) {
+	data, ok := e.data.(map[string]any)
+	if !ok {
+		return json.Marshal(e.data)
+	}
 	out := map[string]any{}
-	for k, v := range e.data {
+	for k, v := range data {
 		out[k] = v
 	}
 	out["voxgig$entity"] = "AccountUpdaterSubscriptionWithResult"
@@ -77,7 +93,7 @@ func (e *AccountUpdaterSubscriptionWithResultEntity) MarkDeleted() {
 }
 
 
-// Deleted reports whether a successful Remove has resolved on this instance.
+// Deleted reports whether a remove has marked this instance deleted.
 func (e *AccountUpdaterSubscriptionWithResultEntity) Deleted() bool {
 	return e.deleted
 }
@@ -91,12 +107,10 @@ func (e *AccountUpdaterSubscriptionWithResultEntity) Make() core.Entity {
 	return NewAccountUpdaterSubscriptionWithResultEntity(e.client, opts)
 }
 
+
 func (e *AccountUpdaterSubscriptionWithResultEntity) Data(args ...any) any {
 	if len(args) > 0 && args[0] != nil {
-		e.data = core.ToMapAny(vs.Clone(args[0]))
-		if e.data == nil {
-			e.data = map[string]any{}
-		}
+		e.data = vs.Clone(args[0])
 		e.utility.FeatureHook(e.entctx, "SetData")
 	}
 
@@ -176,13 +190,6 @@ func (e *AccountUpdaterSubscriptionWithResultEntity) Stream(action string, args 
 	ctx := utility.MakeContext(ctxmap, e.entctx)
 	ctx.Meta["stream"] = callopts
 
-	// Outbound: expose the caller's payload so the request builder / transport
-	// can stream it as the request body.
-	if body := callopts["body"]; body != nil {
-		ctx.Reqdata["body$"] = body
-		ctx.Meta["stream_out"] = body
-	}
-
 	send := func(item core.StreamItem) bool {
 		select {
 		case <-signal:
@@ -216,11 +223,18 @@ func (e *AccountUpdaterSubscriptionWithResultEntity) Stream(action string, args 
 	go func() {
 		defer close(out)
 
+		predone := false
+
 		// A panicking hook or stream function leaves through MakeError, as
 		// runOp's does. A goroutine the stream function starts is out of reach.
 		defer func() {
 			if r := recover(); r != nil {
 				sendData(e.recovered(ctx, r))
+			}
+			if !predone {
+				if herr := e.lateDone(ctx); herr != nil {
+					send(core.StreamItem{Err: herr})
+				}
 			}
 		}()
 
@@ -229,6 +243,9 @@ func (e *AccountUpdaterSubscriptionWithResultEntity) Stream(action string, args 
 			sendData(utility.MakeError(ctx, err))
 			return
 		}
+
+		predone = true
+		utility.FeatureHook(ctx, "PreDone")
 
 		// Inbound: prefer the streaming feature's incremental iterator; else
 		// fall back to the materialised items so Stream always yields.
@@ -249,7 +266,7 @@ func (e *AccountUpdaterSubscriptionWithResultEntity) Stream(action string, args 
 	return out
 }
 
-// The steps an operation runs, with their hooks; the first that fails hands
+// The steps before PreDone, with their hooks; the first that fails hands
 // back its error.
 func (e *AccountUpdaterSubscriptionWithResultEntity) streamSteps(ctx *core.Context) error {
 	utility := e.utility
@@ -289,47 +306,12 @@ func (e *AccountUpdaterSubscriptionWithResultEntity) streamSteps(ctx *core.Conte
 		return err
 	}
 
-	utility.FeatureHook(ctx, "PreDone")
 	return nil
 }
 
-
-func (e *AccountUpdaterSubscriptionWithResultEntity) Load(reqmatch map[string]any, ctrl map[string]any) (any, error) {
-	utility := e.utility
-	ctx := utility.MakeContext(map[string]any{
-		"opname":   "load",
-		"ctrl":     ctrl,
-		"match":    e.match,
-		"data":     e.data,
-		"reqmatch": reqmatch,
-	}, e.entctx)
-
-	return e.runOp(ctx, func() {
-		if ctx.Result != nil {
-			if ctx.Result.Resmatch != nil {
-				e.match = ctx.Result.Resmatch
-			}
-			if ctx.Result.Resdata != nil {
-				e.data = core.ToMapAny(vs.Clone(ctx.Result.Resdata))
-				if e.data == nil {
-					e.data = map[string]any{}
-				}
-			}
-		}
-	})
+func (e *AccountUpdaterSubscriptionWithResultEntity) Load(_ map[string]any, _ map[string]any) (any, error) {
+	return core.UnsupportedOp("load", e.name)
 }
-
-// LoadTyped is the statically-typed variant of Load: it takes an
-// AccountUpdaterSubscriptionWithResultLoadMatch and returns an AccountUpdaterSubscriptionWithResult. It delegates to the untyped
-// Load (identical runtime) and converts at the typed boundary.
-func (e *AccountUpdaterSubscriptionWithResultEntity) LoadTyped(reqmatch AccountUpdaterSubscriptionWithResultLoadMatch, ctrl map[string]any) (AccountUpdaterSubscriptionWithResult, error) {
-	res, err := e.Load(asMap(reqmatch), ctrl)
-	if err != nil {
-		return AccountUpdaterSubscriptionWithResult{}, err
-	}
-	return typedFrom[AccountUpdaterSubscriptionWithResult](res), nil
-}
-
 
 
 func (e *AccountUpdaterSubscriptionWithResultEntity) List(_ map[string]any, _ map[string]any) (any, error) {
@@ -351,9 +333,9 @@ func (e *AccountUpdaterSubscriptionWithResultEntity) Create(reqdata map[string]a
 	return e.runOp(ctx, func() {
 		if ctx.Result != nil {
 			if ctx.Result.Resdata != nil {
-				e.data = core.ToMapAny(vs.Clone(ctx.Result.Resdata))
-				if e.data == nil {
-					e.data = map[string]any{}
+				e.data = map[string]any{}
+				if data := core.ToMapAny(vs.Clone(ctx.Result.Resdata)); data != nil {
+					e.data = data
 				}
 			}
 		}
@@ -373,43 +355,9 @@ func (e *AccountUpdaterSubscriptionWithResultEntity) CreateTyped(reqdata Account
 
 
 
-
-func (e *AccountUpdaterSubscriptionWithResultEntity) Update(reqdata map[string]any, ctrl map[string]any) (any, error) {
-	utility := e.utility
-	ctx := utility.MakeContext(map[string]any{
-		"opname":  "update",
-		"ctrl":    ctrl,
-		"match":   e.match,
-		"data":    e.data,
-		"reqdata": reqdata,
-	}, e.entctx)
-
-	return e.runOp(ctx, func() {
-		if ctx.Result != nil {
-			if ctx.Result.Resmatch != nil {
-				e.match = ctx.Result.Resmatch
-			}
-			if ctx.Result.Resdata != nil {
-				e.data = core.ToMapAny(vs.Clone(ctx.Result.Resdata))
-				if e.data == nil {
-					e.data = map[string]any{}
-				}
-			}
-		}
-	})
+func (e *AccountUpdaterSubscriptionWithResultEntity) Update(_ map[string]any, _ map[string]any) (any, error) {
+	return core.UnsupportedOp("update", e.name)
 }
-
-// UpdateTyped is the statically-typed variant of Update: it takes an
-// AccountUpdaterSubscriptionWithResultUpdateData and returns an AccountUpdaterSubscriptionWithResult. It delegates to the untyped
-// Update (identical runtime) and converts at the typed boundary.
-func (e *AccountUpdaterSubscriptionWithResultEntity) UpdateTyped(reqdata AccountUpdaterSubscriptionWithResultUpdateData, ctrl map[string]any) (AccountUpdaterSubscriptionWithResult, error) {
-	res, err := e.Update(asMap(reqdata), ctrl)
-	if err != nil {
-		return AccountUpdaterSubscriptionWithResult{}, err
-	}
-	return typedFrom[AccountUpdaterSubscriptionWithResult](res), nil
-}
-
 
 
 func (e *AccountUpdaterSubscriptionWithResultEntity) Patch(_ map[string]any, _ map[string]any) (any, error) {
@@ -425,9 +373,17 @@ func (e *AccountUpdaterSubscriptionWithResultEntity) Remove(_ map[string]any, _ 
 func (e *AccountUpdaterSubscriptionWithResultEntity) runOp(ctx *core.Context, postDone func()) (out any, err error) {
 	utility := e.utility
 
+	predone := false
+
 	defer func() {
 		if r := recover(); r != nil {
 			out, err = e.recovered(ctx, r)
+		}
+		// A refusal, a failed step or a panic left before PreDone.
+		if !predone {
+			if herr := e.lateDone(ctx); herr != nil {
+				out, err = nil, herr
+			}
 		}
 	}()
 
@@ -466,6 +422,7 @@ func (e *AccountUpdaterSubscriptionWithResultEntity) runOp(ctx *core.Context, po
 		return utility.MakeError(ctx, err)
 	}
 
+	predone = true
 	utility.FeatureHook(ctx, "PreDone")
 	postDone()
 
@@ -487,6 +444,28 @@ func (e *AccountUpdaterSubscriptionWithResultEntity) runOp(ctx *core.Context, po
 	}
 
 	return out, nil
+}
+
+// PreDone on an exit that left before it. What the hook panics with leaves
+// cleaned, in place of the error already on its way out; nil under
+// `throw: false`.
+func (e *AccountUpdaterSubscriptionWithResultEntity) lateDone(ctx *core.Context) (herr error) {
+	defer func() {
+		if r := recover(); r != nil {
+			var ok bool
+			if herr, ok = r.(error); !ok {
+				herr = fmt.Errorf("%v", r)
+			}
+			if cerr, ok := e.utility.Clean(ctx, herr).(error); ok {
+				herr = cerr
+			}
+			if ctx.Ctrl.Throw != nil && !*ctx.Ctrl.Throw {
+				herr = nil
+			}
+		}
+	}()
+	e.utility.FeatureHook(ctx, "PreDone")
+	return nil
 }
 
 // A hook, fetcher or parser that panics never reached MakeError, and its

@@ -12,6 +12,8 @@ class ThreeDSecureBrowserInitEntity(client0: SdkClient, entopts0: JMap[String, O
     new ThreeDSecureBrowserInitEntity(this.client, opts)
   }
 
+
+
   override def load(req: java.util.Map[String, Object], ctrl: java.util.Map[String, Object]): Object =
     throw Helpers.unsupportedOp("load", this.name)
 
@@ -54,3 +56,5 @@ class ThreeDSecureBrowserInitEntity(client0: SdkClient, entopts0: JMap[String, O
     throw Helpers.unsupportedOp("remove", this.name)
 
 }
+
+

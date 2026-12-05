@@ -20,6 +20,7 @@ import type {
   TransactionDetailUpdateData,
 } from '../BluefinPayconexTypes'
 
+
 class TransactionDetailEntity extends BluefinPayconexEntityBase<TransactionDetail> {
 
   constructor(client: BluefinPayconexSDK, entopts: any) {
@@ -33,6 +34,7 @@ class TransactionDetailEntity extends BluefinPayconexEntityBase<TransactionDetai
   make(this: TransactionDetailEntity) {
     return new TransactionDetailEntity(this._client, this.entopts())
   }
+
 
 
 
@@ -54,6 +56,7 @@ class TransactionDetailEntity extends BluefinPayconexEntityBase<TransactionDetai
     } = utility
 
     let fres: Promise<any> | undefined = undefined
+    let predone = false
 
     let ctx: Context = makeContext({
       opname: 'load',
@@ -114,6 +117,7 @@ class TransactionDetailEntity extends BluefinPayconexEntityBase<TransactionDetai
       }
 
 
+      predone = true
 
       fres = featureHook(ctx, 'PreDone')
       if (fres instanceof Promise) { await fres }
@@ -135,9 +139,12 @@ class TransactionDetailEntity extends BluefinPayconexEntityBase<TransactionDetai
     catch (err: any) {
       // What a hook throws here must not escape the cleaning below.
       try {
+        // Once per operation: makeError fires it for its own error.
+        if (!ctx.unexpectedFired) {
 
-        fres = featureHook(ctx, 'PreUnexpected')
-        if (fres instanceof Promise) { await fres }
+          fres = featureHook(ctx, 'PreUnexpected')
+          if (fres instanceof Promise) { await fres }
+        }
       }
       catch (hookerr: any) {
         err = hookerr
@@ -152,6 +159,12 @@ class TransactionDetailEntity extends BluefinPayconexEntityBase<TransactionDetai
         // Off-happy-path (throw disabled): typed as any so the method's
         // Promise<TransactionDetailEntity> return stays clean under strict null checks.
         return undefined as any
+      }
+    }
+    finally {
+      // A refusal, a failed step or a throw left before PreDone.
+      if (!predone) {
+        await this._lateDone(ctx)
       }
     }
   }
@@ -178,6 +191,7 @@ class TransactionDetailEntity extends BluefinPayconexEntityBase<TransactionDetai
     } = utility
 
     let fres: Promise<any> | undefined = undefined
+    let predone = false
 
     let ctx: Context = makeContext({
       opname: 'update',
@@ -239,6 +253,7 @@ class TransactionDetailEntity extends BluefinPayconexEntityBase<TransactionDetai
       }
 
 
+      predone = true
 
       fres = featureHook(ctx, 'PreDone')
       if (fres instanceof Promise) { await fres }
@@ -260,9 +275,12 @@ class TransactionDetailEntity extends BluefinPayconexEntityBase<TransactionDetai
     catch (err: any) {
       // What a hook throws here must not escape the cleaning below.
       try {
+        // Once per operation: makeError fires it for its own error.
+        if (!ctx.unexpectedFired) {
 
-        fres = featureHook(ctx, 'PreUnexpected')
-        if (fres instanceof Promise) { await fres }
+          fres = featureHook(ctx, 'PreUnexpected')
+          if (fres instanceof Promise) { await fres }
+        }
       }
       catch (hookerr: any) {
         err = hookerr
@@ -277,6 +295,12 @@ class TransactionDetailEntity extends BluefinPayconexEntityBase<TransactionDetai
         // Off-happy-path (throw disabled): typed as any so the method's
         // Promise<TransactionDetailEntity> return stays clean under strict null checks.
         return undefined as any
+      }
+    }
+    finally {
+      // A refusal, a failed step or a throw left before PreDone.
+      if (!predone) {
+        await this._lateDone(ctx)
       }
     }
   }

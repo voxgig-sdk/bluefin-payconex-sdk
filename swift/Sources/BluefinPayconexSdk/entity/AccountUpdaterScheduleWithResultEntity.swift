@@ -11,10 +11,11 @@ public final class AccountUpdaterScheduleWithResultEntity: BluefinPayconexEntity
     return AccountUpdaterScheduleWithResultEntity(client, cloneOpts())
   }
 
+
   // (load not defined by this API - base class throws unsupportedOp)
 
   public override func list(_ reqmatch: VMap?, _ ctrl: VMap?) throws -> Value {
-    var ctxmap: [String: Any?] = ["opname": "list", "match": match, "data": data]
+    var ctxmap: [String: Any?] = ["opname": "list", "match": match, "data": data.asMap ?? VMap()]
     if let ctrl = ctrl { ctxmap["ctrl"] = ctrl }
     if let reqmatch = reqmatch { ctxmap["reqmatch"] = reqmatch }
     let ctx = utility.makeContext(ctxmap, entctx)
@@ -26,20 +27,7 @@ public final class AccountUpdaterScheduleWithResultEntity: BluefinPayconexEntity
     }
   }
 
-  public override func create(_ reqdata: VMap?, _ ctrl: VMap?) throws -> Value {
-    var ctxmap: [String: Any?] = ["opname": "create", "match": match, "data": data]
-    if let ctrl = ctrl { ctxmap["ctrl"] = ctrl }
-    if let reqdata = reqdata { ctxmap["reqdata"] = reqdata }
-    let ctx = utility.makeContext(ctxmap, entctx)
-  
-    return try runOp(ctx) {
-      if let result = ctx.result {
-        if !isNil(result.resdata) {
-          self.data = clone(result.resdata).asMap ?? VMap()
-        }
-      }
-    }
-  }
+  // (create not defined by this API - base class throws unsupportedOp)
 
   // (update not defined by this API - base class throws unsupportedOp)
 

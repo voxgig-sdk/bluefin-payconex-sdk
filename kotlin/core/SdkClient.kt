@@ -2,6 +2,7 @@ package voxgig.bluefinpayconexsdk.core
 
 import java.util.function.Supplier
 
+import voxgig.bluefinpayconexsdk.utility.directParams
 import voxgig.bluefinpayconexsdk.utility.struct.Struct
 
 /**
@@ -15,6 +16,12 @@ abstract class SdkClient(sdkopts: MutableMap<String, Any?>?) {
 
   var mode: String = "live"
   var features: MutableList<Feature> = mutableListOf()
+
+  // Builds the file sources a binary field or a raw body takes.
+  val binary: Binary = Binary()
+
+  // Signs a redirect hop the transport follows; set by a signing feature.
+  var signer: ((Context, String, MutableMap<String, Any?>) -> MutableMap<String, Any?>)? = null
 
   protected val util: Utility = Utility()
   protected var options: MutableMap<String, Any?> = linkedMapOf()
@@ -46,35 +53,54 @@ abstract class SdkClient(sdkopts: MutableMap<String, Any?>?) {
 
     // Add features in the resolved order (makeOptions puts an explicit list
     // order first, else defaults to test-first). Ordering matters: the `test`
-    // feature installs the base mock transport and the transport features
-    // (retry/cache/netsim/proxy/ratelimit) wrap whatever is current, so `test`
+    // feature installs the base mock transport and the features whose model
+    // declares `transport: 'wrap'` wrap whatever is current, so `test`
     // must be added before them to sit at the base of the chain.
     val featureOpts = Helpers.toMapAny(Struct.getprop(this.options, "feature"))
       ?: linkedMapOf()
+    fun active(fname: String?): Boolean =
+      Helpers.toMapAny(Struct.getprop(featureOpts, fname))?.get("active") == true
+    val extend = (Struct.getprop(this.options, "extend") as? List<*>)
+      ?.filterIsInstance<Feature>() ?: listOf()
+    val placed = mutableListOf<Feature>()
     val featureOrder = Struct.getpath(this.options, listOf("__derived__", "featureorder"))
     if (featureOrder is List<*>) {
       for (fnameObj in featureOrder) {
         val fname = fnameObj as? String
-        val fopts = Helpers.toMapAny(Struct.getprop(featureOpts, fname))
-        if (fname != null && fopts != null && fopts["active"] == true) {
-          val f = Config.makeFeature(fname)
+        if (fname == null || !active(fname)) {
+          continue
+        }
+        val f = Config.makeFeature(fname)
+        // An active name with no generated class is legal when an
+        // extend-supplied instance carries that name (station's adopt
+        // path): the instance takes the slot the order gives its name.
+        val carried = if (f.name == fname) null else extend.firstOrNull { it.name == fname }
+        if (carried != null) {
+          placed.add(carried)
+          this.util.featureAdd(this.rootctx, carried)
+        } else {
           this.util.featureAdd(this.rootctx, f)
         }
       }
     }
 
-    // Add extension features.
-    val extend = Struct.getprop(this.options, "extend")
-    if (extend is List<*>) {
-      for (f in extend) {
-        if (f is Feature) {
-          this.util.featureAdd(this.rootctx, f)
-        }
+    // An extend feature is active by its option, else by its own flag.
+    for (f in extend) {
+      val fa = Helpers.toMapAny(Struct.getprop(featureOpts, f.name))?.get("active")
+      val on = if (fa is Boolean) fa else f.active
+      if (placed.none { it === f } && on) {
+        this.util.featureAdd(this.rootctx, f)
       }
     }
 
-    // Initialize features.
-    for (f in ArrayList(this.features)) {
+    // A signer wraps the base transport wherever it sits in the order: it
+    // inits after the last base feature and before every wrapping one.
+    val cfgfeature = Helpers.toMapAny(config["feature"])
+    fun role(f: Feature): Any? = Helpers.toMapAny(cfgfeature?.get(f.name))?.get("transport")
+    val rest = this.features.filter { "sign" != role(it) }
+    val at = rest.indexOfLast { "base" == role(it) } + 1
+    val signers = this.features.filter { "sign" == role(it) }
+    for (f in rest.subList(0, at) + signers + rest.subList(at, rest.size)) {
       this.util.featureInit(this.rootctx, f)
     }
 
@@ -135,10 +161,7 @@ abstract class SdkClient(sdkopts: MutableMap<String, Any?>?) {
           ((allowMethod as? String) ?: "") + "\"")
     }
 
-    var params = Helpers.toMapAny(Struct.getprop(fetchargs, "params"))
-    if (params == null) {
-      params = linkedMapOf()
-    }
+    val params = directParams(ctx, path, Helpers.toMapAny(Struct.getprop(fetchargs, "params")))
     var query = Helpers.toMapAny(Struct.getprop(fetchargs, "query"))
     if (query == null) {
       query = linkedMapOf()
@@ -167,6 +190,13 @@ abstract class SdkClient(sdkopts: MutableMap<String, Any?>?) {
     val uheaders = Helpers.toMapAny(Struct.getprop(fetchargs, "headers"))
     if (uheaders != null) {
       ctx.spec!!.headers.putAll(uheaders)
+    }
+
+    // A raw request has no point to declare its response type, so it asks
+    // for the JSON it reads: an API that negotiates on Accept otherwise
+    // answers in its own default format. A caller's own accept wins.
+    if (ctx.spec!!.headers.keys.none { "accept".equals(it, ignoreCase = true) }) {
+      ctx.spec!!.headers["accept"] = "application/json"
     }
 
     utility.prepareAuth(ctx)
@@ -210,8 +240,8 @@ abstract class SdkClient(sdkopts: MutableMap<String, Any?>?) {
   // as a top-level `errors` array, so status alone would report a failed
   // query as ok.
   //
-  // NOTE: like direct, this bypasses the feature pipeline — no retry,
-  // ratelimit or paging features apply.
+  // NOTE: like direct, this bypasses the feature pipeline: no feature
+  // hook runs on this path.
   @JvmOverloads
   fun graphql(
     query: String,
@@ -337,6 +367,12 @@ abstract class SdkClient(sdkopts: MutableMap<String, Any?>?) {
       out["status"] = status
       out["headers"] = headers
       out["data"] = jsonData
+      // Bytes are not text: decoding them would invent characters.
+      val text = if (noBody) "" else Struct.getprop(fm, "body")
+      if (text is String &&
+        !Response.isBinaryResponse(null, Response.headerValue(headers, "content-type"))) {
+        out["text"] = text
+      }
       if (bodyErr != null) {
         out["err"] = utility.clean(ctx, bodyErr)
       }

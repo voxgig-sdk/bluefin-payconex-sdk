@@ -14,6 +14,7 @@ use Test::More;
 use FindBin;
 use lib "$FindBin::Bin/../lib";
 use Scalar::Util ();
+use Data::Dumper ();
 
 use BluefinPayconexSDK;
 
@@ -106,6 +107,41 @@ sub is_sdk_error {
   my $ctx = make_ctx(opname => 'nope');
   my (undef, $err) = $utility->{make_point}->($ctx);
   is($err->{code}, 'point_op_allow', 'make_point rejects a disallowed operation');
+}
+
+{
+  my $plain = { 'method' => 'GET', 'parts' => ['episode', '{id}'], 'select' => { 'exist' => ['id'] } };
+  my $audio = { 'method' => 'GET', 'parts' => ['episode', '{id}', 'audio'],
+    'select' => { 'exist' => ['id'], '$action' => 'audio' } };
+  my $point = sub {
+    my ($allow, $reqmatch) = @_;
+    my $ctx = make_ctx();
+    $ctx->{op} = BluefinPayconexOperation->new({
+      'name' => 'load', 'entity' => 'episode', 'input' => 'match', 'points' => [$plain, $audio] });
+    $ctx->{options} = { 'allow' => { 'op' => $allow } };
+    $ctx->{reqmatch} = $reqmatch;
+    $ctx->{match} = {};
+    my ($out, $err) = $utility->{make_point}->($ctx);
+    return defined $err ? $err->{code} : $out;
+  };
+  my $AUDIO = { '$action' => 'audio', 'id' => 'e1' };
+  my $RECORD = { 'id' => 'e1' };
+  is($point->('episode.load:audio', $AUDIO), $audio, 'an allow list entry may name an action');
+  is($point->('episode.load:audio', $RECORD), 'point_op_allow', 'an action entry does not admit its operation');
+  is($point->('Episode.Load:AUDIO', $AUDIO), $audio, 'an action entry matches in any case');
+  is($point->('episode.load:video', $AUDIO), 'point_op_allow', 'another action entry does not admit');
+  is($point->('episode.load', $AUDIO), $audio, 'an operation entry admits its actions');
+  is($point->('load', $AUDIO), $audio, 'an op-name entry admits its actions');
+  is($point->('load', $RECORD), $plain, 'an op-name entry admits the operation');
+  is($point->('list', $RECORD), 'point_op_allow', 'another op-name entry does not admit');
+
+  my $ctx = make_ctx();
+  $ctx->{op} = BluefinPayconexOperation->new({
+    'name' => 'load', 'entity' => 'episode', 'input' => 'match', 'points' => [{ 'parts' => ['a'] }] });
+  $ctx->{options} = { 'allow' => { 'op' => 'list' } };
+  $ctx->{reqmatch} = { '$action' => 'audio' };
+  my (undef, $err) = $utility->{make_point}->($ctx);
+  like($err->{msg}, qr/Operation "load:audio"/, 'an allow-list refusal names the action');
 }
 
 {
@@ -346,6 +382,33 @@ sub request_spec {
 }
 
 {
+  my $field = 'CANARY-PW-j4k8m2n6p0';
+  my $sent;
+  my $u = util_with(sub {
+    my (undef, undef, $fetchdef) = @_;
+    $sent = $fetchdef->{body};
+    return ({ 'status' => 200, 'statusText' => 'OK', 'headers' => {},
+      'json' => sub { undef }, 'body' => 'b' }, undef);
+  });
+  my $ctx = make_ctx(utility => $u);
+  $ctx->{ctrl}{explain} = {};
+  $ctx->{spec} = spec_of('base' => 'http://h', 'path' => 'a', 'method' => 'POST',
+    'body' => { 'password' => $field, 'title' => 't' });
+  $u->{make_request}->($ctx);
+  $ctx->{ctrl}{explain}{spec} = $ctx->{spec};
+  $ctx->{result}{ok} = 1;
+  $u->{done}->($ctx);
+  ok(defined $sent && !ref $sent && index($sent, $field) >= 0,
+    'explain canary: the transport was handed the field');
+  my $record = Data::Dumper->new([$ctx->{ctrl}{explain}])->Indent(0)->Terse(1)->Dump;
+  ok(index($record, $field) < 0, 'explain canary: the cleaned record never carries the field');
+  my $fetchdef = $ctx->{ctrl}{explain}{fetchdef};
+  ok(!exists $fetchdef->{body}, 'explain canary: the cleaned record keeps no body');
+  is($fetchdef->{bodySize}, length($sent), 'explain canary: the cleaned record keeps the body size');
+  is($fetchdef->{method}, 'POST', 'explain canary: the cleaned record keeps the method');
+}
+
+{
   my $u = $client->get_utility;
   $u->{make_fetch_def} = sub {
     return (undef, BluefinPayconexError->new('fetchdef_boom', 'boom'));
@@ -511,14 +574,16 @@ sub named_feature {
   # make_options resolves the feature add-order into
   # __derived__.featureorder: a map defaults test-first (so the test mock is
   # the base transport), an explicit array preserves the developer order, and
-  # a map without test is deterministic (names sorted).
+  # a map without test is deterministic (names sorted). The config declares
+  # each feature named here: make_options refuses any other.
   my $resolve = sub {
     my ($feature) = @_;
     my $ctx = $utility->{make_context}->({
       'client' => $client, 'utility' => $utility,
     }, undef);
     $ctx->{options} = { 'feature' => $feature };
-    $ctx->{config} = { 'options' => {} };
+    $ctx->{config} = { 'options' => {},
+      'feature' => { 'cache' => {}, 'metrics' => {}, 'retry' => {}, 'test' => {} } };
     return $utility->{make_options}->($ctx);
   };
 

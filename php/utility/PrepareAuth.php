@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 // BluefinPayconex SDK utility: prepare_auth
 
+require_once __DIR__ . '/Param.php';
+
 class BluefinPayconexPrepareAuth
 {
     private const HEADER_AUTH = 'authorization';
@@ -17,6 +19,10 @@ class BluefinPayconexPrepareAuth
         return is_string($name) && '' !== $name ? strtolower($name) : self::HEADER_AUTH;
     }
 
+    /**
+     * @param BluefinPayconexContext $ctx
+     * @return array{0: ?BluefinPayconexSpec, 1: ?BluefinPayconexError}
+     */
     public static function call(BluefinPayconexContext $ctx): array
     {
         $spec = $ctx->spec;
@@ -26,6 +32,21 @@ class BluefinPayconexPrepareAuth
 
         $headers = &$spec->headers;
         $options = $ctx->client->options_map();
+
+        $named = [self::HEADER_AUTH, self::authName($options)];
+        $own = [];
+        foreach (BluefinPayconexParam::callArgs($ctx, 'header') as [$_n, $wire, $val]) {
+            if (null !== $val && in_array(strtolower($wire), $named, true)) {
+                $own[] = $val;
+            }
+        }
+        if ([] !== $own) {
+            // A redirect to another origin drops what the registry knows.
+            foreach ($own as $val) {
+                ($ctx->utility->clean_add)($ctx, \Voxgig\Struct\Struct::stringify($val));
+            }
+            return [$spec, null];
+        }
 
         // Public APIs that need no auth omit the options.auth block entirely.
         if (!isset($options['auth']) || $options['auth'] === null) {

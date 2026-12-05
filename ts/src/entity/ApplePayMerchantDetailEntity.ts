@@ -16,9 +16,10 @@ import type {
 
 import type {
   ApplePayMerchantDetail,
-  ApplePayMerchantDetailListMatch,
+  ApplePayMerchantDetailLoadMatch,
   ApplePayMerchantDetailCreateData,
 } from '../BluefinPayconexTypes'
+
 
 class ApplePayMerchantDetailEntity extends BluefinPayconexEntityBase<ApplePayMerchantDetail> {
 
@@ -37,7 +38,7 @@ class ApplePayMerchantDetailEntity extends BluefinPayconexEntityBase<ApplePayMer
 
 
 
-  async list(this: any, reqmatch?: ApplePayMerchantDetailListMatch, ctrl?: Control): Promise<ApplePayMerchantDetailEntity[]> {
+  async load(this: any, reqmatch?: ApplePayMerchantDetailLoadMatch, ctrl?: Control): Promise<ApplePayMerchantDetailEntity> {
 
     const utility = this._utility
 
@@ -55,9 +56,10 @@ class ApplePayMerchantDetailEntity extends BluefinPayconexEntityBase<ApplePayMer
     } = utility
 
     let fres: Promise<any> | undefined = undefined
+    let predone = false
 
     let ctx: Context = makeContext({
-      opname: 'list',
+      opname: 'load',
       ctrl,
       match: this._match,
       data: this._data,
@@ -115,6 +117,7 @@ class ApplePayMerchantDetailEntity extends BluefinPayconexEntityBase<ApplePayMer
       }
 
 
+      predone = true
 
       fres = featureHook(ctx, 'PreDone')
       if (fres instanceof Promise) { await fres }
@@ -123,16 +126,25 @@ class ApplePayMerchantDetailEntity extends BluefinPayconexEntityBase<ApplePayMer
         if (null != ctx.result.resmatch) {
           this._match = ctx.result.resmatch
         }
+
+        if (null != ctx.result.resdata) {
+          this._data = ctx.result.resdata
+        }
       }
 
-      return done(ctx)
+      const out = done(ctx)
+
+      return (ctx.result && ctx.result.ok) ? this : out
     }
     catch (err: any) {
       // What a hook throws here must not escape the cleaning below.
       try {
+        // Once per operation: makeError fires it for its own error.
+        if (!ctx.unexpectedFired) {
 
-        fres = featureHook(ctx, 'PreUnexpected')
-        if (fres instanceof Promise) { await fres }
+          fres = featureHook(ctx, 'PreUnexpected')
+          if (fres instanceof Promise) { await fres }
+        }
       }
       catch (hookerr: any) {
         err = hookerr
@@ -145,11 +157,18 @@ class ApplePayMerchantDetailEntity extends BluefinPayconexEntityBase<ApplePayMer
       }
       else {
         // Off-happy-path (throw disabled): typed as any so the method's
-        // Promise<ApplePayMerchantDetailEntity[]> return stays clean under strict null checks.
+        // Promise<ApplePayMerchantDetailEntity> return stays clean under strict null checks.
         return undefined as any
       }
     }
+    finally {
+      // A refusal, a failed step or a throw left before PreDone.
+      if (!predone) {
+        await this._lateDone(ctx)
+      }
+    }
   }
+
 
 
 
@@ -170,6 +189,7 @@ class ApplePayMerchantDetailEntity extends BluefinPayconexEntityBase<ApplePayMer
     } = utility
 
     let fres: Promise<any> | undefined = undefined
+    let predone = false
 
     let ctx: Context = makeContext({
       opname: 'create',
@@ -230,6 +250,7 @@ class ApplePayMerchantDetailEntity extends BluefinPayconexEntityBase<ApplePayMer
       }
 
 
+      predone = true
 
       fres = featureHook(ctx, 'PreDone')
       if (fres instanceof Promise) { await fres }
@@ -247,9 +268,12 @@ class ApplePayMerchantDetailEntity extends BluefinPayconexEntityBase<ApplePayMer
     catch (err: any) {
       // What a hook throws here must not escape the cleaning below.
       try {
+        // Once per operation: makeError fires it for its own error.
+        if (!ctx.unexpectedFired) {
 
-        fres = featureHook(ctx, 'PreUnexpected')
-        if (fres instanceof Promise) { await fres }
+          fres = featureHook(ctx, 'PreUnexpected')
+          if (fres instanceof Promise) { await fres }
+        }
       }
       catch (hookerr: any) {
         err = hookerr
@@ -264,6 +288,12 @@ class ApplePayMerchantDetailEntity extends BluefinPayconexEntityBase<ApplePayMer
         // Off-happy-path (throw disabled): typed as any so the method's
         // Promise<ApplePayMerchantDetailEntity> return stays clean under strict null checks.
         return undefined as any
+      }
+    }
+    finally {
+      // A refusal, a failed step or a throw left before PreDone.
+      if (!predone) {
+        await this._lateDone(ctx)
       }
     }
   }

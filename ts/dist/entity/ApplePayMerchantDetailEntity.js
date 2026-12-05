@@ -12,14 +12,15 @@ class ApplePayMerchantDetailEntity extends BluefinPayconexEntityBase_1.BluefinPa
     make() {
         return new ApplePayMerchantDetailEntity(this._client, this.entopts());
     }
-    async list(reqmatch, ctrl) {
+    async load(reqmatch, ctrl) {
         const utility = this._utility;
         const { makeContext, done, 
         // The registry name is `makeError`; `error` is the local alias.
         makeError: error, featureHook, makePoint, makeRequest, makeResponse, makeResult, makeSpec, } = utility;
         let fres = undefined;
+        let predone = false;
         let ctx = makeContext({
-            opname: 'list',
+            opname: 'load',
             ctrl,
             match: this._match,
             data: this._data,
@@ -66,6 +67,7 @@ class ApplePayMerchantDetailEntity extends BluefinPayconexEntityBase_1.BluefinPa
             if (ctx.out.result instanceof Error) {
                 return error(ctx, ctx.out.result);
             }
+            predone = true;
             fres = featureHook(ctx, 'PreDone');
             if (fres instanceof Promise) {
                 await fres;
@@ -74,15 +76,22 @@ class ApplePayMerchantDetailEntity extends BluefinPayconexEntityBase_1.BluefinPa
                 if (null != ctx.result.resmatch) {
                     this._match = ctx.result.resmatch;
                 }
+                if (null != ctx.result.resdata) {
+                    this._data = ctx.result.resdata;
+                }
             }
-            return done(ctx);
+            const out = done(ctx);
+            return (ctx.result && ctx.result.ok) ? this : out;
         }
         catch (err) {
             // What a hook throws here must not escape the cleaning below.
             try {
-                fres = featureHook(ctx, 'PreUnexpected');
-                if (fres instanceof Promise) {
-                    await fres;
+                // Once per operation: makeError fires it for its own error.
+                if (!ctx.unexpectedFired) {
+                    fres = featureHook(ctx, 'PreUnexpected');
+                    if (fres instanceof Promise) {
+                        await fres;
+                    }
                 }
             }
             catch (hookerr) {
@@ -94,8 +103,14 @@ class ApplePayMerchantDetailEntity extends BluefinPayconexEntityBase_1.BluefinPa
             }
             else {
                 // Off-happy-path (throw disabled): typed as any so the method's
-                // Promise<ApplePayMerchantDetailEntity[]> return stays clean under strict null checks.
+                // Promise<ApplePayMerchantDetailEntity> return stays clean under strict null checks.
                 return undefined;
+            }
+        }
+        finally {
+            // A refusal, a failed step or a throw left before PreDone.
+            if (!predone) {
+                await this._lateDone(ctx);
             }
         }
     }
@@ -105,6 +120,7 @@ class ApplePayMerchantDetailEntity extends BluefinPayconexEntityBase_1.BluefinPa
         // The registry name is `makeError`; `error` is the local alias.
         makeError: error, featureHook, makePoint, makeRequest, makeResponse, makeResult, makeSpec, } = utility;
         let fres = undefined;
+        let predone = false;
         let ctx = makeContext({
             opname: 'create',
             ctrl,
@@ -153,6 +169,7 @@ class ApplePayMerchantDetailEntity extends BluefinPayconexEntityBase_1.BluefinPa
             if (ctx.out.result instanceof Error) {
                 return error(ctx, ctx.out.result);
             }
+            predone = true;
             fres = featureHook(ctx, 'PreDone');
             if (fres instanceof Promise) {
                 await fres;
@@ -168,9 +185,12 @@ class ApplePayMerchantDetailEntity extends BluefinPayconexEntityBase_1.BluefinPa
         catch (err) {
             // What a hook throws here must not escape the cleaning below.
             try {
-                fres = featureHook(ctx, 'PreUnexpected');
-                if (fres instanceof Promise) {
-                    await fres;
+                // Once per operation: makeError fires it for its own error.
+                if (!ctx.unexpectedFired) {
+                    fres = featureHook(ctx, 'PreUnexpected');
+                    if (fres instanceof Promise) {
+                        await fres;
+                    }
                 }
             }
             catch (hookerr) {
@@ -184,6 +204,12 @@ class ApplePayMerchantDetailEntity extends BluefinPayconexEntityBase_1.BluefinPa
                 // Off-happy-path (throw disabled): typed as any so the method's
                 // Promise<ApplePayMerchantDetailEntity> return stays clean under strict null checks.
                 return undefined;
+            }
+        }
+        finally {
+            // A refusal, a failed step or a throw left before PreDone.
+            if (!predone) {
+                await this._lateDone(ctx);
             }
         }
     }

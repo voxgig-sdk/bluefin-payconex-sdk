@@ -1,3 +1,4 @@
+// Package voxgigbluefinpayconexsdk: Unofficial generated Go SDK for the PayConex 4 public API. Not affiliated with or endorsed by the upstream API provider.
 package voxgigbluefinpayconexsdk
 
 import (
@@ -13,7 +14,11 @@ type Context = core.Context
 type Utility = core.Utility
 type Feature = core.Feature
 type Entity = core.Entity
-type BluefinPayconexEntity = core.BluefinPayconexEntity
+type BluefinPayconexEntityBase = core.BluefinPayconexEntityBase
+
+// Deprecated: use BluefinPayconexEntityBase.
+type BluefinPayconexEntity = core.BluefinPayconexEntityBase
+
 type StreamItem = core.StreamItem
 type FetcherFunc = core.FetcherFunc
 type Spec = core.Spec
@@ -22,6 +27,8 @@ type Response = core.Response
 type Operation = core.Operation
 type Control = core.Control
 type BluefinPayconexError = core.BluefinPayconexError
+type BinarySource = core.BinarySource
+type ParamDef = core.ParamDef
 
 // BaseFeature from feature package.
 type BaseFeature = feature.BaseFeature
@@ -66,64 +73,61 @@ func init() {
 	core.NewTimeoutFeatureFunc = func() core.Feature {
 		return feature.NewTimeoutFeature()
 	}
-	core.NewAccountUpdaterEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntity {
-		return entity.NewAccountUpdaterEntity(client, entopts)
+	core.NewAccountEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntityBase {
+		return entity.NewAccountEntity(client, entopts)
 	}
-	core.NewAccountUpdaterScheduleEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntity {
-		return entity.NewAccountUpdaterScheduleEntity(client, entopts)
-	}
-	core.NewAccountUpdaterScheduleWithResultEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntity {
+	core.NewAccountUpdaterScheduleWithResultEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntityBase {
 		return entity.NewAccountUpdaterScheduleWithResultEntity(client, entopts)
 	}
-	core.NewAccountUpdaterSubscriptionWithResultEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntity {
+	core.NewAccountUpdaterSubscriptionWithResultEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntityBase {
 		return entity.NewAccountUpdaterSubscriptionWithResultEntity(client, entopts)
 	}
-	core.NewAccountUpdaterUpdateEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntity {
+	core.NewAccountUpdaterUpdateEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntityBase {
 		return entity.NewAccountUpdaterUpdateEntity(client, entopts)
 	}
-	core.NewApiKeyEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntity {
+	core.NewApiKeyEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntityBase {
 		return entity.NewApiKeyEntity(client, entopts)
 	}
-	core.NewApplePayMerchantDetailEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntity {
+	core.NewApiKeyScopeEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntityBase {
+		return entity.NewApiKeyScopeEntity(client, entopts)
+	}
+	core.NewApplePayMerchantDetailEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntityBase {
 		return entity.NewApplePayMerchantDetailEntity(client, entopts)
 	}
-	core.NewApplePaySessionEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntity {
+	core.NewApplePaySessionEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntityBase {
 		return entity.NewApplePaySessionEntity(client, entopts)
 	}
-	core.NewDynamicDescriptorEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntity {
+	core.NewDynamicDescriptorEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntityBase {
 		return entity.NewDynamicDescriptorEntity(client, entopts)
 	}
-	core.NewIFrameCreateInstanceEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntity {
-		return entity.NewIFrameCreateInstanceEntity(client, entopts)
-	}
-	core.NewIFrameInstanceEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntity {
-		return entity.NewIFrameInstanceEntity(client, entopts)
-	}
-	core.NewIframeEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntity {
+	core.NewIframeEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntityBase {
 		return entity.NewIframeEntity(client, entopts)
 	}
-	core.NewInitEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntity {
-		return entity.NewInitEntity(client, entopts)
+	core.NewIframeInstanceEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntityBase {
+		return entity.NewIframeInstanceEntity(client, entopts)
 	}
-	core.NewListApiKeyScopesEntryEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntity {
-		return entity.NewListApiKeyScopesEntryEntity(client, entopts)
+	core.NewN3DEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntityBase {
+		return entity.NewN3DEntity(client, entopts)
 	}
-	core.NewPaymentIframeEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntity {
-		return entity.NewPaymentIframeEntity(client, entopts)
+	core.NewRecordEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntityBase {
+		return entity.NewRecordEntity(client, entopts)
 	}
-	core.NewThreeDSecureAuthEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntity {
-		return entity.NewThreeDSecureAuthEntity(client, entopts)
+	core.NewSubscriptionEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntityBase {
+		return entity.NewSubscriptionEntity(client, entopts)
 	}
-	core.NewThreeDSecureBrowserInitEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntity {
+	core.NewThreeDSecureBrowserAuthenticateEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntityBase {
+		return entity.NewThreeDSecureBrowserAuthenticateEntity(client, entopts)
+	}
+	core.NewThreeDSecureBrowserInitEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntityBase {
 		return entity.NewThreeDSecureBrowserInitEntity(client, entopts)
 	}
-	core.NewThreeDSecureStatusEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntity {
-		return entity.NewThreeDSecureStatusEntity(client, entopts)
-	}
-	core.NewTransactionDetailEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntity {
+	core.NewTransactionDetailEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntityBase {
 		return entity.NewTransactionDetailEntity(client, entopts)
 	}
-	core.NewWebhookEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntity {
+	core.NewTransactionMetaEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntityBase {
+		return entity.NewTransactionMetaEntity(client, entopts)
+	}
+	core.NewWebhookEntityFunc = func(client *core.BluefinPayconexSDK, entopts map[string]any) core.BluefinPayconexEntityBase {
 		return entity.NewWebhookEntity(client, entopts)
 	}
 }
@@ -139,12 +143,15 @@ var NewOperation = core.NewOperation
 var MakeConfig = core.MakeConfig
 var SharedConfig = core.SharedConfig
 
+// Builds the file sources a binary field or a raw body takes.
+var Binary = core.BinaryMaker{}
+
 // No-arg convenience constructors. Go has no default-argument syntax,
 // so these aliases let callers write `sdk.New()` / `sdk.Test()`
 // instead of `sdk.NewBluefinPayconexSDK(nil)` / `sdk.TestSDK(nil, nil)`
 // for the common no-options case.
-func New() *BluefinPayconexSDK  { return NewBluefinPayconexSDK(nil) }
-func Test() *BluefinPayconexSDK { return TestSDK(nil, nil) }
+func New() (*BluefinPayconexSDK, error) { return NewBluefinPayconexSDK(nil) }
+func Test() *BluefinPayconexSDK          { return TestSDK(nil, nil) }
 var NewBaseFeature = feature.NewBaseFeature
 var NewAuditFeature = feature.NewAuditFeature
 var NewClienttrackFeature = feature.NewClienttrackFeature

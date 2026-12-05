@@ -11,11 +11,13 @@ BEGIN { $__dir = File::Basename::dirname(Cwd::abs_path(__FILE__)) }
 require(Cwd::abs_path("$__dir/../lib/Voxgig/Struct.pm"));
 require(Cwd::abs_path("$__dir/../core/response.pm"));
 require(Cwd::abs_path("$__dir/../core/result.pm"));
+require(Cwd::abs_path("$__dir/../core/helpers.pm"));
 
 package BluefinPayconexUtilities;
 
 our %REGISTRY;
 
+# (BluefinPayconexContext $ctx) -> (BluefinPayconexResponse|undef, BluefinPayconexError|undef)
 $REGISTRY{make_request} = sub {
   my ($ctx) = @_;
   return ($ctx->{out}{request}, undef) if $ctx->{out}{request};
@@ -39,11 +41,21 @@ $REGISTRY{make_request} = sub {
 
   $ctx->{ctrl}{explain}{fetchdef} = $fetchdef if $ctx->{ctrl}{explain};
 
+  # What the transport is handed, for the hooks after this step.
+  $ctx->{out}{fetchdef} = $fetchdef;
+
   $spec->{step} = 'prerequest';
   my $url = defined $fetchdef->{url} ? $fetchdef->{url} : '';
-  my ($fetched, $fetch_err) = $utility->{fetcher}->($ctx, $url, $fetchdef);
+  my $signal = $ctx->{ctrl}{signal};
+  my ($fetched, $fetch_err) = BluefinPayconexHelpers::cancelled($signal)
+    ? (undef, 1) : $utility->{fetcher}->($ctx, $url, $fetchdef);
 
-  if ($fetch_err) {
+  # The transport runs to its end: a request whose signal cancelled
+  # meanwhile is cancelled, whatever the transport returned for it.
+  if (BluefinPayconexHelpers::cancelled($signal)) {
+    $response->{err} = $ctx->make_error('request_aborted', 'request aborted');
+  }
+  elsif ($fetch_err) {
     $response->{err} = $fetch_err;
   }
   elsif (!defined $fetched) {

@@ -27,7 +27,7 @@ static ApplePaySessionSetup apple_pay_session_basic_setup(const Value& extra) {
 
   // idmap via transform (upper-cased id name synthetics), matching the donors.
   Value idmap = Struct::transform(
-      vlist({Value("apple_pay_session01"), Value("apple_pay_session02"), Value("apple_pay_session03"), Value("account01")}),
+      vlist({Value("apple_pay_session01"), Value("apple_pay_session02"), Value("apple_pay_session03"), Value("account01"), Value("account02"), Value("account03")}),
       vmap({{"`$PACK`", vlist({
         Value(""),
         vmap({
@@ -40,13 +40,24 @@ static ApplePaySessionSetup apple_pay_session_basic_setup(const Value& extra) {
   Value env = env_override(vmap({
     {"BLUEFIN_PAYCONEX_TEST_APPLE_PAY_SESSION_ENTID", idmap},
     {"BLUEFIN_PAYCONEX_TEST_LIVE", Value("FALSE")},
-    {"BLUEFIN_PAYCONEX_TEST_EXPLAIN", Value("FALSE")}
+    {"BLUEFIN_PAYCONEX_TEST_EXPLAIN", Value("FALSE")},
+    {"BLUEFIN_PAYCONEX_APIKEY", Value("")},
+    {"BLUEFIN_PAYCONEX_SECRET", Value("")}
   }));
 
   Value idmap_resolved = Helpers::toMapAny(getp(env, "BLUEFIN_PAYCONEX_TEST_APPLE_PAY_SESSION_ENTID"));
   if (!idmap_resolved.is_map()) idmap_resolved = idmap;
 
   bool live = getp(env, "BLUEFIN_PAYCONEX_TEST_LIVE") == Value("TRUE");
+  if (live) {
+    // sdk-test-control.json's test.client.options seeds the live client; the
+    // generated fields below overwrite anything they name.
+    Value liveopts = live_client_options();
+    map_put(liveopts, "apikey", getp(env, "BLUEFIN_PAYCONEX_APIKEY"));
+    map_put(liveopts, "secret", getp(env, "BLUEFIN_PAYCONEX_SECRET"));
+    client = std::make_shared<BluefinPayconexSDK>(
+        Struct::merge(vlist({liveopts, extra.is_map() ? extra : vmap()})));
+  }
 
   ApplePaySessionSetup s;
   s.client = client;
@@ -87,6 +98,32 @@ static void apple_pay_session_entity_validate() {
   ASSERT_EQ(code, std::string("validate_failed"), "an invalid request fails with validate_failed");
 }
 
+static void apple_pay_session_entity_create_route() {
+  auto rsdk = BluefinPayconexSDK::testSDK(Value::undef(), Value::undef());
+  auto onent = rsdk->apple_pay_session(vmap({{"account_id", Value(101)}}));
+  ASSERT_TRUE(onent.get() == onent->create(vmap(), Value::undef()).get(),
+      "create takes its route parameters from the entity");
+  auto indata = rsdk->apple_pay_session();
+  ASSERT_TRUE(indata.get() == indata->create(vmap({{"account_id", Value(101)}}), Value::undef()).get(),
+      "create takes its route parameters from the data");
+  auto dsdk = BluefinPayconexSDK::testSDK(Value::undef(), vmap({{"params", vmap({{"account_id", Value(101)}})}}));
+  auto byopt = dsdk->apple_pay_session();
+  ASSERT_TRUE(byopt.get() == byopt->create(vmap(), Value::undef()).get(),
+      "create takes its route parameters from the params option");
+}
+
+static void apple_pay_session_entity_direct_route() {
+  auto xsdk = BluefinPayconexSDK::testSDK(Value::undef(), vmap({{"params", vmap({{"account_id", Value(101)}})}}));
+  std::string url;
+  try {
+    url = getp(xsdk->prepare(vmap({{"path", Value("/api/v4/accounts/{accountId}/applePay/session")}, {"method", Value("GET")}})), "url")
+      .as_string();
+  } catch (const std::exception& err) {
+    url = err.what();
+  }
+  ASSERT_TRUE(std::string::npos != url.find("101"), "direct takes its route parameters from the params option");
+}
+
 static void apple_pay_session_entity_basic() {
   auto setup = apple_pay_session_basic_setup(Value::undef());
   std::string mode = setup.live ? "live" : "unit";
@@ -112,6 +149,8 @@ static void apple_pay_session_entity_basic() {
 int main() {
   T_RUN(apple_pay_session_entity_instance);
   T_RUN(apple_pay_session_entity_validate);
+  T_RUN(apple_pay_session_entity_create_route);
+  T_RUN(apple_pay_session_entity_direct_route);
   T_RUN(apple_pay_session_entity_basic);
   return sdktest::summary("apple_pay_session_entity_test");
 }

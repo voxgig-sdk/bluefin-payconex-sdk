@@ -1,0 +1,37 @@
+{
+  "existing": {
+    "account": {
+      "ACCOUNT00": {
+        "id": "ACCOUNT00"
+      },
+      "ACCOUNT01": {
+        "id": "ACCOUNT01"
+      },
+      "ACCOUNT02": {
+        "id": "ACCOUNT02"
+      }
+    }
+  },
+  "new": {
+    "account": {
+      "account_ref01": {}
+    }
+  },
+  "requests": {
+    "POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe": {
+      "provenance": "operation-contract",
+      "version": 2,
+      "source": "openapi3"
+    },
+    "POST /api/v4/accounts/{accountId}/account-updater/payconex/subscribe": {
+      "provenance": "operation-contract",
+      "version": 2,
+      "source": "openapi3"
+    },
+    "POST /api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe": {
+      "provenance": "operation-contract",
+      "version": 2,
+      "source": "openapi3"
+    }
+  }
+}

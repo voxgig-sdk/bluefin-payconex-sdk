@@ -5,6 +5,11 @@ declare(strict_types=1);
 
 class BluefinPayconexFeatureAdd
 {
+    /**
+     * @param BluefinPayconexContext $ctx
+     * @param BluefinPayconexBaseFeature $f
+     * @return void
+     */
     public static function call(BluefinPayconexContext $ctx, mixed $f): void
     {
         $features = &$ctx->client->features;

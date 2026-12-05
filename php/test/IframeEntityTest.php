@@ -40,6 +40,26 @@ class IframeEntityTest extends TestCase
         $this->assertSame('validate_failed', $err->sdk_code ?? null);
     }
 
+    public function test_create_route(): void
+    {
+        $client = BluefinPayconexSDK::test(null, null);
+        $dflt = BluefinPayconexSDK::test(null, ["params" => ["account_id" => 'route101']]);
+        foreach ([[$client->Iframe(["account_id" => 'route101']), []], [$client->Iframe(null), ["account_id" => 'route101']],
+            [$dflt->Iframe(null), []]] as [$ent, $data]) {
+            $this->assertSame($ent, $ent->create($data, null));
+        }
+    }
+
+    public function test_direct_route(): void
+    {
+        $given = ["account_id" => 'route101'];
+        $fetchdef = BluefinPayconexSDK::test(null, ["params" => $given])
+            ->prepare(["path" => '/api/v4/accounts/{accountId}/payment-iframe', "method" => "GET"]);
+        foreach ($given as $val) {
+            $this->assertStringContainsString((string) $val, $fetchdef["url"]);
+        }
+    }
+
     public function test_basic_flow(): void
     {
         $setup = iframe_basic_setup(null);
@@ -52,6 +72,43 @@ class IframeEntityTest extends TestCase
                 return;
             }
         }
+        if (!empty($setup["live"]) && getenv('VOXGIG_GETONLY_GUARD') === "TRUE") {
+            fwrite(STDOUT, 'LIVE STEP {"id":"iframe.create.0","state":"excluded","attempted":false,"reason":"GET-only live run: needs POST /api/v4/accounts/{accountId}/payment-iframe"}' . "\n");
+            fwrite(STDOUT, 'LIVE STEP {"id":"iframe.update.2","state":"excluded","attempted":false,"reason":"GET-only live run: needs PATCH /api/v4/accounts/{accountId}/payment-iframe/{iframeId}"}' . "\n");
+            fwrite(STDOUT, 'LIVE STEP {"id":"iframe.remove.4","state":"excluded","attempted":false,"reason":"GET-only live run: needs DELETE /api/v4/accounts/{accountId}/payment-iframe/{iframeId}"}' . "\n");
+            fwrite(STDOUT, 'LIVE STEP {"id":"iframe.list.5","state":"excluded","attempted":false,"reason":"GET-only live run: checks a removal this run does not make"}' . "\n");
+        if (!empty($setup["live"])) {
+            foreach (["account01" => '120615523104'] as $_liveKey => $_liveEx) {
+                if (!empty($setup["synthetic_only"]) || null === ($setup["idmap"][$_liveKey] ?? null)) {
+                    $setup["idmap"][$_liveKey] = $_liveEx;
+                }
+            }
+        }
+        $client = $setup["client"];
+
+        // Bootstrap entity data from existing test data.
+        $iframe_ref01_data_raw = Vs::items(Helpers::to_map(
+            Vs::getpath($setup["data"], "existing.iframe")));
+        $iframe_ref01_data = null;
+        if (count($iframe_ref01_data_raw) > 0) {
+            $iframe_ref01_data = Helpers::to_map($iframe_ref01_data_raw[0][1]);
+        }
+
+        if (!empty($setup["live"])) {
+            Runner::live_pace();
+        }
+        // LIST
+        $iframe_ref01_ent = $client->Iframe(null);
+        $iframe_ref01_match = [
+            "account_id" => $setup["idmap"]["account01"],
+        ];
+
+        $iframe_ref01_list_result = $iframe_ref01_ent->list($iframe_ref01_match, null);
+        $this->assertIsArray($iframe_ref01_list_result);
+
+            return;
+        }
+
         if (!empty($setup["live"])) {
             foreach (["account01"] as $_liveKey) {
                 if (!empty($setup["synthetic_only"]) || null === ($setup["idmap"][$_liveKey] ?? null)) {
@@ -61,6 +118,9 @@ class IframeEntityTest extends TestCase
         }
         $client = $setup["client"];
 
+        if (!empty($setup["live"])) {
+            Runner::live_pace();
+        }
         // CREATE
         $iframe_ref01_ent = $client->Iframe(null);
         $iframe_ref01_data = Helpers::to_map(Vs::getprop(
@@ -72,6 +132,9 @@ class IframeEntityTest extends TestCase
         $this->assertNotNull($iframe_ref01_data);
         $this->assertNotNull($iframe_ref01_data["id"]);
 
+        if (!empty($setup["live"])) {
+            Runner::live_pace();
+        }
         // LIST
         $iframe_ref01_match = [
             "account_id" => $setup["idmap"]["account01"],
@@ -103,7 +166,7 @@ function iframe_basic_setup($extra)
 
     // Generate idmap.
     $idmap = [];
-    foreach (["iframe01", "iframe02", "iframe03", "payment_iframe01", "payment_iframe02", "payment_iframe03", "account01"] as $k) {
+    foreach (["iframe01", "iframe02", "iframe03", "account01", "account02", "account03"] as $k) {
         $idmap[$k] = strtoupper($k);
     }
 
@@ -117,6 +180,7 @@ function iframe_basic_setup($extra)
         "BLUEFIN_PAYCONEX_TEST_LIVE" => "FALSE",
         "BLUEFIN_PAYCONEX_TEST_EXPLAIN" => "FALSE",
         "BLUEFIN_PAYCONEX_APIKEY" => "",
+        "BLUEFIN_PAYCONEX_SECRET" => "",
     ]);
 
     $idmap_resolved = Helpers::to_map(
@@ -132,6 +196,7 @@ function iframe_basic_setup($extra)
             Runner::live_client_options(),
             [
                 "apikey" => $env["BLUEFIN_PAYCONEX_APIKEY"],
+                "secret" => $env["BLUEFIN_PAYCONEX_SECRET"],
             ],
             // ismap, not a plain "?? []" default: an empty PHP array is a
             // LIST, and a non-map later entry REPLACES the accumulated map in

@@ -40,6 +40,13 @@ public class ApplePaySessionEntityTest
                 return; // skipped via sdk-test-control.json
             }
         }
+        if (setup.Live && Environment.GetEnvironmentVariable("VOXGIG_GETONLY_GUARD") == "TRUE")
+        {
+            Console.WriteLine("LIVE STEP {\"id\":\"apple_pay_session.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{accountId}/applePay/session\"}");
+            Console.WriteLine("skip: Live coverage incomplete: apple_pay_session.create.0 excluded (GET-only live run: needs POST /api/v4/accounts/{accountId}/applePay/session)");
+            return;
+        }
+
         if (setup.Live)
         {
             foreach (var liveKey in new[] { "account01" })
@@ -53,6 +60,10 @@ public class ApplePaySessionEntityTest
         }
         var client = setup.Client;
 
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
+        }
         // CREATE
         var applePaySessionRef01Ent = client.ApplePaySession();
         var applePaySessionRef01Data = Helpers.ToMapAny(StructUtils.GetProp(
@@ -61,7 +72,7 @@ public class ApplePaySessionEntityTest
         applePaySessionRef01Data!["account_id"] = setup.Idmap["account01"];
 
         var applePaySessionRef01DataResult = applePaySessionRef01Ent.Create(applePaySessionRef01Data, null);
-        applePaySessionRef01Data = Helpers.ToMapAny(applePaySessionRef01DataResult is IEntity ce ? ce.Data() : applePaySessionRef01DataResult);
+        applePaySessionRef01Data = Helpers.ToMapAny(applePaySessionRef01DataResult is IEntity applePaySessionRef01DataEntity ? applePaySessionRef01DataEntity.Data() : applePaySessionRef01DataResult);
         Assert.True(applePaySessionRef01Data != null, "expected create result to be a map");
 
     }
@@ -106,7 +117,7 @@ public class ApplePaySessionEntityTest
 
         // Generate idmap via transform, matching the TS pattern.
         var idmap = StructUtils.Transform(
-            new List<object?> { "apple_pay_session01", "apple_pay_session02", "apple_pay_session03", "account01" },
+            new List<object?> { "apple_pay_session01", "apple_pay_session02", "apple_pay_session03", "account01", "account02", "account03" },
             new Dictionary<string, object?>
             {
                 ["`$PACK`"] = new List<object?>
@@ -133,6 +144,7 @@ public class ApplePaySessionEntityTest
             ["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE",
             ["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] = "FALSE",
             ["BLUEFIN_PAYCONEX_APIKEY"] = "",
+            ["BLUEFIN_PAYCONEX_SECRET"] = "",
         });
 
         var idmapResolved = Helpers.ToMapAny(env["BLUEFIN_PAYCONEX_TEST_APPLE_PAY_SESSION_ENTID"])
@@ -154,6 +166,7 @@ public class ApplePaySessionEntityTest
                 new Dictionary<string, object?>
                 {
                     ["apikey"] = env["BLUEFIN_PAYCONEX_APIKEY"],
+                    ["secret"] = env["BLUEFIN_PAYCONEX_SECRET"],
                 },
                 extraOpts,
             });

@@ -13,7 +13,8 @@
         "status": "s76",
         "updateId": "s77",
         "updatedAt": "s78",
-        "account_id": "ACCOUNT01"
+        "account_id": "ACCOUNT01",
+        "update_id": "UPDATE01"
       },
       "ACCOUNT_UPDATER_UPDATE01": {
         "accountUpdaterScheduleRecordId": "sdc",
@@ -27,7 +28,8 @@
         "status": "se4",
         "updateId": "se5",
         "updatedAt": "se6",
-        "account_id": "ACCOUNT01"
+        "account_id": "ACCOUNT01",
+        "update_id": "UPDATE01"
       },
       "ACCOUNT_UPDATER_UPDATE02": {
         "accountUpdaterScheduleRecordId": "s14a",
@@ -41,7 +43,8 @@
         "status": "s152",
         "updateId": "s153",
         "updatedAt": "s154",
-        "account_id": "ACCOUNT01"
+        "account_id": "ACCOUNT01",
+        "update_id": "UPDATE01"
       }
     }
   },

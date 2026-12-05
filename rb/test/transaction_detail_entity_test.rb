@@ -5,7 +5,7 @@ require "json"
 require_relative "../BluefinPayconex_sdk"
 require_relative "runner"
 
-class TransactionDetailEntityTest < Minitest::Test
+class BluefinPayconex::TransactionDetailEntityTest < Minitest::Test
   # main.kit.test.live.strict is true (the default is true): a live
   # request that fails, or a live test missing an input it needs,
   # fails the test.
@@ -41,6 +41,15 @@ class TransactionDetailEntityTest < Minitest::Test
         return
       end
     end
+    if setup[:live] && ENV["VOXGIG_GETONLY_GUARD"] == "TRUE"
+      puts "LIVE STEP {\"id\":\"transaction_detail.update.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs PATCH /api/v4/accounts/{accountId}/payments/{transactionId}\"}"
+      skip("Live coverage incomplete: transaction_detail.update.0 excluded (GET-only live run: needs PATCH /api/v4/accounts/{accountId}/payments/{transactionId})")
+    end
+
+    if setup[:live]
+      skip("Live coverage incomplete: the flow has no step to run")
+    end
+
     client = setup[:client]
 
     # Bootstrap entity data from existing test data.
@@ -68,7 +77,7 @@ def transaction_detail_basic_setup(extra)
 
   # Generate idmap via transform.
   idmap = Vs.transform(
-    ["transaction_detail01", "transaction_detail02", "transaction_detail03"],
+    ["transaction_detail01", "transaction_detail02", "transaction_detail03", "account01", "account02", "account03"],
     {
       "`$PACK`" => ["", {
         "`$KEY`" => "`$COPY`",
@@ -87,6 +96,7 @@ def transaction_detail_basic_setup(extra)
     "BLUEFIN_PAYCONEX_TEST_LIVE" => "FALSE",
     "BLUEFIN_PAYCONEX_TEST_EXPLAIN" => "FALSE",
     "BLUEFIN_PAYCONEX_APIKEY" => "",
+    "BLUEFIN_PAYCONEX_SECRET" => "",
   })
 
   idmap_resolved = Helpers.to_map(
@@ -102,6 +112,7 @@ def transaction_detail_basic_setup(extra)
       Runner.live_client_options,
       {
         "apikey" => env["BLUEFIN_PAYCONEX_APIKEY"],
+        "secret" => env["BLUEFIN_PAYCONEX_SECRET"],
       },
       extra || {},
     ])

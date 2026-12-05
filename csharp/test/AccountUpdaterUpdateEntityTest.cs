@@ -31,7 +31,7 @@ public class AccountUpdaterUpdateEntityTest
         // Per-op sdk-test-control.json skip - basic test exercises a flow
         // with multiple ops; skipping any op skips the whole flow.
         var _mode = setup.Live ? "live" : "unit";
-        foreach (var _op in new[] { "load" })
+        foreach (var _op in new[] { "list" })
         {
             var (_shouldSkip, _) = TestRunner.IsControlSkipped(
                 "entityOp", "account_updater_update." + _op, _mode);
@@ -40,10 +40,13 @@ public class AccountUpdaterUpdateEntityTest
                 return; // skipped via sdk-test-control.json
             }
         }
-        if (setup.Live)
+        if (setup.Live && (setup.SyntheticOnly || StructUtils.GetProp(setup.Idmap, "account01") == null))
         {
-            TestRunner.LiveMiss(LIVE_STRICT, "Live entity test blocked: " + "the flow loads a account_updater_update record it has no list to find");
-            return;
+            setup.Idmap["account01"] = 120615523104L;
+        }
+        if (setup.Live && (setup.SyntheticOnly || StructUtils.GetProp(setup.Idmap, "update01") == null))
+        {
+            setup.Idmap["update01"] = 120615523104L;
         }
         var client = setup.Client;
 
@@ -54,18 +57,22 @@ public class AccountUpdaterUpdateEntityTest
             ? Helpers.ToMapAny(accountUpdaterUpdateRef01DataRaw[0][1])
             : null;
 
-        // LOAD
-        var accountUpdaterUpdateRef01Ent = client.AccountUpdaterUpdate();
-        var accountUpdaterUpdateRef01MatchDt0 = new Dictionary<string, object?>
+        if (setup.Live)
         {
-            ["id"] = accountUpdaterUpdateRef01Data!["id"],
+            TestRunner.LivePace();
+        }
+        // LIST
+        var accountUpdaterUpdateRef01Ent = client.AccountUpdaterUpdate();
+        var accountUpdaterUpdateRef01Match = new Dictionary<string, object?>
+        {
+            ["account_id"] = setup.Idmap["account01"],
+            ["update_id"] = setup.Idmap["update01"],
         };
-        accountUpdaterUpdateRef01MatchDt0["account_id"] = StructUtils.GetProp(setup.Idmap, "account_id") ?? StructUtils.GetProp(setup.Idmap, "account01");
-        var accountUpdaterUpdateRef01DataDt0Loaded = accountUpdaterUpdateRef01Ent.Load(accountUpdaterUpdateRef01MatchDt0, null);
-        var accountUpdaterUpdateRef01DataDt0LoadResult = Helpers.ToMapAny(accountUpdaterUpdateRef01DataDt0Loaded is IEntity le ? le.Data() : accountUpdaterUpdateRef01DataDt0Loaded);
-        Assert.True(accountUpdaterUpdateRef01DataDt0LoadResult != null, "expected load result to be a map");
-        Assert.True(StructRunner.DeepEqual(accountUpdaterUpdateRef01DataDt0LoadResult!["id"], accountUpdaterUpdateRef01Data["id"]),
-            "expected load result id to match");
+
+        var accountUpdaterUpdateRef01ListResult = accountUpdaterUpdateRef01Ent.List(accountUpdaterUpdateRef01Match, null);
+        var accountUpdaterUpdateRef01List = accountUpdaterUpdateRef01ListResult as List<object?>;
+        Assert.True(accountUpdaterUpdateRef01List != null,
+            $"expected list result to be a list, got {accountUpdaterUpdateRef01ListResult?.GetType()}");
 
     }
 
@@ -79,8 +86,8 @@ public class AccountUpdaterUpdateEntityTest
         }
         var client = BluefinPayconexSDK.TestSDK(null,
             new Dictionary<string, object?> { ["feature"] = new Dictionary<string, object?> { ["validate"] = new Dictionary<string, object?> { ["active"] = true } } });
-        var err = Assert.ThrowsAny<BluefinPayconexError>(() => client.AccountUpdaterUpdate().Load(
-            new Dictionary<string, object?> { ["account_id"] = 1, ["id"] = "x" }, null));
+        var err = Assert.ThrowsAny<BluefinPayconexError>(() => client.AccountUpdaterUpdate().List(
+            new Dictionary<string, object?> { ["account_id"] = 1, ["update_id"] = "x" }, null));
         Assert.Equal("validate_failed", err.Code);
     }
 
@@ -109,7 +116,7 @@ public class AccountUpdaterUpdateEntityTest
 
         // Generate idmap via transform, matching the TS pattern.
         var idmap = StructUtils.Transform(
-            new List<object?> { "account_updater_update01", "account_updater_update02", "account_updater_update03", "account01" },
+            new List<object?> { "account_updater_update01", "account_updater_update02", "account_updater_update03", "account01", "account02", "account03", "update01" },
             new Dictionary<string, object?>
             {
                 ["`$PACK`"] = new List<object?>
@@ -136,6 +143,7 @@ public class AccountUpdaterUpdateEntityTest
             ["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE",
             ["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] = "FALSE",
             ["BLUEFIN_PAYCONEX_APIKEY"] = "",
+            ["BLUEFIN_PAYCONEX_SECRET"] = "",
         });
 
         var idmapResolved = Helpers.ToMapAny(env["BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_UPDATE_ENTID"])
@@ -157,6 +165,7 @@ public class AccountUpdaterUpdateEntityTest
                 new Dictionary<string, object?>
                 {
                     ["apikey"] = env["BLUEFIN_PAYCONEX_APIKEY"],
+                    ["secret"] = env["BLUEFIN_PAYCONEX_SECRET"],
                 },
                 extraOpts,
             });

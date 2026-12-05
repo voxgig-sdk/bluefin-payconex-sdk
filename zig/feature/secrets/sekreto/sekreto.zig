@@ -1,5 +1,5 @@
-// VENDORED: @voxgig/sekreto sdk-20260925-1316-0 (zig/src/sekreto.zig)
-// Source: https://github.com/voxgig/sekreto @ 163f537960de6813cc393b89843949ca3afa8cfc  [tag: sdk-20260925-1316-0]
+// VENDORED: @voxgig/sekreto sdk-20261204-2100-0 (zig/src/sekreto.zig)
+// Source: https://github.com/voxgig/sekreto @ 82e890eeebd9c3f6f8bbe9926cf350d7be310f6f  [tag: sdk-20261204-2100-0]
 // License: MIT (c) voxgig - see repository LICENSE. Do not edit: resync from upstream.
 //! sekreto: one interface for secrets, wherever they live.
 //!
@@ -56,6 +56,7 @@ pub const ProviderSpec = provider.ProviderSpec;
 pub const KeyValue = provider.KeyValue;
 pub const Auth = provider.Auth;
 pub const Config = provider.Config;
+pub const Refuse = provider.Refuse;
 pub const Definition = provider.Definition;
 pub const providerplugin = provider.providerplugin;
 pub const provide = provider.provide;
@@ -437,6 +438,9 @@ pub const Options = struct {
     plugins: []const Definition = &.{},
     /// Cache resolved values (default: true).
     cache: bool = true,
+    /// Asked before every HTTP request a plugin sends; handed to every
+    /// provider this Sekreto builds from a spec.
+    refuse: ?Refuse = null,
 };
 
 /// A slice with nothing in it, for a closed chain: `[]Entry` cannot be
@@ -645,6 +649,9 @@ pub const Sekreto = struct {
         const host = plugin.host.makehost(.{ .catalog = catalog });
 
         var b = provider.Building{ .alloc = alloc, .config = config };
+        if (options.refuse) |refuse| {
+            b.config.refuse = refuse;
+        }
         provider.building = &b;
         defer provider.building = null;
         defer b.made.deinit(alloc);

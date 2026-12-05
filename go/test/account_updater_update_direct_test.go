@@ -17,46 +17,68 @@ import (
 const account_updater_updateDirectLiveStrict = true
 
 func TestAccountUpdaterUpdateDirect(t *testing.T) {
-	t.Run("direct-load-account_updater_update", func(t *testing.T) {
-		setup := account_updater_updateDirectSetup(map[string]any{"id": "direct01"})
+	t.Run("direct-list-account_updater_update", func(t *testing.T) {
+		setup := account_updater_updateDirectSetup([]any{
+			map[string]any{"id": "direct01"},
+			map[string]any{"id": "direct02"},
+		})
 		_mode := "unit"
 		if setup.live {
 			_mode = "live"
 		}
-		if _shouldSkip, _reason := isControlSkipped("direct", "direct-load-account_updater_update", _mode); _shouldSkip {
+		if _shouldSkip, _reason := isControlSkipped("direct", "direct-list-account_updater_update", _mode); _shouldSkip {
 			if _reason == "" {
 				_reason = "skipped via sdk-test-control.json"
 			}
 			t.Skip(_reason)
 			return
 		}
+		if setup.live && os.Getenv("VOXGIG_GETONLY_GUARD") == "TRUE" && setup.idmap["account01"] == nil {
+			t.Log("LIVE STEP {\"id\":\"direct-list-account_updater_update\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives\"}")
+			t.Skip("Live coverage incomplete: direct-list-account_updater_update excluded (GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives)")
+			return
+		}
+		if setup.live {
+			for _, _liveKey := range []string{"account01", "update01"} {
+				if v := setup.idmap[_liveKey]; v == nil {
+					liveMiss(t, account_updater_updateDirectLiveStrict, "Live test blocked: needs %s via BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_UPDATE_ENTID", _liveKey)
+					return
+				}
+			}
+		}
+		if setup.live {
+			livePace()
+		}
 		client := setup.client
 
 		params := map[string]any{}
 		query := map[string]any{}
 		if setup.live {
-			params["account_id"] = 120615523104
-			params["id"] = 120615523104
+			params["account_id"] = setup.idmap["account01"]
 		} else {
 			params["account_id"] = "direct01"
-			params["id"] = "direct02"
+		}
+		if setup.live {
+			params["update_id"] = setup.idmap["update01"]
+		} else {
+			params["update_id"] = "direct02"
 		}
 
 		result, err := client.Direct(map[string]any{
-			"path":   "api/v4/accounts/{account_id}/account-updater/updates/{id}",
+			"path":   "api/v4/accounts/{account_id}/account-updater/updates/{update_id}",
 			"method": "GET",
 			"params": params,
 			"query":  query,
 		})
 		if setup.live {
 			if err != nil {
-				liveMiss(t, account_updater_updateDirectLiveStrict, "Live load failed: %v", err)
+				liveMiss(t, account_updater_updateDirectLiveStrict, "Live list failed: %v", err)
 			}
 			if status := core.ToInt(result["status"]); result["ok"] != true || status < 200 || status >= 300 {
-				liveMiss(t, account_updater_updateDirectLiveStrict, "Live load failed: %s", liveDescribe(result))
+				liveMiss(t, account_updater_updateDirectLiveStrict, "Live list failed: %s", liveDescribe(result))
 			}
-			if result["data"] == nil {
-				liveMiss(t, account_updater_updateDirectLiveStrict, "Live load returned no data: %s", liveDescribe(result))
+			if _, ok := liveList(result["data"]); !ok {
+				liveMiss(t, account_updater_updateDirectLiveStrict, "Live list returned no list: %s", liveDescribe(result))
 			}
 		} else {
 			if err != nil {
@@ -68,16 +90,18 @@ func TestAccountUpdaterUpdateDirect(t *testing.T) {
 			if core.ToInt(result["status"]) != 200 {
 				t.Fatalf("expected status 200, got %v", result["status"])
 			}
-			if result["data"] == nil {
-				t.Fatal("expected data to be non-nil")
+			if result["text"] != setup.body {
+				t.Fatalf("expected text to be the body sent, got %v", result["text"])
 			}
 		}
 
 		if !setup.live {
-			if dataMap, ok := result["data"].(map[string]any); ok {
-				if dataMap["id"] != "direct01" {
-					t.Fatalf("expected data.id to be direct01, got %v", dataMap["id"])
+			if dataList, ok := result["data"].([]any); ok {
+				if len(dataList) != 2 {
+					t.Fatalf("expected 2 items, got %d", len(dataList))
 				}
+			} else {
+				t.Fatalf("expected data to be an array, got %T", result["data"])
 			}
 
 			if len(*setup.calls) != 1 {
@@ -107,6 +131,7 @@ type account_updater_updateDirectSetupResult struct {
 	calls  *[]map[string]any
 	live   bool
 	idmap  map[string]any
+	body   string
 }
 
 func account_updater_updateDirectSetup(mockres any) *account_updater_updateDirectSetupResult {
@@ -118,6 +143,7 @@ func account_updater_updateDirectSetup(mockres any) *account_updater_updateDirec
 		"BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_UPDATE_ENTID": map[string]any{},
 		"BLUEFIN_PAYCONEX_TEST_LIVE":    "FALSE",
 		"BLUEFIN_PAYCONEX_APIKEY":       "",
+		"BLUEFIN_PAYCONEX_SECRET":       "",
 	})
 
 	live := env["BLUEFIN_PAYCONEX_TEST_LIVE"] == "TRUE"
@@ -131,10 +157,11 @@ func account_updater_updateDirectSetup(mockres any) *account_updater_updateDirec
 		}
 		for k, v := range map[string]any{
 			"apikey": env["BLUEFIN_PAYCONEX_APIKEY"],
+			"secret": env["BLUEFIN_PAYCONEX_SECRET"],
 		} {
 			mergedOpts[k] = v
 		}
-		client := sdk.NewBluefinPayconexSDK(mergedOpts)
+		client := newClient(mergedOpts)
 
 		idmap := map[string]any{}
 		if entidRaw, ok := env["BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_UPDATE_ENTID"]; ok {
@@ -144,9 +171,21 @@ func account_updater_updateDirectSetup(mockres any) *account_updater_updateDirec
 				idmap = entidMap
 			}
 		}
+		// A path parameter's example stands in for an id *_ENTID does not give.
+		for k, v := range map[string]any{"account01": 120615523104, "update01": 120615523104} {
+			if idmap[k] == nil {
+				idmap[k] = v
+			}
+		}
 
 		return &account_updater_updateDirectSetupResult{client: client, calls: calls, live: true, idmap: idmap}
 	}
+
+	if mockres == nil {
+		mockres = map[string]any{"id": "direct01"}
+	}
+	sent, _ := json.Marshal(mockres)
+	body := string(sent)
 
 	mockFetch := func(url string, init map[string]any) (map[string]any, error) {
 		*calls = append(*calls, map[string]any{"url": url, "init": init})
@@ -154,23 +193,20 @@ func account_updater_updateDirectSetup(mockres any) *account_updater_updateDirec
 			"status":     200,
 			"statusText": "OK",
 			"headers":    map[string]any{},
-			"json": (func() any)(func() any {
-				if mockres != nil {
-					return mockres
-				}
-				return map[string]any{"id": "direct01"}
-			}),
+			"json":       (func() any)(func() any { return mockres }),
+			"body":       body,
 		}, nil
 	}
 
-	client := sdk.NewBluefinPayconexSDK(map[string]any{
+	client := newClient(map[string]any{
+		"auth": nil,
 		"base": "http://localhost:8080",
 		"system": map[string]any{
 			"fetch": (func(string, map[string]any) (map[string]any, error))(mockFetch),
 		},
 	})
 
-	return &account_updater_updateDirectSetupResult{client: client, calls: calls, live: false, idmap: map[string]any{}}
+	return &account_updater_updateDirectSetupResult{client: client, calls: calls, live: false, idmap: map[string]any{}, body: body}
 }
 
 var _ = os.Getenv

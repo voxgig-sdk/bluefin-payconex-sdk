@@ -1,5 +1,8 @@
 -- BluefinPayconex SDK utility: make_result
 
+---@param ctx BluefinPayconexContext
+---@return BluefinPayconexResult?
+---@return BluefinPayconexError?
 local function make_result_util(ctx)
   if ctx.out["result"] ~= nil then
     return ctx.out["result"], nil
@@ -32,9 +35,7 @@ local function make_result_util(ctx)
       local entities = {}
       for _, entry in ipairs(resdata) do
         local ent = entity:make()
-        if type(entry) == "table" then
-          ent:data_set(entry)
-        end
+        ent:data_set(entry)
         table.insert(entities, ent)
       end
       result.resdata = entities

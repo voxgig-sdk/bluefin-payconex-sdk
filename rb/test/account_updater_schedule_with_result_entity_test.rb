@@ -5,7 +5,7 @@ require "json"
 require_relative "../BluefinPayconex_sdk"
 require_relative "runner"
 
-class AccountUpdaterScheduleWithResultEntityTest < Minitest::Test
+class BluefinPayconex::AccountUpdaterScheduleWithResultEntityTest < Minitest::Test
   # main.kit.test.live.strict is true (the default is true): a live
   # request that fails, or a live test missing an input it needs,
   # fails the test.
@@ -34,7 +34,7 @@ class AccountUpdaterScheduleWithResultEntityTest < Minitest::Test
     setup = account_updater_schedule_with_result_basic_setup(nil)
     # Per-op sdk-test-control.json skip.
     _live = setup[:live] || false
-    ["create", "list"].each do |_op|
+    ["list"].each do |_op|
       _should_skip, _reason = Runner.is_control_skipped("entityOp", "account_updater_schedule_with_result." + _op, _live ? "live" : "unit")
       if _should_skip
         skip(_reason || "skipped via sdk-test-control.json")
@@ -42,27 +42,25 @@ class AccountUpdaterScheduleWithResultEntityTest < Minitest::Test
       end
     end
     if setup[:live]
-      ["account01", "schedule01"].each do |_live_key|
+      { "account01" => 120615523104, "schedule01" => "css_42ffe2fd59e74d719970f1c966430323" }.each do |_live_key, _live_ex|
         if setup[:synthetic_only] || setup[:idmap][_live_key].nil?
-          Runner.live_miss(LIVE_STRICT, "Live entity test blocked: needs #{_live_key} via BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID")
+          setup[:idmap][_live_key] = _live_ex
         end
       end
     end
     client = setup[:client]
 
-    # CREATE
-    account_updater_schedule_with_result_ref01_ent = client.AccountUpdaterScheduleWithResult(nil)
-    account_updater_schedule_with_result_ref01_data = Helpers.to_map(Vs.getprop(
-      Vs.getpath(setup[:data], "new.account_updater_schedule_with_result"), "account_updater_schedule_with_result_ref01"))
-    account_updater_schedule_with_result_ref01_data["account_id"] = setup[:idmap]["account01"]
-    account_updater_schedule_with_result_ref01_data["schedule_id"] = setup[:idmap]["schedule01"]
+    # Bootstrap entity data from existing test data.
+    account_updater_schedule_with_result_ref01_data_raw = Vs.items(Helpers.to_map(
+      Vs.getpath(setup[:data], "existing.account_updater_schedule_with_result")))
+    account_updater_schedule_with_result_ref01_data = nil
+    if account_updater_schedule_with_result_ref01_data_raw.length > 0
+      account_updater_schedule_with_result_ref01_data = Helpers.to_map(account_updater_schedule_with_result_ref01_data_raw[0][1])
+    end
 
-    account_updater_schedule_with_result_ref01_data_result = account_updater_schedule_with_result_ref01_ent.create(account_updater_schedule_with_result_ref01_data, nil)
-    account_updater_schedule_with_result_ref01_data = Helpers.to_map(account_updater_schedule_with_result_ref01_data_result.respond_to?(:data_get) ? account_updater_schedule_with_result_ref01_data_result.data_get : account_updater_schedule_with_result_ref01_data_result)
-    assert !account_updater_schedule_with_result_ref01_data.nil?
-    assert !account_updater_schedule_with_result_ref01_data["id"].nil?
-
+    Runner.live_pace if setup[:live]
     # LIST
+    account_updater_schedule_with_result_ref01_ent = client.AccountUpdaterScheduleWithResult(nil)
     account_updater_schedule_with_result_ref01_match = {
       "account_id" => setup[:idmap]["account01"],
       "schedule_id" => setup[:idmap]["schedule01"],
@@ -70,11 +68,6 @@ class AccountUpdaterScheduleWithResultEntityTest < Minitest::Test
 
     account_updater_schedule_with_result_ref01_list_result = account_updater_schedule_with_result_ref01_ent.list(account_updater_schedule_with_result_ref01_match, nil)
     assert account_updater_schedule_with_result_ref01_list_result.is_a?(Array)
-
-    found_item = Vs.select(
-      Runner.entity_list_to_data(account_updater_schedule_with_result_ref01_list_result),
-      { "id" => account_updater_schedule_with_result_ref01_data["id"] })
-    assert !Vs.isempty(found_item)
 
   end
 end
@@ -93,7 +86,7 @@ def account_updater_schedule_with_result_basic_setup(extra)
 
   # Generate idmap via transform.
   idmap = Vs.transform(
-    ["account_updater_schedule_with_result01", "account_updater_schedule_with_result02", "account_updater_schedule_with_result03", "account01", "schedule01"],
+    ["account_updater_schedule_with_result01", "account_updater_schedule_with_result02", "account_updater_schedule_with_result03", "account01", "account02", "account03", "schedule01"],
     {
       "`$PACK`" => ["", {
         "`$KEY`" => "`$COPY`",
@@ -112,6 +105,7 @@ def account_updater_schedule_with_result_basic_setup(extra)
     "BLUEFIN_PAYCONEX_TEST_LIVE" => "FALSE",
     "BLUEFIN_PAYCONEX_TEST_EXPLAIN" => "FALSE",
     "BLUEFIN_PAYCONEX_APIKEY" => "",
+    "BLUEFIN_PAYCONEX_SECRET" => "",
   })
 
   idmap_resolved = Helpers.to_map(
@@ -127,6 +121,7 @@ def account_updater_schedule_with_result_basic_setup(extra)
       Runner.live_client_options,
       {
         "apikey" => env["BLUEFIN_PAYCONEX_APIKEY"],
+        "secret" => env["BLUEFIN_PAYCONEX_SECRET"],
       },
       extra || {},
     ])

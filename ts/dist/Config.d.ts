@@ -43,6 +43,7 @@ declare class Config {
                 active: boolean;
                 max: number;
                 redact: string[];
+                trace: boolean;
             };
             optspec: {
                 now: string;
@@ -81,6 +82,7 @@ declare class Config {
             };
             optspec: {
                 now: string;
+                sink: string;
             };
             strict: boolean;
             transport: string;
@@ -92,6 +94,7 @@ declare class Config {
                 cursorParam: string;
                 firstVar: string;
                 limitParam: string;
+                next: string;
                 pageParam: string;
                 startPage: number;
             };
@@ -105,10 +108,10 @@ declare class Config {
         ratelimit: {
             options: {
                 active: boolean;
-                burst: number;
                 rate: number;
             };
             optspec: {
+                burst: string;
                 now: string;
                 sleep: string;
             };
@@ -179,280 +182,34 @@ declare class Config {
             "content-type": string;
         };
         entity: {
-            account_updater: {};
-            account_updater_schedule: {};
+            account: {};
             account_updater_schedule_with_result: {};
             account_updater_subscription_with_result: {};
             account_updater_update: {};
             api_key: {};
+            api_key_scope: {};
             apple_pay_merchant_detail: {};
             apple_pay_session: {};
             dynamic_descriptor: {};
-            i_frame_create_instance: {};
-            i_frame_instance: {};
             iframe: {};
-            init: {};
-            list_api_key_scopes_entry: {};
-            payment_iframe: {};
-            three_d_secure_auth: {};
+            iframe_instance: {};
+            n3_d: {};
+            record: {};
+            subscription: {};
+            three_d_secure_browser_authenticate: {};
             three_d_secure_browser_init: {};
-            three_d_secure_status: {};
             transaction_detail: {};
+            transaction_meta: {};
             webhook: {};
         };
     };
     entity: {
-        account_updater: {
-            fields: never[];
-            name: string;
-            op: {
-                remove: {
-                    input: string;
-                    name: string;
-                    points: ({
-                        kind: string;
-                        method: string;
-                        orig: string;
-                        segments: ({
-                            lit: string;
-                            var?: undefined;
-                        } | {
-                            var: string;
-                            lit?: undefined;
-                        })[];
-                        parts: string[];
-                        rename: {
-                            param: {
-                                account: string;
-                                recordId: string;
-                                subscriptionId: string;
-                            };
-                        };
-                        transform: {
-                            req: string;
-                            res: string;
-                        };
-                        args: {
-                            params: {
-                                name: string;
-                                orig: string;
-                                type: string;
-                                kind: string;
-                                reqd: boolean;
-                                example: number;
-                            }[];
-                        };
-                        select: {
-                            exist: string[];
-                        };
-                    } | {
-                        kind: string;
-                        method: string;
-                        orig: string;
-                        segments: ({
-                            lit: string;
-                            var?: undefined;
-                        } | {
-                            var: string;
-                            lit?: undefined;
-                        })[];
-                        parts: string[];
-                        rename: {
-                            param: {
-                                account: string;
-                                subscriptionId: string;
-                                recordId?: undefined;
-                            };
-                        };
-                        transform: {
-                            req: string;
-                            res: string;
-                        };
-                        args: {
-                            params: {
-                                name: string;
-                                orig: string;
-                                type: string;
-                                kind: string;
-                                reqd: boolean;
-                                example: number;
-                            }[];
-                        };
-                        select: {
-                            exist: string[];
-                        };
-                    })[];
-                };
-            };
-            relations: {
-                ancestors: never[];
-            };
-        };
-        account_updater_schedule: {
-            fields: ({
+        account: {
+            fields: {
                 name: string;
                 title: string;
                 type: string;
-                short: string;
-                format?: undefined;
-                req?: undefined;
-            } | {
-                name: string;
-                title: string;
-                type: string;
-                short: string;
-                format: string;
-                req?: undefined;
-            } | {
-                name: string;
-                title: string;
-                type: string;
-                req: boolean;
-                short: string;
-                format?: undefined;
-            } | {
-                name: string;
-                title: string;
-                type: string;
-                req: boolean;
-                short?: undefined;
-                format?: undefined;
-            })[];
-            name: string;
-            op: {
-                create: {
-                    input: string;
-                    name: string;
-                    points: {
-                        kind: string;
-                        method: string;
-                        orig: string;
-                        segments: ({
-                            lit: string;
-                            var?: undefined;
-                        } | {
-                            var: string;
-                            lit?: undefined;
-                        })[];
-                        parts: string[];
-                        rename: {
-                            param: {
-                                accountId: string;
-                            };
-                        };
-                        transform: {
-                            req: {
-                                enabled: string;
-                                periodDate: string;
-                                periodId: string;
-                                responseFormat: string;
-                                tokens: string;
-                            };
-                            res: string;
-                        };
-                        args: {
-                            params: {
-                                name: string;
-                                orig: string;
-                                type: string;
-                                kind: string;
-                                reqd: boolean;
-                                example: string;
-                            }[];
-                        };
-                        select: {
-                            exist: string[];
-                        };
-                        response: {
-                            kind: string;
-                            media: string;
-                        };
-                    }[];
-                };
-            };
-            relations: {
-                ancestors: never[];
-            };
-        };
-        account_updater_schedule_with_result: {
-            fields: ({
-                name: string;
-                title: string;
-                type: string;
-                req: boolean;
-                short?: undefined;
-                format?: undefined;
-                op?: undefined;
-                readOnly?: undefined;
-            } | {
-                name: string;
-                title: string;
-                type: string;
-                req: boolean;
-                short: string;
-                format: string;
-                op?: undefined;
-                readOnly?: undefined;
-            } | {
-                name: string;
-                title: string;
-                type: string;
-                op: {
-                    list: {
-                        req: boolean;
-                        type: string;
-                    };
-                };
-                short: string;
-                req?: undefined;
-                format?: undefined;
-                readOnly?: undefined;
-            } | {
-                name: string;
-                title: string;
-                type: string;
-                short: string;
-                req?: undefined;
-                format?: undefined;
-                op?: undefined;
-                readOnly?: undefined;
-            } | {
-                name: string;
-                title: string;
-                type: string;
-                req: boolean;
-                short: string;
-                readOnly: boolean;
-                format: string;
-                op?: undefined;
-            } | {
-                name: string;
-                title: string;
-                type: string;
-                req?: undefined;
-                short?: undefined;
-                format?: undefined;
-                op?: undefined;
-                readOnly?: undefined;
-            } | {
-                name: string;
-                title: string;
-                type: string;
-                short: string;
-                format: string;
-                req?: undefined;
-                op?: undefined;
-                readOnly?: undefined;
-            } | {
-                name: string;
-                title: string;
-                type: string;
-                req: boolean;
-                short: string;
-                format?: undefined;
-                op?: undefined;
-                readOnly?: undefined;
-            })[];
+            }[];
             id: {
                 field: string;
                 name: string;
@@ -501,6 +258,7 @@ declare class Config {
                             }[];
                         };
                         select: {
+                            $action: string;
                             exist: string[];
                         };
                         response: {
@@ -546,6 +304,7 @@ declare class Config {
                             }[];
                         };
                         select: {
+                            $action: string;
                             exist: string[];
                         };
                         response: {
@@ -554,6 +313,59 @@ declare class Config {
                         };
                     })[];
                 };
+            };
+            relations: {
+                ancestors: never[];
+            };
+        };
+        account_updater_schedule_with_result: {
+            fields: ({
+                name: string;
+                title: string;
+                type: string;
+                req: boolean;
+                short: string;
+                format: string;
+                readOnly?: undefined;
+            } | {
+                name: string;
+                title: string;
+                type: string;
+                req: boolean;
+                short: string;
+                format?: undefined;
+                readOnly?: undefined;
+            } | {
+                name: string;
+                title: string;
+                type: string;
+                short: string;
+                req?: undefined;
+                format?: undefined;
+                readOnly?: undefined;
+            } | {
+                name: string;
+                title: string;
+                type: string;
+                req: boolean;
+                short: string;
+                readOnly: boolean;
+                format: string;
+            } | {
+                name: string;
+                title: string;
+                type: string;
+                req?: undefined;
+                short?: undefined;
+                format?: undefined;
+                readOnly?: undefined;
+            })[];
+            id: {
+                field: string;
+                name: string;
+            };
+            name: string;
+            op: {
                 list: {
                     input: string;
                     name: string;
@@ -607,7 +419,7 @@ declare class Config {
                 };
             };
             relations: {
-                ancestors: never[];
+                ancestors: string[][];
             };
         };
         account_updater_subscription_with_result: {
@@ -639,7 +451,7 @@ declare class Config {
                 create: {
                     input: string;
                     name: string;
-                    points: {
+                    points: ({
                         kind: string;
                         method: string;
                         orig: string;
@@ -680,17 +492,13 @@ declare class Config {
                         };
                         select: {
                             exist: string[];
+                            $action?: undefined;
                         };
                         response: {
                             kind: string;
                             media: string;
                         };
-                    }[];
-                };
-                load: {
-                    input: string;
-                    name: string;
-                    points: {
+                    } | {
                         kind: string;
                         method: string;
                         orig: string;
@@ -730,73 +538,18 @@ declare class Config {
                             })[];
                         };
                         select: {
+                            $action: string;
                             exist: string[];
                         };
                         response: {
                             kind: string;
                             media: string;
                         };
-                    }[];
-                };
-                update: {
-                    input: string;
-                    name: string;
-                    points: {
-                        kind: string;
-                        method: string;
-                        orig: string;
-                        segments: ({
-                            lit: string;
-                            var?: undefined;
-                        } | {
-                            var: string;
-                            lit?: undefined;
-                        })[];
-                        parts: string[];
-                        rename: {
-                            param: {
-                                account: string;
-                                subscriptionId: string;
-                            };
-                        };
-                        transform: {
-                            req: {
-                                enabled: string;
-                                periodDate: string;
-                                periodId: string;
-                                responseFormat: string;
-                            };
-                            res: string;
-                        };
-                        args: {
-                            params: ({
-                                name: string;
-                                orig: string;
-                                type: string;
-                                kind: string;
-                                reqd: boolean;
-                                example: number;
-                            } | {
-                                name: string;
-                                orig: string;
-                                type: string;
-                                kind: string;
-                                reqd: boolean;
-                                example: string;
-                            })[];
-                        };
-                        select: {
-                            exist: string[];
-                        };
-                        response: {
-                            kind: string;
-                            media: string;
-                        };
-                    }[];
+                    })[];
                 };
             };
             relations: {
-                ancestors: never[];
+                ancestors: string[][];
             };
         };
         account_updater_update: {
@@ -819,7 +572,7 @@ declare class Config {
             };
             name: string;
             op: {
-                load: {
+                list: {
                     input: string;
                     name: string;
                     points: {
@@ -865,7 +618,7 @@ declare class Config {
                 };
             };
             relations: {
-                ancestors: never[];
+                ancestors: string[][];
             };
         };
         api_key: {
@@ -1187,6 +940,44 @@ declare class Config {
                 };
             };
             relations: {
+                ancestors: string[][];
+            };
+        };
+        api_key_scope: {
+            fields: {
+                name: string;
+                title: string;
+                type: string;
+                short: string;
+            }[];
+            name: string;
+            op: {
+                list: {
+                    input: string;
+                    name: string;
+                    points: {
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        segments: {
+                            lit: string;
+                        }[];
+                        parts: string[];
+                        rename: {};
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                        args: {};
+                        select: {};
+                        response: {
+                            kind: string;
+                            media: string;
+                        };
+                    }[];
+                };
+            };
+            relations: {
                 ancestors: never[];
             };
         };
@@ -1261,7 +1052,7 @@ declare class Config {
                         };
                     }[];
                 };
-                list: {
+                load: {
                     input: string;
                     name: string;
                     points: {
@@ -1305,7 +1096,7 @@ declare class Config {
                 };
             };
             relations: {
-                ancestors: never[];
+                ancestors: string[][];
             };
         };
         apple_pay_session: {
@@ -1368,7 +1159,7 @@ declare class Config {
                 };
             };
             relations: {
-                ancestors: never[];
+                ancestors: string[][];
             };
         };
         dynamic_descriptor: {
@@ -1657,163 +1448,6 @@ declare class Config {
                 };
             };
             relations: {
-                ancestors: never[];
-            };
-        };
-        i_frame_create_instance: {
-            fields: ({
-                name: string;
-                title: string;
-                type: string;
-                short: string;
-                req?: undefined;
-            } | {
-                name: string;
-                title: string;
-                type: string;
-                short?: undefined;
-                req?: undefined;
-            } | {
-                name: string;
-                title: string;
-                type: string;
-                req: boolean;
-                short: string;
-            })[];
-            name: string;
-            op: {
-                create: {
-                    input: string;
-                    name: string;
-                    points: {
-                        kind: string;
-                        method: string;
-                        orig: string;
-                        segments: ({
-                            lit: string;
-                            var?: undefined;
-                        } | {
-                            var: string;
-                            lit?: undefined;
-                        })[];
-                        parts: string[];
-                        rename: {
-                            param: {
-                                accountId: string;
-                                iframeId: string;
-                            };
-                        };
-                        transform: {
-                            req: {
-                                amount: string;
-                                currency: string;
-                                customer: string;
-                                initializeTransaction: string;
-                                label: string;
-                                language: string;
-                                reference: string;
-                                timeout: string;
-                                tokens: string;
-                            };
-                            res: string;
-                        };
-                        args: {
-                            params: ({
-                                name: string;
-                                orig: string;
-                                type: string;
-                                kind: string;
-                                reqd: boolean;
-                                example: number;
-                            } | {
-                                name: string;
-                                orig: string;
-                                type: string;
-                                kind: string;
-                                reqd: boolean;
-                                example: string;
-                            })[];
-                        };
-                        select: {
-                            exist: string[];
-                        };
-                        response: {
-                            kind: string;
-                            media: string;
-                        };
-                    }[];
-                };
-            };
-            relations: {
-                ancestors: string[][];
-            };
-        };
-        i_frame_instance: {
-            fields: {
-                name: string;
-                title: string;
-                type: string;
-            }[];
-            id: {
-                field: string;
-                name: string;
-            };
-            name: string;
-            op: {
-                load: {
-                    input: string;
-                    name: string;
-                    points: {
-                        kind: string;
-                        method: string;
-                        orig: string;
-                        segments: ({
-                            lit: string;
-                            var?: undefined;
-                        } | {
-                            var: string;
-                            lit?: undefined;
-                        })[];
-                        parts: string[];
-                        rename: {
-                            param: {
-                                accountId: string;
-                                iframeId: string;
-                                iframeInstanceId: string;
-                            };
-                        };
-                        transform: {
-                            req: string;
-                            res: string;
-                        };
-                        args: {
-                            params: ({
-                                name: string;
-                                orig: string;
-                                type: string;
-                                kind: string;
-                                reqd: boolean;
-                                example: number;
-                            } | {
-                                name: string;
-                                orig: string;
-                                type: string;
-                                kind: string;
-                                reqd: boolean;
-                                example: string;
-                            })[];
-                        };
-                        select: {
-                            exist: string[];
-                        };
-                        response: {
-                            kind: string;
-                            media: string;
-                        };
-                    }[];
-                };
-            };
-            relations: {
                 ancestors: string[][];
             };
         };
@@ -2026,6 +1660,53 @@ declare class Config {
                         };
                     }[];
                 };
+                remove: {
+                    input: string;
+                    name: string;
+                    points: {
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        segments: ({
+                            lit: string;
+                            var?: undefined;
+                        } | {
+                            var: string;
+                            lit?: undefined;
+                        })[];
+                        parts: string[];
+                        rename: {
+                            param: {
+                                accountId: string;
+                                iframeId: string;
+                            };
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                        args: {
+                            params: ({
+                                name: string;
+                                orig: string;
+                                type: string;
+                                kind: string;
+                                reqd: boolean;
+                                example: number;
+                            } | {
+                                name: string;
+                                orig: string;
+                                type: string;
+                                kind: string;
+                                reqd: boolean;
+                                example: string;
+                            })[];
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                    }[];
+                };
                 update: {
                     input: string;
                     name: string;
@@ -2092,18 +1773,30 @@ declare class Config {
                 ancestors: string[][];
             };
         };
-        init: {
+        iframe_instance: {
             fields: ({
                 name: string;
                 title: string;
                 type: string;
+                short: string;
+                req?: undefined;
+            } | {
+                name: string;
+                title: string;
+                type: string;
+                short?: undefined;
                 req?: undefined;
             } | {
                 name: string;
                 title: string;
                 type: string;
                 req: boolean;
+                short: string;
             })[];
+            id: {
+                field: string;
+                name: string;
+            };
             name: string;
             op: {
                 create: {
@@ -2124,6 +1817,129 @@ declare class Config {
                         rename: {
                             param: {
                                 accountId: string;
+                                iframeId: string;
+                            };
+                        };
+                        transform: {
+                            req: {
+                                amount: string;
+                                currency: string;
+                                customer: string;
+                                initializeTransaction: string;
+                                label: string;
+                                language: string;
+                                reference: string;
+                                timeout: string;
+                                tokens: string;
+                            };
+                            res: string;
+                        };
+                        args: {
+                            params: ({
+                                name: string;
+                                orig: string;
+                                type: string;
+                                kind: string;
+                                reqd: boolean;
+                                example: number;
+                            } | {
+                                name: string;
+                                orig: string;
+                                type: string;
+                                kind: string;
+                                reqd: boolean;
+                                example: string;
+                            })[];
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        response: {
+                            kind: string;
+                            media: string;
+                        };
+                    }[];
+                };
+                load: {
+                    input: string;
+                    name: string;
+                    points: {
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        segments: ({
+                            lit: string;
+                            var?: undefined;
+                        } | {
+                            var: string;
+                            lit?: undefined;
+                        })[];
+                        parts: string[];
+                        rename: {
+                            param: {
+                                accountId: string;
+                                iframeId: string;
+                                iframeInstanceId: string;
+                            };
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                        args: {
+                            params: ({
+                                name: string;
+                                orig: string;
+                                type: string;
+                                kind: string;
+                                reqd: boolean;
+                                example: number;
+                            } | {
+                                name: string;
+                                orig: string;
+                                type: string;
+                                kind: string;
+                                reqd: boolean;
+                                example: string;
+                            })[];
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        response: {
+                            kind: string;
+                            media: string;
+                        };
+                    }[];
+                };
+            };
+            relations: {
+                ancestors: string[][];
+            };
+        };
+        n3_d: {
+            fields: never[];
+            name: string;
+            op: {
+                load: {
+                    input: string;
+                    name: string;
+                    points: {
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        segments: ({
+                            lit: string;
+                            var?: undefined;
+                        } | {
+                            var: string;
+                            lit?: undefined;
+                        })[];
+                        parts: string[];
+                        rename: {
+                            param: {
+                                accountId: string;
+                                resourceId: string;
                             };
                         };
                         transform: {
@@ -2141,6 +1957,7 @@ declare class Config {
                             }[];
                         };
                         select: {
+                            $action: string;
                             exist: string[];
                         };
                         response: {
@@ -2151,48 +1968,10 @@ declare class Config {
                 };
             };
             relations: {
-                ancestors: never[];
+                ancestors: string[][];
             };
         };
-        list_api_key_scopes_entry: {
-            fields: {
-                name: string;
-                title: string;
-                type: string;
-                short: string;
-            }[];
-            name: string;
-            op: {
-                list: {
-                    input: string;
-                    name: string;
-                    points: {
-                        kind: string;
-                        method: string;
-                        orig: string;
-                        segments: {
-                            lit: string;
-                        }[];
-                        parts: string[];
-                        rename: {};
-                        transform: {
-                            req: string;
-                            res: string;
-                        };
-                        args: {};
-                        select: {};
-                        response: {
-                            kind: string;
-                            media: string;
-                        };
-                    }[];
-                };
-            };
-            relations: {
-                ancestors: never[];
-            };
-        };
-        payment_iframe: {
+        record: {
             fields: {
                 name: string;
                 title: string;
@@ -2221,8 +2000,80 @@ declare class Config {
                         parts: string[];
                         rename: {
                             param: {
-                                accountId: string;
-                                iframeId: string;
+                                account: string;
+                                recordId: string;
+                                subscriptionId: string;
+                            };
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                        args: {
+                            params: {
+                                name: string;
+                                orig: string;
+                                type: string;
+                                kind: string;
+                                reqd: boolean;
+                                example: number;
+                            }[];
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                    }[];
+                };
+            };
+            relations: {
+                ancestors: string[][];
+            };
+        };
+        subscription: {
+            fields: ({
+                name: string;
+                title: string;
+                type: string;
+                short: string;
+                format: string;
+            } | {
+                name: string;
+                title: string;
+                type: string;
+                short: string;
+                format?: undefined;
+            } | {
+                name: string;
+                title: string;
+                type: string;
+                short?: undefined;
+                format?: undefined;
+            })[];
+            id: {
+                field: string;
+                name: string;
+            };
+            name: string;
+            op: {
+                load: {
+                    input: string;
+                    name: string;
+                    points: {
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        segments: ({
+                            lit: string;
+                            var?: undefined;
+                        } | {
+                            var: string;
+                            lit?: undefined;
+                        })[];
+                        parts: string[];
+                        rename: {
+                            param: {
+                                account: string;
+                                subscriptionId: string;
                             };
                         };
                         transform: {
@@ -2249,32 +2100,129 @@ declare class Config {
                         select: {
                             exist: string[];
                         };
+                        response: {
+                            kind: string;
+                            media: string;
+                        };
+                    }[];
+                };
+                remove: {
+                    input: string;
+                    name: string;
+                    points: {
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        segments: ({
+                            lit: string;
+                            var?: undefined;
+                        } | {
+                            var: string;
+                            lit?: undefined;
+                        })[];
+                        parts: string[];
+                        rename: {
+                            param: {
+                                account: string;
+                                subscriptionId: string;
+                            };
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                        args: {
+                            params: {
+                                name: string;
+                                orig: string;
+                                type: string;
+                                kind: string;
+                                reqd: boolean;
+                                example: number;
+                            }[];
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                    }[];
+                };
+                update: {
+                    input: string;
+                    name: string;
+                    points: {
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        segments: ({
+                            lit: string;
+                            var?: undefined;
+                        } | {
+                            var: string;
+                            lit?: undefined;
+                        })[];
+                        parts: string[];
+                        rename: {
+                            param: {
+                                account: string;
+                                subscriptionId: string;
+                            };
+                        };
+                        transform: {
+                            req: {
+                                enabled: string;
+                                periodDate: string;
+                                periodId: string;
+                                responseFormat: string;
+                            };
+                            res: string;
+                        };
+                        args: {
+                            params: ({
+                                name: string;
+                                orig: string;
+                                type: string;
+                                kind: string;
+                                reqd: boolean;
+                                example: number;
+                            } | {
+                                name: string;
+                                orig: string;
+                                type: string;
+                                kind: string;
+                                reqd: boolean;
+                                example: string;
+                            })[];
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        response: {
+                            kind: string;
+                            media: string;
+                        };
                     }[];
                 };
             };
             relations: {
-                ancestors: never[];
+                ancestors: string[][];
             };
         };
-        three_d_secure_auth: {
+        three_d_secure_browser_authenticate: {
             fields: ({
                 name: string;
                 title: string;
                 type: string;
-                req: boolean;
                 short?: undefined;
             } | {
                 name: string;
                 title: string;
-                type: string;
-                req?: undefined;
+                type: (string | string[])[];
                 short?: undefined;
             } | {
                 name: string;
                 title: string;
                 type: string;
                 short: string;
-                req?: undefined;
             })[];
             name: string;
             op: {
@@ -2332,14 +2280,14 @@ declare class Config {
                 };
             };
             relations: {
-                ancestors: never[];
+                ancestors: string[][];
             };
         };
         three_d_secure_browser_init: {
             fields: ({
                 name: string;
                 title: string;
-                type: string;
+                type: (string | string[])[];
                 short: string;
                 format?: undefined;
                 req?: undefined;
@@ -2364,6 +2312,13 @@ declare class Config {
                 req: boolean;
                 format: string;
                 short?: undefined;
+            } | {
+                name: string;
+                title: string;
+                type: string;
+                short: string;
+                format?: undefined;
+                req?: undefined;
             })[];
             name: string;
             op: {
@@ -2416,70 +2371,7 @@ declare class Config {
                 };
             };
             relations: {
-                ancestors: never[];
-            };
-        };
-        three_d_secure_status: {
-            fields: ({
-                name: string;
-                title: string;
-                type: string;
-                short?: undefined;
-            } | {
-                name: string;
-                title: string;
-                type: string;
-                short: string;
-            })[];
-            name: string;
-            op: {
-                load: {
-                    input: string;
-                    name: string;
-                    points: {
-                        kind: string;
-                        method: string;
-                        orig: string;
-                        segments: ({
-                            lit: string;
-                            var?: undefined;
-                        } | {
-                            var: string;
-                            lit?: undefined;
-                        })[];
-                        parts: string[];
-                        rename: {
-                            param: {
-                                accountId: string;
-                                resourceId: string;
-                            };
-                        };
-                        transform: {
-                            req: string;
-                            res: string;
-                        };
-                        args: {
-                            params: {
-                                name: string;
-                                orig: string;
-                                type: string;
-                                kind: string;
-                                reqd: boolean;
-                                example: string;
-                            }[];
-                        };
-                        select: {
-                            exist: string[];
-                        };
-                        response: {
-                            kind: string;
-                            media: string;
-                        };
-                    }[];
-                };
-            };
-            relations: {
-                ancestors: never[];
+                ancestors: string[][];
             };
         };
         transaction_detail: {
@@ -2487,9 +2379,8 @@ declare class Config {
                 name: string;
                 title: string;
                 type: string;
-                req: boolean;
                 short?: undefined;
-                op?: undefined;
+                req?: undefined;
                 format?: undefined;
             } | {
                 name: string;
@@ -2497,27 +2388,6 @@ declare class Config {
                 type: string;
                 short: string;
                 req?: undefined;
-                op?: undefined;
-                format?: undefined;
-            } | {
-                name: string;
-                title: string;
-                type: string;
-                req?: undefined;
-                short?: undefined;
-                op?: undefined;
-                format?: undefined;
-            } | {
-                name: string;
-                title: string;
-                type: string;
-                req: boolean;
-                op: {
-                    update: {
-                        type: string;
-                    };
-                };
-                short?: undefined;
                 format?: undefined;
             } | {
                 name: string;
@@ -2525,16 +2395,14 @@ declare class Config {
                 type: string;
                 req: boolean;
                 short: string;
-                op?: undefined;
                 format?: undefined;
             } | {
                 name: string;
                 title: string;
                 type: string;
                 format: string;
-                req?: undefined;
                 short?: undefined;
-                op?: undefined;
+                req?: undefined;
             })[];
             id: {
                 field: string;
@@ -2646,7 +2514,63 @@ declare class Config {
                 };
             };
             relations: {
-                ancestors: never[];
+                ancestors: string[][];
+            };
+        };
+        transaction_meta: {
+            fields: {
+                name: string;
+                title: string;
+                type: string;
+            }[];
+            name: string;
+            op: {
+                create: {
+                    input: string;
+                    name: string;
+                    points: {
+                        kind: string;
+                        method: string;
+                        orig: string;
+                        segments: ({
+                            lit: string;
+                            var?: undefined;
+                        } | {
+                            var: string;
+                            lit?: undefined;
+                        })[];
+                        parts: string[];
+                        rename: {
+                            param: {
+                                accountId: string;
+                            };
+                        };
+                        transform: {
+                            req: string;
+                            res: string;
+                        };
+                        args: {
+                            params: {
+                                name: string;
+                                orig: string;
+                                type: string;
+                                kind: string;
+                                reqd: boolean;
+                                example: string;
+                            }[];
+                        };
+                        select: {
+                            exist: string[];
+                        };
+                        response: {
+                            kind: string;
+                            media: string;
+                        };
+                    }[];
+                };
+            };
+            relations: {
+                ancestors: string[][];
             };
         };
         webhook: {
@@ -2915,10 +2839,24 @@ declare class Config {
                 };
             };
             relations: {
-                ancestors: never[];
+                ancestors: string[][];
             };
         };
     };
+    servers: {
+        name: string;
+        url: string;
+    }[];
+    credential: string[];
+    schemes: {
+        name: string;
+        kind: string;
+        credential: string[];
+        auth: {
+            prefix: string;
+            basic: boolean;
+        };
+    }[];
 }
 declare const config: Config;
 export { config, FEATURE_PLUGINS, };

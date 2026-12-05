@@ -1,23 +1,23 @@
 package voxgig.bluefinpayconexsdk.feature
 
+import java.nio.charset.StandardCharsets
+import java.security.SecureRandom
 import java.util.{ArrayList, LinkedHashMap, List => JList, Map => JMap}
 import java.util.function.Supplier
+import javax.crypto.Mac
+import javax.crypto.spec.SecretKeySpec
 import voxgig.bluefinpayconexsdk.core.{Context, FetcherFn, SdkClient}
+import voxgig.bluefinpayconexsdk.utility.Media
 
-// Response caching for safe (read) requests. Wraps the active transport and
-// serves a fresh cached snapshot instead of hitting the network when the
-// same method+URL was fetched within `ttl` ms (default: 5000). Only
-// successful (2xx) responses to cacheable methods (default: GET) are
-// stored, keyed by method+URL. The cache is bounded (`max` entries, default
-// 256, oldest evicted first) and every hit/miss/bypass is counted. Bodies
-// are snapshotted on capture so both the current caller and later hits can
-// re-read the JSON body repeatedly.
+// Response caching for safe (read) requests, per client: see the features
+// reference for the key, the write invalidation and the Cache-Control rules.
 class CacheFeature extends BaseFeature("cache", "0.0.1", true) {
 
   private var client: SdkClient = null
   private var options: JMap[String, Object] = null
   private var store: JMap[String, CacheEntry] = null
   private var order: JList[String] = null
+  private var secret: SecretKeySpec = null
 
   // Activity tracking (mirrors the ts client._cache record).
   var hit: Int = 0
@@ -26,6 +26,7 @@ class CacheFeature extends BaseFeature("cache", "0.0.1", true) {
 
   private class CacheEntry {
     var expiry: Long = 0
+    var scope: String = ""
     var snapshot: CacheSnapshot = null
   }
 
@@ -34,6 +35,7 @@ class CacheFeature extends BaseFeature("cache", "0.0.1", true) {
     var statusText: String = ""
     var data: Object = null
     var headers: JMap[String, Object] = new LinkedHashMap[String, Object]()
+    var text: String = null
   }
 
   override def init(ctx: Context, options: JMap[String, Object]): Unit = {
@@ -47,6 +49,9 @@ class CacheFeature extends BaseFeature("cache", "0.0.1", true) {
 
     this.store = new LinkedHashMap[String, CacheEntry]()
     this.order = new ArrayList[String]()
+    val bytes = new Array[Byte](32)
+    new SecureRandom().nextBytes(bytes)
+    this.secret = new SecretKeySpec(bytes, "HmacSHA256")
 
     val inner: FetcherFn = ctx.utility.fetcher
 
@@ -76,10 +81,17 @@ class CacheFeature extends BaseFeature("cache", "0.0.1", true) {
       }
     }
     if (!cacheable) {
-      return inner(ctx, url, fetchdef)
+      if (CacheFeature.SafeMethods.contains(method)) {
+        return inner(ctx, url, fetchdef)
+      }
+      try {
+        return inner(ctx, url, fetchdef)
+      } finally {
+        invalidate(url)
+      }
     }
 
-    val key = method + " " + url
+    val key = method + " " + url + " " + digest(fetchdef.get("headers"))
     val now = FeatureOptions.foptNow(this.options).getAsLong()
 
     val hitEntry = this.store.get(key)
@@ -97,12 +109,24 @@ class CacheFeature extends BaseFeature("cache", "0.0.1", true) {
         throw err
     }
 
+    // A body that declares another type than JSON passes by, unread.
+    if (storable(res) && !json(res)) {
+      this.bypass += 1
+      return res
+    }
+
     if (storable(res)) {
       val snapshot = this.snapshot(res)
-      val ttl = FeatureOptions.foptInt(this.options, "ttl", 5000)
+      val ttl = CacheFeature.lifetime(snapshot.headers, FeatureOptions.foptInt(this.options, "ttl", 5000).toLong)
+      if (ttl <= 0) {
+        this.bypass += 1
+        return replay(snapshot)
+      }
+      drop(key)
       evict()
       val entry = new CacheEntry()
       entry.expiry = now + ttl
+      entry.scope = CacheFeature.scope(url)
       entry.snapshot = snapshot
       this.store.put(key, entry)
       this.order.add(key)
@@ -114,9 +138,58 @@ class CacheFeature extends BaseFeature("cache", "0.0.1", true) {
     res
   }
 
+  private def digest(headers: Object): String = {
+    val pairs = new ArrayList[(String, String)]()
+    headers match {
+      case hm: JMap[_, _] =>
+        val it = hm.entrySet().iterator()
+        while (it.hasNext) {
+          val h = it.next()
+          if (h.getValue != null) {
+            pairs.add((String.valueOf(h.getKey).toLowerCase(), String.valueOf(h.getValue)))
+          }
+        }
+      case _ =>
+    }
+    val sorted = pairs.toArray(new Array[(String, String)](0)).sortBy(identity)
+    val mac = Mac.getInstance("HmacSHA256")
+    mac.init(this.secret)
+    for ((name, value) <- sorted) {
+      mac.update((name + ":" + value + "\n").getBytes(StandardCharsets.UTF_8))
+    }
+    mac.doFinal().map(b => f"$b%02x").mkString
+  }
+
+  private def invalidate(url: String): Unit = {
+    val path = CacheFeature.scope(url)
+    val collection = CacheFeature.parent(path)
+    val dropped = new ArrayList[String]()
+    val it = this.store.entrySet().iterator()
+    while (it.hasNext) {
+      val e = it.next()
+      if (CacheFeature.under(e.getValue.scope, path) || e.getValue.scope == collection) {
+        dropped.add(e.getKey)
+      }
+    }
+    dropped.forEach(k => drop(k))
+  }
+
+  private def drop(key: String): Unit = {
+    if (this.store.remove(key) != null) {
+      this.order.remove(key)
+    }
+  }
+
+  // A body the transport could not read as JSON passes through, for the operation to report.
   private def storable(res: Object): Boolean = {
     val status = FeatureOptions.fresStatus(res)
-    status >= 200 && status < 300
+    status >= 200 && status < 300 &&
+      java.lang.Boolean.TRUE != res.asInstanceOf[JMap[String, Object]].get("unreadable")
+  }
+
+  private def json(res: Object): Boolean = {
+    val ctype = FeatureOptions.fresHeader(res, "content-type")
+    "" == ctype || Media.isJsonMedia(ctype)
   }
 
   private def snapshot(res: Object): CacheSnapshot = {
@@ -140,6 +213,10 @@ class CacheFeature extends BaseFeature("cache", "0.0.1", true) {
         case jf: Supplier[_] => snap.data = jf.asInstanceOf[Supplier[Object]].get()
         case _ =>
       }
+      rm.get("body") match {
+        case text: String => snap.text = text
+        case _ =>
+      }
       rm.get("headers") match {
         case hm0: JMap[_, _] =>
           val hm = hm0.asInstanceOf[JMap[String, Object]]
@@ -156,14 +233,15 @@ class CacheFeature extends BaseFeature("cache", "0.0.1", true) {
   }
 
   // replay builds a fresh transport-shaped response so the body stays
-  // re-readable for every consumer.
+  // re-readable for every consumer. Its body is the text the transport read,
+  // or bytes when it read none, so a replay offers no text the original did not.
   private def replay(snap: CacheSnapshot): JMap[String, Object] = {
     val data = snap.data
     val headers = new LinkedHashMap[String, Object](snap.headers)
     val out = new LinkedHashMap[String, Object]()
     out.put("status", java.lang.Integer.valueOf(snap.status))
     out.put("statusText", snap.statusText)
-    out.put("body", "not-used")
+    out.put("body", if (snap.text == null) "not-used".getBytes(StandardCharsets.UTF_8) else snap.text)
     val js: Supplier[Object] = () => data
     out.put("json", js)
     out.put("headers", headers)
@@ -178,4 +256,52 @@ class CacheFeature extends BaseFeature("cache", "0.0.1", true) {
       this.store.remove(oldest)
     }
   }
+}
+
+
+object CacheFeature {
+  private val SafeMethods = Set("GET", "HEAD")
+  private val Unstored = Set("no-store", "private", "no-cache")
+  private val MaxAge = "^max-age\\s*=\\s*\"?(\\d+)\"?$".r
+
+  // The configured ttl capped by the response's Cache-Control; zero when the
+  // response may not be stored.
+  private def lifetime(headers: JMap[String, Object], ttl: Long): Long = {
+    var control = ""
+    val it = headers.entrySet().iterator()
+    while (it.hasNext) {
+      val h = it.next()
+      if (h.getKey.toLowerCase() == "cache-control") {
+        control = String.valueOf(h.getValue).toLowerCase()
+      }
+    }
+    val directives = control.split(",").map(_.trim)
+    if (directives.exists(Unstored.contains)) {
+      0L
+    } else {
+      directives.foldLeft(ttl) { (life, directive) =>
+        directive match {
+          case MaxAge(secs) => secs.toLongOption.fold(life)(n => math.min(life, n * 1000))
+          case _ => life
+        }
+      }
+    }
+  }
+
+  private def scope(url: String): String = {
+    var out = url.split("[?#]", 2)(0)
+    while (out.endsWith("/")) {
+      out = out.substring(0, out.length - 1)
+    }
+    out
+  }
+
+  private def parent(scope: String): String = {
+    val scheme = scope.indexOf("://")
+    val root = if (scheme < 0) 0 else scope.indexOf('/', scheme + 3)
+    if (root < 0) scope else scope.substring(0, math.max(scope.lastIndexOf('/'), root))
+  }
+
+  private def under(scope: String, prefix: String): Boolean =
+    scope == prefix || scope.startsWith(prefix + "/")
 }

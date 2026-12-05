@@ -49,34 +49,31 @@ public class AccountUpdaterScheduleWithResultEntityTest {
     // Per-op sdk-test-control.json skip — basic test exercises a flow
     // with multiple ops; skipping any op skips the whole flow.
     String mode = setup.live ? "live" : "unit";
-    for (String op : new String[] { "create", "list" }) {
+    for (String op : new String[] { "list" }) {
       String reason = RunnerSupport.skipReason("entityOp", "account_updater_schedule_with_result." + op, mode);
       Assumptions.assumeTrue(reason == null,
           reason == null || "".equals(reason)
               ? "skipped via sdk-test-control.json" : reason);
     }
-    if (setup.live) {
-      for (String liveKey : new String[] { "account01", "schedule01" }) {
-        if (setup.syntheticOnly || setup.idmap.get(liveKey) == null) {
-          RunnerSupport.liveMiss(LIVE_STRICT, "Live entity test blocked: needs " + liveKey + " via BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID");
-        }
-      }
+    if (setup.live && (setup.syntheticOnly || setup.idmap.get("account01") == null)) {
+      setup.idmap.put("account01", 120615523104L);
+    }
+    if (setup.live && (setup.syntheticOnly || setup.idmap.get("schedule01") == null)) {
+      setup.idmap.put("schedule01", "css_42ffe2fd59e74d719970f1c966430323");
     }
     BluefinPayconexSDK client = setup.client;
 
-    // CREATE
-    SdkEntity accountUpdaterScheduleWithResultRef01Ent = client.accountUpdaterScheduleWithResult(null);
-    Map<String, Object> accountUpdaterScheduleWithResultRef01Data = Helpers.toMapAny(Struct.getprop(
-        Struct.getpath(setup.data, "new.account_updater_schedule_with_result"), "account_updater_schedule_with_result_ref01"));
-    accountUpdaterScheduleWithResultRef01Data.put("account_id", setup.idmap.get("account01"));
-    accountUpdaterScheduleWithResultRef01Data.put("schedule_id", setup.idmap.get("schedule01"));
+    // Bootstrap entity data from existing test data (no create step in flow).
+    List<List<Object>> accountUpdaterScheduleWithResultRef01DataRaw = Struct.items(Helpers.toMapAny(
+        Struct.getpath(setup.data, "existing.account_updater_schedule_with_result")));
+    Map<String, Object> accountUpdaterScheduleWithResultRef01Data = accountUpdaterScheduleWithResultRef01DataRaw.isEmpty()
+        ? null : Helpers.toMapAny(accountUpdaterScheduleWithResultRef01DataRaw.get(0).get(1));
 
-    Object accountUpdaterScheduleWithResultRef01DataResult = accountUpdaterScheduleWithResultRef01Ent.create(accountUpdaterScheduleWithResultRef01Data, null);
-    accountUpdaterScheduleWithResultRef01Data = Helpers.toMapAny(accountUpdaterScheduleWithResultRef01DataResult instanceof SdkEntity ? ((SdkEntity) accountUpdaterScheduleWithResultRef01DataResult).data() : accountUpdaterScheduleWithResultRef01DataResult);
-    assertNotNull(accountUpdaterScheduleWithResultRef01Data, "expected create result to be a map");
-    assertNotNull(accountUpdaterScheduleWithResultRef01Data.get("id"), "expected created entity to have an id");
-
+    if (setup.live) {
+      RunnerSupport.livePace();
+    }
     // LIST
+    SdkEntity accountUpdaterScheduleWithResultRef01Ent = client.accountUpdaterScheduleWithResult(null);
     Map<String, Object> accountUpdaterScheduleWithResultRef01Match = new LinkedHashMap<>();
     accountUpdaterScheduleWithResultRef01Match.put("account_id", setup.idmap.get("account01"));
     accountUpdaterScheduleWithResultRef01Match.put("schedule_id", setup.idmap.get("schedule01"));
@@ -84,12 +81,6 @@ public class AccountUpdaterScheduleWithResultEntityTest {
     Object accountUpdaterScheduleWithResultRef01ListResult = accountUpdaterScheduleWithResultRef01Ent.list(accountUpdaterScheduleWithResultRef01Match, null);
     assertTrue(accountUpdaterScheduleWithResultRef01ListResult instanceof List,
         "expected list result to be an array, got " + accountUpdaterScheduleWithResultRef01ListResult);
-    List<Object> accountUpdaterScheduleWithResultRef01List = (List<Object>) accountUpdaterScheduleWithResultRef01ListResult;
-
-    List<Object> foundItem = Struct.select(
-        RunnerSupport.entityListToData(accountUpdaterScheduleWithResultRef01List),
-        Struct.jm("id", accountUpdaterScheduleWithResultRef01Data.get("id")));
-    assertFalse(Struct.isempty(foundItem), "expected to find created entity in list");
 
   }
 
@@ -132,6 +123,8 @@ public class AccountUpdaterScheduleWithResultEntityTest {
     idnames.add("account_updater_schedule_with_result02");
     idnames.add("account_updater_schedule_with_result03");
     idnames.add("account01");
+    idnames.add("account02");
+    idnames.add("account03");
     idnames.add("schedule01");
     Object idmap = Struct.transform(idnames, Json.parse(
         "{\"`$PACK`\": [\"\", {"
@@ -150,6 +143,7 @@ public class AccountUpdaterScheduleWithResultEntityTest {
     envm.put("BLUEFIN_PAYCONEX_TEST_LIVE", "FALSE");
     envm.put("BLUEFIN_PAYCONEX_TEST_EXPLAIN", "FALSE");
     envm.put("BLUEFIN_PAYCONEX_APIKEY", "");
+    envm.put("BLUEFIN_PAYCONEX_SECRET", "");
     Map<String, Object> env = RunnerSupport.envOverride(envm);
 
     Map<String, Object> idmapResolved = Helpers.toMapAny(env.get("BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID"));
@@ -164,6 +158,7 @@ public class AccountUpdaterScheduleWithResultEntityTest {
       Map<String, Object> liveOpts =
           new LinkedHashMap<>(RunnerSupport.liveClientOptions());
       liveOpts.put("apikey", env.get("BLUEFIN_PAYCONEX_APIKEY"));
+      liveOpts.put("secret", env.get("BLUEFIN_PAYCONEX_SECRET"));
       // An empty map, not a null one: merge answers null when its last
       // entry is null, and basicSetup is normally called with no extras -
       // so a bare null silently discarded the apikey and server values

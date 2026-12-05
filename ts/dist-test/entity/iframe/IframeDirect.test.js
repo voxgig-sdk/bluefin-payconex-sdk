@@ -8,13 +8,14 @@ const node_assert_1 = __importDefault(require("node:assert"));
 const live_runner_1 = require("../../live-runner");
 const __1 = require("../../..");
 const utility_1 = require("../../utility");
-(0, utility_1.loadEnvLocal)(__dirname + '/../../../.env.local');
+(0, utility_1.loadEnvLocal)(__dirname + '/../../../../.env.local');
 (0, node_test_1.describe)('IframeDirect', async () => {
     // Per-test live pacing. Delay is read from sdk-test-control.json's
     // `test.live.delayMs`; only sleeps when BLUEFIN_PAYCONEX_TEST_LIVE=TRUE.
     (0, node_test_1.afterEach)((0, utility_1.liveDelay)('BLUEFIN_PAYCONEX_TEST_LIVE'));
     (0, node_test_1.test)('direct-exists', async () => {
         const sdk = new __1.BluefinPayconexSDK({
+            auth: null,
             base: 'http://localhost:8080',
             system: { fetch: async () => ({}) }
         });
@@ -59,6 +60,7 @@ const utility_1 = require("../../utility");
             (0, node_assert_1.default)(result.status === 200);
             (0, node_assert_1.default)(null != result.data);
             (0, node_assert_1.default)(result.data.id === 'direct01');
+            (0, node_assert_1.default)(result.text === setup.body);
             (0, node_assert_1.default)(calls.length === 1);
             (0, node_assert_1.default)(calls[0].init.method === 'GET');
             (0, node_assert_1.default)(calls[0].url.includes('direct01'));
@@ -73,6 +75,11 @@ const utility_1 = require("../../utility");
         const setup = directSetup([{ id: 'direct01' }, { id: 'direct02' }]);
         if ((0, utility_1.maybeSkipControl)(t, 'direct', 'direct-list-iframe', setup.live))
             return;
+        if (setup.live && 'TRUE' === process.env.VOXGIG_GETONLY_GUARD && null == setup.idmap?.["account01"]) {
+            console.log("LIVE STEP {\"id\":\"direct-list-iframe\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives\"}");
+            t.skip("Live coverage incomplete: direct-list-iframe excluded (GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives)");
+            return;
+        }
         if ((0, utility_1.skipIfMissingIds)(t, setup, ["account01"], LIVE_STRICT))
             return;
         const { client, calls } = setup;
@@ -105,6 +112,7 @@ const utility_1 = require("../../utility");
             const listArr = unwrapListData(result.data);
             (0, node_assert_1.default)(Array.isArray(listArr));
             (0, node_assert_1.default)(listArr.length === 2);
+            (0, node_assert_1.default)(result.text === setup.body);
             (0, node_assert_1.default)(calls.length === 1);
             (0, node_assert_1.default)(calls[0].init.method === 'GET');
             (0, node_assert_1.default)(calls[0].url.includes('direct01'));
@@ -138,22 +146,26 @@ function directSetup(mockres) {
         if ('string' === typeof idmap && idmap.startsWith('{')) {
             idmap = JSON.parse(idmap);
         }
+        // A path parameter's example stands in for an id *_ENTID does not give.
+        idmap = Object.assign({ account01: '120615523104', iframe01: 'ifr_d193148ac2624de7b43a191682a8822f' }, 'object' === typeof idmap ? idmap : {});
         return { client, calls, live, idmap, transport };
     }
+    const body = JSON.stringify(null != mockres ? mockres : { id: 'direct01' });
     const mockFetch = async (url, init) => {
         calls.push({ url, init });
         return {
             status: 200,
             statusText: 'OK',
             headers: {},
-            json: async () => (null != mockres ? mockres : { id: 'direct01' }),
+            text: async () => body,
         };
     };
     const client = new __1.BluefinPayconexSDK({
+        auth: null,
         base: 'http://localhost:8080',
         system: { fetch: mockFetch },
     });
-    return { client, calls, live, idmap: {} };
+    return { client, calls, live, idmap: {}, body };
 }
 // direct() returns the raw response body. List endpoints often wrap the
 // array in an envelope (e.g. { data: [...] }, { entities: [...] },

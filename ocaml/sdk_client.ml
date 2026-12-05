@@ -44,13 +44,9 @@ let graphql (client : sdk_client) (query : string) (variables : value)
 let prepare (client : sdk_client) (fetchargs : value) : value =
   Sdk_features.prepare client fetchargs
 
-(* AccountUpdater entity bound to a client:  account_updater client entopts *)
-let account_updater (client : sdk_client) (entopts : value) : entity_obj =
-  Sdk_entity_account_updater.make client entopts
-
-(* AccountUpdaterSchedule entity bound to a client:  account_updater_schedule client entopts *)
-let account_updater_schedule (client : sdk_client) (entopts : value) : entity_obj =
-  Sdk_entity_account_updater_schedule.make client entopts
+(* Account entity bound to a client:  account client entopts *)
+let account (client : sdk_client) (entopts : value) : entity_obj =
+  Sdk_entity_account.make client entopts
 
 (* AccountUpdaterScheduleWithResult entity bound to a client:  account_updater_schedule_with_result client entopts *)
 let account_updater_schedule_with_result (client : sdk_client) (entopts : value) : entity_obj =
@@ -68,6 +64,10 @@ let account_updater_update (client : sdk_client) (entopts : value) : entity_obj 
 let api_key (client : sdk_client) (entopts : value) : entity_obj =
   Sdk_entity_api_key.make client entopts
 
+(* ApiKeyScope entity bound to a client:  api_key_scope client entopts *)
+let api_key_scope (client : sdk_client) (entopts : value) : entity_obj =
+  Sdk_entity_api_key_scope.make client entopts
+
 (* ApplePayMerchantDetail entity bound to a client:  apple_pay_merchant_detail client entopts *)
 let apple_pay_merchant_detail (client : sdk_client) (entopts : value) : entity_obj =
   Sdk_entity_apple_pay_merchant_detail.make client entopts
@@ -80,45 +80,41 @@ let apple_pay_session (client : sdk_client) (entopts : value) : entity_obj =
 let dynamic_descriptor (client : sdk_client) (entopts : value) : entity_obj =
   Sdk_entity_dynamic_descriptor.make client entopts
 
-(* IFrameCreateInstance entity bound to a client:  i_frame_create_instance client entopts *)
-let i_frame_create_instance (client : sdk_client) (entopts : value) : entity_obj =
-  Sdk_entity_i_frame_create_instance.make client entopts
-
-(* IFrameInstance entity bound to a client:  i_frame_instance client entopts *)
-let i_frame_instance (client : sdk_client) (entopts : value) : entity_obj =
-  Sdk_entity_i_frame_instance.make client entopts
-
 (* Iframe entity bound to a client:  iframe client entopts *)
 let iframe (client : sdk_client) (entopts : value) : entity_obj =
   Sdk_entity_iframe.make client entopts
 
-(* Init entity bound to a client:  init client entopts *)
-let init (client : sdk_client) (entopts : value) : entity_obj =
-  Sdk_entity_init.make client entopts
+(* IframeInstance entity bound to a client:  iframe_instance client entopts *)
+let iframe_instance (client : sdk_client) (entopts : value) : entity_obj =
+  Sdk_entity_iframe_instance.make client entopts
 
-(* ListApiKeyScopesEntry entity bound to a client:  list_api_key_scopes_entry client entopts *)
-let list_api_key_scopes_entry (client : sdk_client) (entopts : value) : entity_obj =
-  Sdk_entity_list_api_key_scopes_entry.make client entopts
+(* N3D entity bound to a client:  n3_d client entopts *)
+let n3_d (client : sdk_client) (entopts : value) : entity_obj =
+  Sdk_entity_n3_d.make client entopts
 
-(* PaymentIframe entity bound to a client:  payment_iframe client entopts *)
-let payment_iframe (client : sdk_client) (entopts : value) : entity_obj =
-  Sdk_entity_payment_iframe.make client entopts
+(* Record entity bound to a client:  record client entopts *)
+let record (client : sdk_client) (entopts : value) : entity_obj =
+  Sdk_entity_record.make client entopts
 
-(* ThreeDSecureAuth entity bound to a client:  three_d_secure_auth client entopts *)
-let three_d_secure_auth (client : sdk_client) (entopts : value) : entity_obj =
-  Sdk_entity_three_d_secure_auth.make client entopts
+(* Subscription entity bound to a client:  subscription client entopts *)
+let subscription (client : sdk_client) (entopts : value) : entity_obj =
+  Sdk_entity_subscription.make client entopts
+
+(* ThreeDSecureBrowserAuthenticate entity bound to a client:  three_d_secure_browser_authenticate client entopts *)
+let three_d_secure_browser_authenticate (client : sdk_client) (entopts : value) : entity_obj =
+  Sdk_entity_three_d_secure_browser_authenticate.make client entopts
 
 (* ThreeDSecureBrowserInit entity bound to a client:  three_d_secure_browser_init client entopts *)
 let three_d_secure_browser_init (client : sdk_client) (entopts : value) : entity_obj =
   Sdk_entity_three_d_secure_browser_init.make client entopts
 
-(* ThreeDSecureStatus entity bound to a client:  three_d_secure_status client entopts *)
-let three_d_secure_status (client : sdk_client) (entopts : value) : entity_obj =
-  Sdk_entity_three_d_secure_status.make client entopts
-
 (* TransactionDetail entity bound to a client:  transaction_detail client entopts *)
 let transaction_detail (client : sdk_client) (entopts : value) : entity_obj =
   Sdk_entity_transaction_detail.make client entopts
+
+(* TransactionMeta entity bound to a client:  transaction_meta client entopts *)
+let transaction_meta (client : sdk_client) (entopts : value) : entity_obj =
+  Sdk_entity_transaction_meta.make client entopts
 
 (* Webhook entity bound to a client:  webhook client entopts *)
 let webhook (client : sdk_client) (entopts : value) : entity_obj =
@@ -127,24 +123,23 @@ let webhook (client : sdk_client) (entopts : value) : entity_obj =
 (* Entity by name (None for a name this SDK did not generate). *)
 let entity (client : sdk_client) (name : string) (entopts : value) : entity_obj option =
   match name with
-  | "account_updater" -> Some (Sdk_entity_account_updater.make client entopts)
-  | "account_updater_schedule" -> Some (Sdk_entity_account_updater_schedule.make client entopts)
+  | "account" -> Some (Sdk_entity_account.make client entopts)
   | "account_updater_schedule_with_result" -> Some (Sdk_entity_account_updater_schedule_with_result.make client entopts)
   | "account_updater_subscription_with_result" -> Some (Sdk_entity_account_updater_subscription_with_result.make client entopts)
   | "account_updater_update" -> Some (Sdk_entity_account_updater_update.make client entopts)
   | "api_key" -> Some (Sdk_entity_api_key.make client entopts)
+  | "api_key_scope" -> Some (Sdk_entity_api_key_scope.make client entopts)
   | "apple_pay_merchant_detail" -> Some (Sdk_entity_apple_pay_merchant_detail.make client entopts)
   | "apple_pay_session" -> Some (Sdk_entity_apple_pay_session.make client entopts)
   | "dynamic_descriptor" -> Some (Sdk_entity_dynamic_descriptor.make client entopts)
-  | "i_frame_create_instance" -> Some (Sdk_entity_i_frame_create_instance.make client entopts)
-  | "i_frame_instance" -> Some (Sdk_entity_i_frame_instance.make client entopts)
   | "iframe" -> Some (Sdk_entity_iframe.make client entopts)
-  | "init" -> Some (Sdk_entity_init.make client entopts)
-  | "list_api_key_scopes_entry" -> Some (Sdk_entity_list_api_key_scopes_entry.make client entopts)
-  | "payment_iframe" -> Some (Sdk_entity_payment_iframe.make client entopts)
-  | "three_d_secure_auth" -> Some (Sdk_entity_three_d_secure_auth.make client entopts)
+  | "iframe_instance" -> Some (Sdk_entity_iframe_instance.make client entopts)
+  | "n3_d" -> Some (Sdk_entity_n3_d.make client entopts)
+  | "record" -> Some (Sdk_entity_record.make client entopts)
+  | "subscription" -> Some (Sdk_entity_subscription.make client entopts)
+  | "three_d_secure_browser_authenticate" -> Some (Sdk_entity_three_d_secure_browser_authenticate.make client entopts)
   | "three_d_secure_browser_init" -> Some (Sdk_entity_three_d_secure_browser_init.make client entopts)
-  | "three_d_secure_status" -> Some (Sdk_entity_three_d_secure_status.make client entopts)
   | "transaction_detail" -> Some (Sdk_entity_transaction_detail.make client entopts)
+  | "transaction_meta" -> Some (Sdk_entity_transaction_meta.make client entopts)
   | "webhook" -> Some (Sdk_entity_webhook.make client entopts)
   | _ -> None

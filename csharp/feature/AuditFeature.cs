@@ -8,6 +8,8 @@
 // PreDone + PreUnexpected double-log). Timestamps use the injectable `now`
 // clock so tests stay deterministic.
 
+using BluefinPayconexSdk.Util;
+
 using static BluefinPayconexSdk.Feature.FeatureOptions;
 
 namespace BluefinPayconexSdk.Feature;
@@ -100,6 +102,11 @@ public class AuditFeature : BaseFeature
         {
             record["status"] = ctx.Result.Status;
         }
+        var action = SdkUtility.OpAction(ctx);
+        if (action != null)
+        {
+            record["action"] = action;
+        }
         record = Fclean(ctx, record);
 
         Records.Add(record);
@@ -111,7 +118,14 @@ public class AuditFeature : BaseFeature
 
         if (Opt(_options, "sink") is Action<Dictionary<string, object?>> sink)
         {
-            sink(record);
+            // A failing sink never changes the operation's outcome.
+            try
+            {
+                sink(record);
+            }
+            catch (System.Exception)
+            {
+            }
         }
     }
 }

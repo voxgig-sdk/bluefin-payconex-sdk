@@ -8,7 +8,7 @@ use crate::core::context::{Context, CtxSpec};
 use crate::core::error::BluefinPayconexError;
 use crate::core::helpers::{allowed, call_json, get_bool, get_str, getp, getpath, jo, setp, to_int, to_map};
 use crate::core::spec::Spec;
-use crate::core::types::FeatureRef;
+use crate::core::types::{FeatureRef, FetcherFn};
 use crate::core::utility_type::Utility;
 use crate::utility::voxgigstruct as vs;
 use crate::utility::voxgigstruct::Value;
@@ -19,16 +19,20 @@ pub struct BluefinPayconexSDK {
     utility: Rc<Utility>,
     pub features: RefCell<Vec<FeatureRef>>,
     rootctx: RefCell<Option<Rc<Context>>>,
+    // A signing feature's signer, which the base transport asks to sign each
+    // redirect hop it follows itself.
+    pub signer: RefCell<Option<FetcherFn>>,
 }
 
 impl BluefinPayconexSDK {
-    pub fn new(options: Value) -> Rc<BluefinPayconexSDK> {
+    pub fn new(options: Value) -> Result<Rc<BluefinPayconexSDK>, BluefinPayconexError> {
         let sdk = Rc::new(BluefinPayconexSDK {
             mode: RefCell::new("live".to_string()),
             options: RefCell::new(Value::Noval),
             utility: Utility::new(),
             features: RefCell::new(Vec::new()),
             rootctx: RefCell::new(None),
+            signer: RefCell::new(None),
         });
 
         // The per-thread config (sdkgen rung L2): read-only on the request
@@ -47,7 +51,7 @@ impl BluefinPayconexSDK {
             None,
         );
 
-        let opts = sdk.utility.make_options(&rootctx);
+        let opts = sdk.utility.make_options(&rootctx)?;
         *sdk.options.borrow_mut() = opts.clone();
 
         if getpath(&["feature", "test", "active"], &opts) == Value::Bool(true) {
@@ -81,15 +85,35 @@ impl BluefinPayconexSDK {
         // option; rust options are pure data (Value), so extension features
         // are added with utility.feature_add directly instead.
 
-        // Initialize features.
-        let features: Vec<FeatureRef> = sdk.features.borrow().iter().cloned().collect();
+        // A signer wraps the base transport wherever it sits in the order: it
+        // inits after the last base feature and before every wrapping one.
+        let cfg = rootctx.config.borrow().clone();
+        let role = |f: &FeatureRef| match getpath(&["feature", &f.borrow().name(), "transport"], &cfg) {
+            Value::Str(s) => s,
+            _ => String::new(),
+        };
+        let mut features: Vec<FeatureRef> = Vec::new();
+        let mut signers: Vec<FeatureRef> = Vec::new();
+        let mut at = 0;
+        for f in sdk.features.borrow().iter() {
+            match role(f).as_str() {
+                "sign" => signers.push(f.clone()),
+                r => {
+                    features.push(f.clone());
+                    if "base" == r {
+                        at = features.len();
+                    }
+                }
+            }
+        }
+        features.splice(at..at, signers);
         for f in features {
             sdk.utility.feature_init(&rootctx, &f);
         }
 
         sdk.utility.feature_hook(&rootctx, "PostConstruct");
 
-        sdk
+        Ok(sdk)
     }
 
     pub fn options_map(&self) -> Value {
@@ -98,6 +122,11 @@ impl BluefinPayconexSDK {
 
     pub fn get_utility(&self) -> Rc<Utility> {
         Utility::copy(&self.utility)
+    }
+
+    // The one source core builds: `client.binary().bytes(data, name, type)`.
+    pub fn binary(&self) -> crate::utility::binary::Binary {
+        crate::utility::binary::Binary
     }
 
     pub fn get_root_ctx(&self) -> Rc<Context> {
@@ -152,10 +181,7 @@ impl BluefinPayconexSDK {
             ));
         }
 
-        let params = match to_map(&getp(&fetchargs, "params")) {
-            Value::Map(m) => Value::Map(m),
-            _ => Value::empty_map(),
-        };
+        let params = crate::utility::param::direct_params(&ctx, &path, &to_map(&getp(&fetchargs, "params")));
         let query = match to_map(&getp(&fetchargs, "query")) {
             Value::Map(m) => Value::Map(m),
             _ => Value::empty_map(),
@@ -183,6 +209,21 @@ impl BluefinPayconexSDK {
             let spec_headers = spec.borrow().headers.clone();
             for (k, v) in uh.borrow().iter() {
                 setp(&spec_headers, k, v.clone());
+            }
+        }
+
+        // A raw request has no point to declare its response type, so it
+        // asks for the JSON it reads: an API that negotiates on Accept
+        // otherwise answers in its own default format. A caller's own
+        // accept wins.
+        {
+            let spec_headers = spec.borrow().headers.clone();
+            let has_accept = match &spec_headers {
+                Value::Map(m) => m.borrow().keys().any(|k| k.eq_ignore_ascii_case("accept")),
+                _ => false,
+            };
+            if !has_accept {
+                setp(&spec_headers, "accept", Value::str("application/json"));
             }
         }
 
@@ -308,12 +349,25 @@ impl BluefinPayconexSDK {
                 None
             };
 
+            // Bytes are not text: decoding them would invent characters.
+            let bytes = crate::core::response::is_binary_response(&Value::Noval,
+                &crate::core::response::header_value(&headers, "content-type"));
+            let text = match getp(&fetched, "body") {
+                _ if bytes => None,
+                _ if no_body => Some(String::new()),
+                Value::Str(text) => Some(text),
+                _ => None,
+            };
+
             let mut out = vec![
                 ("ok", Value::Bool(body_err.is_none() && (200..300).contains(&status))),
                 ("status", Value::Num(status as f64)),
                 ("headers", headers),
                 ("data", json_data),
             ];
+            if let Some(text) = text {
+                out.push(("text", Value::Str(text)));
+            }
             if let Some(err) = body_err {
                 out.push(("err", Value::str(utility.clean_str(&ctx, &err.msg))));
             }
@@ -373,14 +427,9 @@ impl BluefinPayconexSDK {
     }
 
 
-    /// AccountUpdater entity bound to this client.
-    pub fn account_updater(self: &Rc<Self>, entopts: Value) -> Rc<crate::entity::account_updater::AccountUpdaterEntity> {
-        crate::entity::account_updater::AccountUpdaterEntity::new(self, entopts)
-    }
-
-    /// AccountUpdaterSchedule entity bound to this client.
-    pub fn account_updater_schedule(self: &Rc<Self>, entopts: Value) -> Rc<crate::entity::account_updater_schedule::AccountUpdaterScheduleEntity> {
-        crate::entity::account_updater_schedule::AccountUpdaterScheduleEntity::new(self, entopts)
+    /// Account entity bound to this client.
+    pub fn account(self: &Rc<Self>, entopts: Value) -> Rc<crate::entity::account::AccountEntity> {
+        crate::entity::account::AccountEntity::new(self, entopts)
     }
 
     /// AccountUpdaterScheduleWithResult entity bound to this client.
@@ -403,6 +452,11 @@ impl BluefinPayconexSDK {
         crate::entity::api_key::ApiKeyEntity::new(self, entopts)
     }
 
+    /// ApiKeyScope entity bound to this client.
+    pub fn api_key_scope(self: &Rc<Self>, entopts: Value) -> Rc<crate::entity::api_key_scope::ApiKeyScopeEntity> {
+        crate::entity::api_key_scope::ApiKeyScopeEntity::new(self, entopts)
+    }
+
     /// ApplePayMerchantDetail entity bound to this client.
     pub fn apple_pay_merchant_detail(self: &Rc<Self>, entopts: Value) -> Rc<crate::entity::apple_pay_merchant_detail::ApplePayMerchantDetailEntity> {
         crate::entity::apple_pay_merchant_detail::ApplePayMerchantDetailEntity::new(self, entopts)
@@ -418,39 +472,34 @@ impl BluefinPayconexSDK {
         crate::entity::dynamic_descriptor::DynamicDescriptorEntity::new(self, entopts)
     }
 
-    /// IFrameCreateInstance entity bound to this client.
-    pub fn i_frame_create_instance(self: &Rc<Self>, entopts: Value) -> Rc<crate::entity::i_frame_create_instance::IFrameCreateInstanceEntity> {
-        crate::entity::i_frame_create_instance::IFrameCreateInstanceEntity::new(self, entopts)
-    }
-
-    /// IFrameInstance entity bound to this client.
-    pub fn i_frame_instance(self: &Rc<Self>, entopts: Value) -> Rc<crate::entity::i_frame_instance::IFrameInstanceEntity> {
-        crate::entity::i_frame_instance::IFrameInstanceEntity::new(self, entopts)
-    }
-
     /// Iframe entity bound to this client.
     pub fn iframe(self: &Rc<Self>, entopts: Value) -> Rc<crate::entity::iframe::IframeEntity> {
         crate::entity::iframe::IframeEntity::new(self, entopts)
     }
 
-    /// Init entity bound to this client.
-    pub fn init(self: &Rc<Self>, entopts: Value) -> Rc<crate::entity::init::InitEntity> {
-        crate::entity::init::InitEntity::new(self, entopts)
+    /// IframeInstance entity bound to this client.
+    pub fn iframe_instance(self: &Rc<Self>, entopts: Value) -> Rc<crate::entity::iframe_instance::IframeInstanceEntity> {
+        crate::entity::iframe_instance::IframeInstanceEntity::new(self, entopts)
     }
 
-    /// ListApiKeyScopesEntry entity bound to this client.
-    pub fn list_api_key_scopes_entry(self: &Rc<Self>, entopts: Value) -> Rc<crate::entity::list_api_key_scopes_entry::ListApiKeyScopesEntryEntity> {
-        crate::entity::list_api_key_scopes_entry::ListApiKeyScopesEntryEntity::new(self, entopts)
+    /// N3D entity bound to this client.
+    pub fn n3_d(self: &Rc<Self>, entopts: Value) -> Rc<crate::entity::n3_d::N3DEntity> {
+        crate::entity::n3_d::N3DEntity::new(self, entopts)
     }
 
-    /// PaymentIframe entity bound to this client.
-    pub fn payment_iframe(self: &Rc<Self>, entopts: Value) -> Rc<crate::entity::payment_iframe::PaymentIframeEntity> {
-        crate::entity::payment_iframe::PaymentIframeEntity::new(self, entopts)
+    /// Record entity bound to this client.
+    pub fn record(self: &Rc<Self>, entopts: Value) -> Rc<crate::entity::record::RecordEntity> {
+        crate::entity::record::RecordEntity::new(self, entopts)
     }
 
-    /// ThreeDSecureAuth entity bound to this client.
-    pub fn three_d_secure_auth(self: &Rc<Self>, entopts: Value) -> Rc<crate::entity::three_d_secure_auth::ThreeDSecureAuthEntity> {
-        crate::entity::three_d_secure_auth::ThreeDSecureAuthEntity::new(self, entopts)
+    /// Subscription entity bound to this client.
+    pub fn subscription(self: &Rc<Self>, entopts: Value) -> Rc<crate::entity::subscription::SubscriptionEntity> {
+        crate::entity::subscription::SubscriptionEntity::new(self, entopts)
+    }
+
+    /// ThreeDSecureBrowserAuthenticate entity bound to this client.
+    pub fn three_d_secure_browser_authenticate(self: &Rc<Self>, entopts: Value) -> Rc<crate::entity::three_d_secure_browser_authenticate::ThreeDSecureBrowserAuthenticateEntity> {
+        crate::entity::three_d_secure_browser_authenticate::ThreeDSecureBrowserAuthenticateEntity::new(self, entopts)
     }
 
     /// ThreeDSecureBrowserInit entity bound to this client.
@@ -458,14 +507,14 @@ impl BluefinPayconexSDK {
         crate::entity::three_d_secure_browser_init::ThreeDSecureBrowserInitEntity::new(self, entopts)
     }
 
-    /// ThreeDSecureStatus entity bound to this client.
-    pub fn three_d_secure_status(self: &Rc<Self>, entopts: Value) -> Rc<crate::entity::three_d_secure_status::ThreeDSecureStatusEntity> {
-        crate::entity::three_d_secure_status::ThreeDSecureStatusEntity::new(self, entopts)
-    }
-
     /// TransactionDetail entity bound to this client.
     pub fn transaction_detail(self: &Rc<Self>, entopts: Value) -> Rc<crate::entity::transaction_detail::TransactionDetailEntity> {
         crate::entity::transaction_detail::TransactionDetailEntity::new(self, entopts)
+    }
+
+    /// TransactionMeta entity bound to this client.
+    pub fn transaction_meta(self: &Rc<Self>, entopts: Value) -> Rc<crate::entity::transaction_meta::TransactionMetaEntity> {
+        crate::entity::transaction_meta::TransactionMetaEntity::new(self, entopts)
     }
 
     /// Webhook entity bound to this client.
@@ -512,7 +561,8 @@ pub fn test_sdk(testopts: Value, sdkopts: Value) -> Rc<BluefinPayconexSDK> {
         None,
     );
 
-    let sdk = BluefinPayconexSDK::new(sdkopts);
+    // Test mode fills every server variable, so construction cannot refuse.
+    let sdk = BluefinPayconexSDK::new(sdkopts).expect("a test-mode client");
     *sdk.mode.borrow_mut() = "test".to_string();
 
     sdk

@@ -49,6 +49,17 @@ class TransactionDetailEntityTest {
         if (reason == null || "" == reason) "skipped via sdk-test-control.json" else reason,
       )
     }
+    if (setup.live && "TRUE" == System.getenv("VOXGIG_GETONLY_GUARD")) {
+      println("LIVE STEP {\"id\":\"transaction_detail.update.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs PATCH /api/v4/accounts/{accountId}/payments/{transactionId}\"}")
+      Assumptions.assumeTrue(false, "Live coverage incomplete: transaction_detail.update.0 excluded (GET-only live run: needs PATCH /api/v4/accounts/{accountId}/payments/{transactionId})")
+      return
+    }
+
+    if (setup.live) {
+      Assumptions.assumeTrue(false, "Live coverage incomplete: the flow has no step to run")
+      return
+    }
+
     // Bootstrap entity data from existing test data (no create step in flow).
     val transactionDetailRef01DataRaw = Struct.items(Helpers.toMapAny(
         Struct.getpath(setup.data, "existing.transaction_detail")))
@@ -97,6 +108,9 @@ class TransactionDetailEntityTest {
       idnames.add("transaction_detail01")
       idnames.add("transaction_detail02")
       idnames.add("transaction_detail03")
+      idnames.add("account01")
+      idnames.add("account02")
+      idnames.add("account03")
       val idmap = Struct.transform(idnames, Json.parse(
           "{\"`\$PACK`\": [\"\", {" +
           "\"`\$KEY`\": \"`\$COPY`\"," +
@@ -111,7 +125,8 @@ class TransactionDetailEntityTest {
       envm["BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID"] = idmap
       envm["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE"
       envm["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] = "FALSE"
-      envm["BLUEFIN_PAYCONEX_APIKEY"] = "NONE"
+      envm["BLUEFIN_PAYCONEX_APIKEY"] = ""
+      envm["BLUEFIN_PAYCONEX_SECRET"] = ""
       val env = RunnerSupport.envOverride(envm)
 
       var idmapResolved = Helpers.toMapAny(env["BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID"])
@@ -121,9 +136,13 @@ class TransactionDetailEntityTest {
 
       val live = "TRUE" == env["BLUEFIN_PAYCONEX_TEST_LIVE"]
       if (live) {
-        val liveOpts = linkedMapOf<String, Any?>()
+        // sdk-test-control.json's test.client.options seeds the live
+        // client; the generated fields below overwrite anything they name.
+        val liveOpts = RunnerSupport.liveClientOptions()
         liveOpts["apikey"] = env["BLUEFIN_PAYCONEX_APIKEY"]
-        val mergedOpts = Struct.merge(Struct.jt(liveOpts, extra))
+        liveOpts["secret"] = env["BLUEFIN_PAYCONEX_SECRET"]
+        // An empty map, not null: merge answers null when its last entry is null.
+        val mergedOpts = Struct.merge(Struct.jt(liveOpts, extra ?: linkedMapOf<String, Any?>()))
         client = BluefinPayconexSDK(Helpers.toMapAny(mergedOpts))
       }
 

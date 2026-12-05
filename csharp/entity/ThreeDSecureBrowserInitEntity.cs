@@ -16,6 +16,7 @@ public class ThreeDSecureBrowserInitEntity : BluefinPayconexEntityBase
         return new ThreeDSecureBrowserInitEntity(client, CloneOpts());
     }
 
+
     // (load not defined by this API - base class throws UnsupportedOp)
 
     // (list not defined by this API - base class throws UnsupportedOp)

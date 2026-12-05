@@ -13,12 +13,14 @@ class Result(resmap: Map<String, Any?>?) {
   var statusText: String = ""
   var headers: MutableMap<String, Any?> = linkedMapOf()
   var body: Any? = null
+  // The body verbatim, where the transport read it as text.
+  var text: String? = null
   var err: RuntimeException? = null
   var resdata: Any? = null
   var resmatch: MutableMap<String, Any?>? = null
 
-  // Feature extensions: pagination signals (paging feature) and the
-  // incremental item iterator (streaming feature).
+  // Feature extensions, set only while their feature is active: pagination
+  // signals (paging) and the incremental item iterator (streaming).
   var paging: MutableMap<String, Any?>? = null
   var streaming: Boolean = false
   var stream: Supplier<Iterator<Any?>>? = null
@@ -45,6 +47,7 @@ class Result(resmap: Map<String, Any?>?) {
     }
 
     this.body = Struct.getprop(resmap, "body", null)
+    this.text = Struct.getprop(resmap, "text", null) as? String
 
     val e = Struct.getprop(resmap, "err")
     if (e is RuntimeException) {

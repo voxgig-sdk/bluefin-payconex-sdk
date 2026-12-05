@@ -146,22 +146,14 @@ structure Candidate where
   run : Value → Value → Value → SIO Value
 
 def candidates : Array Candidate := #[
-  { name := "account_updater.remove", params := #["account_id", "record_id", "subscription_id"],
-    run := fun c m ctrl => do Account_updater.remove c m ctrl },
-  { name := "account_updater_schedule.create", params := #["account_id"],
-    run := fun c m ctrl => do Account_updater_schedule.create c m ctrl },
+  { name := "account.create", params := #["id"],
+    run := fun c m ctrl => do Account.create c m ctrl },
   { name := "account_updater_schedule_with_result.list", params := #["account_id", "schedule_id"],
     run := fun c m ctrl => do Account_updater_schedule_with_result.list c m ctrl },
-  { name := "account_updater_schedule_with_result.create", params := #["account_id"],
-    run := fun c m ctrl => do Account_updater_schedule_with_result.create c m ctrl },
-  { name := "account_updater_subscription_with_result.load", params := #["account_id", "subscription_id"],
-    run := fun c m ctrl => do Account_updater_subscription_with_result.load c m ctrl },
   { name := "account_updater_subscription_with_result.create", params := #["account_id", "subscription_id"],
     run := fun c m ctrl => do Account_updater_subscription_with_result.create c m ctrl },
-  { name := "account_updater_subscription_with_result.update", params := #["account_id", "subscription_id"],
-    run := fun c m ctrl => do Account_updater_subscription_with_result.update c m (← emptyMap) ctrl },
-  { name := "account_updater_update.load", params := #["account_id", "id"],
-    run := fun c m ctrl => do Account_updater_update.load c m ctrl },
+  { name := "account_updater_update.list", params := #["account_id", "update_id"],
+    run := fun c m ctrl => do Account_updater_update.list c m ctrl },
   { name := "api_key.list", params := #["account_id"],
     run := fun c m ctrl => do Api_key.list c m ctrl },
   { name := "api_key.load", params := #["account_id", "id"],
@@ -172,8 +164,10 @@ def candidates : Array Candidate := #[
     run := fun c m ctrl => do Api_key.remove c m ctrl },
   { name := "api_key.update", params := #["account_id", "id"],
     run := fun c m ctrl => do Api_key.update c m (← emptyMap) ctrl },
-  { name := "apple_pay_merchant_detail.list", params := #["account_id"],
-    run := fun c m ctrl => do Apple_pay_merchant_detail.list c m ctrl },
+  { name := "api_key_scope.list", params := #[],
+    run := fun c m ctrl => do Api_key_scope.list c m ctrl },
+  { name := "apple_pay_merchant_detail.load", params := #["account_id"],
+    run := fun c m ctrl => do Apple_pay_merchant_detail.load c m ctrl },
   { name := "apple_pay_merchant_detail.create", params := #["account_id"],
     run := fun c m ctrl => do Apple_pay_merchant_detail.create c m ctrl },
   { name := "apple_pay_session.create", params := #["account_id"],
@@ -188,34 +182,40 @@ def candidates : Array Candidate := #[
     run := fun c m ctrl => do Dynamic_descriptor.remove c m ctrl },
   { name := "dynamic_descriptor.update", params := #["account_id", "id"],
     run := fun c m ctrl => do Dynamic_descriptor.update c m (← emptyMap) ctrl },
-  { name := "i_frame_create_instance.create", params := #["account_id", "payment_iframe_id"],
-    run := fun c m ctrl => do I_frame_create_instance.create c m ctrl },
-  { name := "i_frame_instance.load", params := #["account_id", "id", "payment_iframe_id"],
-    run := fun c m ctrl => do I_frame_instance.load c m ctrl },
   { name := "iframe.list", params := #["account_id"],
     run := fun c m ctrl => do Iframe.list c m ctrl },
   { name := "iframe.load", params := #["account_id", "iframe_id"],
     run := fun c m ctrl => do Iframe.load c m ctrl },
   { name := "iframe.create", params := #["account_id"],
     run := fun c m ctrl => do Iframe.create c m ctrl },
+  { name := "iframe.remove", params := #["account_id", "iframe_id"],
+    run := fun c m ctrl => do Iframe.remove c m ctrl },
   { name := "iframe.update", params := #["account_id", "iframe_id"],
     run := fun c m ctrl => do Iframe.update c m (← emptyMap) ctrl },
-  { name := "init.create", params := #["account_id"],
-    run := fun c m ctrl => do Init.create c m ctrl },
-  { name := "list_api_key_scopes_entry.list", params := #[],
-    run := fun c m ctrl => do List_api_key_scopes_entry.list c m ctrl },
-  { name := "payment_iframe.remove", params := #["account_id", "id"],
-    run := fun c m ctrl => do Payment_iframe.remove c m ctrl },
-  { name := "three_d_secure_auth.create", params := #["account_id", "resource_id"],
-    run := fun c m ctrl => do Three_d_secure_auth.create c m ctrl },
+  { name := "iframe_instance.load", params := #["account_id", "id", "payment_iframe_id"],
+    run := fun c m ctrl => do Iframe_instance.load c m ctrl },
+  { name := "iframe_instance.create", params := #["account_id", "payment_iframe_id"],
+    run := fun c m ctrl => do Iframe_instance.create c m ctrl },
+  { name := "n3_d.load", params := #["account_id", "resource_id"],
+    run := fun c m ctrl => do N3_d.load c m ctrl },
+  { name := "record.remove", params := #["account_id", "id", "subscription_id"],
+    run := fun c m ctrl => do Record.remove c m ctrl },
+  { name := "subscription.load", params := #["account_id", "id"],
+    run := fun c m ctrl => do Subscription.load c m ctrl },
+  { name := "subscription.remove", params := #["account_id", "id"],
+    run := fun c m ctrl => do Subscription.remove c m ctrl },
+  { name := "subscription.update", params := #["account_id", "id"],
+    run := fun c m ctrl => do Subscription.update c m (← emptyMap) ctrl },
+  { name := "three_d_secure_browser_authenticate.create", params := #["account_id", "resource_id"],
+    run := fun c m ctrl => do Three_d_secure_browser_authenticate.create c m ctrl },
   { name := "three_d_secure_browser_init.create", params := #["account_id"],
     run := fun c m ctrl => do Three_d_secure_browser_init.create c m ctrl },
-  { name := "three_d_secure_status.load", params := #["account_id", "resource_id"],
-    run := fun c m ctrl => do Three_d_secure_status.load c m ctrl },
   { name := "transaction_detail.load", params := #["account_id", "transaction_id"],
     run := fun c m ctrl => do Transaction_detail.load c m ctrl },
   { name := "transaction_detail.update", params := #["account_id", "transaction_id"],
     run := fun c m ctrl => do Transaction_detail.update c m (← emptyMap) ctrl },
+  { name := "transaction_meta.create", params := #["account_id"],
+    run := fun c m ctrl => do Transaction_meta.create c m ctrl },
   { name := "webhook.list", params := #["account_id"],
     run := fun c m ctrl => do Webhook.list c m ctrl },
   { name := "webhook.load", params := #["account_id", "id"],
@@ -406,28 +406,6 @@ def main : IO UInt32 := do
         if n == ids.size then pass s!"account_updater_schedule_with_result.list offline -> {n} seeded"
         else fail s!"account_updater_schedule_with_result.list offline: got {n}, want {ids.size}"
 )
-    -- account_updater_subscription_with_result: offline (test-mode) entity behaviour
-    (do
-      let seedPath := "../.sdk/test/entity/account_updater_subscription_with_result/AccountUpdaterSubscriptionWithResultTestData.json"
-      if !(← System.FilePath.pathExists seedPath) then
-        IO.println s!"skip - account_updater_subscription_with_result: no seed at {seedPath}"
-      else do
-        let seed ← SdkJson.jsonRead (← IO.FS.readFile seedPath)
-        let tclient ← Sdk.testSdk0 seed
-        let existing ← SdkRuntime.gp (← SdkRuntime.gp seed "existing") "account_updater_subscription_with_result"
-        let ids ← keysof existing
-        -- load the first seeded entity by id
-        if ids.size > 0 then do
-          let wid := ids[0]!
-          let m ← newMap #[("id", Value.str wid)]
-          let rec0 ← SdkUtility.gp existing wid
-          SdkUtility.sp m "account_id" (← SdkUtility.gp rec0 "account_id")
-          SdkUtility.sp m "subscription_id" (← SdkUtility.gp rec0 "subscription_id")
-          let got ← Account_updater_subscription_with_result.load tclient m (← emptyMap)
-          let gid ← SdkRuntime.gpS got "id"
-          if gid == wid then pass s!"account_updater_subscription_with_result.load offline (id={wid})"
-          else fail s!"account_updater_subscription_with_result.load offline: got {gid}, want {wid}"
-)
     -- account_updater_update: offline (test-mode) entity behaviour
     (do
       let seedPath := "../.sdk/test/entity/account_updater_update/AccountUpdaterUpdateTestData.json"
@@ -438,16 +416,16 @@ def main : IO UInt32 := do
         let tclient ← Sdk.testSdk0 seed
         let existing ← SdkRuntime.gp (← SdkRuntime.gp seed "existing") "account_updater_update"
         let ids ← keysof existing
-        -- load the first seeded entity by id
+        -- list returns every seeded entity
+        let lm ← emptyMap
         if ids.size > 0 then do
-          let wid := ids[0]!
-          let m ← newMap #[("id", Value.str wid)]
-          let rec0 ← SdkUtility.gp existing wid
-          SdkUtility.sp m "account_id" (← SdkUtility.gp rec0 "account_id")
-          let got ← Account_updater_update.load tclient m (← emptyMap)
-          let gid ← SdkRuntime.gpS got "id"
-          if gid == wid then pass s!"account_updater_update.load offline (id={wid})"
-          else fail s!"account_updater_update.load offline: got {gid}, want {wid}"
+          let rec0 ← SdkUtility.gp existing ids[0]!
+          SdkUtility.sp lm "account_id" (← SdkUtility.gp rec0 "account_id")
+          SdkUtility.sp lm "update_id" (← SdkUtility.gp rec0 "update_id")
+        let items ← Account_updater_update.list tclient lm (← emptyMap)
+        let n ← (match items with | Value.list lid => do pure (← listItems lid).size | _ => pure 0)
+        if n == ids.size then pass s!"account_updater_update.list offline -> {n} seeded"
+        else fail s!"account_updater_update.list offline: got {n}, want {ids.size}"
 )
     -- api_key: offline (test-mode) entity behaviour
     (do
@@ -498,6 +476,23 @@ def main : IO UInt32 := do
           | Value.map _ => fail s!"api_key.remove offline: still present"
           | _ => pass s!"api_key.remove offline (id={cid})"
 )
+    -- api_key_scope: offline (test-mode) entity behaviour
+    (do
+      let seedPath := "../.sdk/test/entity/api_key_scope/ApiKeyScopeTestData.json"
+      if !(← System.FilePath.pathExists seedPath) then
+        IO.println s!"skip - api_key_scope: no seed at {seedPath}"
+      else do
+        let seed ← SdkJson.jsonRead (← IO.FS.readFile seedPath)
+        let tclient ← Sdk.testSdk0 seed
+        let existing ← SdkRuntime.gp (← SdkRuntime.gp seed "existing") "api_key_scope"
+        let ids ← keysof existing
+        -- list returns every seeded entity
+        let lm ← emptyMap
+        let items ← Api_key_scope.list tclient lm (← emptyMap)
+        let n ← (match items with | Value.list lid => do pure (← listItems lid).size | _ => pure 0)
+        if n == ids.size then pass s!"api_key_scope.list offline -> {n} seeded"
+        else fail s!"api_key_scope.list offline: got {n}, want {ids.size}"
+)
     -- apple_pay_merchant_detail: offline (test-mode) entity behaviour
     (do
       let seedPath := "../.sdk/test/entity/apple_pay_merchant_detail/ApplePayMerchantDetailTestData.json"
@@ -508,15 +503,16 @@ def main : IO UInt32 := do
         let tclient ← Sdk.testSdk0 seed
         let existing ← SdkRuntime.gp (← SdkRuntime.gp seed "existing") "apple_pay_merchant_detail"
         let ids ← keysof existing
-        -- list returns every seeded entity
-        let lm ← emptyMap
+        -- load the first seeded entity by id
         if ids.size > 0 then do
-          let rec0 ← SdkUtility.gp existing ids[0]!
-          SdkUtility.sp lm "account_id" (← SdkUtility.gp rec0 "account_id")
-        let items ← Apple_pay_merchant_detail.list tclient lm (← emptyMap)
-        let n ← (match items with | Value.list lid => do pure (← listItems lid).size | _ => pure 0)
-        if n == ids.size then pass s!"apple_pay_merchant_detail.list offline -> {n} seeded"
-        else fail s!"apple_pay_merchant_detail.list offline: got {n}, want {ids.size}"
+          let wid := ids[0]!
+          let m ← newMap #[("id", Value.str wid)]
+          let rec0 ← SdkUtility.gp existing wid
+          SdkUtility.sp m "account_id" (← SdkUtility.gp rec0 "account_id")
+          let got ← Apple_pay_merchant_detail.load tclient m (← emptyMap)
+          let gid ← SdkRuntime.gpS got "id"
+          if gid == wid then pass s!"apple_pay_merchant_detail.load offline (id={wid})"
+          else fail s!"apple_pay_merchant_detail.load offline: got {gid}, want {wid}"
 )
     -- dynamic_descriptor: offline (test-mode) entity behaviour
     (do
@@ -567,28 +563,6 @@ def main : IO UInt32 := do
           | Value.map _ => fail s!"dynamic_descriptor.remove offline: still present"
           | _ => pass s!"dynamic_descriptor.remove offline (id={cid})"
 )
-    -- i_frame_instance: offline (test-mode) entity behaviour
-    (do
-      let seedPath := "../.sdk/test/entity/i_frame_instance/IFrameInstanceTestData.json"
-      if !(← System.FilePath.pathExists seedPath) then
-        IO.println s!"skip - i_frame_instance: no seed at {seedPath}"
-      else do
-        let seed ← SdkJson.jsonRead (← IO.FS.readFile seedPath)
-        let tclient ← Sdk.testSdk0 seed
-        let existing ← SdkRuntime.gp (← SdkRuntime.gp seed "existing") "i_frame_instance"
-        let ids ← keysof existing
-        -- load the first seeded entity by id
-        if ids.size > 0 then do
-          let wid := ids[0]!
-          let m ← newMap #[("id", Value.str wid)]
-          let rec0 ← SdkUtility.gp existing wid
-          SdkUtility.sp m "account_id" (← SdkUtility.gp rec0 "account_id")
-          SdkUtility.sp m "payment_iframe_id" (← SdkUtility.gp rec0 "payment_iframe_id")
-          let got ← I_frame_instance.load tclient m (← emptyMap)
-          let gid ← SdkRuntime.gpS got "id"
-          if gid == wid then pass s!"i_frame_instance.load offline (id={wid})"
-          else fail s!"i_frame_instance.load offline: got {gid}, want {wid}"
-)
     -- iframe: offline (test-mode) entity behaviour
     (do
       let seedPath := "../.sdk/test/entity/iframe/IframeTestData.json"
@@ -619,33 +593,58 @@ def main : IO UInt32 := do
           let gid ← SdkRuntime.gpS got "id"
           if gid == wid then pass s!"iframe.load offline (id={wid})"
           else fail s!"iframe.load offline: got {gid}, want {wid}"
+        -- create -> load back -> remove, all in the store
+        let cd ← newRefData seed "iframe"
+        if ids.size > 0 then do
+          let rec0 ← SdkUtility.gp existing ids[0]!
+          SdkUtility.sp cd "account_id" (← SdkUtility.gp rec0 "account_id")
+        let created ← Iframe.create tclient cd (← emptyMap)
+        let cid ← SdkRuntime.gpS created "id"
+        if cid == "" then fail "iframe.create offline returned no id" else do
+          let m2 ← newMap #[("id", Value.str cid)]
+          SdkUtility.sp m2 "account_id" (← SdkUtility.gp created "account_id")
+          SdkUtility.sp m2 "iframe_id" (← SdkUtility.gp created "iframe_id")
+          let back ← Iframe.load tclient m2 (← emptyMap)
+          if (← SdkRuntime.gpS back "id") == cid then
+            pass s!"iframe.create/load offline (id={cid})"
+          else fail s!"iframe.create/load offline mismatch"
+          let _ ← Iframe.remove tclient m2 (← emptyMap)
+          let gone ← Iframe.load tclient m2 (← emptyMap)
+          match gone with
+          | Value.map _ => fail s!"iframe.remove offline: still present"
+          | _ => pass s!"iframe.remove offline (id={cid})"
 )
-    -- list_api_key_scopes_entry: offline (test-mode) entity behaviour
+    -- iframe_instance: offline (test-mode) entity behaviour
     (do
-      let seedPath := "../.sdk/test/entity/list_api_key_scopes_entry/ListApiKeyScopesEntryTestData.json"
+      let seedPath := "../.sdk/test/entity/iframe_instance/IframeInstanceTestData.json"
       if !(← System.FilePath.pathExists seedPath) then
-        IO.println s!"skip - list_api_key_scopes_entry: no seed at {seedPath}"
+        IO.println s!"skip - iframe_instance: no seed at {seedPath}"
       else do
         let seed ← SdkJson.jsonRead (← IO.FS.readFile seedPath)
         let tclient ← Sdk.testSdk0 seed
-        let existing ← SdkRuntime.gp (← SdkRuntime.gp seed "existing") "list_api_key_scopes_entry"
+        let existing ← SdkRuntime.gp (← SdkRuntime.gp seed "existing") "iframe_instance"
         let ids ← keysof existing
-        -- list returns every seeded entity
-        let lm ← emptyMap
-        let items ← List_api_key_scopes_entry.list tclient lm (← emptyMap)
-        let n ← (match items with | Value.list lid => do pure (← listItems lid).size | _ => pure 0)
-        if n == ids.size then pass s!"list_api_key_scopes_entry.list offline -> {n} seeded"
-        else fail s!"list_api_key_scopes_entry.list offline: got {n}, want {ids.size}"
+        -- load the first seeded entity by id
+        if ids.size > 0 then do
+          let wid := ids[0]!
+          let m ← newMap #[("id", Value.str wid)]
+          let rec0 ← SdkUtility.gp existing wid
+          SdkUtility.sp m "account_id" (← SdkUtility.gp rec0 "account_id")
+          SdkUtility.sp m "payment_iframe_id" (← SdkUtility.gp rec0 "payment_iframe_id")
+          let got ← Iframe_instance.load tclient m (← emptyMap)
+          let gid ← SdkRuntime.gpS got "id"
+          if gid == wid then pass s!"iframe_instance.load offline (id={wid})"
+          else fail s!"iframe_instance.load offline: got {gid}, want {wid}"
 )
-    -- three_d_secure_status: offline (test-mode) entity behaviour
+    -- n3_d: offline (test-mode) entity behaviour
     (do
-      let seedPath := "../.sdk/test/entity/three_d_secure_status/ThreeDSecureStatusTestData.json"
+      let seedPath := "../.sdk/test/entity/n3_d/N3DTestData.json"
       if !(← System.FilePath.pathExists seedPath) then
-        IO.println s!"skip - three_d_secure_status: no seed at {seedPath}"
+        IO.println s!"skip - n3_d: no seed at {seedPath}"
       else do
         let seed ← SdkJson.jsonRead (← IO.FS.readFile seedPath)
         let tclient ← Sdk.testSdk0 seed
-        let existing ← SdkRuntime.gp (← SdkRuntime.gp seed "existing") "three_d_secure_status"
+        let existing ← SdkRuntime.gp (← SdkRuntime.gp seed "existing") "n3_d"
         let ids ← keysof existing
         -- load the first seeded entity by id
         if ids.size > 0 then do
@@ -654,10 +653,31 @@ def main : IO UInt32 := do
           let rec0 ← SdkUtility.gp existing wid
           SdkUtility.sp m "account_id" (← SdkUtility.gp rec0 "account_id")
           SdkUtility.sp m "resource_id" (← SdkUtility.gp rec0 "resource_id")
-          let got ← Three_d_secure_status.load tclient m (← emptyMap)
+          let got ← N3_d.load tclient m (← emptyMap)
           let gid ← SdkRuntime.gpS got "id"
-          if gid == wid then pass s!"three_d_secure_status.load offline (id={wid})"
-          else fail s!"three_d_secure_status.load offline: got {gid}, want {wid}"
+          if gid == wid then pass s!"n3_d.load offline (id={wid})"
+          else fail s!"n3_d.load offline: got {gid}, want {wid}"
+)
+    -- subscription: offline (test-mode) entity behaviour
+    (do
+      let seedPath := "../.sdk/test/entity/subscription/SubscriptionTestData.json"
+      if !(← System.FilePath.pathExists seedPath) then
+        IO.println s!"skip - subscription: no seed at {seedPath}"
+      else do
+        let seed ← SdkJson.jsonRead (← IO.FS.readFile seedPath)
+        let tclient ← Sdk.testSdk0 seed
+        let existing ← SdkRuntime.gp (← SdkRuntime.gp seed "existing") "subscription"
+        let ids ← keysof existing
+        -- load the first seeded entity by id
+        if ids.size > 0 then do
+          let wid := ids[0]!
+          let m ← newMap #[("id", Value.str wid)]
+          let rec0 ← SdkUtility.gp existing wid
+          SdkUtility.sp m "account_id" (← SdkUtility.gp rec0 "account_id")
+          let got ← Subscription.load tclient m (← emptyMap)
+          let gid ← SdkRuntime.gpS got "id"
+          if gid == wid then pass s!"subscription.load offline (id={wid})"
+          else fail s!"subscription.load offline: got {gid}, want {wid}"
 )
     -- transaction_detail: offline (test-mode) entity behaviour
     (do
@@ -741,12 +761,12 @@ def main : IO UInt32 := do
     let live : SIO Unit := do
       let opts ← newMap #[("base", .str base)]
       let client ← Sdk.newSdk opts
-      -- list_api_key_scopes_entry: list smoke
+      -- api_key_scope: list smoke
       (do
-        let items ← List_api_key_scopes_entry.list client (← emptyMap) (← emptyMap)
+        let items ← Api_key_scope.list client (← emptyMap) (← emptyMap)
         match items with
-        | Value.list lid => pass s!"list_api_key_scopes_entry.list -> {(← listItems lid).size} items"
-        | _ => fail "list_api_key_scopes_entry.list did not return a list")
+        | Value.list lid => pass s!"api_key_scope.list -> {(← listItems lid).size} items"
+        | _ => fail "api_key_scope.list did not return a list")
     live.run ctx
   let p ← npass.get
   let f ← nfail.get

@@ -6,7 +6,7 @@ defmodule BluefinPayconex.MixProject do
       app: :bluefin_payconex,
       version: "0.1.1",
       elixir: "~> 1.14",
-      description: "Unofficial generated elixir SDK for the PayConex 4 public API. Not affiliated with or endorsed by the upstream API provider.",
+      description: "Unofficial generated Elixir SDK for the PayConex 4 public API. Not affiliated with or endorsed by the upstream API provider.",
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
       deps: deps(),

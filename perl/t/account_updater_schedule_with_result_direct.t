@@ -7,6 +7,7 @@ use Test::More;
 use FindBin;
 use lib "$FindBin::Bin/../lib";
 use Cwd ();
+use JSON::PP ();
 
 use BluefinPayconexSDK;
 require(Cwd::abs_path("$FindBin::Bin/runner.pm"));
@@ -35,6 +36,12 @@ DIRECT_LIST: {
     pass('direct-list-account_updater_schedule_with_result: skipped via sdk-test-control.json');
     last DIRECT_LIST;
   }
+  if ($setup->{live} && ($ENV{VOXGIG_GETONLY_GUARD} // '') eq 'TRUE' && !defined $setup->{idmap}{'account01'}) {
+    note('LIVE STEP {"id":"direct-list-account_updater_schedule_with_result","state":"excluded","attempted":false,"reason":"GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives"}');
+    note('Live coverage incomplete: direct-list-account_updater_schedule_with_result excluded (GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives)');
+    pass('direct-list-account_updater_schedule_with_result: skipped, a GET-only live run excludes it');
+    last DIRECT_LIST;
+  }
   if ($setup->{live}) {
     my @missing = grep { !defined $setup->{idmap}{$_} } ('account01', 'schedule01');
     if (@missing) {
@@ -42,9 +49,11 @@ DIRECT_LIST: {
       last DIRECT_LIST;
     }
   }
+  BluefinPayconexTestRunner::live_pace() if $setup->{live};
   my $client = $setup->{client};
 
   my $params = {};
+  my $query = {};
   $params->{'account_id'} = $setup->{live} ? $setup->{idmap}{'account01'} : 'direct01';
   $params->{'schedule_id'} = $setup->{live} ? $setup->{idmap}{'schedule01'} : 'direct02';
 
@@ -52,6 +61,7 @@ DIRECT_LIST: {
     'path' => 'api/v4/accounts/{account_id}/account-updater/schedules/{schedule_id}/results',
     'method' => 'GET',
     'params' => $params,
+    'query' => $query,
   });
   if ($setup->{live}) {
     if (!live_ok($result)) {
@@ -70,6 +80,7 @@ DIRECT_LIST: {
     is(BluefinPayconexHelpers::to_int($result->{status}), 200, 'direct-list-account_updater_schedule_with_result: status');
     ok(Voxgig::Struct::islist($result->{data}), 'direct-list-account_updater_schedule_with_result: data is array');
     is(scalar @{ $result->{data} }, 2, 'direct-list-account_updater_schedule_with_result: data length');
+    is($result->{text}, $setup->{body}, 'direct-list-account_updater_schedule_with_result: text is the body sent');
     is(scalar @{ $setup->{calls} }, 1, 'direct-list-account_updater_schedule_with_result: 1 call');
   }
 }
@@ -85,6 +96,7 @@ sub account_updater_schedule_with_result_direct_setup {
     'BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID' => {},
     'BLUEFIN_PAYCONEX_TEST_LIVE' => 'FALSE',
     'BLUEFIN_PAYCONEX_APIKEY' => '',
+    'BLUEFIN_PAYCONEX_SECRET' => '',
   });
 
   my $live = ((($env->{'BLUEFIN_PAYCONEX_TEST_LIVE'}) || '') eq 'TRUE') ? 1 : 0;
@@ -96,8 +108,12 @@ sub account_updater_schedule_with_result_direct_setup {
     my $client = BluefinPayconexSDK->new({
       %{ BluefinPayconexTestRunner::live_client_options() },
       'apikey' => $env->{'BLUEFIN_PAYCONEX_APIKEY'},
+      'secret' => $env->{'BLUEFIN_PAYCONEX_SECRET'},
     });
     my $idmap = $env->{'BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID'};
+    # A path parameter's example stands in for an id *_ENTID does not give.
+    $idmap = { 'account01' => 120615523104, 'schedule01' => 'css_42ffe2fd59e74d719970f1c966430323',
+      %{ ref $idmap eq 'HASH' ? $idmap : {} } };
     return {
       'client' => $client,
       'calls' => $calls,
@@ -106,6 +122,9 @@ sub account_updater_schedule_with_result_direct_setup {
     };
   }
 
+  $mockres = { 'id' => 'direct01' } unless defined $mockres;
+  my $body = JSON::PP->new->canonical->encode($mockres);
+
   my $mock_fetch = sub {
     my ($url, $init) = @_;
     push @$calls, { 'url' => $url, 'init' => $init };
@@ -113,14 +132,13 @@ sub account_updater_schedule_with_result_direct_setup {
       'status' => 200,
       'statusText' => 'OK',
       'headers' => {},
-      'json' => sub {
-        return defined $mockres ? $mockres : { 'id' => 'direct01' };
-      },
-      'body' => 'mock',
+      'json' => sub { return $mockres; },
+      'body' => $body,
     }, undef);
   };
 
   my $client = BluefinPayconexSDK->new({
+    'auth' => undef,
     'base' => 'http://localhost:8080',
     'system' => {
       'fetch' => $mock_fetch,
@@ -132,6 +150,7 @@ sub account_updater_schedule_with_result_direct_setup {
     'calls' => $calls,
     'live' => 0,
     'idmap' => {},
+    'body' => $body,
   };
 }
 

@@ -16,6 +16,8 @@ class AccountUpdaterScheduleWithResultEntity(clientIn: SdkClient, entoptsIn: Mut
     return AccountUpdaterScheduleWithResultEntity(this.client, opts)
   }
 
+
+
   override fun load(req: MutableMap<String, Any?>?, ctrl: MutableMap<String, Any?>?): Any? {
     throw Helpers.unsupportedOp("load", this.name)
   }
@@ -43,27 +45,9 @@ class AccountUpdaterScheduleWithResultEntity(clientIn: SdkClient, entoptsIn: Mut
 
 
 
-
-  override fun create(reqdata: MutableMap<String, Any?>?, ctrl: MutableMap<String, Any?>?): Any? {
-    val ctxmap = linkedMapOf<String, Any?>()
-    ctxmap["opname"] = "create"
-    ctxmap["ctrl"] = ctrl
-    ctxmap["match"] = this.match
-    ctxmap["data"] = this.data
-    ctxmap["reqdata"] = reqdata
-    val ctx = this.utility.makeContext(ctxmap, this.entctx)
-
-    return runOp(ctx) {
-      val result = ctx.result
-      if (result != null) {
-        if (result.resdata != null) {
-          val d = Helpers.toMapAny(Struct.clone(result.resdata))
-          this.data = d ?: linkedMapOf()
-        }
-      }
-    }
+  override fun create(req: MutableMap<String, Any?>?, ctrl: MutableMap<String, Any?>?): Any? {
+    throw Helpers.unsupportedOp("create", this.name)
   }
-
 
 
   override fun update(req: MutableMap<String, Any?>?, ctrl: MutableMap<String, Any?>?): Any? {

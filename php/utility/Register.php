@@ -34,10 +34,12 @@ require_once __DIR__ . '/ResultBody.php';
 require_once __DIR__ . '/ResultHeaders.php';
 require_once __DIR__ . '/TransformRequest.php';
 require_once __DIR__ . '/TransformResponse.php';
+require_once __DIR__ . '/codec/Index.php';
 
 BluefinPayconexUtility::setRegistrar(function (BluefinPayconexUtility $u): void {
     $u->clean = [BluefinPayconexClean::class, 'call'];
     $u->clean_add = [BluefinPayconexClean::class, 'add'];
+    $u->clean_secret = [BluefinPayconexClean::class, 'secret'];
     $u->clean_explain = [BluefinPayconexDone::class, 'clean_explain'];
     $u->done = [BluefinPayconexDone::class, 'call'];
     $u->make_error = [BluefinPayconexMakeError::class, 'call'];
@@ -69,4 +71,6 @@ BluefinPayconexUtility::setRegistrar(function (BluefinPayconexUtility $u): void 
     $u->result_headers = [BluefinPayconexResultHeaders::class, 'call'];
     $u->transform_request = [BluefinPayconexTransformRequest::class, 'call'];
     $u->transform_response = [BluefinPayconexTransformResponse::class, 'call'];
+    $u->codec = BluefinPayconexCodec::all();
+    $u->multipart_boundary = $u->codec['multipart_boundary'] ?? null;
 });

@@ -24,7 +24,7 @@ let make_config () : value =
         ("optspec", (jo [
           ("now", (Str "`$FUNCTION`"));
           ("sink", (Str "`$FUNCTION`")) ]));
-        ("strict", (Bool false));
+        ("strict", (Bool true));
         ("transport", (Str "none")) ]));
       ("clienttrack", (jo [
         ("options", (jo [
@@ -36,7 +36,7 @@ let make_config () : value =
           ("headers", (Str "`$MAP`"));
           ("idgen", (Str "`$FUNCTION`"));
           ("sessionId", (Str "`$STRING`")) ]));
-        ("strict", (Bool false));
+        ("strict", (Bool true));
         ("transport", (Str "none")) ]));
       ("debug", (jo [
         ("options", (jo [
@@ -49,11 +49,12 @@ let make_config () : value =
             (Str "api-key");
             (Str "apikey");
             (Str "x-api-key");
-            (Str "idempotency-key") ])) ]));
+            (Str "idempotency-key") ]));
+          ("trace", (Bool false)) ]));
         ("optspec", (jo [
           ("now", (Str "`$FUNCTION`"));
           ("onEntry", (Str "`$FUNCTION`")) ]));
-        ("strict", (Bool false));
+        ("strict", (Bool true));
         ("transport", (Str "none")) ]));
       ("idempotency", (jo [
         ("options", (jo [
@@ -70,22 +71,23 @@ let make_config () : value =
             (Str "remove") ])) ]));
         ("optspec", (jo [
           ("keygen", (Str "`$FUNCTION`")) ]));
-        ("strict", (Bool false));
+        ("strict", (Bool true));
         ("transport", (Str "none")) ]));
       ("log", (jo [
         ("options", (jo [
-          ("active", (Bool true)) ]));
+          ("active", (Bool false)) ]));
         ("optspec", (jo [
           ("level", (Str "`$STRING`"));
           ("logger", (Str "`$ANY`")) ]));
-        ("strict", (Bool false));
+        ("strict", (Bool true));
         ("transport", (Str "none")) ]));
       ("metrics", (jo [
         ("options", (jo [
           ("active", (Bool false)) ]));
         ("optspec", (jo [
-          ("now", (Str "`$FUNCTION`")) ]));
-        ("strict", (Bool false));
+          ("now", (Str "`$FUNCTION`"));
+          ("sink", (Str "`$FUNCTION`")) ]));
+        ("strict", (Bool true));
         ("transport", (Str "none")) ]));
       ("paging", (jo [
         ("options", (jo [
@@ -94,22 +96,23 @@ let make_config () : value =
           ("cursorParam", (Str "cursor"));
           ("firstVar", (Str "first"));
           ("limitParam", (Str "limit"));
+          ("next", (Str "auto"));
           ("pageParam", (Str "page"));
           ("startPage", (Num (1.))) ]));
         ("optspec", (jo [
           ("limit", (Str "`$NUMBER`"));
           ("ops", (Str "`$LIST`")) ]));
-        ("strict", (Bool false));
+        ("strict", (Bool true));
         ("transport", (Str "none")) ]));
       ("ratelimit", (jo [
         ("options", (jo [
           ("active", (Bool false));
-          ("burst", (Num (5.)));
           ("rate", (Num (5.))) ]));
         ("optspec", (jo [
+          ("burst", (Str "`$NUMBER`"));
           ("now", (Str "`$FUNCTION`"));
           ("sleep", (Str "`$FUNCTION`")) ]));
-        ("strict", (Bool false));
+        ("strict", (Bool true));
         ("transport", (Str "wrap")) ]));
       ("retry", (jo [
         ("options", (jo [
@@ -129,7 +132,7 @@ let make_config () : value =
         ("optspec", (jo [
           ("jitter", (Str "`$BOOLEAN`"));
           ("sleep", (Str "`$FUNCTION`")) ]));
-        ("strict", (Bool false));
+        ("strict", (Bool true));
         ("transport", (Str "wrap")) ]));
       ("telemetry", (jo [
         ("options", (jo [
@@ -139,7 +142,7 @@ let make_config () : value =
           ("headers", (Str "`$MAP`"));
           ("idgen", (Str "`$FUNCTION`"));
           ("now", (Str "`$FUNCTION`")) ]));
-        ("strict", (Bool false));
+        ("strict", (Bool true));
         ("transport", (Str "none")) ]));
       ("test", (jo [
         ("options", (jo [
@@ -147,7 +150,7 @@ let make_config () : value =
         ("optspec", (jo [
           ("entity", (Str "`$MAP`"));
           ("net", (Str "`$MAP`")) ]));
-        ("strict", (Bool false));
+        ("strict", (Bool true));
         ("transport", (Str "base")) ]));
       ("timeout", (jo [
         ("options", (jo [
@@ -157,7 +160,7 @@ let make_config () : value =
           ("clearTimer", (Str "`$FUNCTION`"));
           ("now", (Str "`$FUNCTION`"));
           ("setTimer", (Str "`$FUNCTION`")) ]));
-        ("strict", (Bool false));
+        ("strict", (Bool true));
         ("transport", (Str "wrap")) ])) ]));
     ("options", (jo [
       ("base", (Str "https://api.payconex.net/"));
@@ -167,195 +170,95 @@ let make_config () : value =
       ("headers", (jo [
         ("content-type", (Str "application/json")) ]));
       ("entity", (jo [
-        ("account_updater", (empty_map ()));
-        ("account_updater_schedule", (empty_map ()));
+        ("account", (empty_map ()));
         ("account_updater_schedule_with_result", (empty_map ()));
         ("account_updater_subscription_with_result", (empty_map ()));
         ("account_updater_update", (empty_map ()));
         ("api_key", (empty_map ()));
+        ("api_key_scope", (empty_map ()));
         ("apple_pay_merchant_detail", (empty_map ()));
         ("apple_pay_session", (empty_map ()));
         ("dynamic_descriptor", (empty_map ()));
-        ("i_frame_create_instance", (empty_map ()));
-        ("i_frame_instance", (empty_map ()));
         ("iframe", (empty_map ()));
-        ("init", (empty_map ()));
-        ("list_api_key_scopes_entry", (empty_map ()));
-        ("payment_iframe", (empty_map ()));
-        ("three_d_secure_auth", (empty_map ()));
+        ("iframe_instance", (empty_map ()));
+        ("n3_d", (empty_map ()));
+        ("record", (empty_map ()));
+        ("subscription", (empty_map ()));
+        ("three_d_secure_browser_authenticate", (empty_map ()));
         ("three_d_secure_browser_init", (empty_map ()));
-        ("three_d_secure_status", (empty_map ()));
         ("transaction_detail", (empty_map ()));
+        ("transaction_meta", (empty_map ()));
         ("webhook", (empty_map ())) ])) ]));
     ("entity", (jo [
-      ("account_updater", (jo [
-        ("fields", (empty_list ()));
-        ("name", (Str "account_updater"));
-        ("op", (jo [
-          ("remove", (jo [
-            ("input", (Str "data"));
-            ("name", (Str "remove"));
-            ("points", (ja [
-              (jo [
-                ("kind", (Str "http"));
-                ("method", (Str "DELETE"));
-                ("orig", (Str "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}"));
-                ("segments", (ja [
-                  (jo [
-                    ("lit", (Str "api")) ]);
-                  (jo [
-                    ("lit", (Str "v4")) ]);
-                  (jo [
-                    ("lit", (Str "accounts")) ]);
-                  (jo [
-                    ("var", (Str "account_id")) ]);
-                  (jo [
-                    ("lit", (Str "account-updater")) ]);
-                  (jo [
-                    ("lit", (Str "subscriptions")) ]);
-                  (jo [
-                    ("var", (Str "subscription_id")) ]);
-                  (jo [
-                    ("lit", (Str "records")) ]);
-                  (jo [
-                    ("var", (Str "record_id")) ]) ]));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "account-updater");
-                  (Str "subscriptions");
-                  (Str "{subscription_id}");
-                  (Str "records");
-                  (Str "{record_id}") ]));
-                ("rename", (jo [
-                  ("param", (jo [
-                    ("account", (Str "account_id"));
-                    ("recordId", (Str "record_id"));
-                    ("subscriptionId", (Str "subscription_id")) ])) ]));
-                ("transform", (jo [
-                  ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("args", (jo [
-                  ("params", (ja [
-                    (jo [
-                      ("name", (Str "account_id"));
-                      ("orig", (Str "account"));
-                      ("type", (Str "`$STRING`"));
-                      ("kind", (Str "param"));
-                      ("reqd", (Bool true));
-                      ("example", (Num (120615523104.))) ]);
-                    (jo [
-                      ("name", (Str "record_id"));
-                      ("orig", (Str "recordId"));
-                      ("type", (Str "`$STRING`"));
-                      ("kind", (Str "param"));
-                      ("reqd", (Bool true));
-                      ("example", (Num (120615523104.))) ]);
-                    (jo [
-                      ("name", (Str "subscription_id"));
-                      ("orig", (Str "subscriptionId"));
-                      ("type", (Str "`$STRING`"));
-                      ("kind", (Str "param"));
-                      ("reqd", (Bool true));
-                      ("example", (Num (120615523104.))) ]) ])) ]));
-                ("select", (jo [
-                  ("exist", (ja [
-                    (Str "account_id");
-                    (Str "record_id");
-                    (Str "subscription_id") ])) ])) ]);
-              (jo [
-                ("kind", (Str "http"));
-                ("method", (Str "DELETE"));
-                ("orig", (Str "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}"));
-                ("segments", (ja [
-                  (jo [
-                    ("lit", (Str "api")) ]);
-                  (jo [
-                    ("lit", (Str "v4")) ]);
-                  (jo [
-                    ("lit", (Str "accounts")) ]);
-                  (jo [
-                    ("var", (Str "account_id")) ]);
-                  (jo [
-                    ("lit", (Str "account-updater")) ]);
-                  (jo [
-                    ("lit", (Str "subscriptions")) ]);
-                  (jo [
-                    ("var", (Str "subscription_id")) ]) ]));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "account-updater");
-                  (Str "subscriptions");
-                  (Str "{subscription_id}") ]));
-                ("rename", (jo [
-                  ("param", (jo [
-                    ("account", (Str "account_id"));
-                    ("subscriptionId", (Str "subscription_id")) ])) ]));
-                ("transform", (jo [
-                  ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("args", (jo [
-                  ("params", (ja [
-                    (jo [
-                      ("name", (Str "account_id"));
-                      ("orig", (Str "account"));
-                      ("type", (Str "`$STRING`"));
-                      ("kind", (Str "param"));
-                      ("reqd", (Bool true));
-                      ("example", (Num (120615523104.))) ]);
-                    (jo [
-                      ("name", (Str "subscription_id"));
-                      ("orig", (Str "subscriptionId"));
-                      ("type", (Str "`$STRING`"));
-                      ("kind", (Str "param"));
-                      ("reqd", (Bool true));
-                      ("example", (Num (120615523104.))) ]) ])) ]));
-                ("select", (jo [
-                  ("exist", (ja [
-                    (Str "account_id");
-                    (Str "subscription_id") ])) ])) ]) ])) ])) ]));
-        ("relations", (jo [
-          ("ancestors", (empty_list ())) ])) ]));
-      ("account_updater_schedule", (jo [
+      ("account", (jo [
         ("fields", (ja [
           (jo [
-            ("name", (Str "enabled"));
-            ("title", (Str "Enabled"));
-            ("type", (Str "`$BOOLEAN`"));
-            ("short", (Str "Whether the schedule is enabled or disabled")) ]);
-          (jo [
-            ("name", (Str "periodDate"));
-            ("title", (Str "Period Date"));
-            ("type", (Str "`$STRING`"));
-            ("short", (Str "The date that should be used for calculating when a token should be sent to card_sync"));
-            ("format", (Str "date")) ]);
-          (jo [
-            ("name", (Str "periodId"));
-            ("title", (Str "Period Id"));
-            ("type", (Str "`$STRING`"));
-            ("req", (Bool true));
-            ("short", (Str "How often a specified action should happen.")) ]);
-          (jo [
-            ("name", (Str "responseFormat"));
-            ("title", (Str "Response Format"));
-            ("type", (Str "`$STRING`"));
-            ("short", (Str "The formats that an Account Updater schedule can be created with, and that the values can be returned in.")) ]);
-          (jo [
-            ("name", (Str "tokens"));
-            ("title", (Str "Tokens"));
-            ("type", (Str "`$ARRAY`"));
-            ("req", (Bool true)) ]) ]));
-        ("name", (Str "account_updater_schedule"));
+            ("name", (Str "id"));
+            ("title", (Str "Id"));
+            ("type", (Str "`$STRING`")) ]) ]));
+        ("id", (jo [
+          ("field", (Str "id"));
+          ("name", (Str "id")) ]));
+        ("name", (Str "account"));
         ("op", (jo [
           ("create", (jo [
             ("input", (Str "data"));
             ("name", (Str "create"));
             ("points", (ja [
+              (jo [
+                ("kind", (Str "http"));
+                ("method", (Str "POST"));
+                ("orig", (Str "/api/v4/accounts/{accountId}/account-updater/pan/subscribe"));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "id")) ]);
+                  (jo [
+                    ("lit", (Str "account-updater")) ]);
+                  (jo [
+                    ("lit", (Str "pan")) ]);
+                  (jo [
+                    ("lit", (Str "subscribe")) ]) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{id}");
+                  (Str "account-updater");
+                  (Str "pan");
+                  (Str "subscribe") ]));
+                ("rename", (jo [
+                  ("param", (jo [
+                    ("accountId", (Str "id")) ])) ]));
+                ("transform", (jo [
+                  ("req", (jo [
+                    ("cards", (Str "`reqdata.card`"));
+                    ("enabled", (Str "`reqdata.enabled`"));
+                    ("periodDate", (Str "`reqdata.period_date`"));
+                    ("periodId", (Str "`reqdata.period_id`"));
+                    ("responseFormat", (Str "`reqdata.response_format`")) ]));
+                  ("res", (Str "`body`")) ]));
+                ("args", (jo [
+                  ("params", (ja [
+                    (jo [
+                      ("name", (Str "id"));
+                      ("orig", (Str "accountId"));
+                      ("type", (Str "`$STRING`"));
+                      ("kind", (Str "param"));
+                      ("reqd", (Bool true));
+                      ("example", (Str "120615523104")) ]) ])) ]));
+                ("select", (jo [
+                  ("$action", (Str "account_updater_pan_subscribe"));
+                  ("exist", (ja [
+                    (Str "id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]);
               (jo [
                 ("kind", (Str "http"));
                 ("method", (Str "POST"));
@@ -368,7 +271,7 @@ let make_config () : value =
                   (jo [
                     ("lit", (Str "accounts")) ]);
                   (jo [
-                    ("var", (Str "account_id")) ]);
+                    ("var", (Str "id")) ]);
                   (jo [
                     ("lit", (Str "account-updater")) ]);
                   (jo [
@@ -379,13 +282,13 @@ let make_config () : value =
                   (Str "api");
                   (Str "v4");
                   (Str "accounts");
-                  (Str "{account_id}");
+                  (Str "{id}");
                   (Str "account-updater");
                   (Str "payconex");
                   (Str "subscribe") ]));
                 ("rename", (jo [
                   ("param", (jo [
-                    ("accountId", (Str "account_id")) ])) ]));
+                    ("accountId", (Str "id")) ])) ]));
                 ("transform", (jo [
                   ("req", (jo [
                     ("enabled", (Str "`reqdata.enabled`"));
@@ -397,15 +300,70 @@ let make_config () : value =
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
-                      ("name", (Str "account_id"));
+                      ("name", (Str "id"));
                       ("orig", (Str "accountId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
                       ("example", (Str "120615523104")) ]) ])) ]));
                 ("select", (jo [
+                  ("$action", (Str "account_updater_payconex_subscribe"));
                   ("exist", (ja [
-                    (Str "account_id") ])) ]));
+                    (Str "id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]);
+              (jo [
+                ("kind", (Str "http"));
+                ("method", (Str "POST"));
+                ("orig", (Str "/api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe"));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "id")) ]);
+                  (jo [
+                    ("lit", (Str "account-updater")) ]);
+                  (jo [
+                    ("lit", (Str "shieldconex")) ]);
+                  (jo [
+                    ("lit", (Str "subscribe")) ]) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{id}");
+                  (Str "account-updater");
+                  (Str "shieldconex");
+                  (Str "subscribe") ]));
+                ("rename", (jo [
+                  ("param", (jo [
+                    ("accountId", (Str "id")) ])) ]));
+                ("transform", (jo [
+                  ("req", (jo [
+                    ("enabled", (Str "`reqdata.enabled`"));
+                    ("periodDate", (Str "`reqdata.period_date`"));
+                    ("periodId", (Str "`reqdata.period_id`"));
+                    ("responseFormat", (Str "`reqdata.response_format`"));
+                    ("tokens", (Str "`reqdata.token`")) ]));
+                  ("res", (Str "`body`")) ]));
+                ("args", (jo [
+                  ("params", (ja [
+                    (jo [
+                      ("name", (Str "id"));
+                      ("orig", (Str "accountId"));
+                      ("type", (Str "`$STRING`"));
+                      ("kind", (Str "param"));
+                      ("reqd", (Bool true));
+                      ("example", (Str "120615523104")) ]) ])) ]));
+                ("select", (jo [
+                  ("$action", (Str "account_updater_shieldconex_subscribe"));
+                  ("exist", (ja [
+                    (Str "id") ])) ]));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ])) ]));
@@ -413,11 +371,6 @@ let make_config () : value =
           ("ancestors", (empty_list ())) ])) ]));
       ("account_updater_schedule_with_result", (jo [
         ("fields", (ja [
-          (jo [
-            ("name", (Str "cards"));
-            ("title", (Str "Cards"));
-            ("type", (Str "`$ARRAY`"));
-            ("req", (Bool true)) ]);
           (jo [
             ("name", (Str "createdAt"));
             ("title", (Str "Created At"));
@@ -429,11 +382,8 @@ let make_config () : value =
             ("name", (Str "enabled"));
             ("title", (Str "Enabled"));
             ("type", (Str "`$BOOLEAN`"));
-            ("op", (jo [
-              ("list", (jo [
-                ("req", (Bool true));
-                ("type", (Str "`$BOOLEAN`")) ])) ]));
-            ("short", (Str "Whether the schedule is enabled or disabled")) ]);
+            ("req", (Bool true));
+            ("short", (Str "Whether this record is enabled or not")) ]);
           (jo [
             ("name", (Str "expiry"));
             ("title", (Str "Expiry"));
@@ -452,33 +402,11 @@ let make_config () : value =
             ("title", (Str "Most Recent Update"));
             ("type", (Str "`$OBJECT`")) ]);
           (jo [
-            ("name", (Str "periodDate"));
-            ("title", (Str "Period Date"));
-            ("type", (Str "`$STRING`"));
-            ("short", (Str "The date that should be used for calculating when a token should be sent to card_sync"));
-            ("format", (Str "date")) ]);
-          (jo [
-            ("name", (Str "periodId"));
-            ("title", (Str "Period Id"));
-            ("type", (Str "`$STRING`"));
-            ("req", (Bool true));
-            ("short", (Str "How often a specified action should happen.")) ]);
-          (jo [
-            ("name", (Str "responseFormat"));
-            ("title", (Str "Response Format"));
-            ("type", (Str "`$STRING`"));
-            ("short", (Str "The formats that an Account Updater schedule can be created with, and that the values can be returned in.")) ]);
-          (jo [
             ("name", (Str "token"));
             ("title", (Str "Token"));
             ("type", (Str "`$STRING`"));
             ("req", (Bool true));
             ("short", (Str "The token that can be used to fetch the real PAN to be updated")) ]);
-          (jo [
-            ("name", (Str "tokens"));
-            ("title", (Str "Tokens"));
-            ("type", (Str "`$ARRAY`"));
-            ("req", (Bool true)) ]);
           (jo [
             ("name", (Str "type"));
             ("title", (Str "Type"));
@@ -497,116 +425,6 @@ let make_config () : value =
           ("name", (Str "id")) ]));
         ("name", (Str "account_updater_schedule_with_result"));
         ("op", (jo [
-          ("create", (jo [
-            ("input", (Str "data"));
-            ("name", (Str "create"));
-            ("points", (ja [
-              (jo [
-                ("kind", (Str "http"));
-                ("method", (Str "POST"));
-                ("orig", (Str "/api/v4/accounts/{accountId}/account-updater/pan/subscribe"));
-                ("segments", (ja [
-                  (jo [
-                    ("lit", (Str "api")) ]);
-                  (jo [
-                    ("lit", (Str "v4")) ]);
-                  (jo [
-                    ("lit", (Str "accounts")) ]);
-                  (jo [
-                    ("var", (Str "account_id")) ]);
-                  (jo [
-                    ("lit", (Str "account-updater")) ]);
-                  (jo [
-                    ("lit", (Str "pan")) ]);
-                  (jo [
-                    ("lit", (Str "subscribe")) ]) ]));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "account-updater");
-                  (Str "pan");
-                  (Str "subscribe") ]));
-                ("rename", (jo [
-                  ("param", (jo [
-                    ("accountId", (Str "account_id")) ])) ]));
-                ("transform", (jo [
-                  ("req", (jo [
-                    ("cards", (Str "`reqdata.card`"));
-                    ("enabled", (Str "`reqdata.enabled`"));
-                    ("periodDate", (Str "`reqdata.period_date`"));
-                    ("periodId", (Str "`reqdata.period_id`"));
-                    ("responseFormat", (Str "`reqdata.response_format`")) ]));
-                  ("res", (Str "`body`")) ]));
-                ("args", (jo [
-                  ("params", (ja [
-                    (jo [
-                      ("name", (Str "account_id"));
-                      ("orig", (Str "accountId"));
-                      ("type", (Str "`$STRING`"));
-                      ("kind", (Str "param"));
-                      ("reqd", (Bool true));
-                      ("example", (Str "120615523104")) ]) ])) ]));
-                ("select", (jo [
-                  ("exist", (ja [
-                    (Str "account_id") ])) ]));
-                ("response", (jo [
-                  ("kind", (Str "json"));
-                  ("media", (Str "application/json")) ])) ]);
-              (jo [
-                ("kind", (Str "http"));
-                ("method", (Str "POST"));
-                ("orig", (Str "/api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe"));
-                ("segments", (ja [
-                  (jo [
-                    ("lit", (Str "api")) ]);
-                  (jo [
-                    ("lit", (Str "v4")) ]);
-                  (jo [
-                    ("lit", (Str "accounts")) ]);
-                  (jo [
-                    ("var", (Str "account_id")) ]);
-                  (jo [
-                    ("lit", (Str "account-updater")) ]);
-                  (jo [
-                    ("lit", (Str "shieldconex")) ]);
-                  (jo [
-                    ("lit", (Str "subscribe")) ]) ]));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "account-updater");
-                  (Str "shieldconex");
-                  (Str "subscribe") ]));
-                ("rename", (jo [
-                  ("param", (jo [
-                    ("accountId", (Str "account_id")) ])) ]));
-                ("transform", (jo [
-                  ("req", (jo [
-                    ("enabled", (Str "`reqdata.enabled`"));
-                    ("periodDate", (Str "`reqdata.period_date`"));
-                    ("periodId", (Str "`reqdata.period_id`"));
-                    ("responseFormat", (Str "`reqdata.response_format`"));
-                    ("tokens", (Str "`reqdata.token`")) ]));
-                  ("res", (Str "`body`")) ]));
-                ("args", (jo [
-                  ("params", (ja [
-                    (jo [
-                      ("name", (Str "account_id"));
-                      ("orig", (Str "accountId"));
-                      ("type", (Str "`$STRING`"));
-                      ("kind", (Str "param"));
-                      ("reqd", (Bool true));
-                      ("example", (Str "120615523104")) ]) ])) ]));
-                ("select", (jo [
-                  ("exist", (ja [
-                    (Str "account_id") ])) ]));
-                ("response", (jo [
-                  ("kind", (Str "json"));
-                  ("media", (Str "application/json")) ])) ]) ])) ]));
           ("list", (jo [
             ("input", (Str "data"));
             ("name", (Str "list"));
@@ -672,22 +490,14 @@ let make_config () : value =
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ])) ]));
         ("relations", (jo [
-          ("ancestors", (empty_list ())) ])) ]));
+          ("ancestors", (ja [
+            (ja [
+              (Str "$.main.kit.entity.account") ]) ])) ])) ]));
       ("account_updater_subscription_with_result", (jo [
         ("fields", (ja [
           (jo [
             ("name", (Str "account_updater_pan_updates"));
             ("title", (Str "Account Updater Pan Updates"));
-            ("type", (Str "`$ARRAY`"));
-            ("short", (Str "Details about the subscription to create")) ]);
-          (jo [
-            ("name", (Str "account_updater_shieldconex_updates"));
-            ("title", (Str "Account Updater Shieldconex Updates"));
-            ("type", (Str "`$ARRAY`"));
-            ("short", (Str "Details about the records to add to the existing subscription")) ]);
-          (jo [
-            ("name", (Str "account_updater_token_updates"));
-            ("title", (Str "Account Updater Token Updates"));
             ("type", (Str "`$ARRAY`"));
             ("short", (Str "Details about the subscription to create")) ]);
           (jo [
@@ -810,67 +620,6 @@ let make_config () : value =
               (jo [
                 ("kind", (Str "http"));
                 ("method", (Str "POST"));
-                ("orig", (Str "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex"));
-                ("segments", (ja [
-                  (jo [
-                    ("lit", (Str "api")) ]);
-                  (jo [
-                    ("lit", (Str "v4")) ]);
-                  (jo [
-                    ("lit", (Str "accounts")) ]);
-                  (jo [
-                    ("var", (Str "account_id")) ]);
-                  (jo [
-                    ("lit", (Str "account-updater")) ]);
-                  (jo [
-                    ("lit", (Str "subscriptions")) ]);
-                  (jo [
-                    ("var", (Str "subscription_id")) ]);
-                  (jo [
-                    ("lit", (Str "shieldconex")) ]) ]));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "account-updater");
-                  (Str "subscriptions");
-                  (Str "{subscription_id}");
-                  (Str "shieldconex") ]));
-                ("rename", (jo [
-                  ("param", (jo [
-                    ("account", (Str "account_id"));
-                    ("subscriptionId", (Str "subscription_id")) ])) ]));
-                ("transform", (jo [
-                  ("req", (Str "`reqdata.account_updater_shieldconex_updates`"));
-                  ("res", (Str "`body`")) ]));
-                ("args", (jo [
-                  ("params", (ja [
-                    (jo [
-                      ("name", (Str "account_id"));
-                      ("orig", (Str "account"));
-                      ("type", (Str "`$STRING`"));
-                      ("kind", (Str "param"));
-                      ("reqd", (Bool true));
-                      ("example", (Num (120615523104.))) ]);
-                    (jo [
-                      ("name", (Str "subscription_id"));
-                      ("orig", (Str "subscriptionId"));
-                      ("type", (Str "`$STRING`"));
-                      ("kind", (Str "param"));
-                      ("reqd", (Bool true));
-                      ("example", (Str "css_42ffe2fd59e74d719970f1c966430323")) ]) ])) ]));
-                ("select", (jo [
-                  ("exist", (ja [
-                    (Str "account_id");
-                    (Str "account_updater_shieldconex_updates");
-                    (Str "subscription_id") ])) ]));
-                ("response", (jo [
-                  ("kind", (Str "json"));
-                  ("media", (Str "application/json")) ])) ]);
-              (jo [
-                ("kind", (Str "http"));
-                ("method", (Str "POST"));
                 ("orig", (Str "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex"));
                 ("segments", (ja [
                   (jo [
@@ -922,21 +671,18 @@ let make_config () : value =
                       ("reqd", (Bool true));
                       ("example", (Str "css_42ffe2fd59e74d719970f1c966430323")) ]) ])) ]));
                 ("select", (jo [
+                  ("$action", (Str "payconex"));
                   ("exist", (ja [
                     (Str "account_id");
                     (Str "account_updater_token_updates");
                     (Str "subscription_id") ])) ]));
                 ("response", (jo [
                   ("kind", (Str "json"));
-                  ("media", (Str "application/json")) ])) ]) ])) ]));
-          ("load", (jo [
-            ("input", (Str "data"));
-            ("name", (Str "load"));
-            ("points", (ja [
+                  ("media", (Str "application/json")) ])) ]);
               (jo [
                 ("kind", (Str "http"));
-                ("method", (Str "GET"));
-                ("orig", (Str "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}"));
+                ("method", (Str "POST"));
+                ("orig", (Str "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex"));
                 ("segments", (ja [
                   (jo [
                     ("lit", (Str "api")) ]);
@@ -951,7 +697,9 @@ let make_config () : value =
                   (jo [
                     ("lit", (Str "subscriptions")) ]);
                   (jo [
-                    ("var", (Str "subscription_id")) ]) ]));
+                    ("var", (Str "subscription_id")) ]);
+                  (jo [
+                    ("lit", (Str "shieldconex")) ]) ]));
                 ("parts", (ja [
                   (Str "api");
                   (Str "v4");
@@ -959,13 +707,14 @@ let make_config () : value =
                   (Str "{account_id}");
                   (Str "account-updater");
                   (Str "subscriptions");
-                  (Str "{subscription_id}") ]));
+                  (Str "{subscription_id}");
+                  (Str "shieldconex") ]));
                 ("rename", (jo [
                   ("param", (jo [
                     ("account", (Str "account_id"));
                     ("subscriptionId", (Str "subscription_id")) ])) ]));
                 ("transform", (jo [
-                  ("req", (Str "`reqdata`"));
+                  ("req", (Str "`reqdata.account_updater_shieldconex_updates`"));
                   ("res", (Str "`body`")) ]));
                 ("args", (jo [
                   ("params", (ja [
@@ -984,79 +733,19 @@ let make_config () : value =
                       ("reqd", (Bool true));
                       ("example", (Str "css_42ffe2fd59e74d719970f1c966430323")) ]) ])) ]));
                 ("select", (jo [
+                  ("$action", (Str "shieldconex"));
                   ("exist", (ja [
                     (Str "account_id");
-                    (Str "subscription_id") ])) ]));
-                ("response", (jo [
-                  ("kind", (Str "json"));
-                  ("media", (Str "application/json")) ])) ]) ])) ]));
-          ("update", (jo [
-            ("input", (Str "data"));
-            ("name", (Str "update"));
-            ("points", (ja [
-              (jo [
-                ("kind", (Str "http"));
-                ("method", (Str "PATCH"));
-                ("orig", (Str "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}"));
-                ("segments", (ja [
-                  (jo [
-                    ("lit", (Str "api")) ]);
-                  (jo [
-                    ("lit", (Str "v4")) ]);
-                  (jo [
-                    ("lit", (Str "accounts")) ]);
-                  (jo [
-                    ("var", (Str "account_id")) ]);
-                  (jo [
-                    ("lit", (Str "account-updater")) ]);
-                  (jo [
-                    ("lit", (Str "subscriptions")) ]);
-                  (jo [
-                    ("var", (Str "subscription_id")) ]) ]));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "account-updater");
-                  (Str "subscriptions");
-                  (Str "{subscription_id}") ]));
-                ("rename", (jo [
-                  ("param", (jo [
-                    ("account", (Str "account_id"));
-                    ("subscriptionId", (Str "subscription_id")) ])) ]));
-                ("transform", (jo [
-                  ("req", (jo [
-                    ("enabled", (Str "`reqdata.enabled`"));
-                    ("periodDate", (Str "`reqdata.period_date`"));
-                    ("periodId", (Str "`reqdata.period_id`"));
-                    ("responseFormat", (Str "`reqdata.response_format`")) ]));
-                  ("res", (Str "`body`")) ]));
-                ("args", (jo [
-                  ("params", (ja [
-                    (jo [
-                      ("name", (Str "account_id"));
-                      ("orig", (Str "account"));
-                      ("type", (Str "`$STRING`"));
-                      ("kind", (Str "param"));
-                      ("reqd", (Bool true));
-                      ("example", (Num (120615523104.))) ]);
-                    (jo [
-                      ("name", (Str "subscription_id"));
-                      ("orig", (Str "subscriptionId"));
-                      ("type", (Str "`$STRING`"));
-                      ("kind", (Str "param"));
-                      ("reqd", (Bool true));
-                      ("example", (Str "css_42ffe2fd59e74d719970f1c966430323")) ]) ])) ]));
-                ("select", (jo [
-                  ("exist", (ja [
-                    (Str "account_id");
+                    (Str "account_updater_shieldconex_updates");
                     (Str "subscription_id") ])) ]));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ])) ]));
         ("relations", (jo [
-          ("ancestors", (empty_list ())) ])) ]));
+          ("ancestors", (ja [
+            (ja [
+              (Str "$.main.kit.entity.account");
+              (Str "$.main.kit.entity.subscription") ]) ])) ])) ]));
       ("account_updater_update", (jo [
         ("fields", (ja [
           (jo [
@@ -1120,9 +809,9 @@ let make_config () : value =
           ("name", (Str "id")) ]));
         ("name", (Str "account_updater_update"));
         ("op", (jo [
-          ("load", (jo [
+          ("list", (jo [
             ("input", (Str "data"));
-            ("name", (Str "load"));
+            ("name", (Str "list"));
             ("points", (ja [
               (jo [
                 ("kind", (Str "http"));
@@ -1142,7 +831,7 @@ let make_config () : value =
                   (jo [
                     ("lit", (Str "updates")) ]);
                   (jo [
-                    ("var", (Str "id")) ]) ]));
+                    ("var", (Str "update_id")) ]) ]));
                 ("parts", (ja [
                   (Str "api");
                   (Str "v4");
@@ -1150,11 +839,11 @@ let make_config () : value =
                   (Str "{account_id}");
                   (Str "account-updater");
                   (Str "updates");
-                  (Str "{id}") ]));
+                  (Str "{update_id}") ]));
                 ("rename", (jo [
                   ("param", (jo [
                     ("account", (Str "account_id"));
-                    ("updateId", (Str "id")) ])) ]));
+                    ("updateId", (Str "update_id")) ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
                   ("res", (Str "`body`")) ]));
@@ -1168,7 +857,7 @@ let make_config () : value =
                       ("reqd", (Bool true));
                       ("example", (Num (120615523104.))) ]);
                     (jo [
-                      ("name", (Str "id"));
+                      ("name", (Str "update_id"));
                       ("orig", (Str "updateId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
@@ -1177,12 +866,14 @@ let make_config () : value =
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
-                    (Str "id") ])) ]));
+                    (Str "update_id") ])) ]));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ])) ]));
         ("relations", (jo [
-          ("ancestors", (empty_list ())) ])) ]));
+          ("ancestors", (ja [
+            (ja [
+              (Str "$.main.kit.entity.account") ]) ])) ])) ]));
       ("api_key", (jo [
         ("fields", (ja [
           (jo [
@@ -1538,6 +1229,67 @@ let make_config () : value =
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ])) ]));
         ("relations", (jo [
+          ("ancestors", (ja [
+            (ja [
+              (Str "$.main.kit.entity.account") ]) ])) ])) ]));
+      ("api_key_scope", (jo [
+        ("fields", (ja [
+          (jo [
+            ("name", (Str "category"));
+            ("title", (Str "Category"));
+            ("type", (Str "`$STRING`"));
+            ("short", (Str "Scoped category")) ]);
+          (jo [
+            ("name", (Str "description"));
+            ("title", (Str "Description"));
+            ("type", (Str "`$STRING`"));
+            ("short", (Str "A short description for the scope")) ]);
+          (jo [
+            ("name", (Str "enabled"));
+            ("title", (Str "Enabled"));
+            ("type", (Str "`$BOOLEAN`"));
+            ("short", (Str "Indicates if the scope is enabled.")) ]);
+          (jo [
+            ("name", (Str "level"));
+            ("title", (Str "Level"));
+            ("type", (Str "`$INTEGER`"));
+            ("short", (Str "The scopes level.")) ]);
+          (jo [
+            ("name", (Str "scope"));
+            ("title", (Str "Scope"));
+            ("type", (Str "`$STRING`"));
+            ("short", (Str "| **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an…")) ]) ]));
+        ("name", (Str "api_key_scope"));
+        ("op", (jo [
+          ("list", (jo [
+            ("input", (Str "data"));
+            ("name", (Str "list"));
+            ("points", (ja [
+              (jo [
+                ("kind", (Str "http"));
+                ("method", (Str "GET"));
+                ("orig", (Str "/api/v4/api-key-scopes"));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "api-key-scopes")) ]) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "api-key-scopes") ]));
+                ("rename", (empty_map ()));
+                ("transform", (jo [
+                  ("req", (Str "`reqdata`"));
+                  ("res", (Str "`body`")) ]));
+                ("args", (empty_map ()));
+                ("select", (empty_map ()));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ])) ]));
+        ("relations", (jo [
           ("ancestors", (empty_list ())) ])) ]));
       ("apple_pay_merchant_detail", (jo [
         ("fields", (ja [
@@ -1617,9 +1369,9 @@ let make_config () : value =
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ]));
-          ("list", (jo [
+          ("load", (jo [
             ("input", (Str "data"));
-            ("name", (Str "list"));
+            ("name", (Str "load"));
             ("points", (ja [
               (jo [
                 ("kind", (Str "http"));
@@ -1650,7 +1402,7 @@ let make_config () : value =
                     ("accountId", (Str "account_id")) ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body.domains`")) ]));
+                  ("res", (Str "`body`")) ]));
                 ("args", (jo [
                   ("params", (ja [
                     (jo [
@@ -1666,7 +1418,9 @@ let make_config () : value =
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ])) ]));
         ("relations", (jo [
-          ("ancestors", (empty_list ())) ])) ]));
+          ("ancestors", (ja [
+            (ja [
+              (Str "$.main.kit.entity.account") ]) ])) ])) ]));
       ("apple_pay_session", (jo [
         ("fields", (ja [
           (jo [
@@ -1781,7 +1535,9 @@ let make_config () : value =
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ])) ]));
         ("relations", (jo [
-          ("ancestors", (empty_list ())) ])) ]));
+          ("ancestors", (ja [
+            (ja [
+              (Str "$.main.kit.entity.account") ]) ])) ])) ]));
       ("dynamic_descriptor", (jo [
         ("fields", (ja [
           (jo [
@@ -2110,218 +1866,9 @@ let make_config () : value =
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ])) ]));
         ("relations", (jo [
-          ("ancestors", (empty_list ())) ])) ]));
-      ("i_frame_create_instance", (jo [
-        ("fields", (ja [
-          (jo [
-            ("name", (Str "amount"));
-            ("title", (Str "Amount"));
-            ("type", (Str "`$STRING`"));
-            ("short", (Str "The amount that the payment iFrame is for")) ]);
-          (jo [
-            ("name", (Str "currency"));
-            ("title", (Str "Currency"));
-            ("type", (Str "`$STRING`")) ]);
-          (jo [
-            ("name", (Str "customer"));
-            ("title", (Str "Customer"));
-            ("type", (Str "`$OBJECT`")) ]);
-          (jo [
-            ("name", (Str "initializeTransaction"));
-            ("title", (Str "Initialize Transaction"));
-            ("type", (Str "`$BOOLEAN`"));
-            ("short", (Str "Make a tranaction init in the background")) ]);
-          (jo [
-            ("name", (Str "label"));
-            ("title", (Str "Label"));
-            ("type", (Str "`$STRING`"));
-            ("req", (Bool true));
-            ("short", (Str "A word or short phrase that describes the iframe instance.")) ]);
-          (jo [
-            ("name", (Str "language"));
-            ("title", (Str "Language"));
-            ("type", (Str "`$STRING`")) ]);
-          (jo [
-            ("name", (Str "reference"));
-            ("title", (Str "Reference"));
-            ("type", (Str "`$STRING`"));
-            ("short", (Str "Merchant reference.")) ]);
-          (jo [
-            ("name", (Str "timeout"));
-            ("title", (Str "Timeout"));
-            ("type", (Str "`$NUMBER`"));
-            ("short", (Str "timeout in seconds")) ]);
-          (jo [
-            ("name", (Str "tokens"));
-            ("title", (Str "Tokens"));
-            ("type", (Str "`$ARRAY`")) ]) ]));
-        ("name", (Str "i_frame_create_instance"));
-        ("op", (jo [
-          ("create", (jo [
-            ("input", (Str "data"));
-            ("name", (Str "create"));
-            ("points", (ja [
-              (jo [
-                ("kind", (Str "http"));
-                ("method", (Str "POST"));
-                ("orig", (Str "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init"));
-                ("segments", (ja [
-                  (jo [
-                    ("lit", (Str "api")) ]);
-                  (jo [
-                    ("lit", (Str "v4")) ]);
-                  (jo [
-                    ("lit", (Str "accounts")) ]);
-                  (jo [
-                    ("var", (Str "account_id")) ]);
-                  (jo [
-                    ("lit", (Str "payment-iframe")) ]);
-                  (jo [
-                    ("var", (Str "payment_iframe_id")) ]);
-                  (jo [
-                    ("lit", (Str "instance")) ]);
-                  (jo [
-                    ("lit", (Str "init")) ]) ]));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "payment-iframe");
-                  (Str "{payment_iframe_id}");
-                  (Str "instance");
-                  (Str "init") ]));
-                ("rename", (jo [
-                  ("param", (jo [
-                    ("accountId", (Str "account_id"));
-                    ("iframeId", (Str "payment_iframe_id")) ])) ]));
-                ("transform", (jo [
-                  ("req", (jo [
-                    ("amount", (Str "`reqdata.amount`"));
-                    ("currency", (Str "`reqdata.currency`"));
-                    ("customer", (Str "`reqdata.customer`"));
-                    ("initializeTransaction", (Str "`reqdata.initialize_transaction`"));
-                    ("label", (Str "`reqdata.label`"));
-                    ("language", (Str "`reqdata.language`"));
-                    ("reference", (Str "`reqdata.reference`"));
-                    ("timeout", (Str "`reqdata.timeout`"));
-                    ("tokens", (Str "`reqdata.token`")) ]));
-                  ("res", (Str "`body`")) ]));
-                ("args", (jo [
-                  ("params", (ja [
-                    (jo [
-                      ("name", (Str "account_id"));
-                      ("orig", (Str "accountId"));
-                      ("type", (Str "`$STRING`"));
-                      ("kind", (Str "param"));
-                      ("reqd", (Bool true));
-                      ("example", (Num (120615523104.))) ]);
-                    (jo [
-                      ("name", (Str "payment_iframe_id"));
-                      ("orig", (Str "iframeId"));
-                      ("type", (Str "`$STRING`"));
-                      ("kind", (Str "param"));
-                      ("reqd", (Bool true));
-                      ("example", (Str "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9")) ]) ])) ]));
-                ("select", (jo [
-                  ("exist", (ja [
-                    (Str "account_id");
-                    (Str "payment_iframe_id") ])) ]));
-                ("response", (jo [
-                  ("kind", (Str "json"));
-                  ("media", (Str "application/json")) ])) ]) ])) ])) ]));
-        ("relations", (jo [
           ("ancestors", (ja [
             (ja [
-              (Str "$.main.kit.entity.payment_iframe") ]) ])) ])) ]));
-      ("i_frame_instance", (jo [
-        ("fields", (ja [
-          (jo [
-            ("name", (Str "id"));
-            ("title", (Str "Id"));
-            ("type", (Str "`$STRING`")) ]) ]));
-        ("id", (jo [
-          ("field", (Str "id"));
-          ("name", (Str "id")) ]));
-        ("name", (Str "i_frame_instance"));
-        ("op", (jo [
-          ("load", (jo [
-            ("input", (Str "data"));
-            ("name", (Str "load"));
-            ("points", (ja [
-              (jo [
-                ("kind", (Str "http"));
-                ("method", (Str "GET"));
-                ("orig", (Str "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}"));
-                ("segments", (ja [
-                  (jo [
-                    ("lit", (Str "api")) ]);
-                  (jo [
-                    ("lit", (Str "v4")) ]);
-                  (jo [
-                    ("lit", (Str "accounts")) ]);
-                  (jo [
-                    ("var", (Str "account_id")) ]);
-                  (jo [
-                    ("lit", (Str "payment-iframe")) ]);
-                  (jo [
-                    ("var", (Str "payment_iframe_id")) ]);
-                  (jo [
-                    ("lit", (Str "instance")) ]);
-                  (jo [
-                    ("var", (Str "id")) ]) ]));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "payment-iframe");
-                  (Str "{payment_iframe_id}");
-                  (Str "instance");
-                  (Str "{id}") ]));
-                ("rename", (jo [
-                  ("param", (jo [
-                    ("accountId", (Str "account_id"));
-                    ("iframeId", (Str "payment_iframe_id"));
-                    ("iframeInstanceId", (Str "id")) ])) ]));
-                ("transform", (jo [
-                  ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("args", (jo [
-                  ("params", (ja [
-                    (jo [
-                      ("name", (Str "account_id"));
-                      ("orig", (Str "accountId"));
-                      ("type", (Str "`$STRING`"));
-                      ("kind", (Str "param"));
-                      ("reqd", (Bool true));
-                      ("example", (Num (120615523104.))) ]);
-                    (jo [
-                      ("name", (Str "id"));
-                      ("orig", (Str "iframeInstanceId"));
-                      ("type", (Str "`$STRING`"));
-                      ("kind", (Str "param"));
-                      ("reqd", (Bool true));
-                      ("example", (Str "ifri_2a08d8fc30b64a8a9d8b9f0ec37b59c9")) ]);
-                    (jo [
-                      ("name", (Str "payment_iframe_id"));
-                      ("orig", (Str "iframeId"));
-                      ("type", (Str "`$STRING`"));
-                      ("kind", (Str "param"));
-                      ("reqd", (Bool true));
-                      ("example", (Str "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9")) ]) ])) ]));
-                ("select", (jo [
-                  ("exist", (ja [
-                    (Str "account_id");
-                    (Str "id");
-                    (Str "payment_iframe_id") ])) ]));
-                ("response", (jo [
-                  ("kind", (Str "json"));
-                  ("media", (Str "application/json")) ])) ]) ])) ])) ]));
-        ("relations", (jo [
-          ("ancestors", (ja [
-            (ja [
-              (Str "$.main.kit.entity.payment_iframe") ]) ])) ])) ]));
+              (Str "$.main.kit.entity.account") ]) ])) ])) ]));
       ("iframe", (jo [
         ("fields", (ja [
           (jo [
@@ -2552,6 +2099,61 @@ let make_config () : value =
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ]));
+          ("remove", (jo [
+            ("input", (Str "data"));
+            ("name", (Str "remove"));
+            ("points", (ja [
+              (jo [
+                ("kind", (Str "http"));
+                ("method", (Str "DELETE"));
+                ("orig", (Str "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}"));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "payment-iframe")) ]);
+                  (jo [
+                    ("var", (Str "iframe_id")) ]) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{account_id}");
+                  (Str "payment-iframe");
+                  (Str "{iframe_id}") ]));
+                ("rename", (jo [
+                  ("param", (jo [
+                    ("accountId", (Str "account_id"));
+                    ("iframeId", (Str "iframe_id")) ])) ]));
+                ("transform", (jo [
+                  ("req", (Str "`reqdata`"));
+                  ("res", (Str "`body`")) ]));
+                ("args", (jo [
+                  ("params", (ja [
+                    (jo [
+                      ("name", (Str "account_id"));
+                      ("orig", (Str "accountId"));
+                      ("type", (Str "`$STRING`"));
+                      ("kind", (Str "param"));
+                      ("reqd", (Bool true));
+                      ("example", (Num (120615523104.))) ]);
+                    (jo [
+                      ("name", (Str "iframe_id"));
+                      ("orig", (Str "iframeId"));
+                      ("type", (Str "`$STRING`"));
+                      ("kind", (Str "param"));
+                      ("reqd", (Bool true));
+                      ("example", (Str "ifr_d193148ac2624de7b43a191682a8822f")) ]) ])) ]));
+                ("select", (jo [
+                  ("exist", (ja [
+                    (Str "account_id");
+                    (Str "iframe_id") ])) ])) ]) ])) ]));
           ("update", (jo [
             ("input", (Str "data"));
             ("name", (Str "update"));
@@ -2622,39 +2224,61 @@ let make_config () : value =
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
-              (Str "$.main.kit.entity.payment_iframe") ]) ])) ])) ]));
-      ("init", (jo [
+              (Str "$.main.kit.entity.account") ]);
+            (ja [
+              (Str "$.main.kit.entity.account") ]) ])) ])) ]));
+      ("iframe_instance", (jo [
         ("fields", (ja [
+          (jo [
+            ("name", (Str "amount"));
+            ("title", (Str "Amount"));
+            ("type", (Str "`$STRING`"));
+            ("short", (Str "The amount that the payment iFrame is for")) ]);
+          (jo [
+            ("name", (Str "currency"));
+            ("title", (Str "Currency"));
+            ("type", (Str "`$STRING`")) ]);
           (jo [
             ("name", (Str "customer"));
             ("title", (Str "Customer"));
             ("type", (Str "`$OBJECT`")) ]);
           (jo [
-            ("name", (Str "description"));
-            ("title", (Str "Description"));
+            ("name", (Str "id"));
+            ("title", (Str "Id"));
             ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("name", (Str "items"));
-            ("title", (Str "Items"));
-            ("type", (Str "`$ARRAY`")) ]);
+            ("name", (Str "initializeTransaction"));
+            ("title", (Str "Initialize Transaction"));
+            ("type", (Str "`$BOOLEAN`"));
+            ("short", (Str "Make a tranaction init in the background")) ]);
           (jo [
-            ("name", (Str "level2"));
-            ("title", (Str "Level2"));
-            ("type", (Str "`$OBJECT`")) ]);
+            ("name", (Str "label"));
+            ("title", (Str "Label"));
+            ("type", (Str "`$STRING`"));
+            ("req", (Bool true));
+            ("short", (Str "A word or short phrase that describes the iframe instance.")) ]);
           (jo [
-            ("name", (Str "level3"));
-            ("title", (Str "Level3"));
-            ("type", (Str "`$OBJECT`")) ]);
+            ("name", (Str "language"));
+            ("title", (Str "Language"));
+            ("type", (Str "`$STRING`")) ]);
           (jo [
-            ("name", (Str "shippingAddress"));
-            ("title", (Str "Shipping Address"));
-            ("type", (Str "`$OBJECT`"));
-            ("req", (Bool true)) ]);
+            ("name", (Str "reference"));
+            ("title", (Str "Reference"));
+            ("type", (Str "`$STRING`"));
+            ("short", (Str "Merchant reference.")) ]);
           (jo [
-            ("name", (Str "trace"));
-            ("title", (Str "Trace"));
-            ("type", (Str "`$OBJECT`")) ]) ]));
-        ("name", (Str "init"));
+            ("name", (Str "timeout"));
+            ("title", (Str "Timeout"));
+            ("type", (Str "`$NUMBER`"));
+            ("short", (Str "timeout in seconds")) ]);
+          (jo [
+            ("name", (Str "tokens"));
+            ("title", (Str "Tokens"));
+            ("type", (Str "`$ARRAY`")) ]) ]));
+        ("id", (jo [
+          ("field", (Str "id"));
+          ("name", (Str "id")) ]));
+        ("name", (Str "iframe_instance"));
         ("op", (jo [
           ("create", (jo [
             ("input", (Str "data"));
@@ -2663,128 +2287,7 @@ let make_config () : value =
               (jo [
                 ("kind", (Str "http"));
                 ("method", (Str "POST"));
-                ("orig", (Str "/api/v4/accounts/{accountId}/payments/init"));
-                ("segments", (ja [
-                  (jo [
-                    ("lit", (Str "api")) ]);
-                  (jo [
-                    ("lit", (Str "v4")) ]);
-                  (jo [
-                    ("lit", (Str "accounts")) ]);
-                  (jo [
-                    ("var", (Str "account_id")) ]);
-                  (jo [
-                    ("lit", (Str "payments")) ]);
-                  (jo [
-                    ("lit", (Str "init")) ]) ]));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "payments");
-                  (Str "init") ]));
-                ("rename", (jo [
-                  ("param", (jo [
-                    ("accountId", (Str "account_id")) ])) ]));
-                ("transform", (jo [
-                  ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("args", (jo [
-                  ("params", (ja [
-                    (jo [
-                      ("name", (Str "account_id"));
-                      ("orig", (Str "accountId"));
-                      ("type", (Str "`$STRING`"));
-                      ("kind", (Str "param"));
-                      ("reqd", (Bool true));
-                      ("example", (Str "120615523104")) ]) ])) ]));
-                ("select", (jo [
-                  ("exist", (ja [
-                    (Str "account_id") ])) ]));
-                ("response", (jo [
-                  ("kind", (Str "json"));
-                  ("media", (Str "application/json")) ])) ]) ])) ])) ]));
-        ("relations", (jo [
-          ("ancestors", (empty_list ())) ])) ]));
-      ("list_api_key_scopes_entry", (jo [
-        ("fields", (ja [
-          (jo [
-            ("name", (Str "category"));
-            ("title", (Str "Category"));
-            ("type", (Str "`$STRING`"));
-            ("short", (Str "Scoped category")) ]);
-          (jo [
-            ("name", (Str "description"));
-            ("title", (Str "Description"));
-            ("type", (Str "`$STRING`"));
-            ("short", (Str "A short description for the scope")) ]);
-          (jo [
-            ("name", (Str "enabled"));
-            ("title", (Str "Enabled"));
-            ("type", (Str "`$BOOLEAN`"));
-            ("short", (Str "Indicates if the scope is enabled.")) ]);
-          (jo [
-            ("name", (Str "level"));
-            ("title", (Str "Level"));
-            ("type", (Str "`$INTEGER`"));
-            ("short", (Str "The scopes level.")) ]);
-          (jo [
-            ("name", (Str "scope"));
-            ("title", (Str "Scope"));
-            ("type", (Str "`$STRING`"));
-            ("short", (Str "| **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account…")) ]) ]));
-        ("name", (Str "list_api_key_scopes_entry"));
-        ("op", (jo [
-          ("list", (jo [
-            ("input", (Str "data"));
-            ("name", (Str "list"));
-            ("points", (ja [
-              (jo [
-                ("kind", (Str "http"));
-                ("method", (Str "GET"));
-                ("orig", (Str "/api/v4/api-key-scopes"));
-                ("segments", (ja [
-                  (jo [
-                    ("lit", (Str "api")) ]);
-                  (jo [
-                    ("lit", (Str "v4")) ]);
-                  (jo [
-                    ("lit", (Str "api-key-scopes")) ]) ]));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "api-key-scopes") ]));
-                ("rename", (empty_map ()));
-                ("transform", (jo [
-                  ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("args", (empty_map ()));
-                ("select", (empty_map ()));
-                ("response", (jo [
-                  ("kind", (Str "json"));
-                  ("media", (Str "application/json")) ])) ]) ])) ])) ]));
-        ("relations", (jo [
-          ("ancestors", (empty_list ())) ])) ]));
-      ("payment_iframe", (jo [
-        ("fields", (ja [
-          (jo [
-            ("name", (Str "id"));
-            ("title", (Str "Id"));
-            ("type", (Str "`$STRING`")) ]) ]));
-        ("id", (jo [
-          ("field", (Str "id"));
-          ("name", (Str "id")) ]));
-        ("name", (Str "payment_iframe"));
-        ("op", (jo [
-          ("remove", (jo [
-            ("input", (Str "data"));
-            ("name", (Str "remove"));
-            ("points", (ja [
-              (jo [
-                ("kind", (Str "http"));
-                ("method", (Str "DELETE"));
-                ("orig", (Str "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}"));
+                ("orig", (Str "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init"));
                 ("segments", (ja [
                   (jo [
                     ("lit", (Str "api")) ]);
@@ -2797,6 +2300,83 @@ let make_config () : value =
                   (jo [
                     ("lit", (Str "payment-iframe")) ]);
                   (jo [
+                    ("var", (Str "payment_iframe_id")) ]);
+                  (jo [
+                    ("lit", (Str "instance")) ]);
+                  (jo [
+                    ("lit", (Str "init")) ]) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{account_id}");
+                  (Str "payment-iframe");
+                  (Str "{payment_iframe_id}");
+                  (Str "instance");
+                  (Str "init") ]));
+                ("rename", (jo [
+                  ("param", (jo [
+                    ("accountId", (Str "account_id"));
+                    ("iframeId", (Str "payment_iframe_id")) ])) ]));
+                ("transform", (jo [
+                  ("req", (jo [
+                    ("amount", (Str "`reqdata.amount`"));
+                    ("currency", (Str "`reqdata.currency`"));
+                    ("customer", (Str "`reqdata.customer`"));
+                    ("initializeTransaction", (Str "`reqdata.initialize_transaction`"));
+                    ("label", (Str "`reqdata.label`"));
+                    ("language", (Str "`reqdata.language`"));
+                    ("reference", (Str "`reqdata.reference`"));
+                    ("timeout", (Str "`reqdata.timeout`"));
+                    ("tokens", (Str "`reqdata.token`")) ]));
+                  ("res", (Str "`body`")) ]));
+                ("args", (jo [
+                  ("params", (ja [
+                    (jo [
+                      ("name", (Str "account_id"));
+                      ("orig", (Str "accountId"));
+                      ("type", (Str "`$STRING`"));
+                      ("kind", (Str "param"));
+                      ("reqd", (Bool true));
+                      ("example", (Num (120615523104.))) ]);
+                    (jo [
+                      ("name", (Str "payment_iframe_id"));
+                      ("orig", (Str "iframeId"));
+                      ("type", (Str "`$STRING`"));
+                      ("kind", (Str "param"));
+                      ("reqd", (Bool true));
+                      ("example", (Str "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9")) ]) ])) ]));
+                ("select", (jo [
+                  ("exist", (ja [
+                    (Str "account_id");
+                    (Str "payment_iframe_id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ]));
+          ("load", (jo [
+            ("input", (Str "data"));
+            ("name", (Str "load"));
+            ("points", (ja [
+              (jo [
+                ("kind", (Str "http"));
+                ("method", (Str "GET"));
+                ("orig", (Str "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}"));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "payment-iframe")) ]);
+                  (jo [
+                    ("var", (Str "payment_iframe_id")) ]);
+                  (jo [
+                    ("lit", (Str "instance")) ]);
+                  (jo [
                     ("var", (Str "id")) ]) ]));
                 ("parts", (ja [
                   (Str "api");
@@ -2804,11 +2384,14 @@ let make_config () : value =
                   (Str "accounts");
                   (Str "{account_id}");
                   (Str "payment-iframe");
+                  (Str "{payment_iframe_id}");
+                  (Str "instance");
                   (Str "{id}") ]));
                 ("rename", (jo [
                   ("param", (jo [
                     ("accountId", (Str "account_id"));
-                    ("iframeId", (Str "id")) ])) ]));
+                    ("iframeId", (Str "payment_iframe_id"));
+                    ("iframeInstanceId", (Str "id")) ])) ]));
                 ("transform", (jo [
                   ("req", (Str "`reqdata`"));
                   ("res", (Str "`body`")) ]));
@@ -2823,29 +2406,441 @@ let make_config () : value =
                       ("example", (Num (120615523104.))) ]);
                     (jo [
                       ("name", (Str "id"));
+                      ("orig", (Str "iframeInstanceId"));
+                      ("type", (Str "`$STRING`"));
+                      ("kind", (Str "param"));
+                      ("reqd", (Bool true));
+                      ("example", (Str "ifri_2a08d8fc30b64a8a9d8b9f0ec37b59c9")) ]);
+                    (jo [
+                      ("name", (Str "payment_iframe_id"));
                       ("orig", (Str "iframeId"));
                       ("type", (Str "`$STRING`"));
                       ("kind", (Str "param"));
                       ("reqd", (Bool true));
-                      ("example", (Str "ifr_d193148ac2624de7b43a191682a8822f")) ]) ])) ]));
+                      ("example", (Str "ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9")) ]) ])) ]));
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
-                    (Str "id") ])) ])) ]) ])) ])) ]));
+                    (Str "id");
+                    (Str "payment_iframe_id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ])) ]));
         ("relations", (jo [
-          ("ancestors", (empty_list ())) ])) ]));
-      ("three_d_secure_auth", (jo [
+          ("ancestors", (ja [
+            (ja [
+              (Str "$.main.kit.entity.account") ]) ])) ])) ]));
+      ("n3_d", (jo [
+        ("fields", (empty_list ()));
+        ("name", (Str "n3_d"));
+        ("op", (jo [
+          ("load", (jo [
+            ("input", (Str "data"));
+            ("name", (Str "load"));
+            ("points", (ja [
+              (jo [
+                ("kind", (Str "http"));
+                ("method", (Str "GET"));
+                ("orig", (Str "/api/v4/accounts/{accountId}/3DS/{resourceId}/status"));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "3DS")) ]);
+                  (jo [
+                    ("var", (Str "resource_id")) ]);
+                  (jo [
+                    ("lit", (Str "status")) ]) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{account_id}");
+                  (Str "3DS");
+                  (Str "{resource_id}");
+                  (Str "status") ]));
+                ("rename", (jo [
+                  ("param", (jo [
+                    ("accountId", (Str "account_id"));
+                    ("resourceId", (Str "resource_id")) ])) ]));
+                ("transform", (jo [
+                  ("req", (Str "`reqdata`"));
+                  ("res", (Str "`body`")) ]));
+                ("args", (jo [
+                  ("params", (ja [
+                    (jo [
+                      ("name", (Str "account_id"));
+                      ("orig", (Str "accountId"));
+                      ("type", (Str "`$STRING`"));
+                      ("kind", (Str "param"));
+                      ("reqd", (Bool true));
+                      ("example", (Str "120615523104")) ]);
+                    (jo [
+                      ("name", (Str "resource_id"));
+                      ("orig", (Str "resourceId"));
+                      ("type", (Str "`$STRING`"));
+                      ("kind", (Str "param"));
+                      ("reqd", (Bool true));
+                      ("example", (Str "tds_23d0e53de3c64e94887116da65abc8ce")) ]) ])) ]));
+                ("select", (jo [
+                  ("$action", (Str "status"));
+                  ("exist", (ja [
+                    (Str "account_id");
+                    (Str "resource_id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ])) ]));
+        ("relations", (jo [
+          ("ancestors", (ja [
+            (ja [
+              (Str "$.main.kit.entity.account") ]) ])) ])) ]));
+      ("record", (jo [
+        ("fields", (ja [
+          (jo [
+            ("name", (Str "id"));
+            ("title", (Str "Id"));
+            ("type", (Str "`$STRING`")) ]) ]));
+        ("id", (jo [
+          ("field", (Str "id"));
+          ("name", (Str "id")) ]));
+        ("name", (Str "record"));
+        ("op", (jo [
+          ("remove", (jo [
+            ("input", (Str "data"));
+            ("name", (Str "remove"));
+            ("points", (ja [
+              (jo [
+                ("kind", (Str "http"));
+                ("method", (Str "DELETE"));
+                ("orig", (Str "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}"));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "account-updater")) ]);
+                  (jo [
+                    ("lit", (Str "subscriptions")) ]);
+                  (jo [
+                    ("var", (Str "subscription_id")) ]);
+                  (jo [
+                    ("lit", (Str "records")) ]);
+                  (jo [
+                    ("var", (Str "id")) ]) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{account_id}");
+                  (Str "account-updater");
+                  (Str "subscriptions");
+                  (Str "{subscription_id}");
+                  (Str "records");
+                  (Str "{id}") ]));
+                ("rename", (jo [
+                  ("param", (jo [
+                    ("account", (Str "account_id"));
+                    ("recordId", (Str "id"));
+                    ("subscriptionId", (Str "subscription_id")) ])) ]));
+                ("transform", (jo [
+                  ("req", (Str "`reqdata`"));
+                  ("res", (Str "`body`")) ]));
+                ("args", (jo [
+                  ("params", (ja [
+                    (jo [
+                      ("name", (Str "account_id"));
+                      ("orig", (Str "account"));
+                      ("type", (Str "`$STRING`"));
+                      ("kind", (Str "param"));
+                      ("reqd", (Bool true));
+                      ("example", (Num (120615523104.))) ]);
+                    (jo [
+                      ("name", (Str "id"));
+                      ("orig", (Str "recordId"));
+                      ("type", (Str "`$STRING`"));
+                      ("kind", (Str "param"));
+                      ("reqd", (Bool true));
+                      ("example", (Num (120615523104.))) ]);
+                    (jo [
+                      ("name", (Str "subscription_id"));
+                      ("orig", (Str "subscriptionId"));
+                      ("type", (Str "`$STRING`"));
+                      ("kind", (Str "param"));
+                      ("reqd", (Bool true));
+                      ("example", (Num (120615523104.))) ]) ])) ]));
+                ("select", (jo [
+                  ("exist", (ja [
+                    (Str "account_id");
+                    (Str "id");
+                    (Str "subscription_id") ])) ])) ]) ])) ])) ]));
+        ("relations", (jo [
+          ("ancestors", (ja [
+            (ja [
+              (Str "$.main.kit.entity.account");
+              (Str "$.main.kit.entity.subscription") ]) ])) ])) ]));
+      ("subscription", (jo [
+        ("fields", (ja [
+          (jo [
+            ("name", (Str "createdAt"));
+            ("title", (Str "Created At"));
+            ("type", (Str "`$STRING`"));
+            ("short", (Str "When this schedule was created"));
+            ("format", (Str "date-time")) ]);
+          (jo [
+            ("name", (Str "enabled"));
+            ("title", (Str "Enabled"));
+            ("type", (Str "`$BOOLEAN`"));
+            ("short", (Str "Whether this schedule is enabled or not")) ]);
+          (jo [
+            ("name", (Str "id"));
+            ("title", (Str "Id"));
+            ("type", (Str "`$STRING`"));
+            ("short", (Str "The ID of the schedule")) ]);
+          (jo [
+            ("name", (Str "periodDate"));
+            ("title", (Str "Period Date"));
+            ("type", (Str "`$STRING`"));
+            ("short", (Str "The date that should be used to calculate when a schedule should run"));
+            ("format", (Str "date")) ]);
+          (jo [
+            ("name", (Str "periodId"));
+            ("title", (Str "Period Id"));
+            ("type", (Str "`$STRING`"));
+            ("short", (Str "How often a specified action should happen.")) ]);
+          (jo [
+            ("name", (Str "records"));
+            ("title", (Str "Records"));
+            ("type", (Str "`$ARRAY`")) ]);
+          (jo [
+            ("name", (Str "responseFormat"));
+            ("title", (Str "Response Format"));
+            ("type", (Str "`$STRING`"));
+            ("short", (Str "The formats that an Account Updater schedule can be created with, and that the values can be returned in.")) ]);
+          (jo [
+            ("name", (Str "templateRef"));
+            ("title", (Str "Template Ref"));
+            ("type", (Str "`$STRING`"));
+            ("short", (Str "The ShieldConex template reference")) ]);
+          (jo [
+            ("name", (Str "updatedAt"));
+            ("title", (Str "Updated At"));
+            ("type", (Str "`$STRING`"));
+            ("short", (Str "When this record was last updated"));
+            ("format", (Str "date-time")) ]) ]));
+        ("id", (jo [
+          ("field", (Str "id"));
+          ("name", (Str "id")) ]));
+        ("name", (Str "subscription"));
+        ("op", (jo [
+          ("load", (jo [
+            ("input", (Str "data"));
+            ("name", (Str "load"));
+            ("points", (ja [
+              (jo [
+                ("kind", (Str "http"));
+                ("method", (Str "GET"));
+                ("orig", (Str "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}"));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "account-updater")) ]);
+                  (jo [
+                    ("lit", (Str "subscriptions")) ]);
+                  (jo [
+                    ("var", (Str "id")) ]) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{account_id}");
+                  (Str "account-updater");
+                  (Str "subscriptions");
+                  (Str "{id}") ]));
+                ("rename", (jo [
+                  ("param", (jo [
+                    ("account", (Str "account_id"));
+                    ("subscriptionId", (Str "id")) ])) ]));
+                ("transform", (jo [
+                  ("req", (Str "`reqdata`"));
+                  ("res", (Str "`body`")) ]));
+                ("args", (jo [
+                  ("params", (ja [
+                    (jo [
+                      ("name", (Str "account_id"));
+                      ("orig", (Str "account"));
+                      ("type", (Str "`$STRING`"));
+                      ("kind", (Str "param"));
+                      ("reqd", (Bool true));
+                      ("example", (Num (120615523104.))) ]);
+                    (jo [
+                      ("name", (Str "id"));
+                      ("orig", (Str "subscriptionId"));
+                      ("type", (Str "`$STRING`"));
+                      ("kind", (Str "param"));
+                      ("reqd", (Bool true));
+                      ("example", (Str "css_42ffe2fd59e74d719970f1c966430323")) ]) ])) ]));
+                ("select", (jo [
+                  ("exist", (ja [
+                    (Str "account_id");
+                    (Str "id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ]));
+          ("remove", (jo [
+            ("input", (Str "data"));
+            ("name", (Str "remove"));
+            ("points", (ja [
+              (jo [
+                ("kind", (Str "http"));
+                ("method", (Str "DELETE"));
+                ("orig", (Str "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}"));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "account-updater")) ]);
+                  (jo [
+                    ("lit", (Str "subscriptions")) ]);
+                  (jo [
+                    ("var", (Str "id")) ]) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{account_id}");
+                  (Str "account-updater");
+                  (Str "subscriptions");
+                  (Str "{id}") ]));
+                ("rename", (jo [
+                  ("param", (jo [
+                    ("account", (Str "account_id"));
+                    ("subscriptionId", (Str "id")) ])) ]));
+                ("transform", (jo [
+                  ("req", (Str "`reqdata`"));
+                  ("res", (Str "`body`")) ]));
+                ("args", (jo [
+                  ("params", (ja [
+                    (jo [
+                      ("name", (Str "account_id"));
+                      ("orig", (Str "account"));
+                      ("type", (Str "`$STRING`"));
+                      ("kind", (Str "param"));
+                      ("reqd", (Bool true));
+                      ("example", (Num (120615523104.))) ]);
+                    (jo [
+                      ("name", (Str "id"));
+                      ("orig", (Str "subscriptionId"));
+                      ("type", (Str "`$STRING`"));
+                      ("kind", (Str "param"));
+                      ("reqd", (Bool true));
+                      ("example", (Num (120615523104.))) ]) ])) ]));
+                ("select", (jo [
+                  ("exist", (ja [
+                    (Str "account_id");
+                    (Str "id") ])) ])) ]) ])) ]));
+          ("update", (jo [
+            ("input", (Str "data"));
+            ("name", (Str "update"));
+            ("points", (ja [
+              (jo [
+                ("kind", (Str "http"));
+                ("method", (Str "PATCH"));
+                ("orig", (Str "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}"));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "account-updater")) ]);
+                  (jo [
+                    ("lit", (Str "subscriptions")) ]);
+                  (jo [
+                    ("var", (Str "id")) ]) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{account_id}");
+                  (Str "account-updater");
+                  (Str "subscriptions");
+                  (Str "{id}") ]));
+                ("rename", (jo [
+                  ("param", (jo [
+                    ("account", (Str "account_id"));
+                    ("subscriptionId", (Str "id")) ])) ]));
+                ("transform", (jo [
+                  ("req", (jo [
+                    ("enabled", (Str "`reqdata.enabled`"));
+                    ("periodDate", (Str "`reqdata.period_date`"));
+                    ("periodId", (Str "`reqdata.period_id`"));
+                    ("responseFormat", (Str "`reqdata.response_format`")) ]));
+                  ("res", (Str "`body`")) ]));
+                ("args", (jo [
+                  ("params", (ja [
+                    (jo [
+                      ("name", (Str "account_id"));
+                      ("orig", (Str "account"));
+                      ("type", (Str "`$STRING`"));
+                      ("kind", (Str "param"));
+                      ("reqd", (Bool true));
+                      ("example", (Num (120615523104.))) ]);
+                    (jo [
+                      ("name", (Str "id"));
+                      ("orig", (Str "subscriptionId"));
+                      ("type", (Str "`$STRING`"));
+                      ("kind", (Str "param"));
+                      ("reqd", (Bool true));
+                      ("example", (Str "css_42ffe2fd59e74d719970f1c966430323")) ]) ])) ]));
+                ("select", (jo [
+                  ("exist", (ja [
+                    (Str "account_id");
+                    (Str "id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ])) ]));
+        ("relations", (jo [
+          ("ancestors", (ja [
+            (ja [
+              (Str "$.main.kit.entity.account") ]) ])) ])) ]));
+      ("three_d_secure_browser_authenticate", (jo [
         ("fields", (ja [
           (jo [
             ("name", (Str "browser"));
             ("title", (Str "Browser"));
-            ("type", (Str "`$OBJECT`"));
-            ("req", (Bool true)) ]);
+            ("type", (Str "`$OBJECT`")) ]);
           (jo [
             ("name", (Str "card"));
             ("title", (Str "Card"));
-            ("type", (Str "`$OBJECT`"));
-            ("req", (Bool true)) ]);
+            ("type", (Str "`$OBJECT`")) ]);
           (jo [
             ("name", (Str "challenge"));
             ("title", (Str "Challenge"));
@@ -2853,12 +2848,15 @@ let make_config () : value =
           (jo [
             ("name", (Str "customer"));
             ("title", (Str "Customer"));
-            ("type", (Str "`$OBJECT`")) ]);
+            ("type", (ja [
+              (Str "`$ONE`");
+              (ja [
+                (Str "`$OBJECT`");
+                (Str "`$NULL`") ]) ])) ]);
           (jo [
             ("name", (Str "purchase"));
             ("title", (Str "Purchase"));
-            ("type", (Str "`$OBJECT`"));
-            ("req", (Bool true)) ]);
+            ("type", (Str "`$OBJECT`")) ]);
           (jo [
             ("name", (Str "serverTransactionID"));
             ("title", (Str "Server Transaction Id"));
@@ -2867,8 +2865,7 @@ let make_config () : value =
           (jo [
             ("name", (Str "shipping"));
             ("title", (Str "Shipping"));
-            ("type", (Str "`$OBJECT`"));
-            ("req", (Bool true)) ]);
+            ("type", (Str "`$OBJECT`")) ]);
           (jo [
             ("name", (Str "status"));
             ("title", (Str "Status"));
@@ -2887,7 +2884,7 @@ let make_config () : value =
             ("name", (Str "trace"));
             ("title", (Str "Trace"));
             ("type", (Str "`$OBJECT`")) ]) ]));
-        ("name", (Str "three_d_secure_auth"));
+        ("name", (Str "three_d_secure_browser_authenticate"));
         ("op", (jo [
           ("create", (jo [
             ("input", (Str "data"));
@@ -2958,18 +2955,28 @@ let make_config () : value =
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ])) ]));
         ("relations", (jo [
-          ("ancestors", (empty_list ())) ])) ]));
+          ("ancestors", (ja [
+            (ja [
+              (Str "$.main.kit.entity.account") ]) ])) ])) ]));
       ("three_d_secure_browser_init", (jo [
         ("fields", (ja [
           (jo [
             ("name", (Str "acsResultUrl"));
             ("title", (Str "Acs Result Url"));
-            ("type", (Str "`$STRING`"));
+            ("type", (ja [
+              (Str "`$ONE`");
+              (ja [
+                (Str "`$STRING`");
+                (Str "`$NULL`") ]) ]));
             ("short", (Str "acs result checker url")) ]);
           (jo [
             ("name", (Str "acsUrl"));
             ("title", (Str "Acs Url"));
-            ("type", (Str "`$STRING`"));
+            ("type", (ja [
+              (Str "`$ONE`");
+              (ja [
+                (Str "`$STRING`");
+                (Str "`$NULL`") ]) ]));
             ("short", (Str "acs url")) ]);
           (jo [
             ("name", (Str "cvv"));
@@ -3068,113 +3075,19 @@ let make_config () : value =
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ])) ]));
         ("relations", (jo [
-          ("ancestors", (empty_list ())) ])) ]));
-      ("three_d_secure_status", (jo [
-        ("fields", (ja [
-          (jo [
-            ("name", (Str "error"));
-            ("title", (Str "Error"));
-            ("type", (Str "`$OBJECT`")) ]);
-          (jo [
-            ("name", (Str "info"));
-            ("title", (Str "Info"));
-            ("type", (Str "`$OBJECT`")) ]);
-          (jo [
-            ("name", (Str "serverTransactionID"));
-            ("title", (Str "Server Transaction Id"));
-            ("type", (Str "`$STRING`"));
-            ("short", (Str "server transaction id")) ]);
-          (jo [
-            ("name", (Str "status"));
-            ("title", (Str "Status"));
-            ("type", (Str "`$STRING`"));
-            ("short", (Str "3DS Internal status")) ]);
-          (jo [
-            ("name", (Str "threeDSecure"));
-            ("title", (Str "Three D Secure"));
-            ("type", (Str "`$OBJECT`")) ]);
-          (jo [
-            ("name", (Str "threeDSecureId"));
-            ("title", (Str "Three D Secure Id"));
-            ("type", (Str "`$STRING`"));
-            ("short", (Str "3DSecure transaction id")) ]) ]));
-        ("name", (Str "three_d_secure_status"));
-        ("op", (jo [
-          ("load", (jo [
-            ("input", (Str "data"));
-            ("name", (Str "load"));
-            ("points", (ja [
-              (jo [
-                ("kind", (Str "http"));
-                ("method", (Str "GET"));
-                ("orig", (Str "/api/v4/accounts/{accountId}/3DS/{resourceId}/status"));
-                ("segments", (ja [
-                  (jo [
-                    ("lit", (Str "api")) ]);
-                  (jo [
-                    ("lit", (Str "v4")) ]);
-                  (jo [
-                    ("lit", (Str "accounts")) ]);
-                  (jo [
-                    ("var", (Str "account_id")) ]);
-                  (jo [
-                    ("lit", (Str "3DS")) ]);
-                  (jo [
-                    ("var", (Str "resource_id")) ]);
-                  (jo [
-                    ("lit", (Str "status")) ]) ]));
-                ("parts", (ja [
-                  (Str "api");
-                  (Str "v4");
-                  (Str "accounts");
-                  (Str "{account_id}");
-                  (Str "3DS");
-                  (Str "{resource_id}");
-                  (Str "status") ]));
-                ("rename", (jo [
-                  ("param", (jo [
-                    ("accountId", (Str "account_id"));
-                    ("resourceId", (Str "resource_id")) ])) ]));
-                ("transform", (jo [
-                  ("req", (Str "`reqdata`"));
-                  ("res", (Str "`body`")) ]));
-                ("args", (jo [
-                  ("params", (ja [
-                    (jo [
-                      ("name", (Str "account_id"));
-                      ("orig", (Str "accountId"));
-                      ("type", (Str "`$STRING`"));
-                      ("kind", (Str "param"));
-                      ("reqd", (Bool true));
-                      ("example", (Str "120615523104")) ]);
-                    (jo [
-                      ("name", (Str "resource_id"));
-                      ("orig", (Str "resourceId"));
-                      ("type", (Str "`$STRING`"));
-                      ("kind", (Str "param"));
-                      ("reqd", (Bool true));
-                      ("example", (Str "tds_23d0e53de3c64e94887116da65abc8ce")) ]) ])) ]));
-                ("select", (jo [
-                  ("exist", (ja [
-                    (Str "account_id");
-                    (Str "resource_id") ])) ]));
-                ("response", (jo [
-                  ("kind", (Str "json"));
-                  ("media", (Str "application/json")) ])) ]) ])) ])) ]));
-        ("relations", (jo [
-          ("ancestors", (empty_list ())) ])) ]));
+          ("ancestors", (ja [
+            (ja [
+              (Str "$.main.kit.entity.account") ]) ])) ])) ]));
       ("transaction_detail", (jo [
         ("fields", (ja [
           (jo [
             ("name", (Str "amounts"));
             ("title", (Str "Amounts"));
-            ("type", (Str "`$OBJECT`"));
-            ("req", (Bool true)) ]);
+            ("type", (Str "`$OBJECT`")) ]);
           (jo [
             ("name", (Str "auth"));
             ("title", (Str "Auth"));
-            ("type", (Str "`$OBJECT`"));
-            ("req", (Bool true)) ]);
+            ("type", (Str "`$OBJECT`")) ]);
           (jo [
             ("name", (Str "card"));
             ("title", (Str "Card"));
@@ -3212,11 +3125,7 @@ let make_config () : value =
           (jo [
             ("name", (Str "shippingAddress"));
             ("title", (Str "Shipping Address"));
-            ("type", (Str "`$OBJECT`"));
-            ("req", (Bool true));
-            ("op", (jo [
-              ("update", (jo [
-                ("type", (Str "`$OBJECT`")) ])) ])) ]);
+            ("type", (Str "`$OBJECT`")) ]);
           (jo [
             ("name", (Str "status"));
             ("title", (Str "Status"));
@@ -3354,7 +3263,94 @@ let make_config () : value =
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ])) ]));
         ("relations", (jo [
-          ("ancestors", (empty_list ())) ])) ]));
+          ("ancestors", (ja [
+            (ja [
+              (Str "$.main.kit.entity.account") ]) ])) ])) ]));
+      ("transaction_meta", (jo [
+        ("fields", (ja [
+          (jo [
+            ("name", (Str "customer"));
+            ("title", (Str "Customer"));
+            ("type", (Str "`$OBJECT`")) ]);
+          (jo [
+            ("name", (Str "description"));
+            ("title", (Str "Description"));
+            ("type", (Str "`$STRING`")) ]);
+          (jo [
+            ("name", (Str "items"));
+            ("title", (Str "Items"));
+            ("type", (Str "`$ARRAY`")) ]);
+          (jo [
+            ("name", (Str "level2"));
+            ("title", (Str "Level2"));
+            ("type", (Str "`$OBJECT`")) ]);
+          (jo [
+            ("name", (Str "level3"));
+            ("title", (Str "Level3"));
+            ("type", (Str "`$OBJECT`")) ]);
+          (jo [
+            ("name", (Str "shippingAddress"));
+            ("title", (Str "Shipping Address"));
+            ("type", (Str "`$OBJECT`")) ]);
+          (jo [
+            ("name", (Str "trace"));
+            ("title", (Str "Trace"));
+            ("type", (Str "`$OBJECT`")) ]) ]));
+        ("name", (Str "transaction_meta"));
+        ("op", (jo [
+          ("create", (jo [
+            ("input", (Str "data"));
+            ("name", (Str "create"));
+            ("points", (ja [
+              (jo [
+                ("kind", (Str "http"));
+                ("method", (Str "POST"));
+                ("orig", (Str "/api/v4/accounts/{accountId}/payments/init"));
+                ("segments", (ja [
+                  (jo [
+                    ("lit", (Str "api")) ]);
+                  (jo [
+                    ("lit", (Str "v4")) ]);
+                  (jo [
+                    ("lit", (Str "accounts")) ]);
+                  (jo [
+                    ("var", (Str "account_id")) ]);
+                  (jo [
+                    ("lit", (Str "payments")) ]);
+                  (jo [
+                    ("lit", (Str "init")) ]) ]));
+                ("parts", (ja [
+                  (Str "api");
+                  (Str "v4");
+                  (Str "accounts");
+                  (Str "{account_id}");
+                  (Str "payments");
+                  (Str "init") ]));
+                ("rename", (jo [
+                  ("param", (jo [
+                    ("accountId", (Str "account_id")) ])) ]));
+                ("transform", (jo [
+                  ("req", (Str "`reqdata`"));
+                  ("res", (Str "`body`")) ]));
+                ("args", (jo [
+                  ("params", (ja [
+                    (jo [
+                      ("name", (Str "account_id"));
+                      ("orig", (Str "accountId"));
+                      ("type", (Str "`$STRING`"));
+                      ("kind", (Str "param"));
+                      ("reqd", (Bool true));
+                      ("example", (Str "120615523104")) ]) ])) ]));
+                ("select", (jo [
+                  ("exist", (ja [
+                    (Str "account_id") ])) ]));
+                ("response", (jo [
+                  ("kind", (Str "json"));
+                  ("media", (Str "application/json")) ])) ]) ])) ])) ]));
+        ("relations", (jo [
+          ("ancestors", (ja [
+            (ja [
+              (Str "$.main.kit.entity.account") ]) ])) ])) ]));
       ("webhook", (jo [
         ("fields", (ja [
           (jo [
@@ -3643,7 +3639,29 @@ let make_config () : value =
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ])) ]));
         ("relations", (jo [
-          ("ancestors", (empty_list ())) ])) ])) ])) ])
+          ("ancestors", (ja [
+            (ja [
+              (Str "$.main.kit.entity.account") ]) ])) ])) ])) ]));
+    ("servers", (ja [
+      (jo [
+        ("name", (Str "prod"));
+        ("url", (Str "https://api.payconex.net/")) ]);
+      (jo [
+        ("name", (Str "cert"));
+        ("url", (Str "https://api-cert.payconex.net")) ]) ]));
+    ("credential", (ja [
+      (Str "apikey");
+      (Str "secret") ]));
+    ("schemes", (ja [
+      (jo [
+        ("name", (Str "basicAuth"));
+        ("kind", (Str "basic"));
+        ("credential", (ja [
+          (Str "apikey");
+          (Str "secret") ]));
+        ("auth", (jo [
+          ("prefix", (Str "Basic"));
+          ("basic", (Bool true)) ])) ]) ])) ])
 
 (* The plugin definitions the model selected, per feature: none - no
  * plugin-bearing feature is active in this SDK. *)

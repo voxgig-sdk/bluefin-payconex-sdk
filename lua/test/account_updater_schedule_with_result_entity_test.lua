@@ -37,7 +37,7 @@ describe("AccountUpdaterScheduleWithResultEntity", function()
     local setup = account_updater_schedule_with_result_basic_setup(nil)
     -- Per-op sdk-test-control.json skip.
     local _live = setup.live or false
-    for _, _op in ipairs({"create", "list"}) do
+    for _, _op in ipairs({"list"}) do
       local _should_skip, _reason = runner.is_control_skipped("entityOp", "account_updater_schedule_with_result." .. _op, _live and "live" or "unit")
       if _should_skip then
         pending(_reason or "skipped via sdk-test-control.json")
@@ -45,28 +45,27 @@ describe("AccountUpdaterScheduleWithResultEntity", function()
       end
     end
     if setup.live then
-      for _, _live_key in ipairs({"account01", "schedule01"}) do
+      for _live_key, _live_ex in pairs({["account01"] = 120615523104, ["schedule01"] = "css_42ffe2fd59e74d719970f1c966430323"}) do
         if setup.synthetic_only or setup.idmap[_live_key] == nil then
-          runner.live_miss(pending, LIVE_STRICT, "Live entity test blocked: needs " .. _live_key .. " via BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SCHEDULE_WITH_RESULT_ENTID")
+          setup.idmap[_live_key] = _live_ex
         end
       end
     end
     local client = setup.client
 
-    -- CREATE
-    local account_updater_schedule_with_result_ref01_ent = client:AccountUpdaterScheduleWithResult(nil)
-    local account_updater_schedule_with_result_ref01_data = helpers.to_map(vs.getprop(
-      vs.getpath(setup.data, "new.account_updater_schedule_with_result"), "account_updater_schedule_with_result_ref01"))
-    account_updater_schedule_with_result_ref01_data["account_id"] = setup.idmap["account01"]
-    account_updater_schedule_with_result_ref01_data["schedule_id"] = setup.idmap["schedule01"]
+    -- Bootstrap entity data from existing test data.
+    local account_updater_schedule_with_result_ref01_data_raw = vs.items(helpers.to_map(
+      vs.getpath(setup.data, "existing.account_updater_schedule_with_result")))
+    local account_updater_schedule_with_result_ref01_data = nil
+    if #account_updater_schedule_with_result_ref01_data_raw > 0 then
+      account_updater_schedule_with_result_ref01_data = helpers.to_map(account_updater_schedule_with_result_ref01_data_raw[1][2])
+    end
 
-    local account_updater_schedule_with_result_ref01_data_result, err = account_updater_schedule_with_result_ref01_ent:create(account_updater_schedule_with_result_ref01_data, nil)
-    assert.is_nil(err)
-    account_updater_schedule_with_result_ref01_data = helpers.to_map(type(account_updater_schedule_with_result_ref01_data_result) == 'table' and account_updater_schedule_with_result_ref01_data_result.data_get and account_updater_schedule_with_result_ref01_data_result:data_get() or account_updater_schedule_with_result_ref01_data_result)
-    assert.is_not_nil(account_updater_schedule_with_result_ref01_data)
-    assert.is_not_nil(account_updater_schedule_with_result_ref01_data["id"])
-
+    if setup.live then
+      runner.live_pace()
+    end
     -- LIST
+    local account_updater_schedule_with_result_ref01_ent = client:AccountUpdaterScheduleWithResult(nil)
     local account_updater_schedule_with_result_ref01_match = {
       ["account_id"] = setup.idmap["account01"],
       ["schedule_id"] = setup.idmap["schedule01"],
@@ -75,11 +74,6 @@ describe("AccountUpdaterScheduleWithResultEntity", function()
     local account_updater_schedule_with_result_ref01_list_result, err = account_updater_schedule_with_result_ref01_ent:list(account_updater_schedule_with_result_ref01_match, nil)
     assert.is_nil(err)
     assert.is_table(account_updater_schedule_with_result_ref01_list_result)
-
-    local found_item = vs.select(
-      runner.entity_list_to_data(account_updater_schedule_with_result_ref01_list_result),
-      { id = account_updater_schedule_with_result_ref01_data["id"] })
-    assert.is_false(vs.isempty(found_item))
 
   end)
 end)
@@ -104,7 +98,7 @@ function account_updater_schedule_with_result_basic_setup(extra)
 
   -- Generate idmap via transform.
   local idmap = vs.transform(
-    { "account_updater_schedule_with_result01", "account_updater_schedule_with_result02", "account_updater_schedule_with_result03", "account01", "schedule01" },
+    { "account_updater_schedule_with_result01", "account_updater_schedule_with_result02", "account_updater_schedule_with_result03", "account01", "account02", "account03", "schedule01" },
     {
       ["`$PACK`"] = { "", {
         ["`$KEY`"] = "`$COPY`",
@@ -123,6 +117,7 @@ function account_updater_schedule_with_result_basic_setup(extra)
     ["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE",
     ["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] = "FALSE",
     ["BLUEFIN_PAYCONEX_APIKEY"] = "",
+    ["BLUEFIN_PAYCONEX_SECRET"] = "",
   })
 
   local idmap_resolved = helpers.to_map(
@@ -138,6 +133,7 @@ function account_updater_schedule_with_result_basic_setup(extra)
       runner.live_client_options(),
       {
         apikey = env["BLUEFIN_PAYCONEX_APIKEY"],
+        secret = env["BLUEFIN_PAYCONEX_SECRET"],
       },
       extra or {},
     })

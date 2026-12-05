@@ -27,7 +27,7 @@ static ApplePayMerchantDetailSetup apple_pay_merchant_detail_basic_setup(const V
 
   // idmap via transform (upper-cased id name synthetics), matching the donors.
   Value idmap = Struct::transform(
-      vlist({Value("apple_pay_merchant_detail01"), Value("apple_pay_merchant_detail02"), Value("apple_pay_merchant_detail03"), Value("account01")}),
+      vlist({Value("apple_pay_merchant_detail01"), Value("apple_pay_merchant_detail02"), Value("apple_pay_merchant_detail03"), Value("account01"), Value("account02"), Value("account03")}),
       vmap({{"`$PACK`", vlist({
         Value(""),
         vmap({
@@ -40,13 +40,24 @@ static ApplePayMerchantDetailSetup apple_pay_merchant_detail_basic_setup(const V
   Value env = env_override(vmap({
     {"BLUEFIN_PAYCONEX_TEST_APPLE_PAY_MERCHANT_DETAIL_ENTID", idmap},
     {"BLUEFIN_PAYCONEX_TEST_LIVE", Value("FALSE")},
-    {"BLUEFIN_PAYCONEX_TEST_EXPLAIN", Value("FALSE")}
+    {"BLUEFIN_PAYCONEX_TEST_EXPLAIN", Value("FALSE")},
+    {"BLUEFIN_PAYCONEX_APIKEY", Value("")},
+    {"BLUEFIN_PAYCONEX_SECRET", Value("")}
   }));
 
   Value idmap_resolved = Helpers::toMapAny(getp(env, "BLUEFIN_PAYCONEX_TEST_APPLE_PAY_MERCHANT_DETAIL_ENTID"));
   if (!idmap_resolved.is_map()) idmap_resolved = idmap;
 
   bool live = getp(env, "BLUEFIN_PAYCONEX_TEST_LIVE") == Value("TRUE");
+  if (live) {
+    // sdk-test-control.json's test.client.options seeds the live client; the
+    // generated fields below overwrite anything they name.
+    Value liveopts = live_client_options();
+    map_put(liveopts, "apikey", getp(env, "BLUEFIN_PAYCONEX_APIKEY"));
+    map_put(liveopts, "secret", getp(env, "BLUEFIN_PAYCONEX_SECRET"));
+    client = std::make_shared<BluefinPayconexSDK>(
+        Struct::merge(vlist({liveopts, extra.is_map() ? extra : vmap()})));
+  }
 
   ApplePayMerchantDetailSetup s;
   s.client = client;
@@ -80,17 +91,43 @@ static void apple_pay_merchant_detail_entity_validate() {
       vmap({{"validate", vmap({{"active", Value(true)}})}})}}));
   std::string code;
   try {
-    vsdk->apple_pay_merchant_detail()->list(vmap({{"account_id", Value("x")}}), Value::undef());
+    vsdk->apple_pay_merchant_detail()->load(vmap({{"account_id", Value("x")}}), Value::undef());
   } catch (const SdkErrorPtr& err) {
     code = err->code;
   }
   ASSERT_EQ(code, std::string("validate_failed"), "an invalid request fails with validate_failed");
 }
 
+static void apple_pay_merchant_detail_entity_create_route() {
+  auto rsdk = BluefinPayconexSDK::testSDK(Value::undef(), Value::undef());
+  auto onent = rsdk->apple_pay_merchant_detail(vmap({{"account_id", Value(101)}}));
+  ASSERT_TRUE(onent.get() == onent->create(vmap(), Value::undef()).get(),
+      "create takes its route parameters from the entity");
+  auto indata = rsdk->apple_pay_merchant_detail();
+  ASSERT_TRUE(indata.get() == indata->create(vmap({{"account_id", Value(101)}}), Value::undef()).get(),
+      "create takes its route parameters from the data");
+  auto dsdk = BluefinPayconexSDK::testSDK(Value::undef(), vmap({{"params", vmap({{"account_id", Value(101)}})}}));
+  auto byopt = dsdk->apple_pay_merchant_detail();
+  ASSERT_TRUE(byopt.get() == byopt->create(vmap(), Value::undef()).get(),
+      "create takes its route parameters from the params option");
+}
+
+static void apple_pay_merchant_detail_entity_direct_route() {
+  auto xsdk = BluefinPayconexSDK::testSDK(Value::undef(), vmap({{"params", vmap({{"account_id", Value(101)}})}}));
+  std::string url;
+  try {
+    url = getp(xsdk->prepare(vmap({{"path", Value("/api/v4/accounts/{accountId}/applePay/enrollment")}, {"method", Value("GET")}})), "url")
+      .as_string();
+  } catch (const std::exception& err) {
+    url = err.what();
+  }
+  ASSERT_TRUE(std::string::npos != url.find("101"), "direct takes its route parameters from the params option");
+}
+
 static void apple_pay_merchant_detail_entity_basic() {
   auto setup = apple_pay_merchant_detail_basic_setup(Value::undef());
   std::string mode = setup.live ? "live" : "unit";
-  for (const std::string& op : std::vector<std::string>{"create", "list"}) {
+  for (const std::string& op : std::vector<std::string>{"create", "load"}) {
     auto sk = is_control_skipped("entityOp", std::string("apple_pay_merchant_detail.") + op, mode);
     if (sk.first) { std::cerr << "skip: " << (sk.second.empty()? "sdk-test-control.json" : sk.second) << "\n"; return; }
   }
@@ -107,24 +144,18 @@ static void apple_pay_merchant_detail_entity_basic() {
     ASSERT_TRUE(apple_pay_merchant_detail_ref01_data.is_map(), "expected create result to be a map");
   }
 
-  // LIST
-  Value apple_pay_merchant_detail_ref01_match = vmap();
-  setp(apple_pay_merchant_detail_ref01_match, "account_id", getp(setup.idmap, "account01"));
-  auto apple_pay_merchant_detail_ref01_list_ents = apple_pay_merchant_detail_ref01_ent->list(Struct::clone(apple_pay_merchant_detail_ref01_match), Value::undef());
-  // list resolves to one ENTITY per record; the flow asserts on the records.
-  Value apple_pay_merchant_detail_ref01_list = vlist();
-  for (const auto& e : apple_pay_merchant_detail_ref01_list_ents) { apple_pay_merchant_detail_ref01_list.as_list()->push_back(e->data()); }
-  ASSERT_TRUE(apple_pay_merchant_detail_ref01_list.is_list(), "expected list result to be an array");
-  {
-    std::vector<Value> found = Struct::select(entity_list_to_data(apple_pay_merchant_detail_ref01_list), vmap({{"id", getp(apple_pay_merchant_detail_ref01_data, "id")}}));
-    ASSERT_TRUE(!found.empty(), "expected to find created entity in list");
-  }
+  // LOAD
+  Value apple_pay_merchant_detail_ref01_match_dt0 = vmap();
+  Value apple_pay_merchant_detail_ref01_data_dt0_loaded = apple_pay_merchant_detail_ref01_ent->load(apple_pay_merchant_detail_ref01_match_dt0, Value::undef())->data();
+  ASSERT_TRUE(!apple_pay_merchant_detail_ref01_data_dt0_loaded.is_undef(), "expected load result to be non-nil");
 
 }
 
 int main() {
   T_RUN(apple_pay_merchant_detail_entity_instance);
   T_RUN(apple_pay_merchant_detail_entity_validate);
+  T_RUN(apple_pay_merchant_detail_entity_create_route);
+  T_RUN(apple_pay_merchant_detail_entity_direct_route);
   T_RUN(apple_pay_merchant_detail_entity_basic);
   return sdktest::summary("apple_pay_merchant_detail_entity_test");
 }

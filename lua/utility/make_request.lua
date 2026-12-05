@@ -3,6 +3,9 @@
 local Response = require("core.response")
 local Result = require("core.result")
 
+---@param ctx BluefinPayconexContext
+---@return BluefinPayconexResponse?
+---@return BluefinPayconexError?
 local function make_request_util(ctx)
   if ctx.out["request"] ~= nil then
     return ctx.out["request"], nil
@@ -32,12 +35,26 @@ local function make_request_util(ctx)
     ctx.ctrl.explain["fetchdef"] = fetchdef
   end
 
+  -- What the transport is handed, for the hooks after this step.
+  ctx.out["fetchdef"] = fetchdef
+
   spec.step = "prerequest"
 
   local url = fetchdef["url"] or ""
-  local fetched, fetch_err = utility.fetcher(ctx, url, fetchdef)
+  local Control = require("core.control")
+  local signal = ctx.ctrl and ctx.ctrl.signal
+  local fetched, fetch_err
+  if Control.cancelled(signal) then
+    fetch_err = true
+  else
+    fetched, fetch_err = utility.fetcher(ctx, url, fetchdef)
+  end
 
-  if fetch_err ~= nil then
+  -- The transport runs to its end: a request whose signal cancelled
+  -- meanwhile is cancelled, whatever the transport returned for it.
+  if Control.cancelled(signal) then
+    response.err = ctx:make_error("request_aborted", "request aborted")
+  elseif fetch_err ~= nil then
     response.err = fetch_err
   elseif fetched == nil then
     response = Response.new({

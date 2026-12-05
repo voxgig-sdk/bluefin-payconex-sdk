@@ -17,7 +17,7 @@ defmodule BluefinPayconex.AccountUpdaterUpdateEntityTest do
 
       err =
         assert_raise BluefinPayconex.Error, fn ->
-          BluefinPayconex.Entity.AccountUpdaterUpdate.load(BluefinPayconex.account_updater_update(client), S.jm(["account_id", 1, "id", "x"]))
+          BluefinPayconex.Entity.AccountUpdaterUpdate.list(BluefinPayconex.account_updater_update(client), S.jm(["account_id", 1, "update_id", "x"]))
         end
 
       assert err.code == "validate_failed"

@@ -163,5 +163,8 @@ main: kit: entity: apple_pay_session: {
   }
 
 
+  relations: ancestors: [
+    [path("$.main.kit.entity.account")]
+  ]
 
 }

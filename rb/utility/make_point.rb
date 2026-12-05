@@ -4,11 +4,16 @@ require_relative '../core/helpers'
 require_relative '../core/error'
 require_relative 'param'
 require_relative 'prepare_method'
+require_relative 'op_key'
+require_relative 'binary'
 module BluefinPayconexUtilities
   # The path parameters of a point that neither the call nor the entity gives
   # a value for, looked up as prepare_params looks them up.
+  # @param ctx [BluefinPayconexContext]
+  # @param point [Hash]
+  # @return [Array<String>]
   def self.unfilled_params(ctx, point)
-    parts = VoxgigStruct.getprop(point, "parts")
+    parts = BluefinPayconexStruct.getprop(point, "parts")
     return [] unless parts.is_a?(Array)
     parts.each_with_object([]) do |part, missing|
       found = part.to_s.match(/\A\{([^{}\/]+)\}\z/)
@@ -16,7 +21,21 @@ module BluefinPayconexUtilities
     end
   end
 
+  # Once the point is known, a body of bytes it answers is refused and the
+  # sources its binary fields carry are lifted out of the data.
+  # @param ctx [BluefinPayconexContext]
+  # @return [Array(Hash, nil), Array(nil, BluefinPayconexError)]
   MakePoint = ->(ctx) {
+    point, err = BluefinPayconexUtilities::SelectPoint.call(ctx)
+    return nil, err if err
+    err = BluefinPayconexUtilities.bytes_refused(ctx) || BluefinPayconexUtilities.lift_sources(ctx)
+    return nil, err if err
+    return point, nil
+  }
+
+  # @param ctx [BluefinPayconexContext]
+  # @return [Array(Hash, nil), Array(nil, BluefinPayconexError)]
+  SelectPoint = ->(ctx) {
     if ctx.out["point"]
       preset = ctx.out["point"]
       # A feature may short-circuit endpoint resolution by placing an error
@@ -30,10 +49,11 @@ module BluefinPayconexUtilities
     op = ctx.op
     options = ctx.options
 
-    allow_op = VoxgigStruct.getpath(options, "allow.op")
-    unless BluefinPayconexUtilities.allowed(allow_op, op.name)
+    allow_op = BluefinPayconexStruct.getpath(options, "allow.op")
+    unless BluefinPayconexUtilities.op_keys(ctx).any? { |key| BluefinPayconexUtilities.allowed(allow_op, key) }
+      action = BluefinPayconexUtilities.op_action(ctx)
       return nil, ctx.make_error("point_op_allow",
-        "Operation \"#{op.name}\" not allowed by SDK option allow.op value: \"#{allow_op}\"")
+        "Operation \"#{op.name}#{action.nil? ? '' : ':' + action}\" not allowed by SDK option allow.op value: \"#{allow_op}\"")
     end
 
     if op.points.empty?
@@ -41,24 +61,28 @@ module BluefinPayconexUtilities
         "Operation \"#{op.name}\" has no endpoint definitions.")
     end
 
-    if op.points.length == 1
+    reqselector = op.input == "data" ? ctx.reqdata : ctx.reqmatch
+    selector = op.input == "data" ? ctx.data : ctx.match
+
+    # A lone point still needs the call's action to agree with its own; the
+    # selection below refuses a mismatch either way.
+    if op.points.length == 1 &&
+        BluefinPayconexStruct.getprop(reqselector, "$action") ==
+          BluefinPayconexStruct.getprop(BluefinPayconexStruct.getprop(op.points[0], "select"), "$action")
       ctx.point = op.points[0]
     else
-      reqselector = op.input == "data" ? ctx.reqdata : ctx.reqmatch
-      selector = op.input == "data" ? ctx.data : ctx.match
-
       point = nil
       matched = false
       op.points.each do |p|
-        select_def = BluefinPayconexHelpers.to_map(VoxgigStruct.getprop(p, "select"))
+        select_def = BluefinPayconexHelpers.to_map(BluefinPayconexStruct.getprop(p, "select"))
         found = true
 
         if selector && select_def
-          exist = VoxgigStruct.getprop(select_def, "exist")
+          exist = BluefinPayconexStruct.getprop(select_def, "exist")
           if exist.is_a?(Array)
             exist.each do |ek|
-              rv = VoxgigStruct.getprop(reqselector, ek.to_s)
-              sv = VoxgigStruct.getprop(selector, ek.to_s)
+              rv = BluefinPayconexStruct.getprop(reqselector, ek.to_s)
+              sv = BluefinPayconexStruct.getprop(selector, ek.to_s)
               if rv.nil? && sv.nil?
                 found = false
                 break
@@ -68,8 +92,8 @@ module BluefinPayconexUtilities
         end
 
         if found
-          req_action = VoxgigStruct.getprop(reqselector, "$action")
-          select_action = VoxgigStruct.getprop(select_def, "$action")
+          req_action = BluefinPayconexStruct.getprop(reqselector, "$action")
+          select_action = BluefinPayconexStruct.getprop(select_def, "$action")
           found = false if req_action != select_action
         end
 
@@ -89,21 +113,39 @@ module BluefinPayconexUtilities
         # pick. Refuse it BEFORE choosing a fallback: the guard below
         # compares the chosen point's $action and would wave the request
         # through whenever the fallback lands on the action point itself.
-        req_action = reqselector ? VoxgigStruct.getprop(reqselector, "$action") : nil
+        req_action = reqselector ? BluefinPayconexStruct.getprop(reqselector, "$action") : nil
         if req_action
-          return nil, ctx.make_error("point_action_invalid",
-            "Operation \"#{op.name}\" action \"#{VoxgigStruct.stringify(req_action)}\" is not valid.")
+          acting = op.points.select { |cand|
+            req_action == BluefinPayconexStruct.getprop(BluefinPayconexStruct.getprop(cand, "select"), "$action")
+          }
+          if acting.empty?
+            return nil, ctx.make_error("point_action_invalid",
+              "Operation \"#{op.name}\" action \"#{BluefinPayconexStruct.stringify(req_action)}\" is not valid.")
+          end
+          missing = []
+          acting.each do |cand|
+            exist = BluefinPayconexStruct.getprop(BluefinPayconexStruct.getprop(cand, "select"), "exist")
+            (exist.is_a?(Array) ? exist : []).each do |ek|
+              key = ek.to_s
+              next unless BluefinPayconexStruct.getprop(reqselector, key).nil? &&
+                BluefinPayconexStruct.getprop(selector, key).nil?
+              missing << key unless missing.include?(key)
+            end
+          end
+          return nil, ctx.make_error("point_no_match",
+            "Operation \"#{op.name}\" action \"#{BluefinPayconexStruct.stringify(req_action)}\" has no " \
+            "endpoint whose required fields are all given (missing: #{missing.join(', ')}).")
         end
 
         # A terminal parameter marks a record route (/boards/{id}); a
         # cross-reference ends in the relationship's name
         # (/posts/{id}/author). Failing that, the shallower path wins.
         parts_len = ->(p) {
-          parts = VoxgigStruct.getprop(p, "parts")
+          parts = BluefinPayconexStruct.getprop(p, "parts")
           parts.is_a?(Array) ? parts.length : 0
         }
         terminal_param = ->(p) {
-          parts = VoxgigStruct.getprop(p, "parts")
+          parts = BluefinPayconexStruct.getprop(p, "parts")
           parts.is_a?(Array) && parts.length > 0 && parts[-1].to_s.start_with?("{")
         }
         own_point = ->(points) {
@@ -121,7 +163,7 @@ module BluefinPayconexUtilities
         # A call without an action falls back to a point without one, as
         # generation does, and only to a route the call can fill.
         plain = op.points.select { |p|
-          VoxgigStruct.getprop(BluefinPayconexHelpers.to_map(VoxgigStruct.getprop(p, "select")), "$action").nil?
+          BluefinPayconexStruct.getprop(BluefinPayconexHelpers.to_map(BluefinPayconexStruct.getprop(p, "select")), "$action").nil?
         }
         if plain.empty?
           return nil, ctx.make_error("point_action_required",
@@ -140,13 +182,13 @@ module BluefinPayconexUtilities
       end
 
       if reqselector
-        req_action = VoxgigStruct.getprop(reqselector, "$action")
+        req_action = BluefinPayconexStruct.getprop(reqselector, "$action")
         if req_action && point
-          point_select = BluefinPayconexHelpers.to_map(VoxgigStruct.getprop(point, "select"))
-          point_action = VoxgigStruct.getprop(point_select, "$action")
+          point_select = BluefinPayconexHelpers.to_map(BluefinPayconexStruct.getprop(point, "select"))
+          point_action = BluefinPayconexStruct.getprop(point_select, "$action")
           if req_action != point_action
             return nil, ctx.make_error("point_action_invalid",
-              "Operation \"#{op.name}\" action \"#{VoxgigStruct.stringify(req_action)}\" is not valid.")
+              "Operation \"#{op.name}\" action \"#{BluefinPayconexStruct.stringify(req_action)}\" is not valid.")
           end
         end
       end

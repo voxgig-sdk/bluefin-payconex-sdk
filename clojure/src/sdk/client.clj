@@ -22,7 +22,7 @@
 (defmethod print-method ::options [a ^java.io.Writer w]
   (let [opts (deref a)]
     (.write w (str "#sdk/options "
-                   (vs/jsonify (core/u-clean (atom {:options opts}) opts) (vs/jm "indent" 0))))))
+                   (vs/jsonify (core/u-clean (or (:ctx (meta a)) (atom {})) opts) (vs/jm "indent" 0))))))
 
 (defn make-sdk [options]
   (let [options (or options (vs/jm))
@@ -31,20 +31,24 @@
         client (with-meta
                  {:features (atom []) :mode (atom "live") :store (atom {})
                   :options (atom (vs/jm) :meta {:type ::options})
-                  :root-ctx (atom nil) :utility utility}
+                  :root-ctx (atom nil) :utility utility
+                  ;; Signs a redirect hop the transport follows; set by a signing feature.
+                  :signer (atom nil)}
                  {:type ::client})
         rootctx (core/make-context
                  (vs/jm "client" client "utility" utility "config" cfg "options" options "shared" (vs/jm)) nil)
         validated ((core/uget rootctx :make-options) rootctx)]
     (reset! (:root-ctx client) rootctx)
+    ;; The options print cleans against the registry the root context holds.
+    (alter-meta! (:options client) assoc :ctx rootctx)
     (reset! (:options client) validated)
     (when (= true (vs/getpath validated "feature.test.active"))
       (reset! (:mode client) "test"))
     (core/oset! rootctx :options validated)
     ;; Add features in the resolved order (make-options records an explicit
     ;; array order, else defaults to test-first). Ordering matters: the `test`
-    ;; feature installs the base mock transport and the transport features
-    ;; (retry/cache/netsim/proxy/ratelimit) wrap whatever is current, so
+    ;; feature installs the base mock transport and the features whose model
+    ;; declares `transport: 'wrap'` wrap whatever is current, so
     ;; `test` must be added before them to sit at the base of the chain.
     (let [feature-opts (let [f (core/to-map (vs/getprop validated "feature"))] (or f (vs/jm)))
           feature-order (let [o (vs/getpath validated "__derived__.featureorder")]
@@ -59,9 +63,16 @@
         (doseq [f (vec extend-val)]
           (when (instance? clojure.lang.Atom f)
             ((core/uget rootctx :feature-add) rootctx f)))))
-    ;; Initialise features (init only fires for active ones).
-    (doseq [f (deref (:features client))]
-      ((core/uget rootctx :feature-init) rootctx f))
+    ;; Initialise features (init only fires for active ones). A signer wraps
+    ;; the base transport wherever it sits in the order: it inits after the
+    ;; last base feature and before every wrapping one.
+    (let [role (fn [f] (vs/getpath cfg (vs/jt "feature" (core/feature-get-name f) "transport")))
+          all (vec (deref (:features client)))
+          signers (filterv #(= "sign" (role %)) all)
+          others (filterv #(not= "sign" (role %)) all)
+          at (inc (or (last (keep-indexed #(when (= "base" (role %2)) %1) others)) -1))]
+      (doseq [f (concat (subvec others 0 at) signers (subvec others at))]
+        ((core/uget rootctx :feature-init) rootctx f)))
     ((core/uget rootctx :feature-hook) rootctx "PostConstruct")
     client))
 
@@ -85,7 +96,7 @@
             (core/sdk-throw (core/ctx-error ctx "spec_method_allow"
                                             (str "Method \"" method "\" not allowed by SDK option allow.method value: \""
                                                  (if (string? allow-method) allow-method "") "\""))))
-        params (let [p (core/to-map (vs/getprop fetchargs "params"))] (if p p (vs/jm)))
+        params (core/direct-params ctx path (core/to-map (vs/getprop fetchargs "params")))
         query (let [q (core/to-map (vs/getprop fetchargs "query"))] (if q q (vs/jm)))
         headers ((core/uget ctx :prepare-headers) ctx)
         gstr (fn [k] (let [v (vs/getprop opts k)] (if (string? v) v "")))
@@ -97,6 +108,13 @@
       (when (vs/ismap uh)
         (doseq [item (or (vs/items uh) [])]
           (.put ^java.util.Map (core/oget spec :headers) (vs/getprop item 0) (vs/getprop item 1)))))
+    ;; A raw request has no point to declare its response type, so it asks
+    ;; for the JSON it reads: an API that negotiates on Accept otherwise
+    ;; answers in its own default format. A caller's own accept wins.
+    (let [^java.util.Map sh (core/oget spec :headers)]
+      (when (and (instance? java.util.Map sh)
+                 (not-any? #(= "accept" (.toLowerCase (str %) java.util.Locale/ROOT)) (.keySet sh)))
+        (.put sh "accept" "application/json")))
     (let [[_ err] ((core/uget ctx :prepare-auth) ctx)]
       (when err (core/sdk-throw err)))
     (let [[fetchdef fd-err] ((core/uget ctx :make-fetch-def) ctx)]
@@ -149,7 +167,12 @@
                                (core/ctx-error ctx "request_status"
                                                (str "request: " status ": " (or (vs/getprop fetched "statusText") ""))))))
                 out (vs/jm "ok" (and (nil? body-err) (>= status 200) (< status 300))
-                           "status" status "headers" headers "data" json-data)]
+                           "status" status "headers" headers "data" json-data)
+                ;; Bytes are not text: decoding them would invent characters.
+                text (if no-body "" (vs/getprop fetched "body"))]
+            (when (and (string? text)
+                       (not (core/binary-response? nil (core/header-value headers "content-type"))))
+              (vs/setprop out "text" text))
             (when body-err (vs/setprop out "err" (core/ucall ctx :clean body-err)))
             out)
           :else (vs/jm "ok" false "err" (core/ctx-error ctx "direct_invalid" "invalid response type")))))))
@@ -171,8 +194,8 @@
 ;; a top-level `errors` array, so status alone would report a failed query as
 ;; ok.
 ;;
-;; NOTE: like direct, this bypasses the feature pipeline — no retry, ratelimit
-;; or paging features apply.
+;; NOTE: like direct, this bypasses the feature pipeline: no feature hook runs
+;; on this path.
 (defn graphql
   ([client query] (graphql client query nil nil))
   ([client query variables] (graphql client query variables nil))

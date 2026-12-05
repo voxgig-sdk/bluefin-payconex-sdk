@@ -5,6 +5,7 @@ import java.util.function.Consumer
 import voxgig.bluefinpayconexsdk.core.Context
 import voxgig.bluefinpayconexsdk.core.Helpers
 import voxgig.bluefinpayconexsdk.core.SdkClient
+import voxgig.bluefinpayconexsdk.utility.opAction
 
 // Audit trail. Emits a structured record for every operation — who (actor),
 // what (entity + op), the outcome, and a correlation id. Records accumulate
@@ -78,6 +79,10 @@ class AuditFeature : BaseFeature("audit", "0.0.1", true) {
     if (result != null) {
       raw["status"] = result.status
     }
+    val action = opAction(ctx)
+    if (action != null) {
+      raw["action"] = action
+    }
     val record = Helpers.toMapAny(ctx.utility?.clean?.invoke(ctx, raw)) ?: raw
 
     this.records.add(record)
@@ -88,7 +93,11 @@ class AuditFeature : BaseFeature("audit", "0.0.1", true) {
 
     val sink = this.options?.get("sink")
     if (sink is Consumer<*>) {
-      (sink as Consumer<MutableMap<String, Any?>>).accept(record)
+      // A failing sink never changes the operation's outcome.
+      try {
+        (sink as Consumer<MutableMap<String, Any?>>).accept(record)
+      } catch (e: Exception) {
+      }
     }
   }
 

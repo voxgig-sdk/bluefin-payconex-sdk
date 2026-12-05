@@ -40,6 +40,16 @@ public class WebhookEntityTest
                 return; // skipped via sdk-test-control.json
             }
         }
+        if (setup.Live && Environment.GetEnvironmentVariable("VOXGIG_GETONLY_GUARD") == "TRUE")
+        {
+            Console.WriteLine("LIVE STEP {\"id\":\"webhook.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{accountId}/webhooks\"}");
+            Console.WriteLine("LIVE STEP {\"id\":\"webhook.update.2\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs PATCH /api/v4/accounts/{accountId}/webhooks/{webhookID}\"}");
+            Console.WriteLine("LIVE STEP {\"id\":\"webhook.remove.4\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs DELETE /api/v4/accounts/{accountId}/webhooks/{webhookID}\"}");
+            Console.WriteLine("LIVE STEP {\"id\":\"webhook.list.5\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: checks a removal this run does not make\"}");
+            BasicGetOnly(setup);
+            return;
+        }
+
         if (setup.Live)
         {
             foreach (var liveKey in new[] { "account01" })
@@ -53,6 +63,10 @@ public class WebhookEntityTest
         }
         var client = setup.Client;
 
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
+        }
         // CREATE
         var webhookRef01Ent = client.Webhook();
         var webhookRef01Data = Helpers.ToMapAny(StructUtils.GetProp(
@@ -61,10 +75,14 @@ public class WebhookEntityTest
         webhookRef01Data!["account_id"] = setup.Idmap["account01"];
 
         var webhookRef01DataResult = webhookRef01Ent.Create(webhookRef01Data, null);
-        webhookRef01Data = Helpers.ToMapAny(webhookRef01DataResult is IEntity ce ? ce.Data() : webhookRef01DataResult);
+        webhookRef01Data = Helpers.ToMapAny(webhookRef01DataResult is IEntity webhookRef01DataEntity ? webhookRef01DataEntity.Data() : webhookRef01DataResult);
         Assert.True(webhookRef01Data != null, "expected create result to be a map");
         Assert.True(webhookRef01Data!["id"] != null, "expected created entity to have an id");
 
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
+        }
         // LIST
         var webhookRef01Match = new Dictionary<string, object?>
         {
@@ -82,6 +100,10 @@ public class WebhookEntityTest
         Assert.False(StructUtils.IsEmpty(webhookRef01ListFound),
             "expected to find created entity in list");
 
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
+        }
         // UPDATE
         var webhookRef01DataUp0Up = new Dictionary<string, object?>
         {
@@ -94,13 +116,16 @@ public class WebhookEntityTest
         webhookRef01DataUp0Up[webhookRef01MarkdefUp0Name] = webhookRef01MarkdefUp0Value;
 
         var webhookRef01ResdataUp0Result = webhookRef01Ent.Update(webhookRef01DataUp0Up, null);
-        var webhookRef01ResdataUp0 = Helpers.ToMapAny(webhookRef01ResdataUp0Result is IEntity ue ? ue.Data() : webhookRef01ResdataUp0Result);
+        var webhookRef01ResdataUp0 = Helpers.ToMapAny(webhookRef01ResdataUp0Result is IEntity webhookRef01ResdataUp0Entity ? webhookRef01ResdataUp0Entity.Data() : webhookRef01ResdataUp0Result);
         Assert.True(webhookRef01ResdataUp0 != null, "expected update result to be a map");
-        Assert.True(StructRunner.DeepEqual(webhookRef01ResdataUp0!["id"], webhookRef01DataUp0Up["id"]),
-            "expected update result id to match");
+        Assert.True(TestRunner.LiveSameId(StructUtils.GetProp(webhookRef01ResdataUp0, "id"), webhookRef01DataUp0Up["id"]), "expected update result id to match");
         Assert.True(Equals(webhookRef01ResdataUp0![webhookRef01MarkdefUp0Name], webhookRef01MarkdefUp0Value),
             $"expected {webhookRef01MarkdefUp0Name} to be updated, got {webhookRef01ResdataUp0[webhookRef01MarkdefUp0Name]}");
 
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
+        }
         // LOAD
         var webhookRef01MatchDt0 = new Dictionary<string, object?>
         {
@@ -108,11 +133,14 @@ public class WebhookEntityTest
         };
         webhookRef01MatchDt0["account_id"] = StructUtils.GetProp(setup.Idmap, "account_id") ?? StructUtils.GetProp(setup.Idmap, "account01");
         var webhookRef01DataDt0Loaded = webhookRef01Ent.Load(webhookRef01MatchDt0, null);
-        var webhookRef01DataDt0LoadResult = Helpers.ToMapAny(webhookRef01DataDt0Loaded is IEntity le ? le.Data() : webhookRef01DataDt0Loaded);
+        var webhookRef01DataDt0LoadResult = Helpers.ToMapAny(webhookRef01DataDt0Loaded is IEntity webhookRef01DataDt0LoadedEntity ? webhookRef01DataDt0LoadedEntity.Data() : webhookRef01DataDt0Loaded);
         Assert.True(webhookRef01DataDt0LoadResult != null, "expected load result to be a map");
-        Assert.True(StructRunner.DeepEqual(webhookRef01DataDt0LoadResult!["id"], webhookRef01Data["id"]),
-            "expected load result id to match");
+        Assert.True(TestRunner.LiveSameId(StructUtils.GetProp(webhookRef01DataDt0LoadResult, "id"), StructUtils.GetProp(webhookRef01Data, "id")), "expected load result id to match");
 
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
+        }
         // REMOVE
         var webhookRef01MatchRm0 = new Dictionary<string, object?>
         {
@@ -121,6 +149,10 @@ public class WebhookEntityTest
         webhookRef01MatchRm0["account_id"] = StructUtils.GetProp(setup.Idmap, "account_id") ?? StructUtils.GetProp(setup.Idmap, "account01");
         webhookRef01Ent.Remove(webhookRef01MatchRm0, null);
 
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
+        }
         // LIST
         var webhookRef01MatchRt0 = new Dictionary<string, object?>
         {
@@ -137,6 +169,66 @@ public class WebhookEntityTest
             new Dictionary<string, object?> { ["id"] = webhookRef01Data!["id"] });
         Assert.True(StructUtils.IsEmpty(webhookRef01ListRt0NotFound),
             "expected removed entity to not be in list");
+
+    }
+
+    private static void BasicGetOnly(EntityTestSetup setup)
+    {
+        if (setup.Live && (setup.SyntheticOnly || StructUtils.GetProp(setup.Idmap, "account01") == null))
+        {
+            setup.Idmap["account01"] = "120615523104";
+        }
+        var client = setup.Client;
+        if (setup.Live)
+        {
+            var liveId = setup.SyntheticOnly ? null : StructUtils.GetProp(setup.Idmap, "webhook01");
+            liveId ??= "wbh_d193148ac2624de7b43a191682a8822f";
+            TestRunner.LivePace();
+            if (!TestRunner.LiveExisting(setup.Data, LIVE_STRICT, "webhook",
+                "id", liveId,
+                () => client.Webhook().List(new Dictionary<string, object?> { ["account_id"] = setup.Idmap["account01"], }, null)))
+            {
+                return;
+            }
+        }
+
+        // Bootstrap entity data from existing test data (no create step in flow).
+        var webhookRef01DataRaw = StructUtils.Items(
+            Helpers.ToMapAny(StructUtils.GetPath(setup.Data, "existing.webhook")));
+        var webhookRef01Data = webhookRef01DataRaw.Count > 0
+            ? Helpers.ToMapAny(webhookRef01DataRaw[0][1])
+            : null;
+
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
+        }
+        // LIST
+        var webhookRef01Ent = client.Webhook();
+        var webhookRef01Match = new Dictionary<string, object?>
+        {
+            ["account_id"] = setup.Idmap["account01"],
+        };
+
+        var webhookRef01ListResult = webhookRef01Ent.List(webhookRef01Match, null);
+        var webhookRef01List = webhookRef01ListResult as List<object?>;
+        Assert.True(webhookRef01List != null,
+            $"expected list result to be a list, got {webhookRef01ListResult?.GetType()}");
+
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
+        }
+        // LOAD
+        var webhookRef01MatchDt0 = new Dictionary<string, object?>
+        {
+            ["id"] = webhookRef01Data!["id"],
+        };
+        webhookRef01MatchDt0["account_id"] = StructUtils.GetProp(setup.Idmap, "account_id") ?? StructUtils.GetProp(setup.Idmap, "account01");
+        var webhookRef01DataDt0Loaded = webhookRef01Ent.Load(webhookRef01MatchDt0, null);
+        var webhookRef01DataDt0LoadResult = Helpers.ToMapAny(webhookRef01DataDt0Loaded is IEntity webhookRef01DataDt0LoadedEntity ? webhookRef01DataDt0LoadedEntity.Data() : webhookRef01DataDt0Loaded);
+        Assert.True(webhookRef01DataDt0LoadResult != null, "expected load result to be a map");
+        Assert.True(TestRunner.LiveSameId(StructUtils.GetProp(webhookRef01DataDt0LoadResult, "id"), StructUtils.GetProp(webhookRef01Data, "id")), "expected load result id to match");
 
     }
 
@@ -180,7 +272,7 @@ public class WebhookEntityTest
 
         // Generate idmap via transform, matching the TS pattern.
         var idmap = StructUtils.Transform(
-            new List<object?> { "webhook01", "webhook02", "webhook03", "account01" },
+            new List<object?> { "webhook01", "webhook02", "webhook03", "account01", "account02", "account03" },
             new Dictionary<string, object?>
             {
                 ["`$PACK`"] = new List<object?>
@@ -207,6 +299,7 @@ public class WebhookEntityTest
             ["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE",
             ["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] = "FALSE",
             ["BLUEFIN_PAYCONEX_APIKEY"] = "",
+            ["BLUEFIN_PAYCONEX_SECRET"] = "",
         });
 
         var idmapResolved = Helpers.ToMapAny(env["BLUEFIN_PAYCONEX_TEST_WEBHOOK_ENTID"])
@@ -234,6 +327,7 @@ public class WebhookEntityTest
                 new Dictionary<string, object?>
                 {
                     ["apikey"] = env["BLUEFIN_PAYCONEX_APIKEY"],
+                    ["secret"] = env["BLUEFIN_PAYCONEX_SECRET"],
                 },
                 extraOpts,
             });

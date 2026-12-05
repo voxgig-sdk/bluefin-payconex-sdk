@@ -40,6 +40,16 @@ public class ApiKeyEntityTest
                 return; // skipped via sdk-test-control.json
             }
         }
+        if (setup.Live && Environment.GetEnvironmentVariable("VOXGIG_GETONLY_GUARD") == "TRUE")
+        {
+            Console.WriteLine("LIVE STEP {\"id\":\"api_key.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{accountId}/api-keys\"}");
+            Console.WriteLine("LIVE STEP {\"id\":\"api_key.update.2\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs PATCH /api/v4/accounts/{accountId}/api-keys/{resourceId}\"}");
+            Console.WriteLine("LIVE STEP {\"id\":\"api_key.remove.4\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs DELETE /api/v4/accounts/{accountId}/api-keys/{resourceId}\"}");
+            Console.WriteLine("LIVE STEP {\"id\":\"api_key.list.5\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: checks a removal this run does not make\"}");
+            BasicGetOnly(setup);
+            return;
+        }
+
         if (setup.Live)
         {
             foreach (var liveKey in new[] { "account01" })
@@ -53,6 +63,10 @@ public class ApiKeyEntityTest
         }
         var client = setup.Client;
 
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
+        }
         // CREATE
         var apiKeyRef01Ent = client.ApiKey();
         var apiKeyRef01Data = Helpers.ToMapAny(StructUtils.GetProp(
@@ -61,10 +75,14 @@ public class ApiKeyEntityTest
         apiKeyRef01Data!["account_id"] = setup.Idmap["account01"];
 
         var apiKeyRef01DataResult = apiKeyRef01Ent.Create(apiKeyRef01Data, null);
-        apiKeyRef01Data = Helpers.ToMapAny(apiKeyRef01DataResult is IEntity ce ? ce.Data() : apiKeyRef01DataResult);
+        apiKeyRef01Data = Helpers.ToMapAny(apiKeyRef01DataResult is IEntity apiKeyRef01DataEntity ? apiKeyRef01DataEntity.Data() : apiKeyRef01DataResult);
         Assert.True(apiKeyRef01Data != null, "expected create result to be a map");
         Assert.True(apiKeyRef01Data!["id"] != null, "expected created entity to have an id");
 
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
+        }
         // LIST
         var apiKeyRef01Match = new Dictionary<string, object?>
         {
@@ -82,6 +100,10 @@ public class ApiKeyEntityTest
         Assert.False(StructUtils.IsEmpty(apiKeyRef01ListFound),
             "expected to find created entity in list");
 
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
+        }
         // UPDATE
         var apiKeyRef01DataUp0Up = new Dictionary<string, object?>
         {
@@ -94,13 +116,16 @@ public class ApiKeyEntityTest
         apiKeyRef01DataUp0Up[apiKeyRef01MarkdefUp0Name] = apiKeyRef01MarkdefUp0Value;
 
         var apiKeyRef01ResdataUp0Result = apiKeyRef01Ent.Update(apiKeyRef01DataUp0Up, null);
-        var apiKeyRef01ResdataUp0 = Helpers.ToMapAny(apiKeyRef01ResdataUp0Result is IEntity ue ? ue.Data() : apiKeyRef01ResdataUp0Result);
+        var apiKeyRef01ResdataUp0 = Helpers.ToMapAny(apiKeyRef01ResdataUp0Result is IEntity apiKeyRef01ResdataUp0Entity ? apiKeyRef01ResdataUp0Entity.Data() : apiKeyRef01ResdataUp0Result);
         Assert.True(apiKeyRef01ResdataUp0 != null, "expected update result to be a map");
-        Assert.True(StructRunner.DeepEqual(apiKeyRef01ResdataUp0!["id"], apiKeyRef01DataUp0Up["id"]),
-            "expected update result id to match");
+        Assert.True(TestRunner.LiveSameId(StructUtils.GetProp(apiKeyRef01ResdataUp0, "id"), apiKeyRef01DataUp0Up["id"]), "expected update result id to match");
         Assert.True(Equals(apiKeyRef01ResdataUp0![apiKeyRef01MarkdefUp0Name], apiKeyRef01MarkdefUp0Value),
             $"expected {apiKeyRef01MarkdefUp0Name} to be updated, got {apiKeyRef01ResdataUp0[apiKeyRef01MarkdefUp0Name]}");
 
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
+        }
         // LOAD
         var apiKeyRef01MatchDt0 = new Dictionary<string, object?>
         {
@@ -108,11 +133,14 @@ public class ApiKeyEntityTest
         };
         apiKeyRef01MatchDt0["account_id"] = StructUtils.GetProp(setup.Idmap, "account_id") ?? StructUtils.GetProp(setup.Idmap, "account01");
         var apiKeyRef01DataDt0Loaded = apiKeyRef01Ent.Load(apiKeyRef01MatchDt0, null);
-        var apiKeyRef01DataDt0LoadResult = Helpers.ToMapAny(apiKeyRef01DataDt0Loaded is IEntity le ? le.Data() : apiKeyRef01DataDt0Loaded);
+        var apiKeyRef01DataDt0LoadResult = Helpers.ToMapAny(apiKeyRef01DataDt0Loaded is IEntity apiKeyRef01DataDt0LoadedEntity ? apiKeyRef01DataDt0LoadedEntity.Data() : apiKeyRef01DataDt0Loaded);
         Assert.True(apiKeyRef01DataDt0LoadResult != null, "expected load result to be a map");
-        Assert.True(StructRunner.DeepEqual(apiKeyRef01DataDt0LoadResult!["id"], apiKeyRef01Data["id"]),
-            "expected load result id to match");
+        Assert.True(TestRunner.LiveSameId(StructUtils.GetProp(apiKeyRef01DataDt0LoadResult, "id"), StructUtils.GetProp(apiKeyRef01Data, "id")), "expected load result id to match");
 
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
+        }
         // REMOVE
         var apiKeyRef01MatchRm0 = new Dictionary<string, object?>
         {
@@ -121,6 +149,10 @@ public class ApiKeyEntityTest
         apiKeyRef01MatchRm0["account_id"] = StructUtils.GetProp(setup.Idmap, "account_id") ?? StructUtils.GetProp(setup.Idmap, "account01");
         apiKeyRef01Ent.Remove(apiKeyRef01MatchRm0, null);
 
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
+        }
         // LIST
         var apiKeyRef01MatchRt0 = new Dictionary<string, object?>
         {
@@ -137,6 +169,66 @@ public class ApiKeyEntityTest
             new Dictionary<string, object?> { ["id"] = apiKeyRef01Data!["id"] });
         Assert.True(StructUtils.IsEmpty(apiKeyRef01ListRt0NotFound),
             "expected removed entity to not be in list");
+
+    }
+
+    private static void BasicGetOnly(EntityTestSetup setup)
+    {
+        if (setup.Live && (setup.SyntheticOnly || StructUtils.GetProp(setup.Idmap, "account01") == null))
+        {
+            setup.Idmap["account01"] = 180000027666L;
+        }
+        var client = setup.Client;
+        if (setup.Live)
+        {
+            var liveId = setup.SyntheticOnly ? null : StructUtils.GetProp(setup.Idmap, "api_key01");
+            liveId ??= "api_d193148ac2624de7b43a191682a8822f";
+            TestRunner.LivePace();
+            if (!TestRunner.LiveExisting(setup.Data, LIVE_STRICT, "api_key",
+                "id", liveId,
+                () => client.ApiKey().List(new Dictionary<string, object?> { ["account_id"] = setup.Idmap["account01"], }, null)))
+            {
+                return;
+            }
+        }
+
+        // Bootstrap entity data from existing test data (no create step in flow).
+        var apiKeyRef01DataRaw = StructUtils.Items(
+            Helpers.ToMapAny(StructUtils.GetPath(setup.Data, "existing.api_key")));
+        var apiKeyRef01Data = apiKeyRef01DataRaw.Count > 0
+            ? Helpers.ToMapAny(apiKeyRef01DataRaw[0][1])
+            : null;
+
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
+        }
+        // LIST
+        var apiKeyRef01Ent = client.ApiKey();
+        var apiKeyRef01Match = new Dictionary<string, object?>
+        {
+            ["account_id"] = setup.Idmap["account01"],
+        };
+
+        var apiKeyRef01ListResult = apiKeyRef01Ent.List(apiKeyRef01Match, null);
+        var apiKeyRef01List = apiKeyRef01ListResult as List<object?>;
+        Assert.True(apiKeyRef01List != null,
+            $"expected list result to be a list, got {apiKeyRef01ListResult?.GetType()}");
+
+        if (setup.Live)
+        {
+            TestRunner.LivePace();
+        }
+        // LOAD
+        var apiKeyRef01MatchDt0 = new Dictionary<string, object?>
+        {
+            ["id"] = apiKeyRef01Data!["id"],
+        };
+        apiKeyRef01MatchDt0["account_id"] = StructUtils.GetProp(setup.Idmap, "account_id") ?? StructUtils.GetProp(setup.Idmap, "account01");
+        var apiKeyRef01DataDt0Loaded = apiKeyRef01Ent.Load(apiKeyRef01MatchDt0, null);
+        var apiKeyRef01DataDt0LoadResult = Helpers.ToMapAny(apiKeyRef01DataDt0Loaded is IEntity apiKeyRef01DataDt0LoadedEntity ? apiKeyRef01DataDt0LoadedEntity.Data() : apiKeyRef01DataDt0Loaded);
+        Assert.True(apiKeyRef01DataDt0LoadResult != null, "expected load result to be a map");
+        Assert.True(TestRunner.LiveSameId(StructUtils.GetProp(apiKeyRef01DataDt0LoadResult, "id"), StructUtils.GetProp(apiKeyRef01Data, "id")), "expected load result id to match");
 
     }
 
@@ -180,7 +272,7 @@ public class ApiKeyEntityTest
 
         // Generate idmap via transform, matching the TS pattern.
         var idmap = StructUtils.Transform(
-            new List<object?> { "api_key01", "api_key02", "api_key03", "account01" },
+            new List<object?> { "api_key01", "api_key02", "api_key03", "account01", "account02", "account03" },
             new Dictionary<string, object?>
             {
                 ["`$PACK`"] = new List<object?>
@@ -207,6 +299,7 @@ public class ApiKeyEntityTest
             ["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE",
             ["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] = "FALSE",
             ["BLUEFIN_PAYCONEX_APIKEY"] = "",
+            ["BLUEFIN_PAYCONEX_SECRET"] = "",
         });
 
         var idmapResolved = Helpers.ToMapAny(env["BLUEFIN_PAYCONEX_TEST_API_KEY_ENTID"])
@@ -234,6 +327,7 @@ public class ApiKeyEntityTest
                 new Dictionary<string, object?>
                 {
                     ["apikey"] = env["BLUEFIN_PAYCONEX_APIKEY"],
+                    ["secret"] = env["BLUEFIN_PAYCONEX_SECRET"],
                 },
                 extraOpts,
             });

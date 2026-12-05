@@ -46,13 +46,15 @@ object MakeError {
     sdkErr.result = Clean.clean(ctx, result)
     sdkErr.spec = Clean.clean(ctx, spec)
     sdkErr.status = result.status
+    val cause = MakeOptions.callerCause(ctx, err)
+    if (cause != null) sdkErr.initCause(cause)
 
     ctx.ctrl.err = sdkErr
 
-    // Fire PreUnexpected so observability features (metrics, telemetry, audit,
-    // debug) close/record error paths that never reach PreDone (e.g. a PrePoint
-    // rbac short-circuit). Fires after ctx.ctrl.err is set so hooks can read the
-    // error; features guard against double-recording when PreDone already fired.
+    // Fire PreUnexpected so features hooked on it close/record error paths that
+    // never reach PreDone (e.g. a PrePoint short-circuit). Fires after
+    // ctx.ctrl.err is set so hooks can read the error; features guard against
+    // double-recording when PreDone already fired.
     if (ctx.utility != null && ctx.utility.featureHook != null) {
       ctx.utility.featureHook(ctx, "PreUnexpected")
     }
@@ -112,7 +114,7 @@ object MakePoint {
             case text: String =>
               text match {
                 case PathParam(name) =>
-                  if (Param.value(ctx, point, name) == null) missing += name
+                  if (Param.paramValue(ctx, point, name) == null) missing += name
                 case _ =>
               }
             case _ =>
@@ -122,7 +124,16 @@ object MakePoint {
       case _ => Seq.empty
     }
 
+  // Once the point is known, a body of bytes it answers is refused and the
+  // sources its binary fields carry are lifted out of the data.
   def makePoint(ctx: Context): JMap[String, Object] = {
+    val point = selectPoint(ctx)
+    Binary.bytesRefused(ctx)
+    Binary.liftSources(ctx)
+    point
+  }
+
+  private def selectPoint(ctx: Context): JMap[String, Object] = {
     val outPoint = ctx.out.get("point")
     if (outPoint != null) {
       // A PrePoint feature hook (e.g. rbac) may short-circuit by storing an
@@ -139,21 +150,26 @@ object MakePoint {
 
     val allowOpRaw = Struct.getpath(options, java.util.List.of("allow", "op"))
     val allowOp = allowOpRaw match { case s: String => s; case _ => "" }
-    if (!Helpers.allowed(allowOpRaw, op.name)) {
+    if (!Helpers.opKeys(ctx).stream().anyMatch(key => Helpers.allowed(allowOpRaw, key))) {
+      val action = Helpers.opAction(ctx)
       throw ctx.makeError("point_op_allow",
-        "Operation \"" + op.name + "\" not allowed by SDK option allow.op value: \"" + allowOp + "\"")
+        "Operation \"" + op.name + (if (action == null) "" else ":" + action) + "\" not allowed by SDK option allow.op value: \"" + allowOp + "\"")
     }
 
     if (op.points.isEmpty) {
       throw ctx.makeError("point_no_points", "Operation \"" + op.name + "\" has no endpoint definitions.")
     }
 
-    if (op.points.size() == 1) {
+    val reqselector: JMap[String, Object] = if ("data" == op.input) ctx.reqdata else ctx.reqmatch
+    val selector: JMap[String, Object] = if ("data" == op.input) ctx.data else ctx.matchData
+
+    // A lone point still needs the call's action to agree with its own; the
+    // selection below refuses a mismatch either way.
+    if (op.points.size() == 1 && Objects.equals(
+      Struct.getprop(reqselector, "$action", null),
+      Struct.getprop(Helpers.toMapAny(Struct.getprop(op.points.get(0), "select")), "$action", null))) {
       ctx.point = op.points.get(0)
     } else {
-      val reqselector: JMap[String, Object] = if ("data" == op.input) ctx.reqdata else ctx.reqmatch
-      val selector: JMap[String, Object] = if ("data" == op.input) ctx.data else ctx.matchData
-
       var point: JMap[String, Object] = null
       var matched = false
       var i = 0
@@ -199,6 +215,33 @@ object MakePoint {
         // through whenever the fallback lands on the action point itself.
         val unmatchedAction =
           if (reqselector != null) Struct.getprop(reqselector, "$action", null) else null
+        val acting = new ArrayList[JMap[String, Object]]()
+        op.points.forEach { cand =>
+          if (unmatchedAction != null && Objects.equals(unmatchedAction,
+            Struct.getprop(Helpers.toMapAny(Struct.getprop(cand, "select")), "$action", null))) {
+            acting.add(cand)
+          }
+        }
+        if (!acting.isEmpty) {
+          val missing = new ArrayList[String]()
+          acting.forEach { cand =>
+            Struct.getprop(Helpers.toMapAny(Struct.getprop(cand, "select")), "exist") match {
+              case exist: JList[_] =>
+                exist.forEach { ek =>
+                  val key = String.valueOf(ek)
+                  if (Struct.getprop(reqselector, key, null) == null &&
+                    Struct.getprop(selector, key, null) == null && !missing.contains(key)) {
+                    missing.add(key)
+                  }
+                }
+              case _ =>
+            }
+          }
+          throw ctx.makeError("point_no_match", "Operation \"" + op.name + "\" action \"" +
+            Struct.stringify(unmatchedAction) +
+            "\" has no endpoint whose required fields are all given (missing: " +
+            String.join(", ", missing) + ").")
+        }
         if (unmatchedAction != null) {
           throw ctx.makeError("point_action_invalid",
             "Operation \"" + op.name + "\" action \"" +
@@ -270,6 +313,34 @@ object MakeOptions {
    * camelCase and carry no underscore, so an underscore means the caller named
    * something of their own rather than a member.
    */
+  // An exception the caller's own fetcher threw, which the SDK error keeps as
+  // its cause: the caller wrote that code, so it is not cleaned.
+  final class CallerFetchError(err: RuntimeException)
+    extends RuntimeException(err.getMessage, err, false, false)
+
+  def callerFetcher(fn: FetcherFn): FetcherFn = (ctx, fullurl, fetchdef) =>
+    try fn(ctx, fullurl, fetchdef)
+    catch {
+      case err: SdkError => throw err
+      case err: RuntimeException => throw new CallerFetchError(err)
+    }
+
+  // The caller's exception, wherever the chain holds it, kept only when its
+  // printed trace holds nothing clean would mask: a cause reaches every log.
+  def callerCause(ctx: Context, err: Throwable): Throwable = {
+    var at = err
+    while (at != null && !at.isInstanceOf[CallerFetchError]) {
+      at = if (at.getCause eq at) null else at.getCause
+    }
+    if (at == null) null
+    else {
+      val trace = new java.io.StringWriter()
+      at.getCause.printStackTrace(new java.io.PrintWriter(trace))
+      val text = trace.toString
+      if (text == Clean.clean(ctx, text)) at.getCause else null
+    }
+  }
+
   def overrideUtil(utility: Utility, key: String, value: Object): Boolean = {
     if (null == key || key.isEmpty || key.contains("_") || "custom" == key) return false
     if (null == value) return false
@@ -278,7 +349,7 @@ object MakeOptions {
       val field = classOf[Utility].getDeclaredField(key)
       if (!field.getType.isInstance(value)) return false
       field.setAccessible(true)
-      field.set(utility, value)
+      field.set(utility, if ("fetcher" == key) callerFetcher(value.asInstanceOf[FetcherFn]) else value)
       true
     }
     catch {
@@ -339,6 +410,19 @@ object MakeOptions {
       }
     }
 
+    val sdkname = Struct.getpath(config, java.util.List.of("main", "name")) match {
+      case s: String if s.nonEmpty => s
+      case _ => "SDK"
+    }
+
+    // The chosen scheme's auth options sit beneath the caller's, as the primary's do.
+    val scheme = authScheme(ctx, cleancfg, config, options, sdkname)
+    val schemeAuth = if (scheme == null) null else Helpers.toMapAny(scheme.get("auth"))
+    if (schemeAuth != null) {
+      cfgopts = new LinkedHashMap[String, Object](cfgopts)
+      cfgopts.put("auth", schemeAuth)
+    }
+
     var opts = Struct.clone(options).asInstanceOf[JMap[String, Object]]
 
     if (authSuppressed) opts.remove("auth")
@@ -371,6 +455,9 @@ object MakeOptions {
       case _ =>
     }
 
+    val fdefaults = featureDefaults(config.get("feature"), opts.get("feature"))
+    if (fdefaults != null) opts.put("feature", fdefaults)
+
     // THE OPTION SPEC IS GENERATED, NOT WRITTEN HERE.
     //
     // Built from the model: `main.kit.optspec` for the standard options, plus
@@ -398,13 +485,10 @@ object MakeOptions {
     mergeList.add(opts)
     val merged = Struct.merge(mergeList)
 
-    // Errors are collected, not thrown, so a mistyped option is not rejected.
-    val vopts = new LinkedHashMap[String, Object]()
-    vopts.put("errs", new ArrayList[Object]())
+    // A rejection quotes the value it rejected.
     val validated =
-      try Struct.validate(merged, optspec, vopts)
+      try Struct.validate(merged, optspec)
       catch {
-        // A rejection quotes the value it rejected.
         case err: RuntimeException =>
           val text = if (err.getMessage == null) String.valueOf(err) else err.getMessage
           throw new SdkError("options_invalid", Clean.cleanWith(cleancfg, text).asInstanceOf[String], ctx)
@@ -421,19 +505,50 @@ object MakeOptions {
       else { val sm = new LinkedHashMap[String, Object](); sm.put("fetch", sysFetch); opts.put("system", sm) }
     }
 
-    // A templated base URL takes each {name} from options.server. An empty
-    // value cannot make a working URL, so it fails construction, except in
-    // test mode, where it becomes test-<name>.
+    val testmode =
+      java.lang.Boolean.TRUE == Struct.getpath(opts, java.util.List.of("test", "active")) ||
+        java.lang.Boolean.TRUE == Struct.getpath(opts, java.util.List.of("feature", "test", "active"))
+    val refuse = (code: String, msg: String) =>
+      new SdkError(code, Clean.cleanWith(cleancfg, msg).asInstanceOf[String], ctx)
+
+    // A server named by the caller gives the base URL, unless the caller gave
+    // one, and its own variables' defaults.
+    var server = Helpers.toMapAny(opts.get("server"))
+    options.get("server") match {
+      case wanted: String =>
+        val names = new ArrayList[String]()
+        var named: JMap[String, Object] = null
+        config.get("servers") match {
+          case list: JList[_] =>
+            val it = list.iterator()
+            while (it.hasNext) {
+              val sm = Helpers.toMapAny(it.next())
+              if (sm != null) sm.get("name") match {
+                case n: String =>
+                  names.add(n)
+                  if (named == null && wanted == n) named = sm
+                case _ =>
+              }
+            }
+          case _ =>
+        }
+        if (named == null) {
+          throw refuse("server_unknown", sdkname + ": no server is named '" + wanted +
+            "': the API declares " + (if (names.isEmpty) "none" else String.join(", ", names)))
+        }
+        options.get("base") match {
+          case b: String if b.nonEmpty =>
+          case _ => opts.put("base", named.get("url"))
+        }
+        server = Helpers.toMapAny(named.get("variables"))
+      case _ =>
+    }
+
+    // A templated base URL takes each {name} from the server variables. An
+    // empty value cannot make a working URL, so it fails construction, except
+    // in test mode, where it becomes test-<name>.
     opts.get("base") match {
       case base: String if base.contains("{") =>
-        val testmode =
-          java.lang.Boolean.TRUE == Struct.getpath(opts, java.util.List.of("test", "active")) ||
-            java.lang.Boolean.TRUE == Struct.getpath(opts, java.util.List.of("feature", "test", "active"))
-        val server = Helpers.toMapAny(opts.get("server"))
-        val sdkname = Struct.getpath(config, java.util.List.of("main", "name")) match {
-          case s: String if s.nonEmpty => s
-          case _ => "SDK"
-        }
         val resolved = SERVER_VAR.replaceAllIn(base, (m: scala.util.matching.Regex.Match) => {
           val name = m.group(1)
           val value = (if (server == null) null else server.get(name)) match {
@@ -453,32 +568,198 @@ object MakeOptions {
       case _ =>
     }
 
-    // Resolve the feature add-order: an explicit list order (above) wins;
-    // otherwise order the map test-first, then the remaining names sorted, so
-    // the outcome is deterministic and `test` is always the base transport.
-    if (featureorder.isEmpty) {
+    // An active feature is one this SDK generates, or one an extend instance
+    // carries (station's adopt path): the constructor can add no other.
+    {
+      val generated = new ArrayList[String]()
+      val cfgFeature = Helpers.toMapAny(config.get("feature"))
+      if (cfgFeature != null) generated.addAll(cfgFeature.keySet())
+      java.util.Collections.sort(generated)
+      val known = new java.util.HashSet[String](generated)
+      opts.get("extend") match {
+        case ext: JList[_] =>
+          val eit = ext.iterator()
+          while (eit.hasNext) eit.next() match { case f: Feature => known.add(f.getName()); case _ => }
+        case _ =>
+      }
       val fmap = Helpers.toMapAny(opts.get("feature"))
-      val names = new ArrayList[String]()
-      if (fmap != null) names.addAll(fmap.keySet())
-      java.util.Collections.sort(names)
-      if (names.contains("test")) {
-        featureorder.add("test")
-        val nit = names.iterator()
-        while (nit.hasNext) { val n = nit.next(); if ("test" != n) featureorder.add(n) }
-      } else {
-        featureorder.addAll(names)
+      if (fmap != null) {
+        val fnames = new ArrayList[String](fmap.keySet())
+        java.util.Collections.sort(fnames)
+        val fit = fnames.iterator()
+        while (fit.hasNext) {
+          val fname = fit.next()
+          val fopts = Helpers.toMapAny(fmap.get(fname))
+          if (fopts != null && java.lang.Boolean.TRUE == fopts.get("active") && !known.contains(fname)) {
+            throw refuse("feature_unknown", sdkname + ": no feature is named '" + fname +
+              "': the SDK generates " + (if (generated.isEmpty) "none" else String.join(", ", generated)))
+          }
+        }
       }
     }
 
+    // Refused without the credential the scheme needs, unless auth is off,
+    // the client is in test mode, or the secrets feature supplies it later.
+    val credential =
+      if (scheme != null && scheme.get("credential") != null) scheme.get("credential")
+      else config.get("credential")
+    val missing = new ArrayList[String]()
+    credential match {
+      case list: JList[_] =>
+        val it = list.iterator()
+        while (it.hasNext) {
+          it.next() match {
+            case n: String =>
+              opts.get(n) match {
+                case v: String if v.nonEmpty =>
+                case _ => missing.add(n)
+              }
+            case _ =>
+          }
+        }
+      case _ =>
+    }
+    if (!missing.isEmpty && !authSuppressed && !testmode &&
+        java.lang.Boolean.TRUE != Struct.getpath(opts, java.util.List.of("feature", "secrets", "active"))) {
+      throw refuse("auth_required", sdkname + ": the API requires a credential: set the " +
+        String.join(" and ", missing) + " option" + (if (missing.size > 1) "s" else "") +
+        ", or, for a client that calls only endpoints needing no credential, pass " +
+        "options.put(\"auth\", null)")
+    }
+
+    if (scheme != null && !authSuppressed) {
+      val optauth = Helpers.toMapAny(opts.get("auth"))
+      if (optauth != null) optauth.put("scheme", scheme.get("name"))
+      if ("hmac" == scheme.get("kind") && !testmode &&
+          java.lang.Boolean.TRUE != Struct.getpath(opts, java.util.List.of("feature", "hmac", "active"))) {
+        val cfgFeature = Helpers.toMapAny(config.get("feature"))
+        val carried = cfgFeature != null && cfgFeature.containsKey("hmac")
+        throw refuse("hmac_inactive", sdkname + ": the auth scheme '" + scheme.get("name") +
+          "' signs every request, and the hmac feature that signs " +
+          (if (carried) "is not active: set feature.hmac.active, or" else "is not in this SDK:") +
+          " choose another scheme with auth.scheme")
+      }
+    }
+
+    // Resolve the feature add-order: an explicit list order (above) wins, and
+    // the names it leaves out follow it test-first, then sorted, so the outcome
+    // is deterministic and `test` is the base transport of a map.
+    {
+      val fmap = Helpers.toMapAny(opts.get("feature"))
+      val names = new ArrayList[String]()
+      if (fmap != null) fmap.keySet().forEach(n => if (!featureorder.contains(n)) names.add(n))
+      java.util.Collections.sort(names)
+      val rest = new ArrayList[Object]()
+      if (names.contains("test")) {
+        rest.add("test")
+        val nit = names.iterator()
+        while (nit.hasNext) { val n = nit.next(); if ("test" != n) rest.add(n) }
+      } else {
+        rest.addAll(names)
+      }
+      // Station's transport wrap sits just outside the base transport, so a
+      // map-form activation hoists it to just after test, or first.
+      val si = rest.indexOf("station")
+      if (0 <= si) {
+        rest.remove(si)
+        rest.add(rest.indexOf("test") + 1, "station")
+      }
+      featureorder.addAll(rest)
+    }
+
     val derived = new LinkedHashMap[String, Object]()
-    derived.put("clean", cleancfg)
     derived.put("featureorder", featureorder)
+    derived.put("testmode", java.lang.Boolean.valueOf(testmode))
+    if (scheme != null && !authSuppressed) derived.put("scheme", Struct.clone(scheme))
     opts.put("__derived__", derived)
+
+    // Beside the options, not in them: optionsMap hands them to callers.
+    ctx.cleancfg = cleancfg
 
     // Again over the merged result: the config's own defaults can carry one.
     addSensitiveOptions(cleancfg, opts, "clean", "__derived__")
 
     opts
+  }
+
+  // The caller's scheme, else the named server's, else the default server's
+  // where the caller gave no base, else the primary.
+  private def authScheme(ctx: Context, cleancfg: CleanConfig, config: JMap[String, Object],
+      passed: JMap[String, Object], sdkname: String): JMap[String, Object] = {
+    def maps(v: Object): List[JMap[String, Object]] = v match {
+      case l: JList[_] => l.toArray.toList.map(Helpers.toMapAny).filter(_ != null)
+      case _ => Nil
+    }
+    def str(m: Object, key: String): String = Helpers.toMapAny(m) match {
+      case null => null
+      case mm => mm.get(key) match { case s: String => s; case _ => null }
+    }
+    val schemes = maps(config.get("schemes"))
+    if ((passed.containsKey("auth") && null == passed.get("auth")) || schemes.isEmpty) return null
+    val refuse = (code: String, msg: String) =>
+      new SdkError(code, Clean.cleanWith(cleancfg, msg).asInstanceOf[String], ctx)
+
+    val servers = maps(config.get("servers"))
+    val server = passed.get("server") match {
+      case gs: String => servers.find(s => gs == s.get("name")).orNull
+      case _ => passed.get("base") match {
+        case gb: String if gb.nonEmpty => null
+        case _ => servers.headOption.orNull
+      }
+    }
+    val asked = str(passed.get("auth"), "scheme")
+    val name = if (asked != null && asked.nonEmpty) asked else str(server, "scheme")
+    if (name == null || name.isEmpty) return schemes.head
+
+    // A declared name, else a kind exactly one scheme has.
+    val kinded = schemes.filter(s => name == s.get("kind"))
+    val found = schemes.find(s => name == s.get("name"))
+      .orElse(if (1 == kinded.size) Some(kinded.head) else None).orNull
+    val names = schemes.map(s => str(s, "name")).filter(n => n != null && n.nonEmpty)
+    if (found == null && 1 < kinded.size) {
+      throw refuse("scheme_ambiguous", sdkname + ": the API declares " + kinded.size + " '" + name +
+        "' schemes: name one of " + kinded.map(s => String.valueOf(s.get("name"))).mkString(", "))
+    }
+    if (found == null) {
+      throw refuse("scheme_unknown", sdkname + ": no auth scheme is named '" + name +
+        "': the API declares " + (if (names.isEmpty) "none" else names.mkString(", ")))
+    }
+
+    // PrepareAuth places a credential where the primary scheme does, and nowhere else.
+    def where(auth: Object): String = str(auth, "in") match {
+      case w: String if w.nonEmpty => w
+      case _ => "header"
+    }
+    val primary = where(Struct.getpath(config, java.util.List.of("options", "auth")))
+    if ("hmac" != found.get("kind") && where(found.get("auth")) != primary) {
+      throw refuse("scheme_placement", sdkname + ": the auth scheme '" + name +
+        "' sends its credential in the " + where(found.get("auth")) +
+        ", and this client places one in the " + primary)
+    }
+    found
+  }
+
+  // The model's options for a feature sit beneath the caller's, key by key: a
+  // key the caller sets replaces the default whole, so a list is never merged.
+  private def featureDefaults(cfgfeature: Object, feature: Object): JMap[String, Object] = {
+    if (feature != null && !feature.isInstanceOf[JMap[_, _]]) return null
+    val out = new LinkedHashMap[String, Object]()
+    if (feature != null) out.putAll(feature.asInstanceOf[JMap[String, Object]])
+    val cfg = Helpers.toMapAny(cfgfeature)
+    if (cfg != null) cfg.forEach((name, fdef) => {
+      val fm = Helpers.toMapAny(fdef)
+      val dflt = if (fm == null) null else Helpers.toMapAny(fm.get("options"))
+      val supplied = out.get(name)
+      val skip = dflt == null ||
+        (supplied == null && java.lang.Boolean.TRUE != dflt.get("active")) ||
+        (supplied != null && !supplied.isInstanceOf[JMap[_, _]])
+      if (!skip) {
+        val merged = new LinkedHashMap[String, Object](Helpers.toMapAny(Struct.clone(dflt)))
+        if (supplied != null) merged.putAll(supplied.asInstanceOf[JMap[String, Object]])
+        out.put(name, merged)
+      }
+    })
+    out
   }
 
   // A feature's name is not a field name: a feature called `secrets` does not
@@ -532,6 +813,7 @@ object MakeFetchDef {
     fetchdef.put("url", url)
     fetchdef.put("method", spec.method)
     fetchdef.put("headers", spec.headers)
+    if (ctx.ctrl != null && ctx.ctrl.signal != null) fetchdef.put("signal", ctx.ctrl.signal)
 
     if (spec.body != null) {
       fetchdef.put("body", Media.requestBody(ctx.point, spec.body))
@@ -563,15 +845,24 @@ object MakeRequest {
 
     if (ctx.ctrl.explain != null) ctx.ctrl.explain.put("fetchdef", fetchdef)
 
+    // What the transport is handed, for the hooks after this step.
+    ctx.out.put("fetchdef", fetchdef)
+
     spec.step = "prerequest"
 
     val url = fetchdef.get("url")
     var fetched: Object = null
     var fetchErr: RuntimeException = null
-    try fetched = utility.fetcher(ctx, url match { case s: String => s; case _ => "" }, fetchdef)
+    try {
+      if (ctx.ctrl.cancelled) throw ctx.makeError("request_aborted", "request aborted")
+      fetched = utility.fetcher(ctx, url match { case s: String => s; case _ => "" }, fetchdef)
+    }
     catch { case err: RuntimeException => fetchErr = err }
 
-    if (fetchErr != null) response.err = fetchErr
+    // A request that failed once its signal was done failed because of it,
+    // whatever the transport threw for it.
+    if (fetchErr != null && ctx.ctrl.cancelled) response.err = ctx.makeError("request_aborted", "request aborted")
+    else if (fetchErr != null) response.err = fetchErr
     else if (fetched == null) {
       val resmap = new LinkedHashMap[String, Object]()
       resmap.put("err", ctx.makeError("request_no_response", "response: undefined"))
@@ -649,7 +940,7 @@ object MakeResult {
           while (it.hasNext) {
             val entry = it.next()
             val ent = entity.make()
-            entry match { case m: JMap[_, _] => ent.data(m); case _ => }
+            ent.data(entry)
             entities.add(ent)
           }
           result.resdata = entities
@@ -678,13 +969,19 @@ object MakeUrl {
     joinParts.add(spec.suffix)
     var url = Struct.join(joinParts, "/", true)
 
-    // A route the definition ends with a slash keeps it: a server such as a
-    // Django REST one redirects or refuses the route without it.
+    // A route ending in a slash keeps it, as defined or as passed to direct(), for
+    // Django, and a host with no path takes /, or luasocket reads a query as the host.
     val orig = if (ctx.point == null) null else Struct.getprop(ctx.point, "orig", null)
-    orig match {
-      case o: String if o.endsWith("/") && (spec.suffix == null || spec.suffix.isEmpty) && !url.endsWith("/") =>
-        url = url + "/"
-      case _ =>
+    val slashed = (orig match {
+      case o: String => o.endsWith("/")
+      case _ => false
+    }) || (spec.path != null && spec.path.endsWith("/"))
+    if (slashed && (spec.suffix == null || spec.suffix.isEmpty) && !url.endsWith("/")) {
+      url = url + "/"
+    }
+    val authority = url.indexOf("://")
+    if (0 < authority && !url.substring(authority + 3).exists(c => 0 <= "/?#".indexOf(c))) {
+      url = url + "/"
     }
 
     val resmatch = new LinkedHashMap[String, Object]()
@@ -699,8 +996,13 @@ object MakeUrl {
       val key = item.get(0) match { case s: String => s; case _ => "" }
       val v = item.get(1)
       if (v != null) {
+        // A whole . or .. is a dot segment, which moves the request to another route.
+        val text = Struct.stringify(v)
+        if (text == "." || text == "..") {
+          throw ctx.makeError("url_param_invalid", "URL path parameter " + key + " cannot be \"" + text + "\".")
+        }
         url = url.replaceAll("\\{" + Struct.escre(key) + "\\}",
-          java.util.regex.Matcher.quoteReplacement(Struct.escurl(Struct.stringify(v))))
+          java.util.regex.Matcher.quoteReplacement(Struct.escurl(text)))
         resmatch.put(key, v)
       }
     }

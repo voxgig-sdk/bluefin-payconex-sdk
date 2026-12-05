@@ -45,12 +45,9 @@ newRefData fixture entName = do
 genTests :: Counters -> IO ()
 genTests c = do
   TReadmeExamples.tests c
-  account_updaterInstanceTest c
-  account_updaterBasicTest c
-  account_updaterDirectTest c
-  account_updater_scheduleInstanceTest c
-  account_updater_scheduleBasicTest c
-  account_updater_scheduleDirectTest c
+  accountInstanceTest c
+  accountBasicTest c
+  accountDirectTest c
   account_updater_schedule_with_resultInstanceTest c
   account_updater_schedule_with_resultBasicTest c
   account_updater_schedule_with_resultDirectTest c
@@ -61,14 +58,18 @@ genTests c = do
   account_updater_updateInstanceTest c
   account_updater_updateBasicTest c
   account_updater_updateDirectTest c
+  account_updater_updateStreamTest c
   api_keyInstanceTest c
   api_keyBasicTest c
   api_keyDirectTest c
   api_keyStreamTest c
+  api_key_scopeInstanceTest c
+  api_key_scopeBasicTest c
+  api_key_scopeDirectTest c
+  api_key_scopeStreamTest c
   apple_pay_merchant_detailInstanceTest c
   apple_pay_merchant_detailBasicTest c
   apple_pay_merchant_detailDirectTest c
-  apple_pay_merchant_detailStreamTest c
   apple_pay_sessionInstanceTest c
   apple_pay_sessionBasicTest c
   apple_pay_sessionDirectTest c
@@ -76,93 +77,54 @@ genTests c = do
   dynamic_descriptorBasicTest c
   dynamic_descriptorDirectTest c
   dynamic_descriptorStreamTest c
-  i_frame_create_instanceInstanceTest c
-  i_frame_create_instanceBasicTest c
-  i_frame_create_instanceDirectTest c
-  i_frame_instanceInstanceTest c
-  i_frame_instanceBasicTest c
-  i_frame_instanceDirectTest c
   iframeInstanceTest c
   iframeBasicTest c
   iframeDirectTest c
   iframeStreamTest c
-  initInstanceTest c
-  initBasicTest c
-  initDirectTest c
-  list_api_key_scopes_entryInstanceTest c
-  list_api_key_scopes_entryBasicTest c
-  list_api_key_scopes_entryDirectTest c
-  list_api_key_scopes_entryStreamTest c
-  payment_iframeInstanceTest c
-  payment_iframeBasicTest c
-  payment_iframeDirectTest c
-  three_d_secure_authInstanceTest c
-  three_d_secure_authBasicTest c
-  three_d_secure_authDirectTest c
+  iframe_instanceInstanceTest c
+  iframe_instanceBasicTest c
+  iframe_instanceDirectTest c
+  n3_dInstanceTest c
+  n3_dBasicTest c
+  n3_dDirectTest c
+  recordInstanceTest c
+  recordBasicTest c
+  recordDirectTest c
+  subscriptionInstanceTest c
+  subscriptionBasicTest c
+  subscriptionDirectTest c
+  three_d_secure_browser_authenticateInstanceTest c
+  three_d_secure_browser_authenticateBasicTest c
+  three_d_secure_browser_authenticateDirectTest c
   three_d_secure_browser_initInstanceTest c
   three_d_secure_browser_initBasicTest c
   three_d_secure_browser_initDirectTest c
-  three_d_secure_statusInstanceTest c
-  three_d_secure_statusBasicTest c
-  three_d_secure_statusDirectTest c
   transaction_detailInstanceTest c
   transaction_detailBasicTest c
   transaction_detailDirectTest c
+  transaction_metaInstanceTest c
+  transaction_metaBasicTest c
+  transaction_metaDirectTest c
   webhookInstanceTest c
   webhookBasicTest c
   webhookDirectTest c
   webhookStreamTest c
 
-account_updaterInstanceTest :: Counters -> IO ()
-account_updaterInstanceTest c = runTest c "account_updater.instance" $ do
+accountInstanceTest :: Counters -> IO ()
+accountInstanceTest c = runTest c "account.instance" $ do
   sdk <- C.testSdk0
-  ent <- C.account_updater sdk VNoval
-  pure (eName ent == "account_updater")
+  ent <- C.account sdk VNoval
+  pure (eName ent == "account")
 
-account_updaterBasicTest :: Counters -> IO ()
-account_updaterBasicTest c = do
-  fixture <- loadFixture "AccountUpdater"
+accountBasicTest :: Counters -> IO ()
+accountBasicTest c = do
+  fixture <- loadFixture "Account"
   existing <- getp fixture "existing"
   opts <- jo [("entity", existing)]
-  pure ()
-
-account_updaterDirectTest :: Counters -> IO ()
-account_updaterDirectTest c = runTest c "account_updater.direct" $ do
-  calls <- newIORef (0 :: Int)
-  let mock = VFunc (\_ _ _ _ -> do
-        modifyIORef calls (+ 1)
-        d <- jo [("id", VStr "direct01")]
-        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d)])
-  sys <- jo [("fetch", mock)]
-  opts <- jo [("base", VStr "http://localhost:8080"), ("system", sys)]
-  sdk <- C.newSdk opts
-  args <- jo [("path", VStr "/account_updater/x"), ("method", VStr "GET")]
-  res <- F.direct sdk args
-  ok <- getp res "ok"
-  st <- getp res "status"
-  dat <- getp res "data"
-  did <- getp dat "id"
-  n <- readIORef calls
-  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01" && n == 1)
-
-account_updater_scheduleInstanceTest :: Counters -> IO ()
-account_updater_scheduleInstanceTest c = runTest c "account_updater_schedule.instance" $ do
-  sdk <- C.testSdk0
-  ent <- C.account_updater_schedule sdk VNoval
-  pure (eName ent == "account_updater_schedule")
-
-account_updater_scheduleBasicTest :: Counters -> IO ()
-account_updater_scheduleBasicTest c = do
-  fixture <- loadFixture "AccountUpdaterSchedule"
-  existing <- getp fixture "existing"
-  opts <- jo [("entity", existing)]
-  runTest c "account_updater_schedule.create" $ do
+  runTest c "account.create" $ do
     sdk <- C.testSdk opts VNoval
-    ent <- C.account_updater_schedule sdk VNoval
-    d <- newRefData fixture "account_updater_schedule"
-    entmap <- getp existing "account_updater_schedule"
-    rec0 <- keysof entmap >>= \ids -> case ids of { (i : _) -> getp entmap i; [] -> emptyMap }
-    setp d "account_id" =<< getp rec0 "account_id"
+    ent <- C.account sdk VNoval
+    d <- newRefData fixture "account"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
     cd <- eDataGet created
@@ -174,24 +136,27 @@ account_updater_scheduleBasicTest c = do
     -- actually supports.
     pure (ismap cd)
 
-account_updater_scheduleDirectTest :: Counters -> IO ()
-account_updater_scheduleDirectTest c = runTest c "account_updater_schedule.direct" $ do
+accountDirectTest :: Counters -> IO ()
+accountDirectTest c = runTest c "account.direct" $ do
   calls <- newIORef (0 :: Int)
+  body <- jsonifyCompact =<< jo [("id", VStr "direct01")]
   let mock = VFunc (\_ _ _ _ -> do
         modifyIORef calls (+ 1)
         d <- jo [("id", VStr "direct01")]
-        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d)])
+        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d), ("body", VStr body)])
   sys <- jo [("fetch", mock)]
   opts <- jo [("base", VStr "http://localhost:8080"), ("system", sys)]
   sdk <- C.newSdk opts
-  args <- jo [("path", VStr "/account_updater_schedule/x"), ("method", VStr "GET")]
+  args <- jo [("path", VStr "/account/x"), ("method", VStr "GET")]
   res <- F.direct sdk args
   ok <- getp res "ok"
   st <- getp res "status"
   dat <- getp res "data"
   did <- getp dat "id"
+  text <- getp res "text"
   n <- readIORef calls
-  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01" && n == 1)
+  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01"
+    && (case text of VStr t -> t == body; _ -> False) && n == 1)
 
 account_updater_schedule_with_resultInstanceTest :: Counters -> IO ()
 account_updater_schedule_with_resultInstanceTest c = runTest c "account_updater_schedule_with_result.instance" $ do
@@ -214,34 +179,18 @@ account_updater_schedule_with_resultBasicTest c = do
     setp em1 "schedule_id" =<< getp rec0 "schedule_id"
     lst <- eList ent em1 em2
     -- `list` resolves to one ENTITY per record; the record is reached
-    -- through eDataGet. See AGENTS.md "Entity operations return ENTITIES".
+    -- through eDataGet.
     ok <- mapM (\en -> ismap <$> eDataGet en) lst
     pure (all id ok)
-  runTest c "account_updater_schedule_with_result.create" $ do
-    sdk <- C.testSdk opts VNoval
-    ent <- C.account_updater_schedule_with_result sdk VNoval
-    d <- newRefData fixture "account_updater_schedule_with_result"
-    entmap <- getp existing "account_updater_schedule_with_result"
-    rec0 <- keysof entmap >>= \ids -> case ids of { (i : _) -> getp entmap i; [] -> emptyMap }
-    setp d "account_id" =<< getp rec0 "account_id"
-    ctrl <- emptyMap
-    created <- eCreate ent d ctrl
-    cd <- eDataGet created
-    -- The create RESULT is a map. Deliberately NOT "and it carries an id":
-    -- a create response need not return one. univec's convert, embed and
-    -- ephemeral_key all answer {success, data:{...}} with no id, so this
-    -- target failed three entity tests the go target passes -- go asserts
-    -- only that the result is a map, and that is the assertion the model
-    -- actually supports.
-    pure (ismap cd)
 
 account_updater_schedule_with_resultDirectTest :: Counters -> IO ()
 account_updater_schedule_with_resultDirectTest c = runTest c "account_updater_schedule_with_result.direct" $ do
   calls <- newIORef (0 :: Int)
+  body <- jsonifyCompact =<< jo [("id", VStr "direct01")]
   let mock = VFunc (\_ _ _ _ -> do
         modifyIORef calls (+ 1)
         d <- jo [("id", VStr "direct01")]
-        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d)])
+        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d), ("body", VStr body)])
   sys <- jo [("fetch", mock)]
   opts <- jo [("base", VStr "http://localhost:8080"), ("system", sys)]
   sdk <- C.newSdk opts
@@ -251,8 +200,10 @@ account_updater_schedule_with_resultDirectTest c = runTest c "account_updater_sc
   st <- getp res "status"
   dat <- getp res "data"
   did <- getp dat "id"
+  text <- getp res "text"
   n <- readIORef calls
-  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01" && n == 1)
+  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01"
+    && (case text of VStr t -> t == body; _ -> False) && n == 1)
 
 account_updater_schedule_with_resultStreamTest :: Counters -> IO ()
 account_updater_schedule_with_resultStreamTest c = do
@@ -317,22 +268,6 @@ account_updater_subscription_with_resultBasicTest c = do
   fixture <- loadFixture "AccountUpdaterSubscriptionWithResult"
   existing <- getp fixture "existing"
   opts <- jo [("entity", existing)]
-  runTest c "account_updater_subscription_with_result.load" $ do
-    sdk <- C.testSdk opts VNoval
-    ent <- C.account_updater_subscription_with_result sdk VNoval
-    entmap <- getp existing "account_updater_subscription_with_result"
-    ids <- keysof entmap
-    case ids of
-      [] -> pure True
-      (id0 : _) -> do
-        m <- jo [("id", VStr id0)]; ctrl <- emptyMap
-        rec0 <- getp entmap id0
-        setp m "account_id" =<< getp rec0 "account_id"
-        setp m "subscription_id" =<< getp rec0 "subscription_id"
-        loaded <- eLoad ent m ctrl
-        ld <- eDataGet loaded
-        lid <- getp ld "id"
-        pure (ismap ld && vstring lid == id0)
   runTest c "account_updater_subscription_with_result.create" $ do
     sdk <- C.testSdk opts VNoval
     ent <- C.account_updater_subscription_with_result sdk VNoval
@@ -351,36 +286,15 @@ account_updater_subscription_with_resultBasicTest c = do
     -- only that the result is a map, and that is the assertion the model
     -- actually supports.
     pure (ismap cd)
-  runTest c "account_updater_subscription_with_result.update" $ do
-    sdk <- C.testSdk opts VNoval
-    ent <- C.account_updater_subscription_with_result sdk VNoval
-    d <- newRefData fixture "account_updater_subscription_with_result"
-    entmap <- getp existing "account_updater_subscription_with_result"
-    rec0 <- keysof entmap >>= \ids -> case ids of { (i : _) -> getp entmap i; [] -> emptyMap }
-    setp d "account_id" =<< getp rec0 "account_id"
-    setp d "subscription_id" =<< getp rec0 "subscription_id"
-    ctrl <- emptyMap
-    created <- eCreate ent d ctrl
-    cd <- eDataGet created
-    cid <- getp cd "id"
-    upd <- jo [("id", cid), ("account_updater_pan_updates", VStr "UpdatedMark")]
-    setp upd "account_id" =<< getp cd "account_id"
-    setp upd "subscription_id" =<< getp cd "subscription_id"
-    ctrl2 <- emptyMap
-    updated <- eUpdate ent upd ctrl2
-    ud <- eDataGet updated
-    uv <- getp ud "account_updater_pan_updates"
-    um <- readIORef (eMatch updated)
-    umid <- getp um "id"
-    pure (ismap ud && vstring uv == "UpdatedMark" && vstring umid == vstring cid)
 
 account_updater_subscription_with_resultDirectTest :: Counters -> IO ()
 account_updater_subscription_with_resultDirectTest c = runTest c "account_updater_subscription_with_result.direct" $ do
   calls <- newIORef (0 :: Int)
+  body <- jsonifyCompact =<< jo [("id", VStr "direct01")]
   let mock = VFunc (\_ _ _ _ -> do
         modifyIORef calls (+ 1)
         d <- jo [("id", VStr "direct01")]
-        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d)])
+        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d), ("body", VStr body)])
   sys <- jo [("fetch", mock)]
   opts <- jo [("base", VStr "http://localhost:8080"), ("system", sys)]
   sdk <- C.newSdk opts
@@ -390,8 +304,10 @@ account_updater_subscription_with_resultDirectTest c = runTest c "account_update
   st <- getp res "status"
   dat <- getp res "data"
   did <- getp dat "id"
+  text <- getp res "text"
   n <- readIORef calls
-  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01" && n == 1)
+  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01"
+    && (case text of VStr t -> t == body; _ -> False) && n == 1)
 
 account_updater_updateInstanceTest :: Counters -> IO ()
 account_updater_updateInstanceTest c = runTest c "account_updater_update.instance" $ do
@@ -404,29 +320,28 @@ account_updater_updateBasicTest c = do
   fixture <- loadFixture "AccountUpdaterUpdate"
   existing <- getp fixture "existing"
   opts <- jo [("entity", existing)]
-  runTest c "account_updater_update.load" $ do
+  runTest c "account_updater_update.list" $ do
     sdk <- C.testSdk opts VNoval
     ent <- C.account_updater_update sdk VNoval
+    em1 <- emptyMap; em2 <- emptyMap
     entmap <- getp existing "account_updater_update"
-    ids <- keysof entmap
-    case ids of
-      [] -> pure True
-      (id0 : _) -> do
-        m <- jo [("id", VStr id0)]; ctrl <- emptyMap
-        rec0 <- getp entmap id0
-        setp m "account_id" =<< getp rec0 "account_id"
-        loaded <- eLoad ent m ctrl
-        ld <- eDataGet loaded
-        lid <- getp ld "id"
-        pure (ismap ld && vstring lid == id0)
+    rec0 <- keysof entmap >>= \ids -> case ids of { (i : _) -> getp entmap i; [] -> emptyMap }
+    setp em1 "account_id" =<< getp rec0 "account_id"
+    setp em1 "update_id" =<< getp rec0 "update_id"
+    lst <- eList ent em1 em2
+    -- `list` resolves to one ENTITY per record; the record is reached
+    -- through eDataGet.
+    ok <- mapM (\en -> ismap <$> eDataGet en) lst
+    pure (all id ok)
 
 account_updater_updateDirectTest :: Counters -> IO ()
 account_updater_updateDirectTest c = runTest c "account_updater_update.direct" $ do
   calls <- newIORef (0 :: Int)
+  body <- jsonifyCompact =<< jo [("id", VStr "direct01")]
   let mock = VFunc (\_ _ _ _ -> do
         modifyIORef calls (+ 1)
         d <- jo [("id", VStr "direct01")]
-        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d)])
+        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d), ("body", VStr body)])
   sys <- jo [("fetch", mock)]
   opts <- jo [("base", VStr "http://localhost:8080"), ("system", sys)]
   sdk <- C.newSdk opts
@@ -436,8 +351,62 @@ account_updater_updateDirectTest c = runTest c "account_updater_update.direct" $
   st <- getp res "status"
   dat <- getp res "data"
   did <- getp dat "id"
+  text <- getp res "text"
   n <- readIORef calls
-  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01" && n == 1)
+  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01"
+    && (case text of VStr t -> t == body; _ -> False) && n == 1)
+
+account_updater_updateStreamTest :: Counters -> IO ()
+account_updater_updateStreamTest c = do
+  let parentVals = [("account_id", VStr "P1"), ("update_id", VStr "P1")]
+      mkSeed = do
+        r1 <- jo ([("id", VStr "S1"), ("name", VStr "a")] ++ parentVals)
+        r2 <- jo ([("id", VStr "S2"), ("name", VStr "b")] ++ parentVals)
+        r3 <- jo ([("id", VStr "S3"), ("name", VStr "c")] ++ parentVals)
+        recs <- jo [("S1", r1), ("S2", r2), ("S3", r3)]
+        jo [("account_updater_update", recs)]
+      hasStreaming = do
+        sdk0 <- C.testSdk0
+        fs <- getp (clConfig sdk0) "feature"
+        st <- getp fs "streaming"
+        pure (not (isNoval st))
+  runTest c "account_updater_update.stream" $ do
+    seed <- mkSeed; opts <- jo [("entity", seed)]
+    sdk <- C.testSdk opts VNoval
+    ent <- C.account_updater_update sdk VNoval
+    em1 <- jo parentVals
+    items <- eStream ent "list" em1 VNoval
+    pure (length items == 3 && (case items of (x : _) -> ismap x; [] -> False))
+  runTest c "account_updater_update.stream_signal" $ do
+    seed <- mkSeed; opts <- jo [("entity", seed)]
+    sdk <- C.testSdk opts VNoval
+    ent <- C.account_updater_update sdk VNoval
+    em1 <- jo parentVals
+    n <- newIORef (0 :: Int)
+    let sig = vfunc0 (do modifyIORef n (+ 1); v <- readIORef n; pure (VBool (v >= 2)))
+    co <- jo [("signal", sig)]
+    items <- eStream ent "list" em1 co
+    pure (length items == 1)
+  runTest c "account_updater_update.stream_active" $ do
+    hs <- hasStreaming
+    if not hs then pure True else do
+      seed <- mkSeed; opts <- jo [("entity", seed)]
+      stg <- jo [("active", VBool True)]; strm <- jo [("streaming", stg)]; sopts <- jo [("feature", strm)]
+      sdk <- C.testSdk opts sopts
+      ent <- C.account_updater_update sdk VNoval
+      em1 <- jo parentVals
+      items <- eStream ent "list" em1 VNoval
+      pure (length items == 3)
+  runTest c "account_updater_update.stream_chunk" $ do
+    hs <- hasStreaming
+    if not hs then pure True else do
+      seed <- mkSeed; opts <- jo [("entity", seed)]
+      stg <- jo [("active", VBool True), ("chunkSize", VNum 2)]; strm <- jo [("streaming", stg)]; sopts <- jo [("feature", strm)]
+      sdk <- C.testSdk opts sopts
+      ent <- C.account_updater_update sdk VNoval
+      em1 <- jo parentVals
+      batches <- eStream ent "list" em1 VNoval
+      pure (length batches == 2)
 
 api_keyInstanceTest :: Counters -> IO ()
 api_keyInstanceTest c = runTest c "api_key.instance" $ do
@@ -462,7 +431,7 @@ api_keyBasicTest c = do
     setp em1 "query" =<< getp rec0 "query"
     lst <- eList ent em1 em2
     -- `list` resolves to one ENTITY per record; the record is reached
-    -- through eDataGet. See AGENTS.md "Entity operations return ENTITIES".
+    -- through eDataGet.
     ok <- mapM (\en -> ismap <$> eDataGet en) lst
     pure (all id ok)
   runTest c "api_key.load" $ do
@@ -540,10 +509,11 @@ api_keyBasicTest c = do
 api_keyDirectTest :: Counters -> IO ()
 api_keyDirectTest c = runTest c "api_key.direct" $ do
   calls <- newIORef (0 :: Int)
+  body <- jsonifyCompact =<< jo [("id", VStr "direct01")]
   let mock = VFunc (\_ _ _ _ -> do
         modifyIORef calls (+ 1)
         d <- jo [("id", VStr "direct01")]
-        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d)])
+        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d), ("body", VStr body)])
   sys <- jo [("fetch", mock)]
   opts <- jo [("base", VStr "http://localhost:8080"), ("system", sys)]
   sdk <- C.newSdk opts
@@ -553,8 +523,10 @@ api_keyDirectTest c = runTest c "api_key.direct" $ do
   st <- getp res "status"
   dat <- getp res "data"
   did <- getp dat "id"
+  text <- getp res "text"
   n <- readIORef calls
-  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01" && n == 1)
+  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01"
+    && (case text of VStr t -> t == body; _ -> False) && n == 1)
 
 api_keyStreamTest :: Counters -> IO ()
 api_keyStreamTest c = do
@@ -608,6 +580,101 @@ api_keyStreamTest c = do
       batches <- eStream ent "list" em1 VNoval
       pure (length batches == 2)
 
+api_key_scopeInstanceTest :: Counters -> IO ()
+api_key_scopeInstanceTest c = runTest c "api_key_scope.instance" $ do
+  sdk <- C.testSdk0
+  ent <- C.api_key_scope sdk VNoval
+  pure (eName ent == "api_key_scope")
+
+api_key_scopeBasicTest :: Counters -> IO ()
+api_key_scopeBasicTest c = do
+  fixture <- loadFixture "ApiKeyScope"
+  existing <- getp fixture "existing"
+  opts <- jo [("entity", existing)]
+  runTest c "api_key_scope.list" $ do
+    sdk <- C.testSdk opts VNoval
+    ent <- C.api_key_scope sdk VNoval
+    em1 <- emptyMap; em2 <- emptyMap
+    lst <- eList ent em1 em2
+    -- `list` resolves to one ENTITY per record; the record is reached
+    -- through eDataGet.
+    ok <- mapM (\en -> ismap <$> eDataGet en) lst
+    pure (all id ok)
+
+api_key_scopeDirectTest :: Counters -> IO ()
+api_key_scopeDirectTest c = runTest c "api_key_scope.direct" $ do
+  calls <- newIORef (0 :: Int)
+  body <- jsonifyCompact =<< jo [("id", VStr "direct01")]
+  let mock = VFunc (\_ _ _ _ -> do
+        modifyIORef calls (+ 1)
+        d <- jo [("id", VStr "direct01")]
+        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d), ("body", VStr body)])
+  sys <- jo [("fetch", mock)]
+  opts <- jo [("base", VStr "http://localhost:8080"), ("system", sys)]
+  sdk <- C.newSdk opts
+  args <- jo [("path", VStr "/api_key_scope/x"), ("method", VStr "GET")]
+  res <- F.direct sdk args
+  ok <- getp res "ok"
+  st <- getp res "status"
+  dat <- getp res "data"
+  did <- getp dat "id"
+  text <- getp res "text"
+  n <- readIORef calls
+  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01"
+    && (case text of VStr t -> t == body; _ -> False) && n == 1)
+
+api_key_scopeStreamTest :: Counters -> IO ()
+api_key_scopeStreamTest c = do
+  let parentVals = []
+      mkSeed = do
+        r1 <- jo ([("id", VStr "S1"), ("name", VStr "a")] ++ parentVals)
+        r2 <- jo ([("id", VStr "S2"), ("name", VStr "b")] ++ parentVals)
+        r3 <- jo ([("id", VStr "S3"), ("name", VStr "c")] ++ parentVals)
+        recs <- jo [("S1", r1), ("S2", r2), ("S3", r3)]
+        jo [("api_key_scope", recs)]
+      hasStreaming = do
+        sdk0 <- C.testSdk0
+        fs <- getp (clConfig sdk0) "feature"
+        st <- getp fs "streaming"
+        pure (not (isNoval st))
+  runTest c "api_key_scope.stream" $ do
+    seed <- mkSeed; opts <- jo [("entity", seed)]
+    sdk <- C.testSdk opts VNoval
+    ent <- C.api_key_scope sdk VNoval
+    em1 <- jo parentVals
+    items <- eStream ent "list" em1 VNoval
+    pure (length items == 3 && (case items of (x : _) -> ismap x; [] -> False))
+  runTest c "api_key_scope.stream_signal" $ do
+    seed <- mkSeed; opts <- jo [("entity", seed)]
+    sdk <- C.testSdk opts VNoval
+    ent <- C.api_key_scope sdk VNoval
+    em1 <- jo parentVals
+    n <- newIORef (0 :: Int)
+    let sig = vfunc0 (do modifyIORef n (+ 1); v <- readIORef n; pure (VBool (v >= 2)))
+    co <- jo [("signal", sig)]
+    items <- eStream ent "list" em1 co
+    pure (length items == 1)
+  runTest c "api_key_scope.stream_active" $ do
+    hs <- hasStreaming
+    if not hs then pure True else do
+      seed <- mkSeed; opts <- jo [("entity", seed)]
+      stg <- jo [("active", VBool True)]; strm <- jo [("streaming", stg)]; sopts <- jo [("feature", strm)]
+      sdk <- C.testSdk opts sopts
+      ent <- C.api_key_scope sdk VNoval
+      em1 <- jo parentVals
+      items <- eStream ent "list" em1 VNoval
+      pure (length items == 3)
+  runTest c "api_key_scope.stream_chunk" $ do
+    hs <- hasStreaming
+    if not hs then pure True else do
+      seed <- mkSeed; opts <- jo [("entity", seed)]
+      stg <- jo [("active", VBool True), ("chunkSize", VNum 2)]; strm <- jo [("streaming", stg)]; sopts <- jo [("feature", strm)]
+      sdk <- C.testSdk opts sopts
+      ent <- C.api_key_scope sdk VNoval
+      em1 <- jo parentVals
+      batches <- eStream ent "list" em1 VNoval
+      pure (length batches == 2)
+
 apple_pay_merchant_detailInstanceTest :: Counters -> IO ()
 apple_pay_merchant_detailInstanceTest c = runTest c "apple_pay_merchant_detail.instance" $ do
   sdk <- C.testSdk0
@@ -619,18 +686,21 @@ apple_pay_merchant_detailBasicTest c = do
   fixture <- loadFixture "ApplePayMerchantDetail"
   existing <- getp fixture "existing"
   opts <- jo [("entity", existing)]
-  runTest c "apple_pay_merchant_detail.list" $ do
+  runTest c "apple_pay_merchant_detail.load" $ do
     sdk <- C.testSdk opts VNoval
     ent <- C.apple_pay_merchant_detail sdk VNoval
-    em1 <- emptyMap; em2 <- emptyMap
     entmap <- getp existing "apple_pay_merchant_detail"
-    rec0 <- keysof entmap >>= \ids -> case ids of { (i : _) -> getp entmap i; [] -> emptyMap }
-    setp em1 "account_id" =<< getp rec0 "account_id"
-    lst <- eList ent em1 em2
-    -- `list` resolves to one ENTITY per record; the record is reached
-    -- through eDataGet. See AGENTS.md "Entity operations return ENTITIES".
-    ok <- mapM (\en -> ismap <$> eDataGet en) lst
-    pure (all id ok)
+    ids <- keysof entmap
+    case ids of
+      [] -> pure True
+      (id0 : _) -> do
+        m <- jo [("id", VStr id0)]; ctrl <- emptyMap
+        rec0 <- getp entmap id0
+        setp m "account_id" =<< getp rec0 "account_id"
+        loaded <- eLoad ent m ctrl
+        ld <- eDataGet loaded
+        lid <- getp ld "id"
+        pure (ismap ld && vstring lid == id0)
   runTest c "apple_pay_merchant_detail.create" $ do
     sdk <- C.testSdk opts VNoval
     ent <- C.apple_pay_merchant_detail sdk VNoval
@@ -652,10 +722,11 @@ apple_pay_merchant_detailBasicTest c = do
 apple_pay_merchant_detailDirectTest :: Counters -> IO ()
 apple_pay_merchant_detailDirectTest c = runTest c "apple_pay_merchant_detail.direct" $ do
   calls <- newIORef (0 :: Int)
+  body <- jsonifyCompact =<< jo [("id", VStr "direct01")]
   let mock = VFunc (\_ _ _ _ -> do
         modifyIORef calls (+ 1)
         d <- jo [("id", VStr "direct01")]
-        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d)])
+        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d), ("body", VStr body)])
   sys <- jo [("fetch", mock)]
   opts <- jo [("base", VStr "http://localhost:8080"), ("system", sys)]
   sdk <- C.newSdk opts
@@ -665,60 +736,10 @@ apple_pay_merchant_detailDirectTest c = runTest c "apple_pay_merchant_detail.dir
   st <- getp res "status"
   dat <- getp res "data"
   did <- getp dat "id"
+  text <- getp res "text"
   n <- readIORef calls
-  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01" && n == 1)
-
-apple_pay_merchant_detailStreamTest :: Counters -> IO ()
-apple_pay_merchant_detailStreamTest c = do
-  let parentVals = [("account_id", VStr "P1")]
-      mkSeed = do
-        r1 <- jo ([("id", VStr "S1"), ("name", VStr "a")] ++ parentVals)
-        r2 <- jo ([("id", VStr "S2"), ("name", VStr "b")] ++ parentVals)
-        r3 <- jo ([("id", VStr "S3"), ("name", VStr "c")] ++ parentVals)
-        recs <- jo [("S1", r1), ("S2", r2), ("S3", r3)]
-        jo [("apple_pay_merchant_detail", recs)]
-      hasStreaming = do
-        sdk0 <- C.testSdk0
-        fs <- getp (clConfig sdk0) "feature"
-        st <- getp fs "streaming"
-        pure (not (isNoval st))
-  runTest c "apple_pay_merchant_detail.stream" $ do
-    seed <- mkSeed; opts <- jo [("entity", seed)]
-    sdk <- C.testSdk opts VNoval
-    ent <- C.apple_pay_merchant_detail sdk VNoval
-    em1 <- jo parentVals
-    items <- eStream ent "list" em1 VNoval
-    pure (length items == 3 && (case items of (x : _) -> ismap x; [] -> False))
-  runTest c "apple_pay_merchant_detail.stream_signal" $ do
-    seed <- mkSeed; opts <- jo [("entity", seed)]
-    sdk <- C.testSdk opts VNoval
-    ent <- C.apple_pay_merchant_detail sdk VNoval
-    em1 <- jo parentVals
-    n <- newIORef (0 :: Int)
-    let sig = vfunc0 (do modifyIORef n (+ 1); v <- readIORef n; pure (VBool (v >= 2)))
-    co <- jo [("signal", sig)]
-    items <- eStream ent "list" em1 co
-    pure (length items == 1)
-  runTest c "apple_pay_merchant_detail.stream_active" $ do
-    hs <- hasStreaming
-    if not hs then pure True else do
-      seed <- mkSeed; opts <- jo [("entity", seed)]
-      stg <- jo [("active", VBool True)]; strm <- jo [("streaming", stg)]; sopts <- jo [("feature", strm)]
-      sdk <- C.testSdk opts sopts
-      ent <- C.apple_pay_merchant_detail sdk VNoval
-      em1 <- jo parentVals
-      items <- eStream ent "list" em1 VNoval
-      pure (length items == 3)
-  runTest c "apple_pay_merchant_detail.stream_chunk" $ do
-    hs <- hasStreaming
-    if not hs then pure True else do
-      seed <- mkSeed; opts <- jo [("entity", seed)]
-      stg <- jo [("active", VBool True), ("chunkSize", VNum 2)]; strm <- jo [("streaming", stg)]; sopts <- jo [("feature", strm)]
-      sdk <- C.testSdk opts sopts
-      ent <- C.apple_pay_merchant_detail sdk VNoval
-      em1 <- jo parentVals
-      batches <- eStream ent "list" em1 VNoval
-      pure (length batches == 2)
+  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01"
+    && (case text of VStr t -> t == body; _ -> False) && n == 1)
 
 apple_pay_sessionInstanceTest :: Counters -> IO ()
 apple_pay_sessionInstanceTest c = runTest c "apple_pay_session.instance" $ do
@@ -752,10 +773,11 @@ apple_pay_sessionBasicTest c = do
 apple_pay_sessionDirectTest :: Counters -> IO ()
 apple_pay_sessionDirectTest c = runTest c "apple_pay_session.direct" $ do
   calls <- newIORef (0 :: Int)
+  body <- jsonifyCompact =<< jo [("id", VStr "direct01")]
   let mock = VFunc (\_ _ _ _ -> do
         modifyIORef calls (+ 1)
         d <- jo [("id", VStr "direct01")]
-        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d)])
+        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d), ("body", VStr body)])
   sys <- jo [("fetch", mock)]
   opts <- jo [("base", VStr "http://localhost:8080"), ("system", sys)]
   sdk <- C.newSdk opts
@@ -765,8 +787,10 @@ apple_pay_sessionDirectTest c = runTest c "apple_pay_session.direct" $ do
   st <- getp res "status"
   dat <- getp res "data"
   did <- getp dat "id"
+  text <- getp res "text"
   n <- readIORef calls
-  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01" && n == 1)
+  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01"
+    && (case text of VStr t -> t == body; _ -> False) && n == 1)
 
 dynamic_descriptorInstanceTest :: Counters -> IO ()
 dynamic_descriptorInstanceTest c = runTest c "dynamic_descriptor.instance" $ do
@@ -791,7 +815,7 @@ dynamic_descriptorBasicTest c = do
     setp em1 "query" =<< getp rec0 "query"
     lst <- eList ent em1 em2
     -- `list` resolves to one ENTITY per record; the record is reached
-    -- through eDataGet. See AGENTS.md "Entity operations return ENTITIES".
+    -- through eDataGet.
     ok <- mapM (\en -> ismap <$> eDataGet en) lst
     pure (all id ok)
   runTest c "dynamic_descriptor.load" $ do
@@ -869,10 +893,11 @@ dynamic_descriptorBasicTest c = do
 dynamic_descriptorDirectTest :: Counters -> IO ()
 dynamic_descriptorDirectTest c = runTest c "dynamic_descriptor.direct" $ do
   calls <- newIORef (0 :: Int)
+  body <- jsonifyCompact =<< jo [("id", VStr "direct01")]
   let mock = VFunc (\_ _ _ _ -> do
         modifyIORef calls (+ 1)
         d <- jo [("id", VStr "direct01")]
-        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d)])
+        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d), ("body", VStr body)])
   sys <- jo [("fetch", mock)]
   opts <- jo [("base", VStr "http://localhost:8080"), ("system", sys)]
   sdk <- C.newSdk opts
@@ -882,8 +907,10 @@ dynamic_descriptorDirectTest c = runTest c "dynamic_descriptor.direct" $ do
   st <- getp res "status"
   dat <- getp res "data"
   did <- getp dat "id"
+  text <- getp res "text"
   n <- readIORef calls
-  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01" && n == 1)
+  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01"
+    && (case text of VStr t -> t == body; _ -> False) && n == 1)
 
 dynamic_descriptorStreamTest :: Counters -> IO ()
 dynamic_descriptorStreamTest c = do
@@ -937,102 +964,6 @@ dynamic_descriptorStreamTest c = do
       batches <- eStream ent "list" em1 VNoval
       pure (length batches == 2)
 
-i_frame_create_instanceInstanceTest :: Counters -> IO ()
-i_frame_create_instanceInstanceTest c = runTest c "i_frame_create_instance.instance" $ do
-  sdk <- C.testSdk0
-  ent <- C.i_frame_create_instance sdk VNoval
-  pure (eName ent == "i_frame_create_instance")
-
-i_frame_create_instanceBasicTest :: Counters -> IO ()
-i_frame_create_instanceBasicTest c = do
-  fixture <- loadFixture "IFrameCreateInstance"
-  existing <- getp fixture "existing"
-  opts <- jo [("entity", existing)]
-  runTest c "i_frame_create_instance.create" $ do
-    sdk <- C.testSdk opts VNoval
-    ent <- C.i_frame_create_instance sdk VNoval
-    d <- newRefData fixture "i_frame_create_instance"
-    entmap <- getp existing "i_frame_create_instance"
-    rec0 <- keysof entmap >>= \ids -> case ids of { (i : _) -> getp entmap i; [] -> emptyMap }
-    setp d "account_id" =<< getp rec0 "account_id"
-    setp d "payment_iframe_id" =<< getp rec0 "payment_iframe_id"
-    ctrl <- emptyMap
-    created <- eCreate ent d ctrl
-    cd <- eDataGet created
-    -- The create RESULT is a map. Deliberately NOT "and it carries an id":
-    -- a create response need not return one. univec's convert, embed and
-    -- ephemeral_key all answer {success, data:{...}} with no id, so this
-    -- target failed three entity tests the go target passes -- go asserts
-    -- only that the result is a map, and that is the assertion the model
-    -- actually supports.
-    pure (ismap cd)
-
-i_frame_create_instanceDirectTest :: Counters -> IO ()
-i_frame_create_instanceDirectTest c = runTest c "i_frame_create_instance.direct" $ do
-  calls <- newIORef (0 :: Int)
-  let mock = VFunc (\_ _ _ _ -> do
-        modifyIORef calls (+ 1)
-        d <- jo [("id", VStr "direct01")]
-        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d)])
-  sys <- jo [("fetch", mock)]
-  opts <- jo [("base", VStr "http://localhost:8080"), ("system", sys)]
-  sdk <- C.newSdk opts
-  args <- jo [("path", VStr "/i_frame_create_instance/x"), ("method", VStr "GET")]
-  res <- F.direct sdk args
-  ok <- getp res "ok"
-  st <- getp res "status"
-  dat <- getp res "data"
-  did <- getp dat "id"
-  n <- readIORef calls
-  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01" && n == 1)
-
-i_frame_instanceInstanceTest :: Counters -> IO ()
-i_frame_instanceInstanceTest c = runTest c "i_frame_instance.instance" $ do
-  sdk <- C.testSdk0
-  ent <- C.i_frame_instance sdk VNoval
-  pure (eName ent == "i_frame_instance")
-
-i_frame_instanceBasicTest :: Counters -> IO ()
-i_frame_instanceBasicTest c = do
-  fixture <- loadFixture "IFrameInstance"
-  existing <- getp fixture "existing"
-  opts <- jo [("entity", existing)]
-  runTest c "i_frame_instance.load" $ do
-    sdk <- C.testSdk opts VNoval
-    ent <- C.i_frame_instance sdk VNoval
-    entmap <- getp existing "i_frame_instance"
-    ids <- keysof entmap
-    case ids of
-      [] -> pure True
-      (id0 : _) -> do
-        m <- jo [("id", VStr id0)]; ctrl <- emptyMap
-        rec0 <- getp entmap id0
-        setp m "account_id" =<< getp rec0 "account_id"
-        setp m "payment_iframe_id" =<< getp rec0 "payment_iframe_id"
-        loaded <- eLoad ent m ctrl
-        ld <- eDataGet loaded
-        lid <- getp ld "id"
-        pure (ismap ld && vstring lid == id0)
-
-i_frame_instanceDirectTest :: Counters -> IO ()
-i_frame_instanceDirectTest c = runTest c "i_frame_instance.direct" $ do
-  calls <- newIORef (0 :: Int)
-  let mock = VFunc (\_ _ _ _ -> do
-        modifyIORef calls (+ 1)
-        d <- jo [("id", VStr "direct01")]
-        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d)])
-  sys <- jo [("fetch", mock)]
-  opts <- jo [("base", VStr "http://localhost:8080"), ("system", sys)]
-  sdk <- C.newSdk opts
-  args <- jo [("path", VStr "/i_frame_instance/x"), ("method", VStr "GET")]
-  res <- F.direct sdk args
-  ok <- getp res "ok"
-  st <- getp res "status"
-  dat <- getp res "data"
-  did <- getp dat "id"
-  n <- readIORef calls
-  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01" && n == 1)
-
 iframeInstanceTest :: Counters -> IO ()
 iframeInstanceTest c = runTest c "iframe.instance" $ do
   sdk <- C.testSdk0
@@ -1053,7 +984,7 @@ iframeBasicTest c = do
     setp em1 "account_id" =<< getp rec0 "account_id"
     lst <- eList ent em1 em2
     -- `list` resolves to one ENTITY per record; the record is reached
-    -- through eDataGet. See AGENTS.md "Entity operations return ENTITIES".
+    -- through eDataGet.
     ok <- mapM (\en -> ismap <$> eDataGet en) lst
     pure (all id ok)
   runTest c "iframe.load" $ do
@@ -1110,14 +1041,35 @@ iframeBasicTest c = do
     um <- readIORef (eMatch updated)
     umid <- getp um "id"
     pure (ismap ud && vstring uv == "UpdatedMark" && vstring umid == vstring cid)
+  runTest c "iframe.remove" $ do
+    sdk <- C.testSdk opts VNoval
+    ent <- C.iframe sdk VNoval
+    d <- newRefData fixture "iframe"
+    entmap <- getp existing "iframe"
+    rec0 <- keysof entmap >>= \ids -> case ids of { (i : _) -> getp entmap i; [] -> emptyMap }
+    setp d "account_id" =<< getp rec0 "account_id"
+    ctrl <- emptyMap
+    created <- eCreate ent d ctrl
+    cd <- eDataGet created
+    cid <- getp cd "id"
+    rm <- jo [("id", cid)]; ctrl2 <- emptyMap
+    setp rm "account_id" =<< getp cd "account_id"
+    setp rm "iframe_id" =<< getp cd "iframe_id"
+    -- `remove` resolves to the entity, marked. It KEEPS the data it held.
+    removed <- eRemove ent rm ctrl2
+    gone <- readIORef (eDeleted removed)
+    rd <- eDataGet removed
+    rid <- getp rd "id"
+    pure (gone && vstring rid == vstring cid)
 
 iframeDirectTest :: Counters -> IO ()
 iframeDirectTest c = runTest c "iframe.direct" $ do
   calls <- newIORef (0 :: Int)
+  body <- jsonifyCompact =<< jo [("id", VStr "direct01")]
   let mock = VFunc (\_ _ _ _ -> do
         modifyIORef calls (+ 1)
         d <- jo [("id", VStr "direct01")]
-        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d)])
+        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d), ("body", VStr body)])
   sys <- jo [("fetch", mock)]
   opts <- jo [("base", VStr "http://localhost:8080"), ("system", sys)]
   sdk <- C.newSdk opts
@@ -1127,8 +1079,10 @@ iframeDirectTest c = runTest c "iframe.direct" $ do
   st <- getp res "status"
   dat <- getp res "data"
   did <- getp dat "id"
+  text <- getp res "text"
   n <- readIORef calls
-  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01" && n == 1)
+  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01"
+    && (case text of VStr t -> t == body; _ -> False) && n == 1)
 
 iframeStreamTest :: Counters -> IO ()
 iframeStreamTest c = do
@@ -1182,24 +1136,41 @@ iframeStreamTest c = do
       batches <- eStream ent "list" em1 VNoval
       pure (length batches == 2)
 
-initInstanceTest :: Counters -> IO ()
-initInstanceTest c = runTest c "init.instance" $ do
+iframe_instanceInstanceTest :: Counters -> IO ()
+iframe_instanceInstanceTest c = runTest c "iframe_instance.instance" $ do
   sdk <- C.testSdk0
-  ent <- C.init sdk VNoval
-  pure (eName ent == "init")
+  ent <- C.iframe_instance sdk VNoval
+  pure (eName ent == "iframe_instance")
 
-initBasicTest :: Counters -> IO ()
-initBasicTest c = do
-  fixture <- loadFixture "Init"
+iframe_instanceBasicTest :: Counters -> IO ()
+iframe_instanceBasicTest c = do
+  fixture <- loadFixture "IframeInstance"
   existing <- getp fixture "existing"
   opts <- jo [("entity", existing)]
-  runTest c "init.create" $ do
+  runTest c "iframe_instance.load" $ do
     sdk <- C.testSdk opts VNoval
-    ent <- C.init sdk VNoval
-    d <- newRefData fixture "init"
-    entmap <- getp existing "init"
+    ent <- C.iframe_instance sdk VNoval
+    entmap <- getp existing "iframe_instance"
+    ids <- keysof entmap
+    case ids of
+      [] -> pure True
+      (id0 : _) -> do
+        m <- jo [("id", VStr id0)]; ctrl <- emptyMap
+        rec0 <- getp entmap id0
+        setp m "account_id" =<< getp rec0 "account_id"
+        setp m "payment_iframe_id" =<< getp rec0 "payment_iframe_id"
+        loaded <- eLoad ent m ctrl
+        ld <- eDataGet loaded
+        lid <- getp ld "id"
+        pure (ismap ld && vstring lid == id0)
+  runTest c "iframe_instance.create" $ do
+    sdk <- C.testSdk opts VNoval
+    ent <- C.iframe_instance sdk VNoval
+    d <- newRefData fixture "iframe_instance"
+    entmap <- getp existing "iframe_instance"
     rec0 <- keysof entmap >>= \ids -> case ids of { (i : _) -> getp entmap i; [] -> emptyMap }
     setp d "account_id" =<< getp rec0 "account_id"
+    setp d "payment_iframe_id" =<< getp rec0 "payment_iframe_id"
     ctrl <- emptyMap
     created <- eCreate ent d ctrl
     cd <- eDataGet created
@@ -1211,165 +1182,178 @@ initBasicTest c = do
     -- actually supports.
     pure (ismap cd)
 
-initDirectTest :: Counters -> IO ()
-initDirectTest c = runTest c "init.direct" $ do
+iframe_instanceDirectTest :: Counters -> IO ()
+iframe_instanceDirectTest c = runTest c "iframe_instance.direct" $ do
   calls <- newIORef (0 :: Int)
+  body <- jsonifyCompact =<< jo [("id", VStr "direct01")]
   let mock = VFunc (\_ _ _ _ -> do
         modifyIORef calls (+ 1)
         d <- jo [("id", VStr "direct01")]
-        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d)])
+        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d), ("body", VStr body)])
   sys <- jo [("fetch", mock)]
   opts <- jo [("base", VStr "http://localhost:8080"), ("system", sys)]
   sdk <- C.newSdk opts
-  args <- jo [("path", VStr "/init/x"), ("method", VStr "GET")]
+  args <- jo [("path", VStr "/iframe_instance/x"), ("method", VStr "GET")]
   res <- F.direct sdk args
   ok <- getp res "ok"
   st <- getp res "status"
   dat <- getp res "data"
   did <- getp dat "id"
+  text <- getp res "text"
   n <- readIORef calls
-  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01" && n == 1)
+  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01"
+    && (case text of VStr t -> t == body; _ -> False) && n == 1)
 
-list_api_key_scopes_entryInstanceTest :: Counters -> IO ()
-list_api_key_scopes_entryInstanceTest c = runTest c "list_api_key_scopes_entry.instance" $ do
+n3_dInstanceTest :: Counters -> IO ()
+n3_dInstanceTest c = runTest c "n3_d.instance" $ do
   sdk <- C.testSdk0
-  ent <- C.list_api_key_scopes_entry sdk VNoval
-  pure (eName ent == "list_api_key_scopes_entry")
+  ent <- C.n3_d sdk VNoval
+  pure (eName ent == "n3_d")
 
-list_api_key_scopes_entryBasicTest :: Counters -> IO ()
-list_api_key_scopes_entryBasicTest c = do
-  fixture <- loadFixture "ListApiKeyScopesEntry"
+n3_dBasicTest :: Counters -> IO ()
+n3_dBasicTest c = do
+  fixture <- loadFixture "N3D"
   existing <- getp fixture "existing"
   opts <- jo [("entity", existing)]
-  runTest c "list_api_key_scopes_entry.list" $ do
+  runTest c "n3_d.load" $ do
     sdk <- C.testSdk opts VNoval
-    ent <- C.list_api_key_scopes_entry sdk VNoval
-    em1 <- emptyMap; em2 <- emptyMap
-    lst <- eList ent em1 em2
-    -- `list` resolves to one ENTITY per record; the record is reached
-    -- through eDataGet. See AGENTS.md "Entity operations return ENTITIES".
-    ok <- mapM (\en -> ismap <$> eDataGet en) lst
-    pure (all id ok)
+    ent <- C.n3_d sdk VNoval
+    entmap <- getp existing "n3_d"
+    ids <- keysof entmap
+    case ids of
+      [] -> pure True
+      (id0 : _) -> do
+        m <- jo [("id", VStr id0)]; ctrl <- emptyMap
+        rec0 <- getp entmap id0
+        setp m "account_id" =<< getp rec0 "account_id"
+        setp m "resource_id" =<< getp rec0 "resource_id"
+        loaded <- eLoad ent m ctrl
+        ld <- eDataGet loaded
+        lid <- getp ld "id"
+        pure (ismap ld && vstring lid == id0)
 
-list_api_key_scopes_entryDirectTest :: Counters -> IO ()
-list_api_key_scopes_entryDirectTest c = runTest c "list_api_key_scopes_entry.direct" $ do
+n3_dDirectTest :: Counters -> IO ()
+n3_dDirectTest c = runTest c "n3_d.direct" $ do
   calls <- newIORef (0 :: Int)
+  body <- jsonifyCompact =<< jo [("id", VStr "direct01")]
   let mock = VFunc (\_ _ _ _ -> do
         modifyIORef calls (+ 1)
         d <- jo [("id", VStr "direct01")]
-        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d)])
+        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d), ("body", VStr body)])
   sys <- jo [("fetch", mock)]
   opts <- jo [("base", VStr "http://localhost:8080"), ("system", sys)]
   sdk <- C.newSdk opts
-  args <- jo [("path", VStr "/list_api_key_scopes_entry/x"), ("method", VStr "GET")]
+  args <- jo [("path", VStr "/n3_d/x"), ("method", VStr "GET")]
   res <- F.direct sdk args
   ok <- getp res "ok"
   st <- getp res "status"
   dat <- getp res "data"
   did <- getp dat "id"
+  text <- getp res "text"
   n <- readIORef calls
-  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01" && n == 1)
+  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01"
+    && (case text of VStr t -> t == body; _ -> False) && n == 1)
 
-list_api_key_scopes_entryStreamTest :: Counters -> IO ()
-list_api_key_scopes_entryStreamTest c = do
-  let parentVals = []
-      mkSeed = do
-        r1 <- jo ([("id", VStr "S1"), ("name", VStr "a")] ++ parentVals)
-        r2 <- jo ([("id", VStr "S2"), ("name", VStr "b")] ++ parentVals)
-        r3 <- jo ([("id", VStr "S3"), ("name", VStr "c")] ++ parentVals)
-        recs <- jo [("S1", r1), ("S2", r2), ("S3", r3)]
-        jo [("list_api_key_scopes_entry", recs)]
-      hasStreaming = do
-        sdk0 <- C.testSdk0
-        fs <- getp (clConfig sdk0) "feature"
-        st <- getp fs "streaming"
-        pure (not (isNoval st))
-  runTest c "list_api_key_scopes_entry.stream" $ do
-    seed <- mkSeed; opts <- jo [("entity", seed)]
-    sdk <- C.testSdk opts VNoval
-    ent <- C.list_api_key_scopes_entry sdk VNoval
-    em1 <- jo parentVals
-    items <- eStream ent "list" em1 VNoval
-    pure (length items == 3 && (case items of (x : _) -> ismap x; [] -> False))
-  runTest c "list_api_key_scopes_entry.stream_signal" $ do
-    seed <- mkSeed; opts <- jo [("entity", seed)]
-    sdk <- C.testSdk opts VNoval
-    ent <- C.list_api_key_scopes_entry sdk VNoval
-    em1 <- jo parentVals
-    n <- newIORef (0 :: Int)
-    let sig = vfunc0 (do modifyIORef n (+ 1); v <- readIORef n; pure (VBool (v >= 2)))
-    co <- jo [("signal", sig)]
-    items <- eStream ent "list" em1 co
-    pure (length items == 1)
-  runTest c "list_api_key_scopes_entry.stream_active" $ do
-    hs <- hasStreaming
-    if not hs then pure True else do
-      seed <- mkSeed; opts <- jo [("entity", seed)]
-      stg <- jo [("active", VBool True)]; strm <- jo [("streaming", stg)]; sopts <- jo [("feature", strm)]
-      sdk <- C.testSdk opts sopts
-      ent <- C.list_api_key_scopes_entry sdk VNoval
-      em1 <- jo parentVals
-      items <- eStream ent "list" em1 VNoval
-      pure (length items == 3)
-  runTest c "list_api_key_scopes_entry.stream_chunk" $ do
-    hs <- hasStreaming
-    if not hs then pure True else do
-      seed <- mkSeed; opts <- jo [("entity", seed)]
-      stg <- jo [("active", VBool True), ("chunkSize", VNum 2)]; strm <- jo [("streaming", stg)]; sopts <- jo [("feature", strm)]
-      sdk <- C.testSdk opts sopts
-      ent <- C.list_api_key_scopes_entry sdk VNoval
-      em1 <- jo parentVals
-      batches <- eStream ent "list" em1 VNoval
-      pure (length batches == 2)
-
-payment_iframeInstanceTest :: Counters -> IO ()
-payment_iframeInstanceTest c = runTest c "payment_iframe.instance" $ do
+recordInstanceTest :: Counters -> IO ()
+recordInstanceTest c = runTest c "record.instance" $ do
   sdk <- C.testSdk0
-  ent <- C.payment_iframe sdk VNoval
-  pure (eName ent == "payment_iframe")
+  ent <- C.record sdk VNoval
+  pure (eName ent == "record")
 
-payment_iframeBasicTest :: Counters -> IO ()
-payment_iframeBasicTest c = do
-  fixture <- loadFixture "PaymentIframe"
+recordBasicTest :: Counters -> IO ()
+recordBasicTest c = do
+  fixture <- loadFixture "Record"
   existing <- getp fixture "existing"
   opts <- jo [("entity", existing)]
   pure ()
 
-payment_iframeDirectTest :: Counters -> IO ()
-payment_iframeDirectTest c = runTest c "payment_iframe.direct" $ do
+recordDirectTest :: Counters -> IO ()
+recordDirectTest c = runTest c "record.direct" $ do
   calls <- newIORef (0 :: Int)
+  body <- jsonifyCompact =<< jo [("id", VStr "direct01")]
   let mock = VFunc (\_ _ _ _ -> do
         modifyIORef calls (+ 1)
         d <- jo [("id", VStr "direct01")]
-        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d)])
+        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d), ("body", VStr body)])
   sys <- jo [("fetch", mock)]
   opts <- jo [("base", VStr "http://localhost:8080"), ("system", sys)]
   sdk <- C.newSdk opts
-  args <- jo [("path", VStr "/payment_iframe/x"), ("method", VStr "GET")]
+  args <- jo [("path", VStr "/record/x"), ("method", VStr "GET")]
   res <- F.direct sdk args
   ok <- getp res "ok"
   st <- getp res "status"
   dat <- getp res "data"
   did <- getp dat "id"
+  text <- getp res "text"
   n <- readIORef calls
-  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01" && n == 1)
+  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01"
+    && (case text of VStr t -> t == body; _ -> False) && n == 1)
 
-three_d_secure_authInstanceTest :: Counters -> IO ()
-three_d_secure_authInstanceTest c = runTest c "three_d_secure_auth.instance" $ do
+subscriptionInstanceTest :: Counters -> IO ()
+subscriptionInstanceTest c = runTest c "subscription.instance" $ do
   sdk <- C.testSdk0
-  ent <- C.three_d_secure_auth sdk VNoval
-  pure (eName ent == "three_d_secure_auth")
+  ent <- C.subscription sdk VNoval
+  pure (eName ent == "subscription")
 
-three_d_secure_authBasicTest :: Counters -> IO ()
-three_d_secure_authBasicTest c = do
-  fixture <- loadFixture "ThreeDSecureAuth"
+subscriptionBasicTest :: Counters -> IO ()
+subscriptionBasicTest c = do
+  fixture <- loadFixture "Subscription"
   existing <- getp fixture "existing"
   opts <- jo [("entity", existing)]
-  runTest c "three_d_secure_auth.create" $ do
+  runTest c "subscription.load" $ do
     sdk <- C.testSdk opts VNoval
-    ent <- C.three_d_secure_auth sdk VNoval
-    d <- newRefData fixture "three_d_secure_auth"
-    entmap <- getp existing "three_d_secure_auth"
+    ent <- C.subscription sdk VNoval
+    entmap <- getp existing "subscription"
+    ids <- keysof entmap
+    case ids of
+      [] -> pure True
+      (id0 : _) -> do
+        m <- jo [("id", VStr id0)]; ctrl <- emptyMap
+        rec0 <- getp entmap id0
+        setp m "account_id" =<< getp rec0 "account_id"
+        loaded <- eLoad ent m ctrl
+        ld <- eDataGet loaded
+        lid <- getp ld "id"
+        pure (ismap ld && vstring lid == id0)
+
+subscriptionDirectTest :: Counters -> IO ()
+subscriptionDirectTest c = runTest c "subscription.direct" $ do
+  calls <- newIORef (0 :: Int)
+  body <- jsonifyCompact =<< jo [("id", VStr "direct01")]
+  let mock = VFunc (\_ _ _ _ -> do
+        modifyIORef calls (+ 1)
+        d <- jo [("id", VStr "direct01")]
+        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d), ("body", VStr body)])
+  sys <- jo [("fetch", mock)]
+  opts <- jo [("base", VStr "http://localhost:8080"), ("system", sys)]
+  sdk <- C.newSdk opts
+  args <- jo [("path", VStr "/subscription/x"), ("method", VStr "GET")]
+  res <- F.direct sdk args
+  ok <- getp res "ok"
+  st <- getp res "status"
+  dat <- getp res "data"
+  did <- getp dat "id"
+  text <- getp res "text"
+  n <- readIORef calls
+  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01"
+    && (case text of VStr t -> t == body; _ -> False) && n == 1)
+
+three_d_secure_browser_authenticateInstanceTest :: Counters -> IO ()
+three_d_secure_browser_authenticateInstanceTest c = runTest c "three_d_secure_browser_authenticate.instance" $ do
+  sdk <- C.testSdk0
+  ent <- C.three_d_secure_browser_authenticate sdk VNoval
+  pure (eName ent == "three_d_secure_browser_authenticate")
+
+three_d_secure_browser_authenticateBasicTest :: Counters -> IO ()
+three_d_secure_browser_authenticateBasicTest c = do
+  fixture <- loadFixture "ThreeDSecureBrowserAuthenticate"
+  existing <- getp fixture "existing"
+  opts <- jo [("entity", existing)]
+  runTest c "three_d_secure_browser_authenticate.create" $ do
+    sdk <- C.testSdk opts VNoval
+    ent <- C.three_d_secure_browser_authenticate sdk VNoval
+    d <- newRefData fixture "three_d_secure_browser_authenticate"
+    entmap <- getp existing "three_d_secure_browser_authenticate"
     rec0 <- keysof entmap >>= \ids -> case ids of { (i : _) -> getp entmap i; [] -> emptyMap }
     setp d "account_id" =<< getp rec0 "account_id"
     setp d "resource_id" =<< getp rec0 "resource_id"
@@ -1384,24 +1368,27 @@ three_d_secure_authBasicTest c = do
     -- actually supports.
     pure (ismap cd)
 
-three_d_secure_authDirectTest :: Counters -> IO ()
-three_d_secure_authDirectTest c = runTest c "three_d_secure_auth.direct" $ do
+three_d_secure_browser_authenticateDirectTest :: Counters -> IO ()
+three_d_secure_browser_authenticateDirectTest c = runTest c "three_d_secure_browser_authenticate.direct" $ do
   calls <- newIORef (0 :: Int)
+  body <- jsonifyCompact =<< jo [("id", VStr "direct01")]
   let mock = VFunc (\_ _ _ _ -> do
         modifyIORef calls (+ 1)
         d <- jo [("id", VStr "direct01")]
-        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d)])
+        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d), ("body", VStr body)])
   sys <- jo [("fetch", mock)]
   opts <- jo [("base", VStr "http://localhost:8080"), ("system", sys)]
   sdk <- C.newSdk opts
-  args <- jo [("path", VStr "/three_d_secure_auth/x"), ("method", VStr "GET")]
+  args <- jo [("path", VStr "/three_d_secure_browser_authenticate/x"), ("method", VStr "GET")]
   res <- F.direct sdk args
   ok <- getp res "ok"
   st <- getp res "status"
   dat <- getp res "data"
   did <- getp dat "id"
+  text <- getp res "text"
   n <- readIORef calls
-  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01" && n == 1)
+  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01"
+    && (case text of VStr t -> t == body; _ -> False) && n == 1)
 
 three_d_secure_browser_initInstanceTest :: Counters -> IO ()
 three_d_secure_browser_initInstanceTest c = runTest c "three_d_secure_browser_init.instance" $ do
@@ -1435,10 +1422,11 @@ three_d_secure_browser_initBasicTest c = do
 three_d_secure_browser_initDirectTest :: Counters -> IO ()
 three_d_secure_browser_initDirectTest c = runTest c "three_d_secure_browser_init.direct" $ do
   calls <- newIORef (0 :: Int)
+  body <- jsonifyCompact =<< jo [("id", VStr "direct01")]
   let mock = VFunc (\_ _ _ _ -> do
         modifyIORef calls (+ 1)
         d <- jo [("id", VStr "direct01")]
-        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d)])
+        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d), ("body", VStr body)])
   sys <- jo [("fetch", mock)]
   opts <- jo [("base", VStr "http://localhost:8080"), ("system", sys)]
   sdk <- C.newSdk opts
@@ -1448,55 +1436,10 @@ three_d_secure_browser_initDirectTest c = runTest c "three_d_secure_browser_init
   st <- getp res "status"
   dat <- getp res "data"
   did <- getp dat "id"
+  text <- getp res "text"
   n <- readIORef calls
-  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01" && n == 1)
-
-three_d_secure_statusInstanceTest :: Counters -> IO ()
-three_d_secure_statusInstanceTest c = runTest c "three_d_secure_status.instance" $ do
-  sdk <- C.testSdk0
-  ent <- C.three_d_secure_status sdk VNoval
-  pure (eName ent == "three_d_secure_status")
-
-three_d_secure_statusBasicTest :: Counters -> IO ()
-three_d_secure_statusBasicTest c = do
-  fixture <- loadFixture "ThreeDSecureStatus"
-  existing <- getp fixture "existing"
-  opts <- jo [("entity", existing)]
-  runTest c "three_d_secure_status.load" $ do
-    sdk <- C.testSdk opts VNoval
-    ent <- C.three_d_secure_status sdk VNoval
-    entmap <- getp existing "three_d_secure_status"
-    ids <- keysof entmap
-    case ids of
-      [] -> pure True
-      (id0 : _) -> do
-        m <- jo [("id", VStr id0)]; ctrl <- emptyMap
-        rec0 <- getp entmap id0
-        setp m "account_id" =<< getp rec0 "account_id"
-        setp m "resource_id" =<< getp rec0 "resource_id"
-        loaded <- eLoad ent m ctrl
-        ld <- eDataGet loaded
-        lid <- getp ld "id"
-        pure (ismap ld && vstring lid == id0)
-
-three_d_secure_statusDirectTest :: Counters -> IO ()
-three_d_secure_statusDirectTest c = runTest c "three_d_secure_status.direct" $ do
-  calls <- newIORef (0 :: Int)
-  let mock = VFunc (\_ _ _ _ -> do
-        modifyIORef calls (+ 1)
-        d <- jo [("id", VStr "direct01")]
-        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d)])
-  sys <- jo [("fetch", mock)]
-  opts <- jo [("base", VStr "http://localhost:8080"), ("system", sys)]
-  sdk <- C.newSdk opts
-  args <- jo [("path", VStr "/three_d_secure_status/x"), ("method", VStr "GET")]
-  res <- F.direct sdk args
-  ok <- getp res "ok"
-  st <- getp res "status"
-  dat <- getp res "data"
-  did <- getp dat "id"
-  n <- readIORef calls
-  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01" && n == 1)
+  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01"
+    && (case text of VStr t -> t == body; _ -> False) && n == 1)
 
 transaction_detailInstanceTest :: Counters -> IO ()
 transaction_detailInstanceTest c = runTest c "transaction_detail.instance" $ do
@@ -1529,10 +1472,11 @@ transaction_detailBasicTest c = do
 transaction_detailDirectTest :: Counters -> IO ()
 transaction_detailDirectTest c = runTest c "transaction_detail.direct" $ do
   calls <- newIORef (0 :: Int)
+  body <- jsonifyCompact =<< jo [("id", VStr "direct01")]
   let mock = VFunc (\_ _ _ _ -> do
         modifyIORef calls (+ 1)
         d <- jo [("id", VStr "direct01")]
-        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d)])
+        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d), ("body", VStr body)])
   sys <- jo [("fetch", mock)]
   opts <- jo [("base", VStr "http://localhost:8080"), ("system", sys)]
   sdk <- C.newSdk opts
@@ -1542,8 +1486,61 @@ transaction_detailDirectTest c = runTest c "transaction_detail.direct" $ do
   st <- getp res "status"
   dat <- getp res "data"
   did <- getp dat "id"
+  text <- getp res "text"
   n <- readIORef calls
-  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01" && n == 1)
+  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01"
+    && (case text of VStr t -> t == body; _ -> False) && n == 1)
+
+transaction_metaInstanceTest :: Counters -> IO ()
+transaction_metaInstanceTest c = runTest c "transaction_meta.instance" $ do
+  sdk <- C.testSdk0
+  ent <- C.transaction_meta sdk VNoval
+  pure (eName ent == "transaction_meta")
+
+transaction_metaBasicTest :: Counters -> IO ()
+transaction_metaBasicTest c = do
+  fixture <- loadFixture "TransactionMeta"
+  existing <- getp fixture "existing"
+  opts <- jo [("entity", existing)]
+  runTest c "transaction_meta.create" $ do
+    sdk <- C.testSdk opts VNoval
+    ent <- C.transaction_meta sdk VNoval
+    d <- newRefData fixture "transaction_meta"
+    entmap <- getp existing "transaction_meta"
+    rec0 <- keysof entmap >>= \ids -> case ids of { (i : _) -> getp entmap i; [] -> emptyMap }
+    setp d "account_id" =<< getp rec0 "account_id"
+    ctrl <- emptyMap
+    created <- eCreate ent d ctrl
+    cd <- eDataGet created
+    -- The create RESULT is a map. Deliberately NOT "and it carries an id":
+    -- a create response need not return one. univec's convert, embed and
+    -- ephemeral_key all answer {success, data:{...}} with no id, so this
+    -- target failed three entity tests the go target passes -- go asserts
+    -- only that the result is a map, and that is the assertion the model
+    -- actually supports.
+    pure (ismap cd)
+
+transaction_metaDirectTest :: Counters -> IO ()
+transaction_metaDirectTest c = runTest c "transaction_meta.direct" $ do
+  calls <- newIORef (0 :: Int)
+  body <- jsonifyCompact =<< jo [("id", VStr "direct01")]
+  let mock = VFunc (\_ _ _ _ -> do
+        modifyIORef calls (+ 1)
+        d <- jo [("id", VStr "direct01")]
+        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d), ("body", VStr body)])
+  sys <- jo [("fetch", mock)]
+  opts <- jo [("base", VStr "http://localhost:8080"), ("system", sys)]
+  sdk <- C.newSdk opts
+  args <- jo [("path", VStr "/transaction_meta/x"), ("method", VStr "GET")]
+  res <- F.direct sdk args
+  ok <- getp res "ok"
+  st <- getp res "status"
+  dat <- getp res "data"
+  did <- getp dat "id"
+  text <- getp res "text"
+  n <- readIORef calls
+  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01"
+    && (case text of VStr t -> t == body; _ -> False) && n == 1)
 
 webhookInstanceTest :: Counters -> IO ()
 webhookInstanceTest c = runTest c "webhook.instance" $ do
@@ -1565,7 +1562,7 @@ webhookBasicTest c = do
     setp em1 "account_id" =<< getp rec0 "account_id"
     lst <- eList ent em1 em2
     -- `list` resolves to one ENTITY per record; the record is reached
-    -- through eDataGet. See AGENTS.md "Entity operations return ENTITIES".
+    -- through eDataGet.
     ok <- mapM (\en -> ismap <$> eDataGet en) lst
     pure (all id ok)
   runTest c "webhook.load" $ do
@@ -1643,10 +1640,11 @@ webhookBasicTest c = do
 webhookDirectTest :: Counters -> IO ()
 webhookDirectTest c = runTest c "webhook.direct" $ do
   calls <- newIORef (0 :: Int)
+  body <- jsonifyCompact =<< jo [("id", VStr "direct01")]
   let mock = VFunc (\_ _ _ _ -> do
         modifyIORef calls (+ 1)
         d <- jo [("id", VStr "direct01")]
-        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d)])
+        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d), ("body", VStr body)])
   sys <- jo [("fetch", mock)]
   opts <- jo [("base", VStr "http://localhost:8080"), ("system", sys)]
   sdk <- C.newSdk opts
@@ -1656,8 +1654,10 @@ webhookDirectTest c = runTest c "webhook.direct" $ do
   st <- getp res "status"
   dat <- getp res "data"
   did <- getp dat "id"
+  text <- getp res "text"
   n <- readIORef calls
-  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01" && n == 1)
+  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01"
+    && (case text of VStr t -> t == body; _ -> False) && n == 1)
 
 webhookStreamTest :: Counters -> IO ()
 webhookStreamTest c = do

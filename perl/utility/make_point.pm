@@ -14,6 +14,8 @@ require(Cwd::abs_path("$__dir/../core/helpers.pm"));
 require(Cwd::abs_path("$__dir/../core/error.pm"));
 require(Cwd::abs_path("$__dir/prepare_method.pm"));
 require(Cwd::abs_path("$__dir/param.pm"));
+require(Cwd::abs_path("$__dir/op_key.pm"));
+require(Cwd::abs_path("$__dir/binary.pm"));
 
 package BluefinPayconexUtilities;
 
@@ -70,7 +72,18 @@ sub _unfilled {
   return @missing;
 }
 
+# Once the point is known, a body of bytes it answers is refused and the
+# sources its binary fields carry are lifted out of the data.
+# (BluefinPayconexContext $ctx) -> (HashRef|undef, BluefinPayconexError|undef)
 $REGISTRY{make_point} = sub {
+  my ($ctx) = @_;
+  my ($point, $err) = _select_point($ctx);
+  return (undef, $err) if $err;
+  $err = bytes_refused($ctx) // lift_sources($ctx);
+  return $err ? (undef, $err) : ($point, undef);
+};
+
+sub _select_point {
   my ($ctx) = @_;
 
   if ($ctx->{out}{point}) {
@@ -88,11 +101,14 @@ $REGISTRY{make_point} = sub {
   my $options = $ctx->{options};
 
   my $allow_op = BluefinPayconexHelpers::gpath($options, 'allow.op');
-  my $allow_ok = BluefinPayconexUtilities::allowed($allow_op, $op->{name});
+  my $allow_ok = grep { BluefinPayconexUtilities::allowed($allow_op, $_) }
+    BluefinPayconexUtilities::op_keys($ctx);
   $allow_op = '' unless defined $allow_op && !ref $allow_op;
   unless ($allow_ok) {
+    my $action = BluefinPayconexUtilities::op_action($ctx);
+    my $named = defined $action ? "$op->{name}:$action" : $op->{name};
     return (undef, $ctx->make_error('point_op_allow',
-      "Operation \"$op->{name}\" not allowed by SDK option allow.op value: \"$allow_op\""));
+      "Operation \"$named\" not allowed by SDK option allow.op value: \"$allow_op\""));
   }
 
   if (!@{ $op->{points} }) {
@@ -100,13 +116,17 @@ $REGISTRY{make_point} = sub {
       "Operation \"$op->{name}\" has no endpoint definitions."));
   }
 
-  if (1 == @{ $op->{points} }) {
+  my $reqselector = ('data' eq $op->{input}) ? $ctx->{reqdata} : $ctx->{reqmatch};
+  my $selector = ('data' eq $op->{input}) ? $ctx->{data} : $ctx->{match};
+
+  # A lone point still needs the call's action to agree with its own; the
+  # selection below refuses a mismatch either way.
+  if (1 == @{ $op->{points} } &&
+    BluefinPayconexHelpers::eqv(BluefinPayconexHelpers::gp($reqselector, '$action'),
+      BluefinPayconexHelpers::gp(BluefinPayconexHelpers::gp($op->{points}[0], 'select'), '$action'))) {
     $ctx->{point} = $op->{points}[0];
   }
   else {
-    my $reqselector = ('data' eq $op->{input}) ? $ctx->{reqdata} : $ctx->{reqmatch};
-    my $selector = ('data' eq $op->{input}) ? $ctx->{data} : $ctx->{match};
-
     my $point;
     my $matched = 0;
     for my $p (@{ $op->{points} }) {
@@ -151,6 +171,26 @@ $REGISTRY{make_point} = sub {
       # whenever the fallback lands on the action point itself.
       my $unmatched_action = $reqselector
         ? BluefinPayconexHelpers::gp($reqselector, '$action') : undef;
+      my @acting = defined $unmatched_action ? grep {
+        BluefinPayconexHelpers::eqv($unmatched_action,
+          BluefinPayconexHelpers::gp(BluefinPayconexHelpers::gp($_, 'select'), '$action'))
+      } @{ $op->{points} } : ();
+      if (@acting) {
+        my @missing;
+        for my $cand (@acting) {
+          my $exist = BluefinPayconexHelpers::gp(BluefinPayconexHelpers::gp($cand, 'select'), 'exist');
+          for my $key (map { "$_" } (ref $exist eq 'ARRAY' ? @$exist : ())) {
+            next if defined BluefinPayconexHelpers::gp($reqselector, $key)
+              || defined BluefinPayconexHelpers::gp($selector, $key);
+            push @missing, $key unless grep { $_ eq $key } @missing;
+          }
+        }
+        return (undef, $ctx->make_error('point_no_match',
+          'Operation "' . $op->{name} . '" action "' .
+          Voxgig::Struct::stringify($unmatched_action) .
+          '" has no endpoint whose required fields are all given (missing: ' .
+          join(', ', @missing) . ').'));
+      }
       if (defined $unmatched_action) {
         return (undef, $ctx->make_error('point_action_invalid',
           'Operation "' . $op->{name} . '" action "' .
@@ -198,6 +238,6 @@ $REGISTRY{make_point} = sub {
   }
 
   return ($ctx->{point}, undef);
-};
+}
 
 1;

@@ -16,6 +16,23 @@ func isJsonMedia(_ v: Value) -> Bool {
 
 // The declared JSON type alone, else every declared type in the model's
 // order; nil when no success response declares a body.
+// Every response type a point declares, in model order.
+func declaredMedia(_ point: VMap?) -> [String] {
+  let res = gp(point, "response")
+  var types: [String] = []
+  if let media = gp(res, "media").asString, media != "" { types.append(media) }
+  for alt in gp(res, "alternatives").asList?.items ?? [] {
+    if let m = gp(alt, "media").asString, m != "" { types.append(m) }
+  }
+  return types
+}
+
+// The declared type a call names with ctrl.accept, in its declared spelling.
+func chosenMedia(_ point: VMap?, _ accept: String) -> String? {
+  let want = accept.trimmingCharacters(in: .whitespaces).lowercased()
+  return declaredMedia(point).first { want == $0.lowercased() }
+}
+
 func acceptOf(_ point: VMap?) -> String? {
   let res = gp(point, "response")
   guard let media = gp(res, "media").asString, media != "" else { return nil }
@@ -70,7 +87,12 @@ func mediaHeaders(_ point: VMap?, _ headers: VMap) -> VMap {
   return headers
 }
 
-// A String, or Data or [UInt8] as a native value, sent as it is.
-func rawBodyOf(_ reqdata: VMap) -> Value {
-  reqdata.entries[rawBodyKey] ?? .noval
+// A String, or Data or [UInt8] as a native value, sent as it is; a source as
+// its bytes.
+func rawBodyOf(_ sources: VMap) -> Value {
+  let body = sources.entries[rawBodyKey] ?? .noval
+  if let source = body.asNative as? BinarySource {
+    return .nat(source.data)
+  }
+  return body
 }

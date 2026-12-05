@@ -92,8 +92,8 @@ main: kit: entity: account_updater_update: {
 
   name: "account_updater_update"
   op: {
-    load: {
-      name: "load"
+    list: {
+      name: "list"
       points: [
         {
           co: {
@@ -114,7 +114,7 @@ main: kit: entity: account_updater_update: {
               {
                 ex: 120615523104
                 k: "param"
-                n: "id"
+                n: "update_id"
                 or: "updateId"
                 r: true
                 t: "`$STRING`"
@@ -126,13 +126,13 @@ main: kit: entity: account_updater_update: {
           q: {
             exist: [
               "account_id"
-              "id"
+              "update_id"
             ]
           }
           r: {
             param: {
               account: "account_id"
-              updateId: "id"
+              updateId: "update_id"
             }
           }
           rs: {
@@ -159,7 +159,7 @@ main: kit: entity: account_updater_update: {
               lit: "updates"
             }
             {
-              var: "id"
+              var: "update_id"
             }
           ]
           t: {
@@ -172,5 +172,8 @@ main: kit: entity: account_updater_update: {
   }
 
 
+  relations: ancestors: [
+    [path("$.main.kit.entity.account")]
+  ]
 
 }

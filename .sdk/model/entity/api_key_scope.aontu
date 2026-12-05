@@ -1,0 +1,84 @@
+# Entity: api_key_scope
+
+main: kit: entity: api_key_scope: {
+
+  alias: field: {}
+
+  fields: {
+    category: {
+      h: "Category"
+      n: "category"
+      r: false
+      sh: "Scoped category"
+      t: "`$STRING`"
+    }
+    description: {
+      h: "Description"
+      n: "description"
+      r: false
+      sh: "A short description for the scope"
+      t: "`$STRING`"
+    }
+    enabled: {
+      h: "Enabled"
+      n: "enabled"
+      r: false
+      sh: "Indicates if the scope is enabled."
+      t: "`$BOOLEAN`"
+    }
+    level: {
+      h: "Level"
+      n: "level"
+      r: false
+      sh: "The scopes level."
+      t: "`$INTEGER`"
+    }
+    scope: {
+      h: "Scope"
+      n: "scope"
+      r: false
+      sh: "| **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an…"
+      t: "`$STRING`"
+    }
+  }
+
+  name: "api_key_scope"
+  op: {
+    list: {
+      name: "list"
+      points: [
+        {
+          co: {
+            id: "GET /api/v4/api-key-scopes"
+            source: "openapi3"
+            version: 2
+          }
+          m: "GET"
+          o: "/api/v4/api-key-scopes"
+          rs: {
+            kind: "json"
+            media: "application/json"
+          }
+          s: [
+            {
+              lit: "api"
+            }
+            {
+              lit: "v4"
+            }
+            {
+              lit: "api-key-scopes"
+            }
+          ]
+          t: {
+            req: "`reqdata`"
+            res: "`body`"
+          }
+        }
+      ]
+    }
+  }
+
+
+
+}

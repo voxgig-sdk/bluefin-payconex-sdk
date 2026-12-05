@@ -2,6 +2,7 @@ package feature
 
 import (
 	"github.com/voxgig-sdk/bluefin-payconex-sdk/go/core"
+	"github.com/voxgig-sdk/bluefin-payconex-sdk/go/utility"
 )
 
 type AuditFeature struct {
@@ -88,6 +89,9 @@ func (f *AuditFeature) emit(ctx *core.Context, outcome string) {
 	if ctx.Result != nil {
 		record["status"] = ctx.Result.Status
 	}
+	if action := utility.OpAction(ctx); "" != action {
+		record["action"] = action
+	}
 	record = fclean(ctx, record)
 
 	f.Records = append(f.Records, record)
@@ -96,7 +100,5 @@ func (f *AuditFeature) emit(ctx *core.Context, outcome string) {
 		f.Records = f.Records[1:]
 	}
 
-	if sink, ok := f.options["sink"].(func(map[string]any)); ok {
-		sink(record)
-	}
+	fsink(f.options["sink"], record)
 }

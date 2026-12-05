@@ -188,26 +188,32 @@ main: kit: entity: api_key: {
             query: [
               {
                 ex: 25
+                explode: true
                 k: "query"
                 n: "limit"
                 or: "limit"
                 r: false
+                style: "form"
                 t: "`$INTEGER`"
               }
               {
                 ex: 5
+                explode: true
                 k: "query"
                 n: "page"
                 or: "page"
                 r: false
+                style: "form"
                 t: "`$INTEGER`"
               }
               {
                 ex: "words to search"
+                explode: true
                 k: "query"
                 n: "query"
                 or: "query"
                 r: false
+                style: "form"
                 t: "`$STRING`"
               }
             ]
@@ -490,5 +496,8 @@ main: kit: entity: api_key: {
   }
 
 
+  relations: ancestors: [
+    [path("$.main.kit.entity.account")]
+  ]
 
 }

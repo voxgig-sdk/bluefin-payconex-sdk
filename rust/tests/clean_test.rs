@@ -1,5 +1,6 @@
-// Generated canary sweep (see TestClean_rust): no credential leaves the
-// SDK in any form, and the sweep can see one when clean is switched off.
+// Generated canary sweep (see TestClean_rust): no credential and no body of
+// bytes leaves the SDK in any form, and the sweep can see either when clean
+// is switched off.
 
 #![allow(dead_code, unused_imports)]
 
@@ -7,11 +8,13 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use bluefin_payconex_sdk::core::helpers::{getp, getpath, jo, json_thunk, setp, vfn};
+use bluefin_payconex_sdk::core::response::Response;
 use bluefin_payconex_sdk::core::types::OutVal;
 use bluefin_payconex_sdk::utility::clean;
 use bluefin_payconex_sdk::utility::voxgigstruct as vs;
 use bluefin_payconex_sdk::{
-    Context, CtxSpec, Entity, Feature, FeatureRef, BluefinPayconexEntity, BluefinPayconexError, BluefinPayconexSDK, Value,
+    bytes_value, Context, CtxSpec, Entity, Feature, FeatureRef, BluefinPayconexEntityBase, BluefinPayconexError,
+    BluefinPayconexSDK, Value,
 };
 
 // Generated: the credential's wire placement is fixed when the SDK is built.
@@ -29,6 +32,24 @@ const CANARY_HEADER: &str = "CANARY-HEADER-z1x4c7v0b3";
 const CANARY_VALUE: &str = "CANARY-VALUE-n5m8b2v9c4";
 
 const MASK: &str = "[redacted]";
+
+// The marker a body of bytes carries.
+const CONTENT: &str = "CANARY-CONTENT-b7n3v9x1c5";
+
+// The marker a response of bytes carries, as the default transport hands
+// such a body on: read into text, and marked unreadable.
+const RESPONSE: &str = "CANARY-RESPONSE-k2m8q4w6z0";
+
+// Every value this SDK accepts as a raw body.
+const CARRIERS: [&str; 2] = ["bytes", "string"];
+
+fn carrier(name: &str) -> Value {
+    if "bytes" == name {
+        bytes_value(CONTENT.as_bytes())
+    } else {
+        Value::str(CONTENT)
+    }
+}
 
 // The sweep's own encoders: a leak of an encoded form must not hide behind
 // the SDK's encoder.
@@ -227,6 +248,18 @@ fn response(status: i64, data: Value, headers: &[(&str, &str)]) -> Value {
     ])
 }
 
+// A response of bytes under the type it declares.
+fn bytes_response(status: i64, ctype: &str) -> Value {
+    jo(vec![
+        ("status", Value::Num(status as f64)),
+        ("statusText", Value::str(if status < 400 { "OK" } else { "ERR" })),
+        ("headers", jo(vec![("content-type", Value::str(ctype))])),
+        ("body", Value::str(RESPONSE)),
+        ("json", json_thunk(Value::Noval)),
+        ("unreadable", Value::Bool(true)),
+    ])
+}
+
 #[derive(Clone, Copy, PartialEq)]
 enum Scenario {
     Ok,
@@ -234,6 +267,7 @@ enum Scenario {
     Server,
     Transport,
     NotJson,
+    Bytes(i64),
 }
 
 const SCENARIOS: [Scenario; 5] = [
@@ -252,6 +286,7 @@ impl Scenario {
             Scenario::Server => "server",
             Scenario::Transport => "transport",
             Scenario::NotJson => "notjson",
+            Scenario::Bytes(_) => "bytes",
         }
     }
 
@@ -275,17 +310,25 @@ impl Scenario {
                 ("body", Value::str("<html>")),
                 ("json", json_thunk(Value::Noval)),
             ]),
+            Scenario::Bytes(status) => bytes_response(*status, "audio/wav"),
         }
     }
 }
 
 // The transport seam: system.fetch is called with [url, fetchdef].
 fn transport(scenario: Scenario) -> Value {
+    transport_seen(scenario, Rc::new(RefCell::new(Value::Noval)))
+}
+
+// Keeps the body the transport is handed: where the bytes are meant to
+// arrive, whole.
+fn transport_seen(scenario: Scenario, seen: Rc<RefCell<Value>>) -> Value {
     Value::func(move |_inj, args, _r, _st| {
         let url = match vs::get_elem(args, &Value::Num(0.0), Value::Noval) {
             Value::Str(s) => s,
             _ => String::new(),
         };
+        *seen.borrow_mut() = getp(&vs::get_elem(args, &Value::Num(1.0), Value::Noval), "body");
         scenario.respond(&url)
     })
 }
@@ -297,12 +340,35 @@ fn offline(opts: Value) -> Value {
     opts
 }
 
+// A signing scheme places no credential in the request: its signature is
+// written on the transport's own copy, which no diagnostic reads.
+fn signs() -> bool {
+    let sdk = construct(jo(vec![
+        ("apikey", Value::str(CANARY_APIKEY)),
+        ("secret", Value::str(CANARY_SECRET)),
+    ]));
+    let root = sdk.get_root_ctx();
+    let name = getpath(&["auth", "scheme"], &root.options.borrow());
+    let schemes = getp(&root.config.borrow(), "schemes");
+    let signs = match schemes {
+        Value::List(l) => l.borrow().iter().any(|s| {
+            name == getp(s, "name") && Value::str("hmac") == getp(s, "kind")
+        }),
+        _ => false,
+    };
+    signs
+}
+
 // A client the sweep cannot build leaves nothing swept: a harness error, not
 // a leak.
 fn construct(opts: Value) -> Rc<BluefinPayconexSDK> {
     let opts = offline(opts);
     match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| BluefinPayconexSDK::new(opts))) {
-        Ok(sdk) => sdk,
+        Ok(Ok(sdk)) => sdk,
+        Ok(Err(err)) => panic!(
+            "clean harness: the client could not be constructed, so nothing was swept: {}",
+            err
+        ),
         Err(cause) => panic!(
             "clean harness: the client could not be constructed, so nothing was swept: {}",
             cause
@@ -330,12 +396,25 @@ fn make_sdk_with(
     extra: Vec<FeatureRef>,
     auth: Option<Value>,
 ) -> Rc<BluefinPayconexSDK> {
+    make_sdk_fetch(transport(scenario), sinks, cleanopts, extra, auth)
+}
+
+fn make_sdk_fetch(
+    fetch: Value,
+    sinks: &Sinks,
+    cleanopts: Option<Value>,
+    extra: Vec<FeatureRef>,
+    auth: Option<Value>,
+) -> Rc<BluefinPayconexSDK> {
     let feature = Value::empty_map();
     for name in FEATURES {
         let fopts = jo(vec![("active", Value::Bool(true))]);
         match *name {
             "log" => setp(&fopts, "logger", capture(sinks, "log")),
-            "debug" => setp(&fopts, "onEntry", capture(sinks, "debug")),
+            "debug" => {
+                setp(&fopts, "onEntry", capture(sinks, "debug"));
+                setp(&fopts, "trace", Value::Bool(true));
+            }
             "audit" => setp(&fopts, "sink", capture(sinks, "audit")),
             "telemetry" => setp(&fopts, "exporter", capture(sinks, "telemetry")),
             "cost" => setp(&fopts, "sink", capture(sinks, "cost")),
@@ -357,7 +436,7 @@ fn make_sdk_with(
         ("headers", jo(vec![("X-Custom-Token", Value::str(CANARY_HEADER))])),
         ("clean", clean),
         ("feature", feature),
-        ("system", jo(vec![("fetch", transport(scenario))])),
+        ("system", jo(vec![("fetch", fetch)])),
     ]);
     if let Some(auth) = auth {
         setp(&opts, "auth", auth);
@@ -377,14 +456,8 @@ fn make_sdk_with(
 type Drive = fn(&Rc<BluefinPayconexSDK>, Value, Value) -> (Result<Value, BluefinPayconexError>, Value);
 type Stream = fn(&Rc<BluefinPayconexSDK>, Value, Value) -> Result<Vec<Value>, BluefinPayconexError>;
 
-fn drive_account_updater_remove(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, ctrl: Value) -> (Result<Value, BluefinPayconexError>, Value) {
-    let ent = sdk.account_updater(Value::Noval);
-    let out = ent.remove(mtch, ctrl).map(|e| e.data(None));
-    (out, ent.matchv(None))
-}
-
-fn drive_account_updater_schedule_create(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, ctrl: Value) -> (Result<Value, BluefinPayconexError>, Value) {
-    let ent = sdk.account_updater_schedule(Value::Noval);
+fn drive_account_create(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, ctrl: Value) -> (Result<Value, BluefinPayconexError>, Value) {
+    let ent = sdk.account(Value::Noval);
     let out = ent.create(mtch, ctrl).map(|e| e.data(None));
     (out, ent.matchv(None))
 }
@@ -397,33 +470,17 @@ fn drive_account_updater_schedule_with_result_list(sdk: &Rc<BluefinPayconexSDK>,
     (out, ent.matchv(None))
 }
 
-fn drive_account_updater_schedule_with_result_create(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, ctrl: Value) -> (Result<Value, BluefinPayconexError>, Value) {
-    let ent = sdk.account_updater_schedule_with_result(Value::Noval);
-    let out = ent.create(mtch, ctrl).map(|e| e.data(None));
-    (out, ent.matchv(None))
-}
-
-fn drive_account_updater_subscription_with_result_load(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, ctrl: Value) -> (Result<Value, BluefinPayconexError>, Value) {
-    let ent = sdk.account_updater_subscription_with_result(Value::Noval);
-    let out = ent.load(mtch, ctrl).map(|e| e.data(None));
-    (out, ent.matchv(None))
-}
-
 fn drive_account_updater_subscription_with_result_create(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, ctrl: Value) -> (Result<Value, BluefinPayconexError>, Value) {
     let ent = sdk.account_updater_subscription_with_result(Value::Noval);
     let out = ent.create(mtch, ctrl).map(|e| e.data(None));
     (out, ent.matchv(None))
 }
 
-fn drive_account_updater_subscription_with_result_update(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, ctrl: Value) -> (Result<Value, BluefinPayconexError>, Value) {
-    let ent = sdk.account_updater_subscription_with_result(Value::Noval);
-    let out = ent.update(mtch, ctrl).map(|e| e.data(None));
-    (out, ent.matchv(None))
-}
-
-fn drive_account_updater_update_load(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, ctrl: Value) -> (Result<Value, BluefinPayconexError>, Value) {
+fn drive_account_updater_update_list(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, ctrl: Value) -> (Result<Value, BluefinPayconexError>, Value) {
     let ent = sdk.account_updater_update(Value::Noval);
-    let out = ent.load(mtch, ctrl).map(|e| e.data(None));
+    let out = ent
+        .list(mtch, ctrl)
+        .map(|items| Value::list(items.iter().map(|e| e.data(None)).collect()));
     (out, ent.matchv(None))
 }
 
@@ -459,11 +516,17 @@ fn drive_api_key_remove(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, ctrl: Value) 
     (out, ent.matchv(None))
 }
 
-fn drive_apple_pay_merchant_detail_list(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, ctrl: Value) -> (Result<Value, BluefinPayconexError>, Value) {
-    let ent = sdk.apple_pay_merchant_detail(Value::Noval);
+fn drive_api_key_scope_list(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, ctrl: Value) -> (Result<Value, BluefinPayconexError>, Value) {
+    let ent = sdk.api_key_scope(Value::Noval);
     let out = ent
         .list(mtch, ctrl)
         .map(|items| Value::list(items.iter().map(|e| e.data(None)).collect()));
+    (out, ent.matchv(None))
+}
+
+fn drive_apple_pay_merchant_detail_load(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, ctrl: Value) -> (Result<Value, BluefinPayconexError>, Value) {
+    let ent = sdk.apple_pay_merchant_detail(Value::Noval);
+    let out = ent.load(mtch, ctrl).map(|e| e.data(None));
     (out, ent.matchv(None))
 }
 
@@ -511,18 +574,6 @@ fn drive_dynamic_descriptor_remove(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, ct
     (out, ent.matchv(None))
 }
 
-fn drive_i_frame_create_instance_create(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, ctrl: Value) -> (Result<Value, BluefinPayconexError>, Value) {
-    let ent = sdk.i_frame_create_instance(Value::Noval);
-    let out = ent.create(mtch, ctrl).map(|e| e.data(None));
-    (out, ent.matchv(None))
-}
-
-fn drive_i_frame_instance_load(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, ctrl: Value) -> (Result<Value, BluefinPayconexError>, Value) {
-    let ent = sdk.i_frame_instance(Value::Noval);
-    let out = ent.load(mtch, ctrl).map(|e| e.data(None));
-    (out, ent.matchv(None))
-}
-
 fn drive_iframe_list(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, ctrl: Value) -> (Result<Value, BluefinPayconexError>, Value) {
     let ent = sdk.iframe(Value::Noval);
     let out = ent
@@ -549,28 +600,56 @@ fn drive_iframe_update(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, ctrl: Value) -
     (out, ent.matchv(None))
 }
 
-fn drive_init_create(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, ctrl: Value) -> (Result<Value, BluefinPayconexError>, Value) {
-    let ent = sdk.init(Value::Noval);
-    let out = ent.create(mtch, ctrl).map(|e| e.data(None));
-    (out, ent.matchv(None))
-}
-
-fn drive_list_api_key_scopes_entry_list(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, ctrl: Value) -> (Result<Value, BluefinPayconexError>, Value) {
-    let ent = sdk.list_api_key_scopes_entry(Value::Noval);
-    let out = ent
-        .list(mtch, ctrl)
-        .map(|items| Value::list(items.iter().map(|e| e.data(None)).collect()));
-    (out, ent.matchv(None))
-}
-
-fn drive_payment_iframe_remove(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, ctrl: Value) -> (Result<Value, BluefinPayconexError>, Value) {
-    let ent = sdk.payment_iframe(Value::Noval);
+fn drive_iframe_remove(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, ctrl: Value) -> (Result<Value, BluefinPayconexError>, Value) {
+    let ent = sdk.iframe(Value::Noval);
     let out = ent.remove(mtch, ctrl).map(|e| e.data(None));
     (out, ent.matchv(None))
 }
 
-fn drive_three_d_secure_auth_create(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, ctrl: Value) -> (Result<Value, BluefinPayconexError>, Value) {
-    let ent = sdk.three_d_secure_auth(Value::Noval);
+fn drive_iframe_instance_load(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, ctrl: Value) -> (Result<Value, BluefinPayconexError>, Value) {
+    let ent = sdk.iframe_instance(Value::Noval);
+    let out = ent.load(mtch, ctrl).map(|e| e.data(None));
+    (out, ent.matchv(None))
+}
+
+fn drive_iframe_instance_create(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, ctrl: Value) -> (Result<Value, BluefinPayconexError>, Value) {
+    let ent = sdk.iframe_instance(Value::Noval);
+    let out = ent.create(mtch, ctrl).map(|e| e.data(None));
+    (out, ent.matchv(None))
+}
+
+fn drive_n3_d_load(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, ctrl: Value) -> (Result<Value, BluefinPayconexError>, Value) {
+    let ent = sdk.n3_d(Value::Noval);
+    let out = ent.load(mtch, ctrl).map(|e| e.data(None));
+    (out, ent.matchv(None))
+}
+
+fn drive_record_remove(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, ctrl: Value) -> (Result<Value, BluefinPayconexError>, Value) {
+    let ent = sdk.record(Value::Noval);
+    let out = ent.remove(mtch, ctrl).map(|e| e.data(None));
+    (out, ent.matchv(None))
+}
+
+fn drive_subscription_load(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, ctrl: Value) -> (Result<Value, BluefinPayconexError>, Value) {
+    let ent = sdk.subscription(Value::Noval);
+    let out = ent.load(mtch, ctrl).map(|e| e.data(None));
+    (out, ent.matchv(None))
+}
+
+fn drive_subscription_update(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, ctrl: Value) -> (Result<Value, BluefinPayconexError>, Value) {
+    let ent = sdk.subscription(Value::Noval);
+    let out = ent.update(mtch, ctrl).map(|e| e.data(None));
+    (out, ent.matchv(None))
+}
+
+fn drive_subscription_remove(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, ctrl: Value) -> (Result<Value, BluefinPayconexError>, Value) {
+    let ent = sdk.subscription(Value::Noval);
+    let out = ent.remove(mtch, ctrl).map(|e| e.data(None));
+    (out, ent.matchv(None))
+}
+
+fn drive_three_d_secure_browser_authenticate_create(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, ctrl: Value) -> (Result<Value, BluefinPayconexError>, Value) {
+    let ent = sdk.three_d_secure_browser_authenticate(Value::Noval);
     let out = ent.create(mtch, ctrl).map(|e| e.data(None));
     (out, ent.matchv(None))
 }
@@ -578,12 +657,6 @@ fn drive_three_d_secure_auth_create(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, c
 fn drive_three_d_secure_browser_init_create(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, ctrl: Value) -> (Result<Value, BluefinPayconexError>, Value) {
     let ent = sdk.three_d_secure_browser_init(Value::Noval);
     let out = ent.create(mtch, ctrl).map(|e| e.data(None));
-    (out, ent.matchv(None))
-}
-
-fn drive_three_d_secure_status_load(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, ctrl: Value) -> (Result<Value, BluefinPayconexError>, Value) {
-    let ent = sdk.three_d_secure_status(Value::Noval);
-    let out = ent.load(mtch, ctrl).map(|e| e.data(None));
     (out, ent.matchv(None))
 }
 
@@ -596,6 +669,12 @@ fn drive_transaction_detail_load(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, ctrl
 fn drive_transaction_detail_update(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, ctrl: Value) -> (Result<Value, BluefinPayconexError>, Value) {
     let ent = sdk.transaction_detail(Value::Noval);
     let out = ent.update(mtch, ctrl).map(|e| e.data(None));
+    (out, ent.matchv(None))
+}
+
+fn drive_transaction_meta_create(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, ctrl: Value) -> (Result<Value, BluefinPayconexError>, Value) {
+    let ent = sdk.transaction_meta(Value::Noval);
+    let out = ent.create(mtch, ctrl).map(|e| e.data(None));
     (out, ent.matchv(None))
 }
 
@@ -631,36 +710,20 @@ fn drive_webhook_remove(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, ctrl: Value) 
     (out, ent.matchv(None))
 }
 
-fn stream_account_updater_remove(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Value) -> Result<Vec<Value>, BluefinPayconexError> {
-    sdk.account_updater(Value::Noval).stream("remove", mtch, callopts).map(|items| items.collect())
-}
-
-fn stream_account_updater_schedule_create(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Value) -> Result<Vec<Value>, BluefinPayconexError> {
-    sdk.account_updater_schedule(Value::Noval).stream("create", mtch, callopts).map(|items| items.collect())
+fn stream_account_create(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Value) -> Result<Vec<Value>, BluefinPayconexError> {
+    sdk.account(Value::Noval).stream("create", mtch, callopts).map(|items| items.collect())
 }
 
 fn stream_account_updater_schedule_with_result_list(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Value) -> Result<Vec<Value>, BluefinPayconexError> {
     sdk.account_updater_schedule_with_result(Value::Noval).stream("list", mtch, callopts).map(|items| items.collect())
 }
 
-fn stream_account_updater_schedule_with_result_create(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Value) -> Result<Vec<Value>, BluefinPayconexError> {
-    sdk.account_updater_schedule_with_result(Value::Noval).stream("create", mtch, callopts).map(|items| items.collect())
-}
-
-fn stream_account_updater_subscription_with_result_load(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Value) -> Result<Vec<Value>, BluefinPayconexError> {
-    sdk.account_updater_subscription_with_result(Value::Noval).stream("load", mtch, callopts).map(|items| items.collect())
-}
-
 fn stream_account_updater_subscription_with_result_create(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Value) -> Result<Vec<Value>, BluefinPayconexError> {
     sdk.account_updater_subscription_with_result(Value::Noval).stream("create", mtch, callopts).map(|items| items.collect())
 }
 
-fn stream_account_updater_subscription_with_result_update(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Value) -> Result<Vec<Value>, BluefinPayconexError> {
-    sdk.account_updater_subscription_with_result(Value::Noval).stream("update", mtch, callopts).map(|items| items.collect())
-}
-
-fn stream_account_updater_update_load(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Value) -> Result<Vec<Value>, BluefinPayconexError> {
-    sdk.account_updater_update(Value::Noval).stream("load", mtch, callopts).map(|items| items.collect())
+fn stream_account_updater_update_list(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Value) -> Result<Vec<Value>, BluefinPayconexError> {
+    sdk.account_updater_update(Value::Noval).stream("list", mtch, callopts).map(|items| items.collect())
 }
 
 fn stream_api_key_list(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Value) -> Result<Vec<Value>, BluefinPayconexError> {
@@ -683,8 +746,12 @@ fn stream_api_key_remove(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Va
     sdk.api_key(Value::Noval).stream("remove", mtch, callopts).map(|items| items.collect())
 }
 
-fn stream_apple_pay_merchant_detail_list(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Value) -> Result<Vec<Value>, BluefinPayconexError> {
-    sdk.apple_pay_merchant_detail(Value::Noval).stream("list", mtch, callopts).map(|items| items.collect())
+fn stream_api_key_scope_list(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Value) -> Result<Vec<Value>, BluefinPayconexError> {
+    sdk.api_key_scope(Value::Noval).stream("list", mtch, callopts).map(|items| items.collect())
+}
+
+fn stream_apple_pay_merchant_detail_load(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Value) -> Result<Vec<Value>, BluefinPayconexError> {
+    sdk.apple_pay_merchant_detail(Value::Noval).stream("load", mtch, callopts).map(|items| items.collect())
 }
 
 fn stream_apple_pay_merchant_detail_create(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Value) -> Result<Vec<Value>, BluefinPayconexError> {
@@ -715,14 +782,6 @@ fn stream_dynamic_descriptor_remove(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, c
     sdk.dynamic_descriptor(Value::Noval).stream("remove", mtch, callopts).map(|items| items.collect())
 }
 
-fn stream_i_frame_create_instance_create(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Value) -> Result<Vec<Value>, BluefinPayconexError> {
-    sdk.i_frame_create_instance(Value::Noval).stream("create", mtch, callopts).map(|items| items.collect())
-}
-
-fn stream_i_frame_instance_load(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Value) -> Result<Vec<Value>, BluefinPayconexError> {
-    sdk.i_frame_instance(Value::Noval).stream("load", mtch, callopts).map(|items| items.collect())
-}
-
 fn stream_iframe_list(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Value) -> Result<Vec<Value>, BluefinPayconexError> {
     sdk.iframe(Value::Noval).stream("list", mtch, callopts).map(|items| items.collect())
 }
@@ -739,28 +798,44 @@ fn stream_iframe_update(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Val
     sdk.iframe(Value::Noval).stream("update", mtch, callopts).map(|items| items.collect())
 }
 
-fn stream_init_create(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Value) -> Result<Vec<Value>, BluefinPayconexError> {
-    sdk.init(Value::Noval).stream("create", mtch, callopts).map(|items| items.collect())
+fn stream_iframe_remove(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Value) -> Result<Vec<Value>, BluefinPayconexError> {
+    sdk.iframe(Value::Noval).stream("remove", mtch, callopts).map(|items| items.collect())
 }
 
-fn stream_list_api_key_scopes_entry_list(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Value) -> Result<Vec<Value>, BluefinPayconexError> {
-    sdk.list_api_key_scopes_entry(Value::Noval).stream("list", mtch, callopts).map(|items| items.collect())
+fn stream_iframe_instance_load(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Value) -> Result<Vec<Value>, BluefinPayconexError> {
+    sdk.iframe_instance(Value::Noval).stream("load", mtch, callopts).map(|items| items.collect())
 }
 
-fn stream_payment_iframe_remove(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Value) -> Result<Vec<Value>, BluefinPayconexError> {
-    sdk.payment_iframe(Value::Noval).stream("remove", mtch, callopts).map(|items| items.collect())
+fn stream_iframe_instance_create(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Value) -> Result<Vec<Value>, BluefinPayconexError> {
+    sdk.iframe_instance(Value::Noval).stream("create", mtch, callopts).map(|items| items.collect())
 }
 
-fn stream_three_d_secure_auth_create(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Value) -> Result<Vec<Value>, BluefinPayconexError> {
-    sdk.three_d_secure_auth(Value::Noval).stream("create", mtch, callopts).map(|items| items.collect())
+fn stream_n3_d_load(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Value) -> Result<Vec<Value>, BluefinPayconexError> {
+    sdk.n3_d(Value::Noval).stream("load", mtch, callopts).map(|items| items.collect())
+}
+
+fn stream_record_remove(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Value) -> Result<Vec<Value>, BluefinPayconexError> {
+    sdk.record(Value::Noval).stream("remove", mtch, callopts).map(|items| items.collect())
+}
+
+fn stream_subscription_load(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Value) -> Result<Vec<Value>, BluefinPayconexError> {
+    sdk.subscription(Value::Noval).stream("load", mtch, callopts).map(|items| items.collect())
+}
+
+fn stream_subscription_update(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Value) -> Result<Vec<Value>, BluefinPayconexError> {
+    sdk.subscription(Value::Noval).stream("update", mtch, callopts).map(|items| items.collect())
+}
+
+fn stream_subscription_remove(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Value) -> Result<Vec<Value>, BluefinPayconexError> {
+    sdk.subscription(Value::Noval).stream("remove", mtch, callopts).map(|items| items.collect())
+}
+
+fn stream_three_d_secure_browser_authenticate_create(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Value) -> Result<Vec<Value>, BluefinPayconexError> {
+    sdk.three_d_secure_browser_authenticate(Value::Noval).stream("create", mtch, callopts).map(|items| items.collect())
 }
 
 fn stream_three_d_secure_browser_init_create(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Value) -> Result<Vec<Value>, BluefinPayconexError> {
     sdk.three_d_secure_browser_init(Value::Noval).stream("create", mtch, callopts).map(|items| items.collect())
-}
-
-fn stream_three_d_secure_status_load(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Value) -> Result<Vec<Value>, BluefinPayconexError> {
-    sdk.three_d_secure_status(Value::Noval).stream("load", mtch, callopts).map(|items| items.collect())
 }
 
 fn stream_transaction_detail_load(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Value) -> Result<Vec<Value>, BluefinPayconexError> {
@@ -769,6 +844,10 @@ fn stream_transaction_detail_load(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, cal
 
 fn stream_transaction_detail_update(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Value) -> Result<Vec<Value>, BluefinPayconexError> {
     sdk.transaction_detail(Value::Noval).stream("update", mtch, callopts).map(|items| items.collect())
+}
+
+fn stream_transaction_meta_create(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Value) -> Result<Vec<Value>, BluefinPayconexError> {
+    sdk.transaction_meta(Value::Noval).stream("create", mtch, callopts).map(|items| items.collect())
 }
 
 fn stream_webhook_list(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Value) -> Result<Vec<Value>, BluefinPayconexError> {
@@ -794,20 +873,17 @@ fn stream_webhook_remove(sdk: &Rc<BluefinPayconexSDK>, mtch: Value, callopts: Va
 // Generated: every CRUD operation of every active entity, list and load
 // first (they need no body), with the path parameters its points declare.
 const CANDIDATES: &[(&str, Drive, Stream, &[&str])] = &[
-    ("account_updater.remove", drive_account_updater_remove, stream_account_updater_remove, &["account_id", "record_id", "subscription_id"]),
-    ("account_updater_schedule.create", drive_account_updater_schedule_create, stream_account_updater_schedule_create, &["account_id"]),
+    ("account.create", drive_account_create, stream_account_create, &["id"]),
     ("account_updater_schedule_with_result.list", drive_account_updater_schedule_with_result_list, stream_account_updater_schedule_with_result_list, &["account_id", "schedule_id"]),
-    ("account_updater_schedule_with_result.create", drive_account_updater_schedule_with_result_create, stream_account_updater_schedule_with_result_create, &["account_id"]),
-    ("account_updater_subscription_with_result.load", drive_account_updater_subscription_with_result_load, stream_account_updater_subscription_with_result_load, &["account_id", "subscription_id"]),
     ("account_updater_subscription_with_result.create", drive_account_updater_subscription_with_result_create, stream_account_updater_subscription_with_result_create, &["account_id", "subscription_id"]),
-    ("account_updater_subscription_with_result.update", drive_account_updater_subscription_with_result_update, stream_account_updater_subscription_with_result_update, &["account_id", "subscription_id"]),
-    ("account_updater_update.load", drive_account_updater_update_load, stream_account_updater_update_load, &["account_id", "id"]),
+    ("account_updater_update.list", drive_account_updater_update_list, stream_account_updater_update_list, &["account_id", "update_id"]),
     ("api_key.list", drive_api_key_list, stream_api_key_list, &["account_id"]),
     ("api_key.load", drive_api_key_load, stream_api_key_load, &["account_id", "id"]),
     ("api_key.create", drive_api_key_create, stream_api_key_create, &["account_id"]),
     ("api_key.update", drive_api_key_update, stream_api_key_update, &["account_id", "id"]),
     ("api_key.remove", drive_api_key_remove, stream_api_key_remove, &["account_id", "id"]),
-    ("apple_pay_merchant_detail.list", drive_apple_pay_merchant_detail_list, stream_apple_pay_merchant_detail_list, &["account_id"]),
+    ("api_key_scope.list", drive_api_key_scope_list, stream_api_key_scope_list, &[]),
+    ("apple_pay_merchant_detail.load", drive_apple_pay_merchant_detail_load, stream_apple_pay_merchant_detail_load, &["account_id"]),
     ("apple_pay_merchant_detail.create", drive_apple_pay_merchant_detail_create, stream_apple_pay_merchant_detail_create, &["account_id"]),
     ("apple_pay_session.create", drive_apple_pay_session_create, stream_apple_pay_session_create, &["account_id"]),
     ("dynamic_descriptor.list", drive_dynamic_descriptor_list, stream_dynamic_descriptor_list, &["account_id"]),
@@ -815,20 +891,23 @@ const CANDIDATES: &[(&str, Drive, Stream, &[&str])] = &[
     ("dynamic_descriptor.create", drive_dynamic_descriptor_create, stream_dynamic_descriptor_create, &["account_id"]),
     ("dynamic_descriptor.update", drive_dynamic_descriptor_update, stream_dynamic_descriptor_update, &["account_id", "id"]),
     ("dynamic_descriptor.remove", drive_dynamic_descriptor_remove, stream_dynamic_descriptor_remove, &["account_id", "id"]),
-    ("i_frame_create_instance.create", drive_i_frame_create_instance_create, stream_i_frame_create_instance_create, &["account_id", "payment_iframe_id"]),
-    ("i_frame_instance.load", drive_i_frame_instance_load, stream_i_frame_instance_load, &["account_id", "id", "payment_iframe_id"]),
     ("iframe.list", drive_iframe_list, stream_iframe_list, &["account_id"]),
     ("iframe.load", drive_iframe_load, stream_iframe_load, &["account_id", "iframe_id"]),
     ("iframe.create", drive_iframe_create, stream_iframe_create, &["account_id"]),
     ("iframe.update", drive_iframe_update, stream_iframe_update, &["account_id", "iframe_id"]),
-    ("init.create", drive_init_create, stream_init_create, &["account_id"]),
-    ("list_api_key_scopes_entry.list", drive_list_api_key_scopes_entry_list, stream_list_api_key_scopes_entry_list, &[]),
-    ("payment_iframe.remove", drive_payment_iframe_remove, stream_payment_iframe_remove, &["account_id", "id"]),
-    ("three_d_secure_auth.create", drive_three_d_secure_auth_create, stream_three_d_secure_auth_create, &["account_id", "resource_id"]),
+    ("iframe.remove", drive_iframe_remove, stream_iframe_remove, &["account_id", "iframe_id"]),
+    ("iframe_instance.load", drive_iframe_instance_load, stream_iframe_instance_load, &["account_id", "id", "payment_iframe_id"]),
+    ("iframe_instance.create", drive_iframe_instance_create, stream_iframe_instance_create, &["account_id", "payment_iframe_id"]),
+    ("n3_d.load", drive_n3_d_load, stream_n3_d_load, &["account_id", "resource_id"]),
+    ("record.remove", drive_record_remove, stream_record_remove, &["account_id", "id", "subscription_id"]),
+    ("subscription.load", drive_subscription_load, stream_subscription_load, &["account_id", "id"]),
+    ("subscription.update", drive_subscription_update, stream_subscription_update, &["account_id", "id"]),
+    ("subscription.remove", drive_subscription_remove, stream_subscription_remove, &["account_id", "id"]),
+    ("three_d_secure_browser_authenticate.create", drive_three_d_secure_browser_authenticate_create, stream_three_d_secure_browser_authenticate_create, &["account_id", "resource_id"]),
     ("three_d_secure_browser_init.create", drive_three_d_secure_browser_init_create, stream_three_d_secure_browser_init_create, &["account_id"]),
-    ("three_d_secure_status.load", drive_three_d_secure_status_load, stream_three_d_secure_status_load, &["account_id", "resource_id"]),
     ("transaction_detail.load", drive_transaction_detail_load, stream_transaction_detail_load, &["account_id", "transaction_id"]),
     ("transaction_detail.update", drive_transaction_detail_update, stream_transaction_detail_update, &["account_id", "transaction_id"]),
+    ("transaction_meta.create", drive_transaction_meta_create, stream_transaction_meta_create, &["account_id"]),
     ("webhook.list", drive_webhook_list, stream_webhook_list, &["account_id"]),
     ("webhook.load", drive_webhook_load, stream_webhook_load, &["account_id", "id"]),
     ("webhook.create", drive_webhook_create, stream_webhook_create, &["account_id"]),
@@ -867,6 +946,46 @@ fn usable_op() -> Option<Target> {
 const NOTHING_TO_SWEEP: &str =
     "SKIP: no operation of this SDK completes against a plain 200; nothing to sweep";
 
+const NO_BINARY_BODY: &str =
+    "SKIP: no operation of this SDK sends a binary body; nothing to sweep";
+
+// The first operation with a point that sends a raw body the model marks
+// binary, with every path parameter of that point filled in, and the media
+// type the point declares.
+fn binary_op() -> Option<(Target, Value)> {
+    let plain = construct(jo(vec![("apikey", Value::str(CANARY_APIKEY))]));
+    let entities = getp(&plain.get_root_ctx().config.borrow(), "entity");
+    for (name, drive, stream, _params) in CANDIDATES {
+        let Some((entity, op)) = name.split_once('.') else {
+            continue;
+        };
+        let opdef = getp(&getp(&getp(&entities, entity), "op"), op);
+        let Value::List(points) = getp(&opdef, "points") else {
+            continue;
+        };
+        for point in points.borrow().iter() {
+            let body = getp(point, "body");
+            if getp(&body, "kind") != Value::str("raw") || getp(&body, "binary") != Value::Bool(true) {
+                continue;
+            }
+            let mtch = Value::empty_map();
+            if let Value::List(params) = getp(&getp(point, "args"), "params") {
+                for p in params.borrow().iter() {
+                    if let Value::Str(pname) = getp(p, "name") {
+                        setp(&mtch, &pname, Value::str("p1"));
+                    }
+                }
+            }
+            let action = getp(&getp(point, "select"), "$action");
+            if !action.is_nullish() {
+                setp(&mtch, "$action", action);
+            }
+            return Some((Target { drive: *drive, stream: *stream, mtch }, getp(&body, "media")));
+        }
+    }
+    None
+}
+
 fn same_node(a: &Value, b: &Value) -> bool {
     match (a, b) {
         (Value::Map(x), Value::Map(y)) => Rc::ptr_eq(x, y),
@@ -875,9 +994,24 @@ fn same_node(a: &Value, b: &Value) -> bool {
 }
 
 fn drive(sdk: &Rc<BluefinPayconexSDK>, target: &Target, ctrl: Value, sinks: &Sinks) -> Option<BluefinPayconexError> {
+    drive_with(sdk, target, ctrl, sinks, Value::Noval)
+}
+
+// The same call with a raw body beside the match, when one is given.
+fn drive_with(
+    sdk: &Rc<BluefinPayconexSDK>,
+    target: &Target,
+    ctrl: Value,
+    sinks: &Sinks,
+    body: Value,
+) -> Option<BluefinPayconexError> {
     // A caller may keep the record it passed rather than read ctrl.explain.
     let held = getp(&ctrl, "explain");
-    let (res, mtch) = (target.drive)(sdk, vs::clone(&target.mtch), ctrl.clone());
+    let args = vs::clone(&target.mtch);
+    if !body.is_noval() {
+        setp(&args, "$body", body);
+    }
+    let (res, mtch) = (target.drive)(sdk, args, ctrl.clone());
     let out = match res {
         Ok(out) => {
             push_value(sinks, "result", &out);
@@ -921,6 +1055,48 @@ fn leaks(text: &str) -> Vec<String> {
     forms().into_iter().filter(|f| text.contains(f.as_str())).collect()
 }
 
+// Every run of digits in the text, in order, each closed by a comma: a list
+// of byte values prints as its numbers, whatever stands between them.
+fn numbers(text: &str) -> String {
+    let mut out = String::from(",");
+    let mut run = false;
+    for c in text.chars() {
+        if c.is_ascii_digit() {
+            out.push(c);
+            run = true;
+        } else if run {
+            out.push(',');
+            run = false;
+        }
+    }
+    if run {
+        out.push(',');
+    }
+    out
+}
+
+// The forms bytes travel in once copied: text, a list of byte values (JSON,
+// or Debug's Num(67)), hex, base64.
+fn content_leaks(text: &str, marker: &str) -> Vec<&'static str> {
+    let flat: String = text.chars().filter(|c| !c.is_whitespace()).collect();
+    let values: String = marker.bytes().map(|b| format!("{},", b)).collect();
+    let hex: String = marker.bytes().map(|b| format!("{:02x}", b)).collect();
+    let mut found = Vec::new();
+    if text.contains(marker) {
+        found.push("text");
+    }
+    if numbers(text).contains(&format!(",{}", values)) {
+        found.push("byte values");
+    }
+    if flat.to_lowercase().contains(&hex) {
+        found.push("hex");
+    }
+    if flat.contains(&b64(marker)) {
+        found.push("base64");
+    }
+    found
+}
+
 #[test]
 fn clean_no_credential_leaves_the_sdk_in_any_form() {
     let Some(target) = usable_op() else {
@@ -959,24 +1135,18 @@ fn clean_no_credential_leaves_the_sdk_in_any_form() {
         Some(jo(vec![("name", Value::str("zzcred"))])));
     drive(&renamed, &target, Value::Noval, &sinks);
 
-    // A credential mistyped as a map. The rust validator does not reject it
-    // (make_options keeps its input when validation fails), so what the
-    // constructor produced is swept instead: the client's prints, and a
-    // string quoting the value, cleaned the way a validation message is.
-    let mistyped = BluefinPayconexSDK::new(offline(jo(vec![
+    // A credential mistyped as a map is rejected by validation, whose message
+    // quotes the value it rejected.
+    match BluefinPayconexSDK::new(offline(jo(vec![
         ("apikey", jo(vec![("value", Value::str(CANARY_APIKEY))])),
         ("clean", jo(vec![("values", Value::str(CANARY_VALUE))])),
-    ])));
-    push(&sinks, "mistyped:debug", format!("{:?}", mistyped));
-    push(&sinks, "mistyped:display", format!("{}", mistyped));
-    push(
-        &sinks,
-        "mistyped:quoted",
-        clean::clean_str(
-            &mistyped.get_root_ctx(),
-            &format!("apikey: expected string, got {{\"value\":\"{}\"}}", CANARY_APIKEY),
-        ),
-    );
+    ]))) {
+        Ok(_) => panic!("a credential mistyped as a map should be rejected"),
+        Err(err) => {
+            push(&sinks, "rejected:msg", err.msg.clone());
+            push(&sinks, "rejected:display", format!("{}", err));
+        }
+    }
 
     // An error a feature hook raises, quoting the request, with explain on.
     let hooked = make_sdk(
@@ -1041,6 +1211,16 @@ fn clean_no_credential_leaves_the_sdk_in_any_form() {
     assert_eq!(getp(&raw, "ok"), Value::Bool(false), "a transport failure should fail direct()");
     push_value(&sinks, "direct", &raw);
 
+    // The clean registry holds every credential in plain form, and is no option.
+    let held = construct(jo(vec![("apikey", Value::str(CANARY_APIKEY))])).options_map();
+    let heldjson = vs::jsonify(&held, None);
+    assert_eq!(getp(&held, "apikey"), Value::str(CANARY_APIKEY));
+    assert!(
+        leaks(&heldjson.replacen(CANARY_APIKEY, "", 1)).is_empty(),
+        "options_map carries a credential beyond the option the caller set: {}",
+        heldjson
+    );
+
     let leaked: Vec<String> = sinks
         .borrow()
         .iter()
@@ -1072,7 +1252,7 @@ fn clean_no_credential_leaves_the_sdk_in_any_form() {
     assert_eq!(notfound.status, 404);
 
     let headers = getp(&notfound.spec, "headers");
-    if !AUTH_SUPPRESSED {
+    if !AUTH_SUPPRESSED && !signs() {
         if "query" == AUTH_WHERE {
             assert_eq!(header(&getp(&notfound.spec, "query"), AUTH_NAME), Some(MASK.to_string()));
         } else if "cookie" == AUTH_WHERE {
@@ -1134,7 +1314,7 @@ fn clean_the_sweep_can_see_a_leak() {
     let leaked = sinks.borrow().iter().filter(|s| !leaks(&s.text).is_empty()).count();
     assert!(0 < leaked, "with clean off, nothing showed the canary: the sweep is blind");
 
-    if !AUTH_SUPPRESSED {
+    if !AUTH_SUPPRESSED && !signs() {
         let text = vs::jsonify(&err.spec, None);
         assert!(
             text.contains(CANARY_APIKEY)
@@ -1187,7 +1367,10 @@ fn clean_reads_a_feature_name_as_a_name() {
                     jo(vec![
                         ("active", Value::Bool(false)),
                         ("name", Value::str("ZZNAME-feat123")),
-                        ("token", Value::str("ZZTOKEN-feat456")),
+                        ("providers", Value::list(vec![jo(vec![
+                            ("name", Value::str("static")),
+                            ("token", Value::str("ZZTOKEN-feat456")),
+                        ])])),
                     ]),
                 ),
                 (
@@ -1239,7 +1422,7 @@ fn clean_honours_the_generated_config_clean_block() {
         },
         None,
     );
-    let opts = utility.make_options(&ctx);
+    let opts = utility.make_options(&ctx).unwrap();
     *ctx.options.borrow_mut() = opts;
     assert_eq!(
         clean::clean_str(&ctx, "a CONFIG-SEEDED-1 b CALLER-SEEDED-2"),
@@ -1253,4 +1436,220 @@ fn clean_honours_the_generated_config_clean_block() {
     assert_eq!(getp(&out, "other"), Value::str("y"));
     assert_eq!(getpath(&["options", "clean", "keys"], &config), Value::str("zzsens"));
     assert_eq!(getpath(&["options", "clean", "values"], &config), Value::str("CONFIG-SEEDED-1"));
+}
+
+#[test]
+fn clean_no_body_of_bytes_leaves_the_sdk_in_any_form() {
+    let Some((target, media)) = binary_op() else {
+        println!("{}", NO_BINARY_BODY);
+        return;
+    };
+
+    let sinks: Sinks = Rc::new(RefCell::new(Vec::new()));
+    let mut sent: Vec<(String, Value)> = Vec::new();
+    let mut errors: Vec<(String, BluefinPayconexError)> = Vec::new();
+    let mut explains: Vec<(String, Value)> = Vec::new();
+
+    for name in CARRIERS {
+        for scenario in &SCENARIOS[..4] {
+            for variant in ["throw", "explain", "nothrow"] {
+                let key = format!("{}/{}/{}", name, scenario.name(), variant);
+                let seen = Rc::new(RefCell::new(Value::Noval));
+                let sdk = make_sdk_fetch(
+                    transport_seen(*scenario, seen.clone()),
+                    &sinks,
+                    None,
+                    Vec::new(),
+                    None,
+                );
+                let explain = Value::empty_map();
+                let ctrl = match variant {
+                    "explain" => jo(vec![("explain", explain.clone())]),
+                    "nothrow" => jo(vec![("throw", Value::Bool(false)), ("explain", explain.clone())]),
+                    _ => Value::Noval,
+                };
+                if let Some(err) = drive_with(&sdk, &target, ctrl, &sinks, carrier(name)) {
+                    errors.push((key.clone(), err));
+                }
+                if "throw" != variant {
+                    explains.push((key.clone(), explain));
+                }
+                sent.push((key, seen.borrow().clone()));
+                push(&sinks, "sdk:debug", format!("{:?}", sdk));
+                push(&sinks, "sdk:display", format!("{}", sdk));
+            }
+        }
+    }
+
+    let leaked: Vec<String> = sinks
+        .borrow()
+        .iter()
+        .filter_map(|s| {
+            let found = content_leaks(&s.text, CONTENT);
+            if found.is_empty() {
+                None
+            } else {
+                Some(format!("{} [{}]", s.name, found.join(", ")))
+            }
+        })
+        .collect();
+
+    println!(
+        "clean: content swept {} surface(s), {} leak(s)",
+        sinks.borrow().len(),
+        leaked.len()
+    );
+
+    assert!(leaked.is_empty(), "a body of bytes leaked through: {}", leaked.join("; "));
+
+    // The request itself is untouched: what the transport was handed is the body.
+    for name in CARRIERS {
+        let key = format!("{}/notfound/throw", name);
+        let body = sent
+            .iter()
+            .find(|(k, _)| *k == key)
+            .map(|(_, b)| b.clone())
+            .unwrap_or(Value::Noval);
+        assert_eq!(body, carrier(name), "{}: the transport was handed something else", name);
+    }
+
+    // The positive half: where the body was, what describes it now is.
+    let desc = jo(vec![
+        ("binary$", Value::str("bytes")),
+        ("size", Value::Num(CONTENT.len() as f64)),
+    ]);
+    if let Value::Str(_) = media {
+        setp(&desc, "type", media.clone());
+    }
+    for name in CARRIERS {
+        let key = format!("{}/notfound/throw", name);
+        let failed = errors
+            .iter()
+            .find(|(k, _)| *k == key)
+            .map(|(_, e)| e.clone())
+            .unwrap_or_else(|| panic!("{}: the 404 scenario must throw", name));
+        assert_eq!(getp(&failed.spec, "body"), desc, "{}: the thrown spec", name);
+
+        let key = format!("{}/ok/explain", name);
+        let explained = explains
+            .iter()
+            .find(|(k, _)| *k == key)
+            .map(|(_, e)| e.clone())
+            .unwrap_or(Value::Noval);
+        assert_eq!(
+            getp(&getp(&explained, "spec"), "body"),
+            desc,
+            "{}: the explain record",
+            name
+        );
+    }
+}
+
+#[test]
+fn clean_the_sweep_can_see_a_body() {
+    let Some((target, _media)) = binary_op() else {
+        println!("{}", NO_BINARY_BODY);
+        return;
+    };
+
+    for name in CARRIERS {
+        let sinks: Sinks = Rc::new(RefCell::new(Vec::new()));
+        let sdk = make_sdk(
+            Scenario::NotFound,
+            &sinks,
+            Some(jo(vec![("active", Value::Bool(false))])),
+            Vec::new(),
+        );
+        let err = drive_with(&sdk, &target, Value::Noval, &sinks, carrier(name));
+        assert!(err.is_some(), "{}: the 404 scenario must throw", name);
+        let leaked = sinks.borrow().iter().filter(|s| !content_leaks(&s.text, CONTENT).is_empty()).count();
+        assert!(0 < leaked, "{}: with clean off, nothing showed the bytes: the sweep is blind", name);
+    }
+}
+
+#[test]
+fn clean_no_response_of_bytes_leaves_the_sdk_in_any_form() {
+    let Some(target) = usable_op() else {
+        println!("{}", NOTHING_TO_SWEEP);
+        return;
+    };
+
+    let sinks: Sinks = Rc::new(RefCell::new(Vec::new()));
+    let mut errors: Vec<(String, BluefinPayconexError)> = Vec::new();
+
+    for status in [200, 404, 500] {
+        for variant in ["throw", "explain", "nothrow"] {
+            let sdk = make_sdk(Scenario::Bytes(status), &sinks, None, Vec::new());
+            let ctrl = match variant {
+                "explain" => jo(vec![("explain", Value::empty_map())]),
+                "nothrow" => jo(vec![("throw", Value::Bool(false)), ("explain", Value::empty_map())]),
+                _ => Value::Noval,
+            };
+            if let Some(err) = drive(&sdk, &target, ctrl, &sinks) {
+                errors.push((format!("{}/{}", status, variant), err));
+            }
+            push(&sinks, "sdk:debug", format!("{:?}", sdk));
+            push(&sinks, "sdk:display", format!("{}", sdk));
+        }
+    }
+
+    let leaked: Vec<String> = sinks
+        .borrow()
+        .iter()
+        .filter_map(|s| {
+            let found = content_leaks(&s.text, RESPONSE);
+            if found.is_empty() {
+                None
+            } else {
+                Some(format!("{} [{}]", s.name, found.join(", ")))
+            }
+        })
+        .collect();
+
+    println!(
+        "clean: response swept {} surface(s), {} leak(s)",
+        sinks.borrow().len(),
+        leaked.len()
+    );
+
+    assert!(leaked.is_empty(), "a response of bytes leaked through: {}", leaked.join("; "));
+
+    // The failure still names what it could not read.
+    let failed = errors
+        .iter()
+        .find(|(k, _)| k == "200/throw")
+        .map(|(_, e)| e.clone())
+        .expect("a response of bytes must fail the operation");
+    assert_eq!(failed.code, "response_content_type");
+    assert!(failed.msg.contains("audio/wav"), "the error does not name the type: {}", failed.msg);
+}
+
+// No sweep control: no surface of this SDK carries the response body, even
+// with clean off. The rule is held for a hook that cleans one itself.
+#[test]
+fn clean_describes_a_response_of_bytes_a_hook_carries() {
+    let carried = |ctype: &str, active: bool, body: Value| {
+        let sdk = construct(jo(vec![("clean", jo(vec![("active", Value::Bool(active))]))]));
+        let answer = bytes_response(200, ctype);
+        setp(&answer, "body", body.clone());
+        let ctx = sdk.get_utility().make_context(
+            CtxSpec {
+                response: Some(Rc::new(RefCell::new(Response::new(&answer)))),
+                ..Default::default()
+            },
+            Some(&sdk.get_root_ctx()),
+        );
+        getp(&clean::clean_util(&ctx, &jo(vec![("body", body)])), "body")
+    };
+    let desc = jo(vec![("binary$", Value::str("bytes")), ("type", Value::str("audio/wav"))]);
+    assert_eq!(carried("audio/wav", true, Value::str(RESPONSE)), desc);
+    assert_eq!(carried("", true, Value::str(RESPONSE)), Value::str(RESPONSE));
+    assert_eq!(carried("application/json", true, Value::str(RESPONSE)), Value::str(RESPONSE));
+    assert_eq!(carried("audio/wav", false, Value::str(RESPONSE)), Value::str(RESPONSE));
+    let sized = jo(vec![
+        ("binary$", Value::str("bytes")),
+        ("size", Value::Num(RESPONSE.len() as f64)),
+        ("type", Value::str("audio/wav")),
+    ]);
+    assert_eq!(carried("audio/wav", true, bytes_value(RESPONSE.as_bytes())), sized);
 }

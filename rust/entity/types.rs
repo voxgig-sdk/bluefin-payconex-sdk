@@ -11,54 +11,33 @@
 
 use crate::utility::voxgigstruct::Value;
 
-/// AccountUpdater is the typed data model for the account_updater entity.
+/// Account is the typed data model for the account entity.
 #[derive(Debug, Clone)]
-pub struct AccountUpdater {
+pub struct Account {
+    pub id: Option<String>,
 }
 
-/// AccountUpdaterRemoveMatch is the typed request payload for AccountUpdater.remove.
+/// AccountCreateData is the typed request payload for Account.create.
 #[derive(Debug, Clone)]
-pub struct AccountUpdaterRemoveMatch {
-    pub account_id: String,
-    pub record_id: Option<String>,
-    pub subscription_id: String,
-}
-
-/// AccountUpdaterSchedule is the typed data model for the account_updater_schedule entity.
-#[derive(Debug, Clone)]
-pub struct AccountUpdaterSchedule {
-    pub enabled: Option<bool>,
-    pub perioddate: Option<String>,
-    pub periodid: String,
-    pub responseformat: Option<String>,
-    pub tokens: Vec<Value>,
-}
-
-/// AccountUpdaterScheduleCreateData is the typed request payload for AccountUpdaterSchedule.create.
-#[derive(Debug, Clone)]
-pub struct AccountUpdaterScheduleCreateData {
-    pub account_id: String,
-    pub enabled: Option<bool>,
-    pub perioddate: Option<String>,
-    pub periodid: String,
-    pub responseformat: Option<String>,
-    pub tokens: Vec<Value>,
+pub struct AccountCreateData {
+    pub id: String,
+    pub cards: Option<Value>,
+    pub enabled: Option<Value>,
+    pub perioddate: Option<Value>,
+    pub periodid: Option<Value>,
+    pub responseformat: Option<Value>,
+    pub tokens: Option<Value>,
 }
 
 /// AccountUpdaterScheduleWithResult is the typed data model for the account_updater_schedule_with_result entity.
 #[derive(Debug, Clone)]
 pub struct AccountUpdaterScheduleWithResult {
-    pub cards: Vec<Value>,
     pub createdat: String,
-    pub enabled: Option<bool>,
+    pub enabled: bool,
     pub expiry: Option<String>,
     pub id: String,
     pub mostrecentupdate: Option<std::collections::HashMap<String, Value>>,
-    pub perioddate: Option<String>,
-    pub periodid: String,
-    pub responseformat: Option<String>,
     pub token: String,
-    pub tokens: Vec<Value>,
     pub type_: String,
     pub updatedat: String,
 }
@@ -70,31 +49,10 @@ pub struct AccountUpdaterScheduleWithResultListMatch {
     pub schedule_id: String,
 }
 
-/// AccountUpdaterScheduleWithResultCreateData is the typed request payload for AccountUpdaterScheduleWithResult.create.
-#[derive(Debug, Clone)]
-pub struct AccountUpdaterScheduleWithResultCreateData {
-    pub account_id: String,
-    pub cards: Vec<Value>,
-    pub createdat: String,
-    pub enabled: Option<bool>,
-    pub expiry: Option<String>,
-    pub id: String,
-    pub mostrecentupdate: Option<std::collections::HashMap<String, Value>>,
-    pub perioddate: Option<String>,
-    pub periodid: String,
-    pub responseformat: Option<String>,
-    pub token: String,
-    pub tokens: Vec<Value>,
-    pub type_: String,
-    pub updatedat: String,
-}
-
 /// AccountUpdaterSubscriptionWithResult is the typed data model for the account_updater_subscription_with_result entity.
 #[derive(Debug, Clone)]
 pub struct AccountUpdaterSubscriptionWithResult {
     pub account_updater_pan_updates: Option<Vec<Value>>,
-    pub account_updater_shieldconex_updates: Option<Vec<Value>>,
-    pub account_updater_token_updates: Option<Vec<Value>>,
     pub createdat: Option<String>,
     pub enabled: Option<bool>,
     pub id: Option<String>,
@@ -104,13 +62,6 @@ pub struct AccountUpdaterSubscriptionWithResult {
     pub responseformat: Option<String>,
     pub templateref: Option<String>,
     pub updatedat: Option<String>,
-}
-
-/// AccountUpdaterSubscriptionWithResultLoadMatch is the typed request payload for AccountUpdaterSubscriptionWithResult.load.
-#[derive(Debug, Clone)]
-pub struct AccountUpdaterSubscriptionWithResultLoadMatch {
-    pub account_id: String,
-    pub subscription_id: String,
 }
 
 /// AccountUpdaterSubscriptionWithResultCreateData is the typed request payload for AccountUpdaterSubscriptionWithResult.create.
@@ -119,36 +70,6 @@ pub struct AccountUpdaterSubscriptionWithResultCreateData {
     pub account_id: String,
     pub subscription_id: String,
     pub account_updater_pan_updates: Option<Vec<Value>>,
-    pub account_updater_shieldconex_updates: Option<Vec<Value>>,
-    pub account_updater_token_updates: Option<Vec<Value>>,
-    pub createdat: Option<String>,
-    pub enabled: Option<bool>,
-    pub id: Option<String>,
-    pub perioddate: Option<String>,
-    pub periodid: Option<String>,
-    pub records: Option<Vec<Value>>,
-    pub responseformat: Option<String>,
-    pub templateref: Option<String>,
-    pub updatedat: Option<String>,
-}
-
-/// AccountUpdaterSubscriptionWithResultUpdateData is the typed request payload for AccountUpdaterSubscriptionWithResult.update.
-#[derive(Debug, Clone)]
-pub struct AccountUpdaterSubscriptionWithResultUpdateData {
-    pub account_id: String,
-    pub subscription_id: String,
-    pub account_updater_pan_updates: Option<Vec<Value>>,
-    pub account_updater_shieldconex_updates: Option<Vec<Value>>,
-    pub account_updater_token_updates: Option<Vec<Value>>,
-    pub createdat: Option<String>,
-    pub enabled: Option<bool>,
-    pub id: Option<String>,
-    pub perioddate: Option<String>,
-    pub periodid: Option<String>,
-    pub records: Option<Vec<Value>>,
-    pub responseformat: Option<String>,
-    pub templateref: Option<String>,
-    pub updatedat: Option<String>,
 }
 
 /// AccountUpdaterUpdate is the typed data model for the account_updater_update entity.
@@ -167,11 +88,11 @@ pub struct AccountUpdaterUpdate {
     pub updatedat: Option<String>,
 }
 
-/// AccountUpdaterUpdateLoadMatch is the typed request payload for AccountUpdaterUpdate.load.
+/// AccountUpdaterUpdateListMatch is the typed request payload for AccountUpdaterUpdate.list.
 #[derive(Debug, Clone)]
-pub struct AccountUpdaterUpdateLoadMatch {
+pub struct AccountUpdaterUpdateListMatch {
     pub account_id: String,
-    pub id: String,
+    pub update_id: String,
 }
 
 /// ApiKey is the typed data model for the api_key entity.
@@ -212,11 +133,9 @@ pub struct ApiKeyCreateData {
     pub enabled: Option<bool>,
     pub expiresat: Option<String>,
     pub expiresin: Option<String>,
-    pub id: Option<String>,
-    pub label: Option<String>,
+    pub label: String,
     pub methods: Option<Vec<Value>>,
-    pub scopes: Option<Vec<Value>>,
-    pub secret: Option<String>,
+    pub scopes: Vec<Value>,
 }
 
 /// ApiKeyUpdateData is the typed request payload for ApiKey.update.
@@ -231,7 +150,6 @@ pub struct ApiKeyUpdateData {
     pub label: Option<String>,
     pub methods: Option<Vec<Value>>,
     pub scopes: Option<Vec<Value>>,
-    pub secret: Option<String>,
 }
 
 /// ApiKeyRemoveMatch is the typed request payload for ApiKey.remove.
@@ -239,6 +157,26 @@ pub struct ApiKeyUpdateData {
 pub struct ApiKeyRemoveMatch {
     pub account_id: String,
     pub id: String,
+}
+
+/// ApiKeyScope is the typed data model for the api_key_scope entity.
+#[derive(Debug, Clone)]
+pub struct ApiKeyScope {
+    pub category: Option<String>,
+    pub description: Option<String>,
+    pub enabled: Option<bool>,
+    pub level: Option<i64>,
+    pub scope: Option<String>,
+}
+
+/// ApiKeyScopeListMatch is the typed request payload for ApiKeyScope.list.
+#[derive(Debug, Clone)]
+pub struct ApiKeyScopeListMatch {
+    pub category: Option<String>,
+    pub description: Option<String>,
+    pub enabled: Option<bool>,
+    pub level: Option<i64>,
+    pub scope: Option<String>,
 }
 
 /// ApplePayMerchantDetail is the typed data model for the apple_pay_merchant_detail entity.
@@ -250,9 +188,9 @@ pub struct ApplePayMerchantDetail {
     pub payconexaccountid: String,
 }
 
-/// ApplePayMerchantDetailListMatch is the typed request payload for ApplePayMerchantDetail.list.
+/// ApplePayMerchantDetailLoadMatch is the typed request payload for ApplePayMerchantDetail.load.
 #[derive(Debug, Clone)]
-pub struct ApplePayMerchantDetailListMatch {
+pub struct ApplePayMerchantDetailLoadMatch {
     pub account_id: i64,
 }
 
@@ -261,9 +199,7 @@ pub struct ApplePayMerchantDetailListMatch {
 pub struct ApplePayMerchantDetailCreateData {
     pub account_id: i64,
     pub domains: Vec<Value>,
-    pub merchanturl: String,
-    pub partnermerchantname: Option<String>,
-    pub payconexaccountid: String,
+    pub merchanturl: Option<String>,
 }
 
 /// ApplePaySession is the typed data model for the apple_pay_session entity.
@@ -287,18 +223,8 @@ pub struct ApplePaySession {
 #[derive(Debug, Clone)]
 pub struct ApplePaySessionCreateData {
     pub account_id: i64,
-    pub displayname: Option<String>,
     pub display_name: Option<String>,
-    pub domainname: Option<String>,
-    pub epochtimestamp: Option<i64>,
-    pub expiresat: Option<i64>,
-    pub merchantidentifier: Option<String>,
-    pub merchantsessionidentifier: Option<String>,
-    pub nonce: Option<i64>,
-    pub operationalanalyticsidentifier: Option<String>,
     pub referrer: String,
-    pub retries: Option<i64>,
-    pub signature: Option<String>,
 }
 
 /// DynamicDescriptor is the typed data model for the dynamic_descriptor entity.
@@ -331,11 +257,10 @@ pub struct DynamicDescriptorListMatch {
 #[derive(Debug, Clone)]
 pub struct DynamicDescriptorCreateData {
     pub account_id: String,
-    pub city: Option<String>,
-    pub descriptor: Option<String>,
-    pub id: Option<String>,
-    pub name: Option<String>,
-    pub state: Option<String>,
+    pub city: String,
+    pub descriptor: String,
+    pub name: String,
+    pub state: String,
 }
 
 /// DynamicDescriptorUpdateData is the typed request payload for DynamicDescriptor.update.
@@ -354,50 +279,6 @@ pub struct DynamicDescriptorUpdateData {
 pub struct DynamicDescriptorRemoveMatch {
     pub account_id: String,
     pub id: String,
-}
-
-/// IFrameCreateInstance is the typed data model for the i_frame_create_instance entity.
-#[derive(Debug, Clone)]
-pub struct IFrameCreateInstance {
-    pub amount: Option<String>,
-    pub currency: Option<String>,
-    pub customer: Option<std::collections::HashMap<String, Value>>,
-    pub initializetransaction: Option<bool>,
-    pub label: String,
-    pub language: Option<String>,
-    pub reference: Option<String>,
-    pub timeout: Option<f64>,
-    pub tokens: Option<Vec<Value>>,
-}
-
-/// IFrameCreateInstanceCreateData is the typed request payload for IFrameCreateInstance.create.
-#[derive(Debug, Clone)]
-pub struct IFrameCreateInstanceCreateData {
-    pub account_id: String,
-    pub payment_iframe_id: String,
-    pub amount: Option<String>,
-    pub currency: Option<String>,
-    pub customer: Option<std::collections::HashMap<String, Value>>,
-    pub initializetransaction: Option<bool>,
-    pub label: String,
-    pub language: Option<String>,
-    pub reference: Option<String>,
-    pub timeout: Option<f64>,
-    pub tokens: Option<Vec<Value>>,
-}
-
-/// IFrameInstance is the typed data model for the i_frame_instance entity.
-#[derive(Debug, Clone)]
-pub struct IFrameInstance {
-    pub id: Option<String>,
-}
-
-/// IFrameInstanceLoadMatch is the typed request payload for IFrameInstance.load.
-#[derive(Debug, Clone)]
-pub struct IFrameInstanceLoadMatch {
-    pub account_id: String,
-    pub id: String,
-    pub payment_iframe_id: String,
 }
 
 /// Iframe is the typed data model for the iframe entity.
@@ -438,7 +319,6 @@ pub struct IframeCreateData {
     pub cardsettings: Option<std::collections::HashMap<String, Value>>,
     pub clicktopaysettings: Option<std::collections::HashMap<String, Value>>,
     pub currency: Option<String>,
-    pub id: Option<String>,
     pub label: String,
     pub language: Option<String>,
     pub timeout: Option<f64>,
@@ -455,109 +335,157 @@ pub struct IframeUpdateData {
     pub cardsettings: Option<std::collections::HashMap<String, Value>>,
     pub clicktopaysettings: Option<std::collections::HashMap<String, Value>>,
     pub currency: Option<String>,
-    pub id: Option<String>,
     pub label: Option<String>,
     pub language: Option<String>,
     pub timeout: Option<f64>,
 }
 
-/// Init is the typed data model for the init entity.
+/// IframeRemoveMatch is the typed request payload for Iframe.remove.
 #[derive(Debug, Clone)]
-pub struct Init {
-    pub customer: Option<std::collections::HashMap<String, Value>>,
-    pub description: Option<String>,
-    pub items: Option<Vec<Value>>,
-    pub level2: Option<std::collections::HashMap<String, Value>>,
-    pub level3: Option<std::collections::HashMap<String, Value>>,
-    pub shippingaddress: std::collections::HashMap<String, Value>,
-    pub trace: Option<std::collections::HashMap<String, Value>>,
-}
-
-/// InitCreateData is the typed request payload for Init.create.
-#[derive(Debug, Clone)]
-pub struct InitCreateData {
+pub struct IframeRemoveMatch {
     pub account_id: String,
+    pub iframe_id: String,
+}
+
+/// IframeInstance is the typed data model for the iframe_instance entity.
+#[derive(Debug, Clone)]
+pub struct IframeInstance {
+    pub amount: Option<String>,
+    pub currency: Option<String>,
     pub customer: Option<std::collections::HashMap<String, Value>>,
-    pub description: Option<String>,
-    pub items: Option<Vec<Value>>,
-    pub level2: Option<std::collections::HashMap<String, Value>>,
-    pub level3: Option<std::collections::HashMap<String, Value>>,
-    pub shippingaddress: std::collections::HashMap<String, Value>,
-    pub trace: Option<std::collections::HashMap<String, Value>>,
+    pub id: Option<String>,
+    pub initializetransaction: Option<bool>,
+    pub label: String,
+    pub language: Option<String>,
+    pub reference: Option<String>,
+    pub timeout: Option<f64>,
+    pub tokens: Option<Vec<Value>>,
 }
 
-/// ListApiKeyScopesEntry is the typed data model for the list_api_key_scopes_entry entity.
+/// IframeInstanceLoadMatch is the typed request payload for IframeInstance.load.
 #[derive(Debug, Clone)]
-pub struct ListApiKeyScopesEntry {
-    pub category: Option<String>,
-    pub description: Option<String>,
-    pub enabled: Option<bool>,
-    pub level: Option<i64>,
-    pub scope: Option<String>,
+pub struct IframeInstanceLoadMatch {
+    pub account_id: String,
+    pub id: String,
+    pub payment_iframe_id: String,
 }
 
-/// ListApiKeyScopesEntryListMatch is the typed request payload for ListApiKeyScopesEntry.list.
+/// IframeInstanceCreateData is the typed request payload for IframeInstance.create.
 #[derive(Debug, Clone)]
-pub struct ListApiKeyScopesEntryListMatch {
-    pub category: Option<String>,
-    pub description: Option<String>,
-    pub enabled: Option<bool>,
-    pub level: Option<i64>,
-    pub scope: Option<String>,
+pub struct IframeInstanceCreateData {
+    pub account_id: String,
+    pub payment_iframe_id: String,
+    pub amount: Option<String>,
+    pub currency: Option<String>,
+    pub customer: Option<std::collections::HashMap<String, Value>>,
+    pub initializetransaction: Option<bool>,
+    pub label: String,
+    pub language: Option<String>,
+    pub reference: Option<String>,
+    pub timeout: Option<f64>,
+    pub tokens: Option<Vec<Value>>,
 }
 
-/// PaymentIframe is the typed data model for the payment_iframe entity.
+/// N3D is the typed data model for the n3_d entity.
 #[derive(Debug, Clone)]
-pub struct PaymentIframe {
+pub struct N3D {
+}
+
+/// N3DLoadMatch is the typed request payload for N3D.load.
+#[derive(Debug, Clone)]
+pub struct N3DLoadMatch {
+    pub account_id: String,
+    pub resource_id: String,
+}
+
+/// Record is the typed data model for the record entity.
+#[derive(Debug, Clone)]
+pub struct Record {
     pub id: Option<String>,
 }
 
-/// PaymentIframeRemoveMatch is the typed request payload for PaymentIframe.remove.
+/// RecordRemoveMatch is the typed request payload for Record.remove.
 #[derive(Debug, Clone)]
-pub struct PaymentIframeRemoveMatch {
+pub struct RecordRemoveMatch {
+    pub account_id: String,
+    pub id: String,
+    pub subscription_id: String,
+}
+
+/// Subscription is the typed data model for the subscription entity.
+#[derive(Debug, Clone)]
+pub struct Subscription {
+    pub createdat: Option<String>,
+    pub enabled: Option<bool>,
+    pub id: Option<String>,
+    pub perioddate: Option<String>,
+    pub periodid: Option<String>,
+    pub records: Option<Vec<Value>>,
+    pub responseformat: Option<String>,
+    pub templateref: Option<String>,
+    pub updatedat: Option<String>,
+}
+
+/// SubscriptionLoadMatch is the typed request payload for Subscription.load.
+#[derive(Debug, Clone)]
+pub struct SubscriptionLoadMatch {
     pub account_id: String,
     pub id: String,
 }
 
-/// ThreeDSecureAuth is the typed data model for the three_d_secure_auth entity.
+/// SubscriptionUpdateData is the typed request payload for Subscription.update.
 #[derive(Debug, Clone)]
-pub struct ThreeDSecureAuth {
-    pub browser: std::collections::HashMap<String, Value>,
-    pub card: std::collections::HashMap<String, Value>,
+pub struct SubscriptionUpdateData {
+    pub account_id: String,
+    pub id: String,
+    pub enabled: Option<bool>,
+    pub perioddate: Option<String>,
+    pub periodid: Option<String>,
+    pub responseformat: Option<String>,
+}
+
+/// SubscriptionRemoveMatch is the typed request payload for Subscription.remove.
+#[derive(Debug, Clone)]
+pub struct SubscriptionRemoveMatch {
+    pub account_id: String,
+    pub id: String,
+}
+
+/// ThreeDSecureBrowserAuthenticate is the typed data model for the three_d_secure_browser_authenticate entity.
+#[derive(Debug, Clone)]
+pub struct ThreeDSecureBrowserAuthenticate {
+    pub browser: Option<std::collections::HashMap<String, Value>>,
+    pub card: Option<std::collections::HashMap<String, Value>>,
     pub challenge: Option<std::collections::HashMap<String, Value>>,
-    pub customer: Option<std::collections::HashMap<String, Value>>,
-    pub purchase: std::collections::HashMap<String, Value>,
+    pub customer: Option<Value>,
+    pub purchase: Option<std::collections::HashMap<String, Value>>,
     pub servertransactionid: Option<String>,
-    pub shipping: std::collections::HashMap<String, Value>,
+    pub shipping: Option<std::collections::HashMap<String, Value>>,
     pub status: Option<String>,
     pub threedsecurechallengeindicator: Option<String>,
     pub threedsecureid: Option<String>,
     pub trace: Option<std::collections::HashMap<String, Value>>,
 }
 
-/// ThreeDSecureAuthCreateData is the typed request payload for ThreeDSecureAuth.create.
+/// ThreeDSecureBrowserAuthenticateCreateData is the typed request payload for ThreeDSecureBrowserAuthenticate.create.
 #[derive(Debug, Clone)]
-pub struct ThreeDSecureAuthCreateData {
+pub struct ThreeDSecureBrowserAuthenticateCreateData {
     pub account_id: String,
     pub resource_id: String,
-    pub browser: std::collections::HashMap<String, Value>,
-    pub card: std::collections::HashMap<String, Value>,
-    pub challenge: Option<std::collections::HashMap<String, Value>>,
-    pub customer: Option<std::collections::HashMap<String, Value>>,
-    pub purchase: std::collections::HashMap<String, Value>,
-    pub servertransactionid: Option<String>,
-    pub shipping: std::collections::HashMap<String, Value>,
-    pub status: Option<String>,
+    pub browser: Option<std::collections::HashMap<String, Value>>,
+    pub card: Option<std::collections::HashMap<String, Value>>,
+    pub customer: Option<Value>,
+    pub purchase: Option<std::collections::HashMap<String, Value>>,
+    pub shipping: Option<std::collections::HashMap<String, Value>>,
     pub threedsecurechallengeindicator: Option<String>,
-    pub threedsecureid: Option<String>,
     pub trace: Option<std::collections::HashMap<String, Value>>,
 }
 
 /// ThreeDSecureBrowserInit is the typed data model for the three_d_secure_browser_init entity.
 #[derive(Debug, Clone)]
 pub struct ThreeDSecureBrowserInit {
-    pub acsresulturl: Option<String>,
-    pub acsurl: Option<String>,
+    pub acsresulturl: Option<Value>,
+    pub acsurl: Option<Value>,
     pub cvv: Option<String>,
     pub expiry: String,
     pub pan: String,
@@ -572,41 +500,16 @@ pub struct ThreeDSecureBrowserInit {
 #[derive(Debug, Clone)]
 pub struct ThreeDSecureBrowserInitCreateData {
     pub account_id: String,
-    pub acsresulturl: Option<String>,
-    pub acsurl: Option<String>,
     pub cvv: Option<String>,
     pub expiry: String,
     pub pan: String,
-    pub paymentdetailsreference: Option<String>,
-    pub servertransactionid: Option<String>,
-    pub status: Option<String>,
-    pub threedsecuredata: Option<String>,
-    pub threedsecureid: Option<String>,
-}
-
-/// ThreeDSecureStatus is the typed data model for the three_d_secure_status entity.
-#[derive(Debug, Clone)]
-pub struct ThreeDSecureStatus {
-    pub error: Option<std::collections::HashMap<String, Value>>,
-    pub info: Option<std::collections::HashMap<String, Value>>,
-    pub servertransactionid: Option<String>,
-    pub status: Option<String>,
-    pub threedsecure: Option<std::collections::HashMap<String, Value>>,
-    pub threedsecureid: Option<String>,
-}
-
-/// ThreeDSecureStatusLoadMatch is the typed request payload for ThreeDSecureStatus.load.
-#[derive(Debug, Clone)]
-pub struct ThreeDSecureStatusLoadMatch {
-    pub account_id: String,
-    pub resource_id: String,
 }
 
 /// TransactionDetail is the typed data model for the transaction_detail entity.
 #[derive(Debug, Clone)]
 pub struct TransactionDetail {
-    pub amounts: std::collections::HashMap<String, Value>,
-    pub auth: std::collections::HashMap<String, Value>,
+    pub amounts: Option<std::collections::HashMap<String, Value>>,
+    pub auth: Option<std::collections::HashMap<String, Value>>,
     pub card: Option<std::collections::HashMap<String, Value>>,
     pub customer: Option<std::collections::HashMap<String, Value>>,
     pub description: Option<String>,
@@ -615,7 +518,7 @@ pub struct TransactionDetail {
     pub level2: Option<std::collections::HashMap<String, Value>>,
     pub level3: Option<std::collections::HashMap<String, Value>>,
     pub overrides: Option<std::collections::HashMap<String, Value>>,
-    pub shippingaddress: std::collections::HashMap<String, Value>,
+    pub shippingaddress: Option<std::collections::HashMap<String, Value>>,
     pub status: String,
     pub timestamp: Option<String>,
     pub trace: Option<std::collections::HashMap<String, Value>>,
@@ -633,19 +536,36 @@ pub struct TransactionDetailLoadMatch {
 pub struct TransactionDetailUpdateData {
     pub account_id: String,
     pub transaction_id: String,
-    pub amounts: Option<std::collections::HashMap<String, Value>>,
-    pub auth: Option<std::collections::HashMap<String, Value>>,
-    pub card: Option<std::collections::HashMap<String, Value>>,
     pub customer: Option<std::collections::HashMap<String, Value>>,
     pub description: Option<String>,
-    pub id: Option<String>,
     pub items: Option<Vec<Value>>,
-    pub level2: Option<std::collections::HashMap<String, Value>>,
     pub level3: Option<std::collections::HashMap<String, Value>>,
     pub overrides: Option<std::collections::HashMap<String, Value>>,
     pub shippingaddress: Option<std::collections::HashMap<String, Value>>,
-    pub status: Option<String>,
-    pub timestamp: Option<String>,
+}
+
+/// TransactionMeta is the typed data model for the transaction_meta entity.
+#[derive(Debug, Clone)]
+pub struct TransactionMeta {
+    pub customer: Option<std::collections::HashMap<String, Value>>,
+    pub description: Option<String>,
+    pub items: Option<Vec<Value>>,
+    pub level2: Option<std::collections::HashMap<String, Value>>,
+    pub level3: Option<std::collections::HashMap<String, Value>>,
+    pub shippingaddress: Option<std::collections::HashMap<String, Value>>,
+    pub trace: Option<std::collections::HashMap<String, Value>>,
+}
+
+/// TransactionMetaCreateData is the typed request payload for TransactionMeta.create.
+#[derive(Debug, Clone)]
+pub struct TransactionMetaCreateData {
+    pub account_id: String,
+    pub customer: Option<std::collections::HashMap<String, Value>>,
+    pub description: Option<String>,
+    pub items: Option<Vec<Value>>,
+    pub level2: Option<std::collections::HashMap<String, Value>>,
+    pub level3: Option<std::collections::HashMap<String, Value>>,
+    pub shippingaddress: Option<std::collections::HashMap<String, Value>>,
     pub trace: Option<std::collections::HashMap<String, Value>>,
 }
 
@@ -675,7 +595,6 @@ pub struct WebhookListMatch {
 pub struct WebhookCreateData {
     pub account_id: String,
     pub event: String,
-    pub id: Option<String>,
     pub url: String,
 }
 

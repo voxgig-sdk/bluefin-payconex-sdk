@@ -21,14 +21,16 @@ local function live_ok(result, err)
 end
 
 describe("ApplePayMerchantDetailDirect", function()
-  it("should direct-list-apple_pay_merchant_detail", function()
-    local setup = apple_pay_merchant_detail_direct_setup({
-      { id = "direct01" },
-      { id = "direct02" },
-    })
-    local _should_skip, _reason = runner.is_control_skipped("direct", "direct-list-apple_pay_merchant_detail", setup.live and "live" or "unit")
+  it("should direct-load-apple_pay_merchant_detail", function()
+    local setup = apple_pay_merchant_detail_direct_setup({ id = "direct01" })
+    local _should_skip, _reason = runner.is_control_skipped("direct", "direct-load-apple_pay_merchant_detail", setup.live and "live" or "unit")
     if _should_skip then
       pending(_reason or "skipped via sdk-test-control.json")
+      return
+    end
+    if setup.live and os.getenv("VOXGIG_GETONLY_GUARD") == "TRUE" and setup.idmap["account01"] == nil then
+      print("LIVE STEP {\"id\":\"direct-load-apple_pay_merchant_detail\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives\"}")
+      pending("Live coverage incomplete: direct-load-apple_pay_merchant_detail excluded (GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives)")
       return
     end
     if setup.live then
@@ -38,9 +40,13 @@ describe("ApplePayMerchantDetailDirect", function()
         end
       end
     end
+    if setup.live then
+      runner.live_pace()
+    end
     local client = setup.client
 
     local params = {}
+    local query = {}
     if setup.live then
       params["account_id"] = setup.idmap["account01"]
     else
@@ -51,21 +57,25 @@ describe("ApplePayMerchantDetailDirect", function()
       path = "api/v4/accounts/{account_id}/applePay/enrollment",
       method = "GET",
       params = params,
+      query = query,
     })
     if setup.live then
       if not live_ok(result, err) then
-        runner.live_miss(pending, LIVE_STRICT, "Live list failed: " .. runner.live_describe(result, err))
+        runner.live_miss(pending, LIVE_STRICT, "Live load failed: " .. runner.live_describe(result, err))
       end
-      if runner.live_list(result["data"]) == nil then
-        runner.live_miss(pending, LIVE_STRICT, "Live list returned no list: " .. runner.live_describe(result, err))
+      if result["data"] == nil then
+        runner.live_miss(pending, LIVE_STRICT, "Live load returned no data: " .. runner.live_describe(result, err))
       end
-      assert.is_table(runner.live_list(result["data"]))
+      assert.is_not_nil(result["data"])
     else
       assert.is_nil(err)
       assert.is_true(result["ok"])
       assert.are.equal(200, helpers.to_int(result["status"]))
-      assert.is_table(result["data"])
-      assert.are.equal(2, #result["data"])
+      assert.is_not_nil(result["data"])
+      if type(result["data"]) == "table" then
+        assert.are.equal("direct01", result["data"]["id"])
+      end
+      assert.are.equal(setup.body, result["text"])
       assert.are.equal(1, #setup.calls)
     end
   end)
@@ -82,6 +92,7 @@ function apple_pay_merchant_detail_direct_setup(mockres)
     ["BLUEFIN_PAYCONEX_TEST_APPLE_PAY_MERCHANT_DETAIL_ENTID"] = {},
     ["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE",
     ["BLUEFIN_PAYCONEX_APIKEY"] = "",
+    ["BLUEFIN_PAYCONEX_SECRET"] = "",
   })
 
   local live = env["BLUEFIN_PAYCONEX_TEST_LIVE"] == "TRUE"
@@ -89,6 +100,7 @@ function apple_pay_merchant_detail_direct_setup(mockres)
   if live then
     local merged_opts = {
       apikey = env["BLUEFIN_PAYCONEX_APIKEY"],
+      secret = env["BLUEFIN_PAYCONEX_SECRET"],
     }
     -- sdk-test-control.json's test.client.options goes UNDER the generated
     -- fields: it adds to the live client, it does not redirect it.
@@ -107,6 +119,11 @@ function apple_pay_merchant_detail_direct_setup(mockres)
     }
   end
 
+  if mockres == nil then
+    mockres = { id = "direct01" }
+  end
+  local body = json.encode(mockres)
+
   local function mock_fetch(url, init)
     table.insert(calls, { url = url, init = init })
     return {
@@ -114,16 +131,14 @@ function apple_pay_merchant_detail_direct_setup(mockres)
       statusText = "OK",
       headers = {},
       json = function()
-        if mockres ~= nil then
-          return mockres
-        end
-        return { id = "direct01" }
+        return mockres
       end,
-      body = "mock",
+      body = body,
     }, nil
   end
 
   local client = sdk.new({
+    auth = false,
     base = "http://localhost:8080",
     system = {
       fetch = mock_fetch,
@@ -135,5 +150,6 @@ function apple_pay_merchant_detail_direct_setup(mockres)
     calls = calls,
     live = false,
     idmap = {},
+    body = body,
   }
 end

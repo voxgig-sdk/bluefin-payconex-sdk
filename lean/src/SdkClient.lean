@@ -29,27 +29,20 @@ def testSdk0 (seed : Value) : SIO Value := do testSdk seed (← emptyMap)
 
 end Sdk
 
-namespace Account_updater
-  def remove (c m co : Value) : SIO Value := SdkRuntime.opRemove c "account_updater" m co
-end Account_updater
-
-namespace Account_updater_schedule
-  def create (c d co : Value) : SIO Value := SdkRuntime.opCreate c "account_updater_schedule" d co
-end Account_updater_schedule
+namespace Account
+  def create (c d co : Value) : SIO Value := SdkRuntime.opCreate c "account" d co
+end Account
 
 namespace Account_updater_schedule_with_result
-  def create (c d co : Value) : SIO Value := SdkRuntime.opCreate c "account_updater_schedule_with_result" d co
   def list (c m co : Value) : SIO Value := SdkRuntime.opList c "account_updater_schedule_with_result" m co
 end Account_updater_schedule_with_result
 
 namespace Account_updater_subscription_with_result
   def create (c d co : Value) : SIO Value := SdkRuntime.opCreate c "account_updater_subscription_with_result" d co
-  def load (c m co : Value) : SIO Value := SdkRuntime.opLoad c "account_updater_subscription_with_result" m co
-  def update (c m d co : Value) : SIO Value := SdkRuntime.opUpdate c "account_updater_subscription_with_result" m d co
 end Account_updater_subscription_with_result
 
 namespace Account_updater_update
-  def load (c m co : Value) : SIO Value := SdkRuntime.opLoad c "account_updater_update" m co
+  def list (c m co : Value) : SIO Value := SdkRuntime.opList c "account_updater_update" m co
 end Account_updater_update
 
 namespace Api_key
@@ -60,9 +53,13 @@ namespace Api_key
   def update (c m d co : Value) : SIO Value := SdkRuntime.opUpdate c "api_key" m d co
 end Api_key
 
+namespace Api_key_scope
+  def list (c m co : Value) : SIO Value := SdkRuntime.opList c "api_key_scope" m co
+end Api_key_scope
+
 namespace Apple_pay_merchant_detail
   def create (c d co : Value) : SIO Value := SdkRuntime.opCreate c "apple_pay_merchant_detail" d co
-  def list (c m co : Value) : SIO Value := SdkRuntime.opList c "apple_pay_merchant_detail" m co
+  def load (c m co : Value) : SIO Value := SdkRuntime.opLoad c "apple_pay_merchant_detail" m co
 end Apple_pay_merchant_detail
 
 namespace Apple_pay_session
@@ -77,49 +74,49 @@ namespace Dynamic_descriptor
   def update (c m d co : Value) : SIO Value := SdkRuntime.opUpdate c "dynamic_descriptor" m d co
 end Dynamic_descriptor
 
-namespace I_frame_create_instance
-  def create (c d co : Value) : SIO Value := SdkRuntime.opCreate c "i_frame_create_instance" d co
-end I_frame_create_instance
-
-namespace I_frame_instance
-  def load (c m co : Value) : SIO Value := SdkRuntime.opLoad c "i_frame_instance" m co
-end I_frame_instance
-
 namespace Iframe
   def create (c d co : Value) : SIO Value := SdkRuntime.opCreate c "iframe" d co
   def list (c m co : Value) : SIO Value := SdkRuntime.opList c "iframe" m co
   def load (c m co : Value) : SIO Value := SdkRuntime.opLoad c "iframe" m co
+  def remove (c m co : Value) : SIO Value := SdkRuntime.opRemove c "iframe" m co
   def update (c m d co : Value) : SIO Value := SdkRuntime.opUpdate c "iframe" m d co
 end Iframe
 
-namespace Init
-  def create (c d co : Value) : SIO Value := SdkRuntime.opCreate c "init" d co
-end Init
+namespace Iframe_instance
+  def create (c d co : Value) : SIO Value := SdkRuntime.opCreate c "iframe_instance" d co
+  def load (c m co : Value) : SIO Value := SdkRuntime.opLoad c "iframe_instance" m co
+end Iframe_instance
 
-namespace List_api_key_scopes_entry
-  def list (c m co : Value) : SIO Value := SdkRuntime.opList c "list_api_key_scopes_entry" m co
-end List_api_key_scopes_entry
+namespace N3_d
+  def load (c m co : Value) : SIO Value := SdkRuntime.opLoad c "n3_d" m co
+end N3_d
 
-namespace Payment_iframe
-  def remove (c m co : Value) : SIO Value := SdkRuntime.opRemove c "payment_iframe" m co
-end Payment_iframe
+namespace Record
+  def remove (c m co : Value) : SIO Value := SdkRuntime.opRemove c "record" m co
+end Record
 
-namespace Three_d_secure_auth
-  def create (c d co : Value) : SIO Value := SdkRuntime.opCreate c "three_d_secure_auth" d co
-end Three_d_secure_auth
+namespace Subscription
+  def load (c m co : Value) : SIO Value := SdkRuntime.opLoad c "subscription" m co
+  def remove (c m co : Value) : SIO Value := SdkRuntime.opRemove c "subscription" m co
+  def update (c m d co : Value) : SIO Value := SdkRuntime.opUpdate c "subscription" m d co
+end Subscription
+
+namespace Three_d_secure_browser_authenticate
+  def create (c d co : Value) : SIO Value := SdkRuntime.opCreate c "three_d_secure_browser_authenticate" d co
+end Three_d_secure_browser_authenticate
 
 namespace Three_d_secure_browser_init
   def create (c d co : Value) : SIO Value := SdkRuntime.opCreate c "three_d_secure_browser_init" d co
 end Three_d_secure_browser_init
 
-namespace Three_d_secure_status
-  def load (c m co : Value) : SIO Value := SdkRuntime.opLoad c "three_d_secure_status" m co
-end Three_d_secure_status
-
 namespace Transaction_detail
   def load (c m co : Value) : SIO Value := SdkRuntime.opLoad c "transaction_detail" m co
   def update (c m d co : Value) : SIO Value := SdkRuntime.opUpdate c "transaction_detail" m d co
 end Transaction_detail
+
+namespace Transaction_meta
+  def create (c d co : Value) : SIO Value := SdkRuntime.opCreate c "transaction_meta" d co
+end Transaction_meta
 
 namespace Webhook
   def create (c d co : Value) : SIO Value := SdkRuntime.opCreate c "webhook" d co

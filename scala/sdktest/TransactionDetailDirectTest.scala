@@ -10,11 +10,12 @@ import voxgig.bluefinpayconexsdk.core.{Helpers, SdkEntity, BluefinPayconexSDK}
 
 object TransactionDetailDirectTest {
 
-  private class DirectSetup(val client: BluefinPayconexSDK, val calls: JList[JMap[String, Object]])
+  private class DirectSetup(val client: BluefinPayconexSDK, val calls: JList[JMap[String, Object]], val body: String)
 
   private def directSetup(mockres: Object): DirectSetup = {
     val calls = new ArrayList[JMap[String, Object]]()
     val mockdata: Object = if (mockres != null) mockres else SdkTestSupport.om("id" -> "direct01")
+    val body = voxgig.bluefinpayconexsdk.utility.struct.Struct.jsonify(mockdata)
     val mockFetch: BiFunction[String, JMap[String, Object], Object] =
       (url, init) => {
         calls.add(SdkTestSupport.om("url" -> url, "init" -> init))
@@ -23,12 +24,14 @@ object TransactionDetailDirectTest {
           "status" -> SdkTestSupport.I(200),
           "statusText" -> "OK",
           "headers" -> new LinkedHashMap[String, Object](),
-          "json" -> js)
+          "json" -> js,
+          "body" -> body)
       }
     val client = new BluefinPayconexSDK(SdkTestSupport.om(
+      "auth" -> null,
       "base" -> "http://localhost:8080",
       "system" -> SdkTestSupport.om("fetch" -> mockFetch)))
-    new DirectSetup(client, calls)
+    new DirectSetup(client, calls, body)
   }
 
   def run(rep: SdkTestReport): Unit = {
@@ -49,6 +52,7 @@ object TransactionDetailDirectTest {
       rep.check("direct-load-transaction_detail.data", result.get("data") != null, "expected data to be non-null")
       val dataMap = Helpers.toMapAny(result.get("data"))
       if (dataMap != null) rep.eq("direct-load-transaction_detail.dataId", "direct01", dataMap.get("id"))
+      rep.eq("direct-load-transaction_detail.text", setup.body, result.get("text"))
       rep.eqI("direct-load-transaction_detail.calls", 1, setup.calls.size())
       val url = setup.calls.get(0).get("url") match { case s: String => s; case _ => "" }
       rep.check("direct-load-transaction_detail.url1", url.contains("direct01"), "expected url to contain direct01, got " + url)

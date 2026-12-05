@@ -45,26 +45,30 @@ my $SDK_CLASS = 'BluefinPayconexSDK';
 
 # Entity accessor ($client->Name) => fixture storage key (lowercase name).
 my %ENTITIES = (
-  'AccountUpdater' => 'account_updater',
-  'AccountUpdaterSchedule' => 'account_updater_schedule',
+  'Account' => 'account',
   'AccountUpdaterScheduleWithResult' => 'account_updater_schedule_with_result',
   'AccountUpdaterSubscriptionWithResult' => 'account_updater_subscription_with_result',
   'AccountUpdaterUpdate' => 'account_updater_update',
   'ApiKey' => 'api_key',
+  'ApiKeyScope' => 'api_key_scope',
   'ApplePayMerchantDetail' => 'apple_pay_merchant_detail',
   'ApplePaySession' => 'apple_pay_session',
   'DynamicDescriptor' => 'dynamic_descriptor',
-  'IFrameCreateInstance' => 'i_frame_create_instance',
-  'IFrameInstance' => 'i_frame_instance',
   'Iframe' => 'iframe',
-  'Init' => 'init',
-  'ListApiKeyScopesEntry' => 'list_api_key_scopes_entry',
-  'PaymentIframe' => 'payment_iframe',
-  'ThreeDSecureAuth' => 'three_d_secure_auth',
+  'IframeInstance' => 'iframe_instance',
+  'N3D' => 'n3_d',
+  'Record' => 'record',
+  'Subscription' => 'subscription',
+  'ThreeDSecureBrowserAuthenticate' => 'three_d_secure_browser_authenticate',
   'ThreeDSecureBrowserInit' => 'three_d_secure_browser_init',
-  'ThreeDSecureStatus' => 'three_d_secure_status',
   'TransactionDetail' => 'transaction_detail',
+  'TransactionMeta' => 'transaction_meta',
   'Webhook' => 'webhook',
+);
+
+# Fixture key => the entity's declared identity field, where it is not "id".
+my %ID_FIELDS = (
+
 );
 
 # Documented SDK method names - used only to recognise the NARROW
@@ -74,6 +78,10 @@ my @METHODS = qw(options_map get_utility prepare direct data_get data_set match_
 # Perl-level errors that indicate a real bug in a documented example (as
 # opposed to an expected not-found / domain error, which is tolerated).
 my $FATAL = qr/Can't locate object method|Can't locate \S+ in \@INC|Undefined subroutine|Not a HASH reference|Not an ARRAY reference|Not a CODE reference|Not a SCALAR reference|Can't use string \(.*?\) as a? \w+ ref|Can't use an undefined value as a? \w+ reference|Can't call method .* on (?:an undefined value|unblessed reference)|Global symbol .* requires explicit package|Bareword .* not allowed|syntax error|Modification of a read-only value/;
+
+# The one error a snippet may leave uncaught: the not-found a test-mode call
+# gets for a record the mock does not hold.
+my $NOT_FOUND = qr/\b404\b|not found/i;
 
 my $FENCE = chr(96) x 3;
 
@@ -191,24 +199,25 @@ sub fixtures_literal {
   %refs = %ENTITIES unless %refs;
   my @pairs;
   for my $name (sort keys %refs) {
-    push @pairs, "'" . $refs{$name} . "' => { 'test01' => { 'id' => 'test01' } }";
+    my $storage = $refs{$name};
+    my $extra = exists $ID_FIELDS{$storage} ? ", '" . $ID_FIELDS{$storage} . "' => 'test01'" : '';
+    push @pairs, "'" . $storage . "' => { 'test01' => { 'id' => 'test01'" . $extra . " } }";
   }
   return "{ 'entity' => { " . join(', ', @pairs) . " } }";
 }
 
 
 # Rewrite a runnable block into an executable offline test-mode program: the
-# SDK lib is put on @INC by absolute path; any real ->new/->test constructor
-# becomes BluefinPayconexSDK->test(<fixtures>); a block that only uses $client gets
-# such a constructor prepended. The constructor arg match is deliberately
-# shallow (no nested parens) - runnable op blocks never build a client inline
-# with a paren-bearing argument.
+# SDK lib is put on @INC by absolute path; any real ->new/->test constructor,
+# its argument list matched to the parenthesis that balances it, becomes
+# BluefinPayconexSDK->test(<fixtures>); a block that only uses $client gets such a
+# constructor prepended.
 sub to_runner {
   my ($block) = @_;
   my $fixtures = fixtures_literal($block);
   my $body;
   if ($block =~ /\Q$SDK_CLASS\E->(?:new|test)\b/) {
-    ($body = $block) =~ s/\Q$SDK_CLASS\E->(?:new|test)(?:\s*\([^()]*\))?/$SDK_CLASS->test($fixtures)/g;
+    ($body = $block) =~ s/\Q$SDK_CLASS\E->(?:new|test)(?:\s*(?<args>\((?:[^()]++|(?&args))*\)))?/$SDK_CLASS->test($fixtures)/g;
   }
   else {
     $body = "my \$client = $SDK_CLASS->test($fixtures);\n" . $block;
@@ -252,7 +261,8 @@ ok(scalar(@BLOCKS) > 0, 'docs contain perl examples');
 
 
 # 2. RUN gate: every runnable perl block executes offline without a FATAL
-# perl-level error (even one an example's eval swallows and prints).
+# perl-level error (even one an example's eval swallows and prints), and dies
+# of nothing but a not-found.
 {
   my $ran = 0;
   my @failures;
@@ -261,7 +271,8 @@ ok(scalar(@BLOCKS) > 0, 'docs contain perl examples');
     $ran++;
     my $path = write_temp(to_runner($blk->{code}));
     my $out = qx{"$^X" -I"$LIB" "$path" 2>&1};
-    if ($out =~ $FATAL) {
+    my $uncaught = 0 != $? && $out !~ $NOT_FOUND;
+    if ($out =~ $FATAL || $uncaught) {
       push @failures, "$blk->{doc} #$blk->{n} (exit @{[ $? >> 8 ]}):\n$out\n$blk->{code}";
     }
   }

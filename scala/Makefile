@@ -18,7 +18,9 @@ build:
 # and so runs in every scala SDK, model-activated or not. SdkCleanTestMain is
 # the canary sweep: no credential leaves the SDK in any form. SdkServerTestMain
 # checks how a templated base URL takes its server variables.
-# SdkConcurrencyTestMain races first requests on one client.
+# SdkConcurrencyTestMain races first requests on one client. SdkCodecTestMain
+# sends and reads every non-JSON body against a local listener, and ships
+# only where the model has such a body.
 test:
 	scala-cli run . --main-class OmniSmoke
 	scala-cli run . --main-class SdkTestMain
@@ -27,6 +29,10 @@ test:
 	scala-cli run . --main-class SdkServerTestMain
 	scala-cli run . --main-class SdkConcurrencyTestMain
 	scala-cli run . --main-class SecretsTestMain
+	scala-cli run . --main-class HmacTestMain
+ifneq ($(wildcard sdktest/CodecTest.scala),)
+	scala-cli run . --main-class SdkCodecTestMain
+endif
 	scala-cli run . --main-class Runner -- ../.sdk/test/test.json
 	scala-cli run . --main-class PrimaryCorpusMain -- ../.sdk/test/test.json
 

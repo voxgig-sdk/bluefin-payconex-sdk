@@ -28,6 +28,9 @@ describe("TransactionDetailDirect", function()
       pending(_reason or "skipped via sdk-test-control.json")
       return
     end
+    if setup.live then
+      runner.live_pace()
+    end
     local client = setup.client
 
     local params = {}
@@ -62,6 +65,7 @@ describe("TransactionDetailDirect", function()
       if type(result["data"]) == "table" then
         assert.are.equal("direct01", result["data"]["id"])
       end
+      assert.are.equal(setup.body, result["text"])
       assert.are.equal(1, #setup.calls)
     end
   end)
@@ -78,6 +82,7 @@ function transaction_detail_direct_setup(mockres)
     ["BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID"] = {},
     ["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE",
     ["BLUEFIN_PAYCONEX_APIKEY"] = "",
+    ["BLUEFIN_PAYCONEX_SECRET"] = "",
   })
 
   local live = env["BLUEFIN_PAYCONEX_TEST_LIVE"] == "TRUE"
@@ -85,6 +90,7 @@ function transaction_detail_direct_setup(mockres)
   if live then
     local merged_opts = {
       apikey = env["BLUEFIN_PAYCONEX_APIKEY"],
+      secret = env["BLUEFIN_PAYCONEX_SECRET"],
     }
     -- sdk-test-control.json's test.client.options goes UNDER the generated
     -- fields: it adds to the live client, it does not redirect it.
@@ -95,6 +101,15 @@ function transaction_detail_direct_setup(mockres)
     end
     local client = sdk.new(merged_opts)
     local idmap = env["BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID"]
+    if type(idmap) ~= "table" then
+      idmap = {}
+    end
+    -- A path parameter's example stands in for an id *_ENTID does not give.
+    for _k, _v in pairs({["account01"] = "120615523104", ["transaction01"] = 1861}) do
+      if idmap[_k] == nil then
+        idmap[_k] = _v
+      end
+    end
     return {
       client = client,
       calls = calls,
@@ -103,6 +118,11 @@ function transaction_detail_direct_setup(mockres)
     }
   end
 
+  if mockres == nil then
+    mockres = { id = "direct01" }
+  end
+  local body = json.encode(mockres)
+
   local function mock_fetch(url, init)
     table.insert(calls, { url = url, init = init })
     return {
@@ -110,16 +130,14 @@ function transaction_detail_direct_setup(mockres)
       statusText = "OK",
       headers = {},
       json = function()
-        if mockres ~= nil then
-          return mockres
-        end
-        return { id = "direct01" }
+        return mockres
       end,
-      body = "mock",
+      body = body,
     }, nil
   end
 
   local client = sdk.new({
+    auth = false,
     base = "http://localhost:8080",
     system = {
       fetch = mock_fetch,
@@ -131,5 +149,6 @@ function transaction_detail_direct_setup(mockres)
     calls = calls,
     live = false,
     idmap = {},
+    body = body,
   }
 end

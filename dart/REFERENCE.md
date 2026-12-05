@@ -20,12 +20,16 @@ Create a new SDK client instance.
 | --- | --- | --- |
 | `options` | `Map` | SDK configuration options. |
 | `options['apikey']` | `String` | API key for authentication. |
-| `options['base']` | `String` | Base URL for API requests. |
-| `options['prefix']` | `String` | URL prefix appended after base. |
-| `options['suffix']` | `String` | URL suffix appended after path. |
-| `options['headers']` | `Map` | Custom headers for all requests. |
-| `options['feature']` | `Map` | Feature configuration. |
-| `options['system']` | `Map` | System overrides (e.g. custom fetch). |
+| `options['secret']` | `String` | API secret for authentication. |
+| `options['base']` | `String` | Base URL of the API server. |
+| `options['prefix']` | `String` | URL path prefix prepended to all requests. |
+| `options['suffix']` | `String` | URL path suffix appended to all requests. |
+| `options['headers']` | `Map` | Headers sent with every request. |
+| `options['params']` | `Map` | Defaults for the path and query parameters an operation declares, keyed by the model's name or the API's: used where the call and the entity give none, and for the placeholders of a direct request's path. A parameter no operation declares is never sent. |
+| `options['feature']` | `Map` | Feature activation flags. |
+| `options['extend']` | `List` | Additional feature instances to load. |
+| `options['system']` | `Map` | System overrides, such as a custom fetch function. |
+| `options['tls']` | `Map` | Trust for the transport's TLS: `fingerprint`, the server certificate's SHA-256, bare or colon-paired, or `ca`, a PEM trusted as the authority. Verification stays on. |
 
 
 ### Static Methods
@@ -41,13 +45,9 @@ final client = BluefinPayconexSDK.test();
 
 ### Instance Methods
 
-#### `AccountUpdater([entopts])`
+#### `Account([entopts])`
 
-Create a new `AccountUpdaterEntity` instance. Pass no argument for no initial data.
-
-#### `AccountUpdaterSchedule([entopts])`
-
-Create a new `AccountUpdaterScheduleEntity` instance. Pass no argument for no initial data.
+Create a new `AccountEntity` instance. Pass no argument for no initial data.
 
 #### `AccountUpdaterScheduleWithResult([entopts])`
 
@@ -65,6 +65,10 @@ Create a new `AccountUpdaterUpdateEntity` instance. Pass no argument for no init
 
 Create a new `ApiKeyEntity` instance. Pass no argument for no initial data.
 
+#### `ApiKeyScope([entopts])`
+
+Create a new `ApiKeyScopeEntity` instance. Pass no argument for no initial data.
+
 #### `ApplePayMerchantDetail([entopts])`
 
 Create a new `ApplePayMerchantDetailEntity` instance. Pass no argument for no initial data.
@@ -77,45 +81,41 @@ Create a new `ApplePaySessionEntity` instance. Pass no argument for no initial d
 
 Create a new `DynamicDescriptorEntity` instance. Pass no argument for no initial data.
 
-#### `IFrameCreateInstance([entopts])`
-
-Create a new `IFrameCreateInstanceEntity` instance. Pass no argument for no initial data.
-
-#### `IFrameInstance([entopts])`
-
-Create a new `IFrameInstanceEntity` instance. Pass no argument for no initial data.
-
 #### `Iframe([entopts])`
 
 Create a new `IframeEntity` instance. Pass no argument for no initial data.
 
-#### `Init([entopts])`
+#### `IframeInstance([entopts])`
 
-Create a new `InitEntity` instance. Pass no argument for no initial data.
+Create a new `IframeInstanceEntity` instance. Pass no argument for no initial data.
 
-#### `ListApiKeyScopesEntry([entopts])`
+#### `N3D([entopts])`
 
-Create a new `ListApiKeyScopesEntryEntity` instance. Pass no argument for no initial data.
+Create a new `N3DEntity` instance. Pass no argument for no initial data.
 
-#### `PaymentIframe([entopts])`
+#### `Record([entopts])`
 
-Create a new `PaymentIframeEntity` instance. Pass no argument for no initial data.
+Create a new `RecordEntity` instance. Pass no argument for no initial data.
 
-#### `ThreeDSecureAuth([entopts])`
+#### `Subscription([entopts])`
 
-Create a new `ThreeDSecureAuthEntity` instance. Pass no argument for no initial data.
+Create a new `SubscriptionEntity` instance. Pass no argument for no initial data.
+
+#### `ThreeDSecureBrowserAuthenticate([entopts])`
+
+Create a new `ThreeDSecureBrowserAuthenticateEntity` instance. Pass no argument for no initial data.
 
 #### `ThreeDSecureBrowserInit([entopts])`
 
 Create a new `ThreeDSecureBrowserInitEntity` instance. Pass no argument for no initial data.
 
-#### `ThreeDSecureStatus([entopts])`
-
-Create a new `ThreeDSecureStatusEntity` instance. Pass no argument for no initial data.
-
 #### `TransactionDetail([entopts])`
 
 Create a new `TransactionDetailEntity` instance. Pass no argument for no initial data.
+
+#### `TransactionMeta([entopts])`
+
+Create a new `TransactionMetaEntity` instance. Pass no argument for no initial data.
 
 #### `Webhook([entopts])`
 
@@ -131,7 +131,7 @@ Return the SDK utility object.
 
 #### `direct([fetchargs]) -> Future<Map>`
 
-Make a direct HTTP request to any API endpoint. Returns a result `Map` with `ok`, `status`, `headers`, and `data` (or `err` on failure). This escape hatch never throws — branch on `result['ok']`.
+Make a direct HTTP request to any API endpoint. Returns a result `Map` with `ok`, `status`, `headers`, `data`, and `text` (or `err` on failure). This escape hatch never throws — branch on `result['ok']`.
 
 **Parameters:**
 
@@ -153,72 +153,17 @@ Prepare a fetch definition without sending. Returns the `fetchdef` (or an error 
 
 ---
 
-## AccountUpdaterEntity
+## AccountEntity
 
 ```dart
-final account_updater = client.AccountUpdater();
-```
-
-### Operations
-
-#### `remove(reqmatch, [ctrl]) -> Future<dynamic>`
-
-Remove the entity matching the given criteria. Returns the entity, marked as deleted (`deleted()`); it keeps the data it held. Throws on error.
-
-```dart
-final result = await client.AccountUpdater().remove({'account_id': 'account_id', 'subscription_id': 'subscription_id'});
-```
-
-### Common Methods
-
-#### `data([d]) -> Map`
-
-Get the entity data, or set it when passed an argument.
-
-#### `match([m]) -> Map`
-
-Get the entity match criteria, or set it when passed an argument.
-
-#### `make() -> Entity`
-
-Create a new `AccountUpdaterEntity` instance with the same options.
-
-#### `entopts() -> Map`
-
-Return the entity options.
-
-
----
-
-## AccountUpdaterScheduleEntity
-
-```dart
-final account_updater_schedule = client.AccountUpdaterSchedule();
+final account = client.Account();
 ```
 
 ### Fields
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `enabled` | `bool` | No | Whether the schedule is enabled or disabled |
-| `periodDate` | `String` | No | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `String` | Yes | How often a specified action should happen. |
-| `responseFormat` | `String` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
-| `tokens` | `List<dynamic>` | Yes |  |
-
-### Operations
-
-#### `create(reqdata, [ctrl]) -> Future<dynamic>`
-
-Create a new entity with the given data. Returns the created entity and throws on error.
-
-```dart
-final result = await client.AccountUpdaterSchedule().create({
-  'account_id': 'example_account_id',  // String
-  'periodId': 'example_periodId',  // String
-  'tokens': <dynamic>[],  // List<dynamic>
-});
-```
+| `id` | `String` | No |  |
 
 ### Common Methods
 
@@ -232,7 +177,7 @@ Get the entity match criteria, or set it when passed an argument.
 
 #### `make() -> Entity`
 
-Create a new `AccountUpdaterScheduleEntity` instance with the same options.
+Create a new `AccountEntity` instance with the same options.
 
 #### `entopts() -> Map`
 
@@ -251,64 +196,23 @@ final account_updater_schedule_with_result = client.AccountUpdaterScheduleWithRe
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `cards` | `List<dynamic>` | Yes |  |
 | `createdAt` | `String` | Yes | When this record was created |
-| `enabled` | `bool` | No | Whether the schedule is enabled or disabled |
+| `enabled` | `bool` | Yes | Whether this record is enabled or not |
 | `expiry` | `String` | No | The card expiration of the record |
 | `id` | `String` | Yes | The ID of this record |
 | `mostRecentUpdate` | `Map<String, dynamic>` | No |  |
-| `periodDate` | `String` | No | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `String` | Yes | How often a specified action should happen. |
-| `responseFormat` | `String` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `token` | `String` | Yes | The token that can be used to fetch the real PAN to be updated |
-| `tokens` | `List<dynamic>` | Yes |  |
 | `type` | `String` | Yes | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `updatedAt` | `String` | Yes | When this record was updated |
 
-### Field Usage by Operation
-
-| Field | list | create |
-| --- | --- | --- |
-| `cards` | - | - |
-| `createdAt` | - | - |
-| `enabled` | Yes | - |
-| `expiry` | - | - |
-| `id` | - | - |
-| `mostRecentUpdate` | - | - |
-| `periodDate` | - | - |
-| `periodId` | - | - |
-| `responseFormat` | - | - |
-| `token` | - | - |
-| `tokens` | - | - |
-| `type` | - | - |
-| `updatedAt` | - | - |
-
 ### Operations
-
-#### `create(reqdata, [ctrl]) -> Future<dynamic>`
-
-Create a new entity with the given data. Returns the created entity and throws on error.
-
-```dart
-final result = await client.AccountUpdaterScheduleWithResult().create({
-  'account_id': 'example_account_id',  // String
-  'cards': <dynamic>[],  // List<dynamic>
-  'createdAt': 'example_createdAt',  // String
-  'id': 'example_id',  // String
-  'periodId': 'example_periodId',  // String
-  'token': 'example_token',  // String
-  'tokens': <dynamic>[],  // List<dynamic>
-  'type': 'example_type',  // String
-  'updatedAt': 'example_updatedAt',  // String
-});
-```
 
 #### `list([reqmatch, ctrl]) -> Future<List>`
 
-List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entities, one per record, and throws on error.
+List entities matching the given criteria. The match must include `account_id`, `schedule_id`. Returns a list of entities, one per record, and throws on error.
 
 ```dart
-final results = await client.AccountUpdaterScheduleWithResult().list({ account_id: "example", schedule_id: "example" });
+final results = await client.AccountUpdaterScheduleWithResult().list({'account_id': 'example', 'schedule_id': 'example'});
 for (final account_updater_schedule_with_result in results) {
   print(account_updater_schedule_with_result.data());
 }
@@ -346,8 +250,6 @@ final account_updater_subscription_with_result = client.AccountUpdaterSubscripti
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `account_updater_pan_updates` | `List<dynamic>` | No | Details about the subscription to create |
-| `account_updater_shieldconex_updates` | `List<dynamic>` | No | Details about the records to add to the existing subscription |
-| `account_updater_token_updates` | `List<dynamic>` | No | Details about the subscription to create |
 | `createdAt` | `String` | No | When this schedule was created |
 | `enabled` | `bool` | No | Whether this schedule is enabled or not |
 | `id` | `String` | No | The ID of the schedule |
@@ -368,26 +270,6 @@ Create a new entity with the given data. Returns the created entity and throws o
 final result = await client.AccountUpdaterSubscriptionWithResult().create({
   'account_id': 'example_account_id',  // String
   'subscription_id': 'example_subscription_id',  // String
-});
-```
-
-#### `load(reqmatch, [ctrl]) -> Future<dynamic>`
-
-Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and throws on error.
-
-```dart
-final result = await client.AccountUpdaterSubscriptionWithResult().load({'account_id': 'account_id', 'subscription_id': 'subscription_id'});
-```
-
-#### `update(reqdata, [ctrl]) -> Future<dynamic>`
-
-Update an existing entity. The data must include the entity `id`. Returns the updated entity and throws on error.
-
-```dart
-final result = await client.AccountUpdaterSubscriptionWithResult().update({
-  'account_id': 'account_id',
-  'subscription_id': 'subscription_id',
-  // Fields to update
 });
 ```
 
@@ -436,12 +318,15 @@ final account_updater_update = client.AccountUpdaterUpdate();
 
 ### Operations
 
-#### `load(reqmatch, [ctrl]) -> Future<dynamic>`
+#### `list([reqmatch, ctrl]) -> Future<List>`
 
-Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and throws on error.
+List entities matching the given criteria. The match must include `account_id`, `update_id`. Returns a list of entities, one per record, and throws on error.
 
 ```dart
-final result = await client.AccountUpdaterUpdate().load({'id': 'account_updater_update_id', 'account_id': 'account_id'});
+final results = await client.AccountUpdaterUpdate().list({'account_id': 'example', 'update_id': 'example'});
+for (final account_updater_update in results) {
+  print(account_updater_update.data());
+}
 ```
 
 ### Common Methods
@@ -501,22 +386,12 @@ final api_key = client.ApiKey();
 
 ### Operations
 
-#### `create(reqdata, [ctrl]) -> Future<dynamic>`
-
-Create a new entity with the given data. Returns the created entity and throws on error.
-
-```dart
-final result = await client.ApiKey().create({
-  'account_id': 'example_account_id',  // String
-});
-```
-
 #### `list([reqmatch, ctrl]) -> Future<List>`
 
-List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entities, one per record, and throws on error.
+List entities matching the given criteria. The match must include `account_id`. Returns a list of entities, one per record, and throws on error.
 
 ```dart
-final results = await client.ApiKey().list({ account_id: "example" });
+final results = await client.ApiKey().list({'account_id': 'example'});
 for (final api_key in results) {
   print(api_key.data());
 }
@@ -530,12 +405,16 @@ Load a single entity matching the given criteria. Returns the entity, whose reco
 final result = await client.ApiKey().load({'id': 'api_key_id', 'account_id': 'account_id'});
 ```
 
-#### `remove(reqmatch, [ctrl]) -> Future<dynamic>`
+#### `create(reqdata, [ctrl]) -> Future<dynamic>`
 
-Remove the entity matching the given criteria. Returns the entity, marked as deleted (`deleted()`); it keeps the data it held. Throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```dart
-final result = await client.ApiKey().remove({'id': 'api_key_id', 'account_id': 'account_id'});
+final result = await client.ApiKey().create({
+  'account_id': 'example_account_id',  // String
+  'label': 'example_label',  // String
+  'scopes': <dynamic>[],  // List<dynamic>
+});
 ```
 
 #### `update(reqdata, [ctrl]) -> Future<dynamic>`
@@ -548,6 +427,14 @@ final result = await client.ApiKey().update({
   'account_id': 'account_id',
   // Fields to update
 });
+```
+
+#### `remove(reqmatch, [ctrl]) -> Future<dynamic>`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted (`deleted()`); it keeps the data it held. Throws on error.
+
+```dart
+final result = await client.ApiKey().remove({'id': 'api_key_id', 'account_id': 'account_id'});
 ```
 
 ### Common Methods
@@ -563,6 +450,56 @@ Get the entity match criteria, or set it when passed an argument.
 #### `make() -> Entity`
 
 Create a new `ApiKeyEntity` instance with the same options.
+
+#### `entopts() -> Map`
+
+Return the entity options.
+
+
+---
+
+## ApiKeyScopeEntity
+
+```dart
+final api_key_scope = client.ApiKeyScope();
+```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `category` | `String` | No | Scoped category |
+| `description` | `String` | No | A short description for the scope |
+| `enabled` | `bool` | No | Indicates if the scope is enabled. |
+| `level` | `int` | No | The scopes level. |
+| `scope` | `String` | No | \| **Scope** \| **Description** \| \|---------------------------------------\|------------------------------------\| \| `pcx:account_updater:results:read` \|View Account Updater results \| \| `pcx:account_updater:schedules:create` \|Create an… |
+
+### Operations
+
+#### `list([reqmatch, ctrl]) -> Future<List>`
+
+List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entities, one per record, and throws on error.
+
+```dart
+final results = await client.ApiKeyScope().list();
+for (final api_key_scope in results) {
+  print(api_key_scope.data());
+}
+```
+
+### Common Methods
+
+#### `data([d]) -> Map`
+
+Get the entity data, or set it when passed an argument.
+
+#### `match([m]) -> Map`
+
+Get the entity match criteria, or set it when passed an argument.
+
+#### `make() -> Entity`
+
+Create a new `ApiKeyScopeEntity` instance with the same options.
 
 #### `entopts() -> Map`
 
@@ -588,7 +525,7 @@ final apple_pay_merchant_detail = client.ApplePayMerchantDetail();
 
 ### Field Usage by Operation
 
-| Field | list | create |
+| Field | load | create |
 | --- | --- | --- |
 | `domains` | - | - |
 | `merchantUrl` | - | Yes |
@@ -596,6 +533,14 @@ final apple_pay_merchant_detail = client.ApplePayMerchantDetail();
 | `payconexAccountId` | - | - |
 
 ### Operations
+
+#### `load(reqmatch, [ctrl]) -> Future<dynamic>`
+
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and throws on error.
+
+```dart
+final result = await client.ApplePayMerchantDetail().load({'account_id': 1});
+```
 
 #### `create(reqdata, [ctrl]) -> Future<dynamic>`
 
@@ -605,20 +550,7 @@ Create a new entity with the given data. Returns the created entity and throws o
 final result = await client.ApplePayMerchantDetail().create({
   'account_id': 1,  // int
   'domains': <dynamic>[],  // List<dynamic>
-  'merchantUrl': 'example_merchantUrl',  // String
-  'payconexAccountId': 'example_payconexAccountId',  // String
 });
-```
-
-#### `list([reqmatch, ctrl]) -> Future<List>`
-
-List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entities, one per record, and throws on error.
-
-```dart
-final results = await client.ApplePayMerchantDetail().list({ account_id: 1 });
-for (final apple_pay_merchant_detail in results) {
-  print(apple_pay_merchant_detail.data());
-}
 ```
 
 ### Common Methods
@@ -727,22 +659,12 @@ final dynamic_descriptor = client.DynamicDescriptor();
 
 ### Operations
 
-#### `create(reqdata, [ctrl]) -> Future<dynamic>`
-
-Create a new entity with the given data. Returns the created entity and throws on error.
-
-```dart
-final result = await client.DynamicDescriptor().create({
-  'account_id': 'example_account_id',  // String
-});
-```
-
 #### `list([reqmatch, ctrl]) -> Future<List>`
 
-List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entities, one per record, and throws on error.
+List entities matching the given criteria. The match must include `account_id`. Returns a list of entities, one per record, and throws on error.
 
 ```dart
-final results = await client.DynamicDescriptor().list({ account_id: "example" });
+final results = await client.DynamicDescriptor().list({'account_id': 'example'});
 for (final dynamic_descriptor in results) {
   print(dynamic_descriptor.data());
 }
@@ -756,12 +678,18 @@ Load a single entity matching the given criteria. Returns the entity, whose reco
 final result = await client.DynamicDescriptor().load({'id': 'dynamic_descriptor_id', 'account_id': 'account_id'});
 ```
 
-#### `remove(reqmatch, [ctrl]) -> Future<dynamic>`
+#### `create(reqdata, [ctrl]) -> Future<dynamic>`
 
-Remove the entity matching the given criteria. Returns the entity, marked as deleted (`deleted()`); it keeps the data it held. Throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```dart
-final result = await client.DynamicDescriptor().remove({'id': 'dynamic_descriptor_id', 'account_id': 'account_id'});
+final result = await client.DynamicDescriptor().create({
+  'account_id': 'example_account_id',  // String
+  'city': 'example_city',  // String
+  'descriptor': 'example_descriptor',  // String
+  'name': 'example_name',  // String
+  'state': 'example_state',  // String
+});
 ```
 
 #### `update(reqdata, [ctrl]) -> Future<dynamic>`
@@ -774,6 +702,14 @@ final result = await client.DynamicDescriptor().update({
   'account_id': 'account_id',
   // Fields to update
 });
+```
+
+#### `remove(reqmatch, [ctrl]) -> Future<dynamic>`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted (`deleted()`); it keeps the data it held. Throws on error.
+
+```dart
+final result = await client.DynamicDescriptor().remove({'id': 'dynamic_descriptor_id', 'account_id': 'account_id'});
 ```
 
 ### Common Methods
@@ -789,104 +725,6 @@ Get the entity match criteria, or set it when passed an argument.
 #### `make() -> Entity`
 
 Create a new `DynamicDescriptorEntity` instance with the same options.
-
-#### `entopts() -> Map`
-
-Return the entity options.
-
-
----
-
-## IFrameCreateInstanceEntity
-
-```dart
-final i_frame_create_instance = client.IFrameCreateInstance();
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `amount` | `String` | No | The amount that the payment iFrame is for |
-| `currency` | `String` | No |  |
-| `customer` | `Map<String, dynamic>` | No |  |
-| `initializeTransaction` | `bool` | No | Make a tranaction init in the background |
-| `label` | `String` | Yes | A word or short phrase that describes the iframe instance. |
-| `language` | `String` | No |  |
-| `reference` | `String` | No | Merchant reference. |
-| `timeout` | `num` | No | timeout in seconds |
-| `tokens` | `List<dynamic>` | No |  |
-
-### Operations
-
-#### `create(reqdata, [ctrl]) -> Future<dynamic>`
-
-Create a new entity with the given data. Returns the created entity and throws on error.
-
-```dart
-final result = await client.IFrameCreateInstance().create({
-  'account_id': 'example_account_id',  // String
-  'payment_iframe_id': 'example_payment_iframe_id',  // String
-  'label': 'example_label',  // String
-});
-```
-
-### Common Methods
-
-#### `data([d]) -> Map`
-
-Get the entity data, or set it when passed an argument.
-
-#### `match([m]) -> Map`
-
-Get the entity match criteria, or set it when passed an argument.
-
-#### `make() -> Entity`
-
-Create a new `IFrameCreateInstanceEntity` instance with the same options.
-
-#### `entopts() -> Map`
-
-Return the entity options.
-
-
----
-
-## IFrameInstanceEntity
-
-```dart
-final i_frame_instance = client.IFrameInstance();
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `id` | `String` | No |  |
-
-### Operations
-
-#### `load(reqmatch, [ctrl]) -> Future<dynamic>`
-
-Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and throws on error.
-
-```dart
-final result = await client.IFrameInstance().load({'id': 'i_frame_instance_id', 'account_id': 'account_id', 'payment_iframe_id': 'payment_iframe_id'});
-```
-
-### Common Methods
-
-#### `data([d]) -> Map`
-
-Get the entity data, or set it when passed an argument.
-
-#### `match([m]) -> Map`
-
-Get the entity match criteria, or set it when passed an argument.
-
-#### `make() -> Entity`
-
-Create a new `IFrameInstanceEntity` instance with the same options.
 
 #### `entopts() -> Map`
 
@@ -918,20 +756,39 @@ final iframe = client.Iframe();
 
 ### Field Usage by Operation
 
-| Field | load | list | create | update |
-| --- | --- | --- | --- | --- |
-| `achSettings` | - | - | - | - |
-| `allowedParentDomains` | - | Yes | - | Yes |
-| `allowedPaymentMethods` | - | Yes | - | Yes |
-| `cardSettings` | - | - | - | - |
-| `clickToPaySettings` | - | - | - | - |
-| `currency` | - | - | - | - |
-| `id` | - | - | - | - |
-| `label` | - | Yes | - | Yes |
-| `language` | - | - | - | - |
-| `timeout` | - | - | - | - |
+| Field | load | list | create | update | remove |
+| --- | --- | --- | --- | --- | --- |
+| `achSettings` | - | - | - | - | - |
+| `allowedParentDomains` | - | Yes | - | Yes | - |
+| `allowedPaymentMethods` | - | Yes | - | Yes | - |
+| `cardSettings` | - | - | - | - | - |
+| `clickToPaySettings` | - | - | - | - | - |
+| `currency` | - | - | - | - | - |
+| `id` | - | - | - | - | - |
+| `label` | - | Yes | - | Yes | - |
+| `language` | - | - | - | - | - |
+| `timeout` | - | - | - | - | - |
 
 ### Operations
+
+#### `list([reqmatch, ctrl]) -> Future<List>`
+
+List entities matching the given criteria. The match must include `account_id`. Returns a list of entities, one per record, and throws on error.
+
+```dart
+final results = await client.Iframe().list({'account_id': 'example'});
+for (final iframe in results) {
+  print(iframe.data());
+}
+```
+
+#### `load(reqmatch, [ctrl]) -> Future<dynamic>`
+
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and throws on error.
+
+```dart
+final result = await client.Iframe().load({'account_id': 'account_id', 'iframe_id': 'iframe_id'});
+```
 
 #### `create(reqdata, [ctrl]) -> Future<dynamic>`
 
@@ -946,28 +803,9 @@ final result = await client.Iframe().create({
 });
 ```
 
-#### `list([reqmatch, ctrl]) -> Future<List>`
-
-List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entities, one per record, and throws on error.
-
-```dart
-final results = await client.Iframe().list({ account_id: "example" });
-for (final iframe in results) {
-  print(iframe.data());
-}
-```
-
-#### `load(reqmatch, [ctrl]) -> Future<dynamic>`
-
-Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and throws on error.
-
-```dart
-final result = await client.Iframe().load({'account_id': 'account_id', 'iframe_id': 'iframe_id'});
-```
-
 #### `update(reqdata, [ctrl]) -> Future<dynamic>`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity and throws on error.
+Update an existing entity. Returns the updated entity and throws on error.
 
 ```dart
 final result = await client.Iframe().update({
@@ -975,6 +813,14 @@ final result = await client.Iframe().update({
   'iframe_id': 'iframe_id',
   // Fields to update
 });
+```
+
+#### `remove(reqmatch, [ctrl]) -> Future<dynamic>`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted (`deleted()`); it keeps the data it held. Throws on error.
+
+```dart
+final result = await client.Iframe().remove({'account_id': 'account_id', 'iframe_id': 'iframe_id'});
 ```
 
 ### Common Methods
@@ -998,34 +844,46 @@ Return the entity options.
 
 ---
 
-## InitEntity
+## IframeInstanceEntity
 
 ```dart
-final init = client.Init();
+final iframe_instance = client.IframeInstance();
 ```
 
 ### Fields
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `amount` | `String` | No | The amount that the payment iFrame is for |
+| `currency` | `String` | No |  |
 | `customer` | `Map<String, dynamic>` | No |  |
-| `description` | `String` | No |  |
-| `items` | `List<dynamic>` | No |  |
-| `level2` | `Map<String, dynamic>` | No |  |
-| `level3` | `Map<String, dynamic>` | No |  |
-| `shippingAddress` | `Map<String, dynamic>` | Yes |  |
-| `trace` | `Map<String, dynamic>` | No |  |
+| `id` | `String` | No |  |
+| `initializeTransaction` | `bool` | No | Make a tranaction init in the background |
+| `label` | `String` | Yes | A word or short phrase that describes the iframe instance. |
+| `language` | `String` | No |  |
+| `reference` | `String` | No | Merchant reference. |
+| `timeout` | `num` | No | timeout in seconds |
+| `tokens` | `List<dynamic>` | No |  |
 
 ### Operations
+
+#### `load(reqmatch, [ctrl]) -> Future<dynamic>`
+
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and throws on error.
+
+```dart
+final result = await client.IframeInstance().load({'id': 'iframe_instance_id', 'account_id': 'account_id', 'payment_iframe_id': 'payment_iframe_id'});
+```
 
 #### `create(reqdata, [ctrl]) -> Future<dynamic>`
 
 Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```dart
-final result = await client.Init().create({
+final result = await client.IframeInstance().create({
   'account_id': 'example_account_id',  // String
-  'shippingAddress': <String, dynamic>{},  // Map<String, dynamic>
+  'payment_iframe_id': 'example_payment_iframe_id',  // String
+  'label': 'example_label',  // String
 });
 ```
 
@@ -1041,7 +899,7 @@ Get the entity match criteria, or set it when passed an argument.
 
 #### `make() -> Entity`
 
-Create a new `InitEntity` instance with the same options.
+Create a new `IframeInstanceEntity` instance with the same options.
 
 #### `entopts() -> Map`
 
@@ -1050,33 +908,10 @@ Return the entity options.
 
 ---
 
-## ListApiKeyScopesEntryEntity
+## N3DEntity
 
 ```dart
-final list_api_key_scopes_entry = client.ListApiKeyScopesEntry();
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `category` | `String` | No | Scoped category |
-| `description` | `String` | No | A short description for the scope |
-| `enabled` | `bool` | No | Indicates if the scope is enabled. |
-| `level` | `int` | No | The scopes level. |
-| `scope` | `String` | No | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
-
-### Operations
-
-#### `list([reqmatch, ctrl]) -> Future<List>`
-
-List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entities, one per record, and throws on error.
-
-```dart
-final results = await client.ListApiKeyScopesEntry().list();
-for (final list_api_key_scopes_entry in results) {
-  print(list_api_key_scopes_entry.data());
-}
+final n3_d = client.N3D();
 ```
 
 ### Common Methods
@@ -1091,7 +926,7 @@ Get the entity match criteria, or set it when passed an argument.
 
 #### `make() -> Entity`
 
-Create a new `ListApiKeyScopesEntryEntity` instance with the same options.
+Create a new `N3DEntity` instance with the same options.
 
 #### `entopts() -> Map`
 
@@ -1100,10 +935,10 @@ Return the entity options.
 
 ---
 
-## PaymentIframeEntity
+## RecordEntity
 
 ```dart
-final payment_iframe = client.PaymentIframe();
+final record = client.Record();
 ```
 
 ### Fields
@@ -1119,7 +954,7 @@ final payment_iframe = client.PaymentIframe();
 Remove the entity matching the given criteria. Returns the entity, marked as deleted (`deleted()`); it keeps the data it held. Throws on error.
 
 ```dart
-final result = await client.PaymentIframe().remove({'id': 'payment_iframe_id', 'account_id': 'account_id'});
+final result = await client.Record().remove({'id': 'record_id', 'account_id': 'account_id', 'subscription_id': 'subscription_id'});
 ```
 
 ### Common Methods
@@ -1134,7 +969,7 @@ Get the entity match criteria, or set it when passed an argument.
 
 #### `make() -> Entity`
 
-Create a new `PaymentIframeEntity` instance with the same options.
+Create a new `RecordEntity` instance with the same options.
 
 #### `entopts() -> Map`
 
@@ -1143,23 +978,94 @@ Return the entity options.
 
 ---
 
-## ThreeDSecureAuthEntity
+## SubscriptionEntity
 
 ```dart
-final three_d_secure_auth = client.ThreeDSecureAuth();
+final subscription = client.Subscription();
 ```
 
 ### Fields
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `browser` | `Map<String, dynamic>` | Yes |  |
-| `card` | `Map<String, dynamic>` | Yes |  |
+| `createdAt` | `String` | No | When this schedule was created |
+| `enabled` | `bool` | No | Whether this schedule is enabled or not |
+| `id` | `String` | No | The ID of the schedule |
+| `periodDate` | `String` | No | The date that should be used to calculate when a schedule should run |
+| `periodId` | `String` | No | How often a specified action should happen. |
+| `records` | `List<dynamic>` | No |  |
+| `responseFormat` | `String` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | `String` | No | The ShieldConex template reference |
+| `updatedAt` | `String` | No | When this record was last updated |
+
+### Operations
+
+#### `load(reqmatch, [ctrl]) -> Future<dynamic>`
+
+Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and throws on error.
+
+```dart
+final result = await client.Subscription().load({'id': 'subscription_id', 'account_id': 'account_id'});
+```
+
+#### `update(reqdata, [ctrl]) -> Future<dynamic>`
+
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and throws on error.
+
+```dart
+final result = await client.Subscription().update({
+  'id': 'subscription_id',
+  'account_id': 'account_id',
+  // Fields to update
+});
+```
+
+#### `remove(reqmatch, [ctrl]) -> Future<dynamic>`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted (`deleted()`); it keeps the data it held. Throws on error.
+
+```dart
+final result = await client.Subscription().remove({'id': 'subscription_id', 'account_id': 'account_id'});
+```
+
+### Common Methods
+
+#### `data([d]) -> Map`
+
+Get the entity data, or set it when passed an argument.
+
+#### `match([m]) -> Map`
+
+Get the entity match criteria, or set it when passed an argument.
+
+#### `make() -> Entity`
+
+Create a new `SubscriptionEntity` instance with the same options.
+
+#### `entopts() -> Map`
+
+Return the entity options.
+
+
+---
+
+## ThreeDSecureBrowserAuthenticateEntity
+
+```dart
+final three_d_secure_browser_authenticate = client.ThreeDSecureBrowserAuthenticate();
+```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `browser` | `Map<String, dynamic>` | No |  |
+| `card` | `Map<String, dynamic>` | No |  |
 | `challenge` | `Map<String, dynamic>` | No |  |
-| `customer` | `Map<String, dynamic>` | No |  |
-| `purchase` | `Map<String, dynamic>` | Yes |  |
+| `customer` | `dynamic` | No |  |
+| `purchase` | `Map<String, dynamic>` | No |  |
 | `serverTransactionID` | `String` | No | server transaction id |
-| `shipping` | `Map<String, dynamic>` | Yes |  |
+| `shipping` | `Map<String, dynamic>` | No |  |
 | `status` | `String` | No | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `String` | No |  |
 | `threeDSecureId` | `String` | No | 3DSecure transaction id |
@@ -1172,13 +1078,9 @@ final three_d_secure_auth = client.ThreeDSecureAuth();
 Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```dart
-final result = await client.ThreeDSecureAuth().create({
+final result = await client.ThreeDSecureBrowserAuthenticate().create({
   'account_id': 'example_account_id',  // String
   'resource_id': 'example_resource_id',  // String
-  'browser': <String, dynamic>{},  // Map<String, dynamic>
-  'card': <String, dynamic>{},  // Map<String, dynamic>
-  'purchase': <String, dynamic>{},  // Map<String, dynamic>
-  'shipping': <String, dynamic>{},  // Map<String, dynamic>
 });
 ```
 
@@ -1194,7 +1096,7 @@ Get the entity match criteria, or set it when passed an argument.
 
 #### `make() -> Entity`
 
-Create a new `ThreeDSecureAuthEntity` instance with the same options.
+Create a new `ThreeDSecureBrowserAuthenticateEntity` instance with the same options.
 
 #### `entopts() -> Map`
 
@@ -1213,8 +1115,8 @@ final three_d_secure_browser_init = client.ThreeDSecureBrowserInit();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acsResultUrl` | `String` | No | acs result checker url |
-| `acsUrl` | `String` | No | acs url |
+| `acsResultUrl` | `dynamic` | No | acs result checker url |
+| `acsUrl` | `dynamic` | No | acs url |
 | `cvv` | `String` | No |  |
 | `expiry` | `String` | Yes | The expiration date of the card |
 | `pan` | `String` | Yes |  |
@@ -1259,54 +1161,6 @@ Return the entity options.
 
 ---
 
-## ThreeDSecureStatusEntity
-
-```dart
-final three_d_secure_status = client.ThreeDSecureStatus();
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `error` | `Map<String, dynamic>` | No |  |
-| `info` | `Map<String, dynamic>` | No |  |
-| `serverTransactionID` | `String` | No | server transaction id |
-| `status` | `String` | No | 3DS Internal status |
-| `threeDSecure` | `Map<String, dynamic>` | No |  |
-| `threeDSecureId` | `String` | No | 3DSecure transaction id |
-
-### Operations
-
-#### `load(reqmatch, [ctrl]) -> Future<dynamic>`
-
-Load a single entity matching the given criteria. Returns the entity, whose record `data()` reads, and throws on error.
-
-```dart
-final result = await client.ThreeDSecureStatus().load({'account_id': 'account_id', 'resource_id': 'resource_id'});
-```
-
-### Common Methods
-
-#### `data([d]) -> Map`
-
-Get the entity data, or set it when passed an argument.
-
-#### `match([m]) -> Map`
-
-Get the entity match criteria, or set it when passed an argument.
-
-#### `make() -> Entity`
-
-Create a new `ThreeDSecureStatusEntity` instance with the same options.
-
-#### `entopts() -> Map`
-
-Return the entity options.
-
-
----
-
 ## TransactionDetailEntity
 
 ```dart
@@ -1317,8 +1171,8 @@ final transaction_detail = client.TransactionDetail();
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amounts` | `Map<String, dynamic>` | Yes |  |
-| `auth` | `Map<String, dynamic>` | Yes |  |
+| `amounts` | `Map<String, dynamic>` | No |  |
+| `auth` | `Map<String, dynamic>` | No |  |
 | `card` | `Map<String, dynamic>` | No | Details about the card used for the transaction |
 | `customer` | `Map<String, dynamic>` | No |  |
 | `description` | `String` | No |  |
@@ -1327,29 +1181,10 @@ final transaction_detail = client.TransactionDetail();
 | `level2` | `Map<String, dynamic>` | No |  |
 | `level3` | `Map<String, dynamic>` | No |  |
 | `overrides` | `Map<String, dynamic>` | No |  |
-| `shippingAddress` | `Map<String, dynamic>` | Yes |  |
-| `status` | `String` | Yes | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
+| `shippingAddress` | `Map<String, dynamic>` | No |  |
+| `status` | `String` | Yes | The status of the transaction \| Status \| Description \| \| ------------- \| --------------------------------------------- \| \| `APPROVED` \| The transaction was approved \| \| `DECLINED` \| The transaction was declined \| \| `FAILED` \| ??? |
 | `timestamp` | `String` | No |  |
 | `trace` | `Map<String, dynamic>` | No |  |
-
-### Field Usage by Operation
-
-| Field | load | update |
-| --- | --- | --- |
-| `amounts` | - | - |
-| `auth` | - | - |
-| `card` | - | - |
-| `customer` | - | - |
-| `description` | - | - |
-| `id` | - | - |
-| `items` | - | - |
-| `level2` | - | - |
-| `level3` | - | - |
-| `overrides` | - | - |
-| `shippingAddress` | - | Yes |
-| `status` | - | - |
-| `timestamp` | - | - |
-| `trace` | - | - |
 
 ### Operations
 
@@ -1363,7 +1198,7 @@ final result = await client.TransactionDetail().load({'account_id': 'account_id'
 
 #### `update(reqdata, [ctrl]) -> Future<dynamic>`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity and throws on error.
+Update an existing entity. Returns the updated entity and throws on error.
 
 ```dart
 final result = await client.TransactionDetail().update({
@@ -1394,6 +1229,57 @@ Return the entity options.
 
 ---
 
+## TransactionMetaEntity
+
+```dart
+final transaction_meta = client.TransactionMeta();
+```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `customer` | `Map<String, dynamic>` | No |  |
+| `description` | `String` | No |  |
+| `items` | `List<dynamic>` | No |  |
+| `level2` | `Map<String, dynamic>` | No |  |
+| `level3` | `Map<String, dynamic>` | No |  |
+| `shippingAddress` | `Map<String, dynamic>` | No |  |
+| `trace` | `Map<String, dynamic>` | No |  |
+
+### Operations
+
+#### `create(reqdata, [ctrl]) -> Future<dynamic>`
+
+Create a new entity with the given data. Returns the created entity and throws on error.
+
+```dart
+final result = await client.TransactionMeta().create({
+  'account_id': 'example_account_id',  // String
+});
+```
+
+### Common Methods
+
+#### `data([d]) -> Map`
+
+Get the entity data, or set it when passed an argument.
+
+#### `match([m]) -> Map`
+
+Get the entity match criteria, or set it when passed an argument.
+
+#### `make() -> Entity`
+
+Create a new `TransactionMetaEntity` instance with the same options.
+
+#### `entopts() -> Map`
+
+Return the entity options.
+
+
+---
+
 ## WebhookEntity
 
 ```dart
@@ -1410,24 +1296,12 @@ final webhook = client.Webhook();
 
 ### Operations
 
-#### `create(reqdata, [ctrl]) -> Future<dynamic>`
-
-Create a new entity with the given data. Returns the created entity and throws on error.
-
-```dart
-final result = await client.Webhook().create({
-  'account_id': 'example_account_id',  // String
-  'event': 'example_event',  // String
-  'url': 'example_url',  // String
-});
-```
-
 #### `list([reqmatch, ctrl]) -> Future<List>`
 
-List entities matching the given criteria. The match is optional — call `list()` with no argument to list all records. Returns a list of entities, one per record, and throws on error.
+List entities matching the given criteria. The match must include `account_id`. Returns a list of entities, one per record, and throws on error.
 
 ```dart
-final results = await client.Webhook().list({ account_id: "example" });
+final results = await client.Webhook().list({'account_id': 'example'});
 for (final webhook in results) {
   print(webhook.data());
 }
@@ -1441,12 +1315,16 @@ Load a single entity matching the given criteria. Returns the entity, whose reco
 final result = await client.Webhook().load({'id': 'webhook_id', 'account_id': 'account_id'});
 ```
 
-#### `remove(reqmatch, [ctrl]) -> Future<dynamic>`
+#### `create(reqdata, [ctrl]) -> Future<dynamic>`
 
-Remove the entity matching the given criteria. Returns the entity, marked as deleted (`deleted()`); it keeps the data it held. Throws on error.
+Create a new entity with the given data. Returns the created entity and throws on error.
 
 ```dart
-final result = await client.Webhook().remove({'id': 'webhook_id', 'account_id': 'account_id'});
+final result = await client.Webhook().create({
+  'account_id': 'example_account_id',  // String
+  'event': 'example_event',  // String
+  'url': 'example_url',  // String
+});
 ```
 
 #### `update(reqdata, [ctrl]) -> Future<dynamic>`
@@ -1459,6 +1337,14 @@ final result = await client.Webhook().update({
   'account_id': 'account_id',
   // Fields to update
 });
+```
+
+#### `remove(reqmatch, [ctrl]) -> Future<dynamic>`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted (`deleted()`); it keeps the data it held. Throws on error.
+
+```dart
+final result = await client.Webhook().remove({'id': 'webhook_id', 'account_id': 'account_id'});
 ```
 
 ### Common Methods
@@ -1525,10 +1411,10 @@ final client = BluefinPayconexSDK({
 ### Configuring features
 
 Each feature is inactive until switched on, and an SDK with no feature
-configured does no feature work at all. Every option below keeps its default
-unless you name it.
+configured does no feature work at all.
+Every option below keeps its default unless you name it.
 
-The array form of \`feature\` is significant: several features wrap the
+The array form of `feature` is significant: several features wrap the
 transport, and the order you list them in is the order they nest.
 
 #### Ordering
@@ -1539,10 +1425,10 @@ a feature activated later sits OUTSIDE one activated earlier, and sees the call
 first.
 
 That decides behaviour, not just sequence: a feature that short-circuits the
-call, such as a cache serving a hit, stops every feature nested inside it from
+call stops every feature nested inside it from
 ever seeing that call.
 
-`audit`, `clienttrack`, `debug`, `idempotency`, `log`, `metrics`, `paging`, `telemetry`, `test` attach to pipeline hooks
+`audit`, `clienttrack`, `debug`, `idempotency`, `log`, `metrics`, `paging`, `telemetry` attach to pipeline hooks
 rather than the transport, so their order does not affect what they observe.
 
 #### `audit`
@@ -1619,6 +1505,7 @@ Debug capture.
 | `active` | `false` |
 | `max` | `100` |
 | `redact` | `['authorization', 'cookie', 'set-cookie', 'api-key', 'apikey', 'x-api-key', 'idempotency-key']` |
+| `trace` | `false` |
 
 | Option | Type |
 |---|---|
@@ -1678,7 +1565,7 @@ Logging.
 
 | Option | Default |
 |---|---|
-| `active` | `true` |
+| `active` | `false` |
 
 | Option | Type |
 |---|---|
@@ -1712,6 +1599,7 @@ Metrics.
 | Option | Type |
 |---|---|
 | `now` | function |
+| `sink` | function |
 
 These take no default: the feature behaves one way when you supply them and
 another when you do not.
@@ -1740,6 +1628,7 @@ Paging.
 | `cursorParam` | `'cursor'` |
 | `firstVar` | `'first'` |
 | `limitParam` | `'limit'` |
+| `next` | `'auto'` |
 | `pageParam` | `'page'` |
 | `startPage` | `1` |
 
@@ -1771,11 +1660,11 @@ Rate limiting.
 | Option | Default |
 |---|---|
 | `active` | `false` |
-| `burst` | `5` |
 | `rate` | `5` |
 
 | Option | Type |
 |---|---|
+| `burst` | number |
 | `now` | function |
 | `sleep` | function |
 
@@ -1883,10 +1772,9 @@ its default unless you name it.
 
 **Considerations**
 
-- Attaches to pipeline hooks, not the transport, so activation order does
-  not change what it observes.
 - Installs the BASE transport that the wrapping features wrap, so it must be
   activated before them.
+- Also attaches to pipeline hooks.
 - Inactive by default: leaving it out costs nothing at runtime.
 
 #### `timeout`

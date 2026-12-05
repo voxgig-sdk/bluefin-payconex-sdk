@@ -1,0 +1,9 @@
+# BasicRecordFlow
+
+main: kit: flow: BasicRecordFlow:
+{
+  entity: "record",
+  kind: "basic",
+  name: "BasicRecordFlow",
+  "key$": "BasicRecordFlow"
+}

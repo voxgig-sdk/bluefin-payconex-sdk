@@ -8,10 +8,14 @@ Complete API reference for the BluefinPayconex Zig SDK.
 ### Constructor
 
 ```zig
+const std = @import("std");
 const sdk = @import("sdk");
 const h = sdk.h;
 
-const client = sdk.BluefinPayconexSDK.new(options);
+const client = switch (sdk.BluefinPayconexSDK.new(options)) {
+    .ok => |c| c,
+    .err => |e| std.debug.panic("{s}", .{e.msg}),
+};
 ```
 
 Create a new SDK client instance. `options` is a `Value` map
@@ -22,12 +26,27 @@ Create a new SDK client instance. `options` is a `Value` map
 | Key | Value type | Description |
 | --- | --- | --- |
 | `apikey` | `string` | API key for authentication. |
-| `base` | `string` | Base URL for API requests. |
-| `prefix` | `string` | URL prefix appended after base. |
-| `suffix` | `string` | URL suffix appended after path. |
-| `headers` | `map` | Custom headers for all requests. |
-| `feature` | `map` | Feature configuration. |
-| `system` | `map` | System overrides. |
+| `secret` | `string` | API secret for authentication. |
+| `base` | `string` | Base URL of the API server. |
+| `prefix` | `string` | URL path prefix prepended to all requests. |
+| `suffix` | `string` | URL path suffix appended to all requests. |
+| `headers` | `map` | Headers sent with every request. |
+| `params` | `map` | Defaults for the path and query parameters an operation declares, keyed by the model's name or the API's: used where the call and the entity give none, and for the placeholders of a direct request's path. A parameter no operation declares is never sent. |
+| `feature` | `map` | Feature activation flags. |
+| `system` | `map` | System overrides, such as a custom fetch function. |
+| `tls` | `map` | Trust for the transport's TLS: `fingerprint`, the server certificate's SHA-256, bare or colon-paired, or `ca`, a PEM trusted as the authority. Verification stays on. |
+
+
+### Servers
+
+The API declares these servers. Pass a name from the table as the `server`
+option to send each request to that server's URL. A `base` option wins over
+it, and with neither the client uses the first server.
+
+| Name | URL |
+| --- | --- |
+| `prod` | `https://api.payconex.net/` |
+| `cert` | `https://api-cert.payconex.net` |
 
 
 ### Static Functions
@@ -44,105 +63,119 @@ const client = sdk.test_sdk(h.vnull(), h.vnull());
 
 ### Instance Methods
 
-#### `account_updater(entopts: Value) *AccountUpdaterEntity`
+#### `account(entopts: Value) *AccountEntity`
 
-Create a new `AccountUpdaterEntity` instance. Pass `h.vnull()` for no
-initial options.
-
-#### `account_updater_schedule(entopts: Value) *AccountUpdaterScheduleEntity`
-
-Create a new `AccountUpdaterScheduleEntity` instance. Pass `h.vnull()` for no
-initial options.
+Create a new `AccountEntity` instance. Pass `h.vnull()` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `account_updater_schedule_with_result(entopts: Value) *AccountUpdaterScheduleWithResultEntity`
 
-Create a new `AccountUpdaterScheduleWithResultEntity` instance. Pass `h.vnull()` for no
-initial options.
+Create a new `AccountUpdaterScheduleWithResultEntity` instance. Pass `h.vnull()` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `account_updater_subscription_with_result(entopts: Value) *AccountUpdaterSubscriptionWithResultEntity`
 
-Create a new `AccountUpdaterSubscriptionWithResultEntity` instance. Pass `h.vnull()` for no
-initial options.
+Create a new `AccountUpdaterSubscriptionWithResultEntity` instance. Pass `h.vnull()` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `account_updater_update(entopts: Value) *AccountUpdaterUpdateEntity`
 
-Create a new `AccountUpdaterUpdateEntity` instance. Pass `h.vnull()` for no
-initial options.
+Create a new `AccountUpdaterUpdateEntity` instance. Pass `h.vnull()` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `api_key(entopts: Value) *ApiKeyEntity`
 
-Create a new `ApiKeyEntity` instance. Pass `h.vnull()` for no
-initial options.
+Create a new `ApiKeyEntity` instance. Pass `h.vnull()` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
+
+#### `api_key_scope(entopts: Value) *ApiKeyScopeEntity`
+
+Create a new `ApiKeyScopeEntity` instance. Pass `h.vnull()` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `apple_pay_merchant_detail(entopts: Value) *ApplePayMerchantDetailEntity`
 
-Create a new `ApplePayMerchantDetailEntity` instance. Pass `h.vnull()` for no
-initial options.
+Create a new `ApplePayMerchantDetailEntity` instance. Pass `h.vnull()` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `apple_pay_session(entopts: Value) *ApplePaySessionEntity`
 
-Create a new `ApplePaySessionEntity` instance. Pass `h.vnull()` for no
-initial options.
+Create a new `ApplePaySessionEntity` instance. Pass `h.vnull()` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `dynamic_descriptor(entopts: Value) *DynamicDescriptorEntity`
 
-Create a new `DynamicDescriptorEntity` instance. Pass `h.vnull()` for no
-initial options.
-
-#### `i_frame_create_instance(entopts: Value) *IFrameCreateInstanceEntity`
-
-Create a new `IFrameCreateInstanceEntity` instance. Pass `h.vnull()` for no
-initial options.
-
-#### `i_frame_instance(entopts: Value) *IFrameInstanceEntity`
-
-Create a new `IFrameInstanceEntity` instance. Pass `h.vnull()` for no
-initial options.
+Create a new `DynamicDescriptorEntity` instance. Pass `h.vnull()` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `iframe(entopts: Value) *IframeEntity`
 
-Create a new `IframeEntity` instance. Pass `h.vnull()` for no
-initial options.
+Create a new `IframeEntity` instance. Pass `h.vnull()` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `init(entopts: Value) *InitEntity`
+#### `iframe_instance(entopts: Value) *IframeInstanceEntity`
 
-Create a new `InitEntity` instance. Pass `h.vnull()` for no
-initial options.
+Create a new `IframeInstanceEntity` instance. Pass `h.vnull()` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `list_api_key_scopes_entry(entopts: Value) *ListApiKeyScopesEntryEntity`
+#### `n3_d(entopts: Value) *N3DEntity`
 
-Create a new `ListApiKeyScopesEntryEntity` instance. Pass `h.vnull()` for no
-initial options.
+Create a new `N3DEntity` instance. Pass `h.vnull()` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `payment_iframe(entopts: Value) *PaymentIframeEntity`
+#### `record(entopts: Value) *RecordEntity`
 
-Create a new `PaymentIframeEntity` instance. Pass `h.vnull()` for no
-initial options.
+Create a new `RecordEntity` instance. Pass `h.vnull()` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `three_d_secure_auth(entopts: Value) *ThreeDSecureAuthEntity`
+#### `subscription(entopts: Value) *SubscriptionEntity`
 
-Create a new `ThreeDSecureAuthEntity` instance. Pass `h.vnull()` for no
-initial options.
+Create a new `SubscriptionEntity` instance. Pass `h.vnull()` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
+
+#### `three_d_secure_browser_authenticate(entopts: Value) *ThreeDSecureBrowserAuthenticateEntity`
+
+Create a new `ThreeDSecureBrowserAuthenticateEntity` instance. Pass `h.vnull()` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `three_d_secure_browser_init(entopts: Value) *ThreeDSecureBrowserInitEntity`
 
-Create a new `ThreeDSecureBrowserInitEntity` instance. Pass `h.vnull()` for no
-initial options.
-
-#### `three_d_secure_status(entopts: Value) *ThreeDSecureStatusEntity`
-
-Create a new `ThreeDSecureStatusEntity` instance. Pass `h.vnull()` for no
-initial options.
+Create a new `ThreeDSecureBrowserInitEntity` instance. Pass `h.vnull()` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `transaction_detail(entopts: Value) *TransactionDetailEntity`
 
-Create a new `TransactionDetailEntity` instance. Pass `h.vnull()` for no
-initial options.
+Create a new `TransactionDetailEntity` instance. Pass `h.vnull()` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
+
+#### `transaction_meta(entopts: Value) *TransactionMetaEntity`
+
+Create a new `TransactionMetaEntity` instance. Pass `h.vnull()` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `webhook(entopts: Value) *WebhookEntity`
 
-Create a new `WebhookEntity` instance. Pass `h.vnull()` for no
-initial options.
+Create a new `WebhookEntity` instance. Pass `h.vnull()` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `options_map() Value`
 
@@ -155,7 +188,7 @@ Return a copy of the SDK utility object.
 #### `direct(fetchargs: Value) Value`
 
 Make a direct HTTP request to any API endpoint. Returns a result `Value`
-map with `ok`, `status`, `headers`, and `data` (or `err` on failure).
+map with `ok`, `status`, `headers`, `data`, and `text` (or `err` on failure).
 This escape hatch returns a map even on a non-2xx response — branch on
 `h.get_bool(result, "ok")`.
 
@@ -178,82 +211,17 @@ Prepare a fetch definition without sending. Returns the fetchdef (use
 
 ---
 
-## AccountUpdaterEntity
+## AccountEntity
 
 ```zig
-const account_updater = client.account_updater(h.vnull());
-```
-
-### Operations
-
-#### `remove(reqmatch: Value, ctrl: Value) EntResult`
-
-Remove the entity matching the given criteria. `.ok` carries the entity, marked as deleted, and `.err` the branded error.
-
-```zig
-switch (client.account_updater(h.vnull()).remove(h.jo(&.{.{ "account_id", h.vstr("account_id") }, .{ "subscription_id", h.vstr("subscription_id") }}), h.vnull())) {
-    .ok => |result| std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))}),
-    .err => |e| std.debug.print("remove failed: {s}\n", .{e.msg}),
-}
-```
-
-### Common Methods
-
-#### `data(args: ?Value) Value`
-
-Get the entity data. Pass a map to set it.
-
-#### `matchv(args: ?Value) Value`
-
-Get the entity match criteria. Pass a map to set it.
-
-#### `stream(action: []const u8, args: Value, callopts: Value) StreamResult`
-
-Run an operation through the pipeline and materialise its result items.
-`StreamResult` is `.ok` with the items, or `.err` with the error that
-failed the operation, as an operation call reports it. Under `throw: false`
-in `callopts.ctrl`, a failed stream is `.ok` with whatever data the
-failure left.
-
-#### `get_name() []const u8`
-
-Return the entity name.
-
-
----
-
-## AccountUpdaterScheduleEntity
-
-```zig
-const account_updater_schedule = client.account_updater_schedule(h.vnull());
+const account = client.account(h.vnull());
 ```
 
 ### Fields
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `enabled` | `bool` | No | Whether the schedule is enabled or disabled |
-| `periodDate` | `[]const u8` | No | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `[]const u8` | Yes | How often a specified action should happen. |
-| `responseFormat` | `[]const u8` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
-| `tokens` | `Value (array)` | Yes |  |
-
-### Operations
-
-#### `create(reqdata: Value, ctrl: Value) EntResult`
-
-Create a new entity with the given data. `.ok` carries the created entity.
-
-```zig
-switch (client.account_updater_schedule(h.vnull()).create(h.jo(&.{
-    .{ "account_id", h.vstr("example_account_id") }, // []const u8
-    .{ "periodId", h.vstr("example_periodId") }, // []const u8
-    .{ "tokens", h.olist() }, // Value (array)
-}), h.vnull())) {
-    .ok => |result| std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))}),
-    .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
-}
-```
+| `id` | `[]const u8` | No |  |
 
 ### Common Methods
 
@@ -290,64 +258,20 @@ const account_updater_schedule_with_result = client.account_updater_schedule_wit
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `cards` | `Value (array)` | Yes |  |
 | `createdAt` | `[]const u8` | Yes | When this record was created |
-| `enabled` | `bool` | No | Whether the schedule is enabled or disabled |
+| `enabled` | `bool` | Yes | Whether this record is enabled or not |
 | `expiry` | `[]const u8` | No | The card expiration of the record |
 | `id` | `[]const u8` | Yes | The ID of this record |
 | `mostRecentUpdate` | `Value (object)` | No |  |
-| `periodDate` | `[]const u8` | No | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `[]const u8` | Yes | How often a specified action should happen. |
-| `responseFormat` | `[]const u8` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `token` | `[]const u8` | Yes | The token that can be used to fetch the real PAN to be updated |
-| `tokens` | `Value (array)` | Yes |  |
 | `type` | `[]const u8` | Yes | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `updatedAt` | `[]const u8` | Yes | When this record was updated |
 
-### Field Usage by Operation
-
-| Field | list | create |
-| --- | --- | --- |
-| `cards` | - | - |
-| `createdAt` | - | - |
-| `enabled` | Yes | - |
-| `expiry` | - | - |
-| `id` | - | - |
-| `mostRecentUpdate` | - | - |
-| `periodDate` | - | - |
-| `periodId` | - | - |
-| `responseFormat` | - | - |
-| `token` | - | - |
-| `tokens` | - | - |
-| `type` | - | - |
-| `updatedAt` | - | - |
-
 ### Operations
-
-#### `create(reqdata: Value, ctrl: Value) EntResult`
-
-Create a new entity with the given data. `.ok` carries the created entity.
-
-```zig
-switch (client.account_updater_schedule_with_result(h.vnull()).create(h.jo(&.{
-    .{ "account_id", h.vstr("example_account_id") }, // []const u8
-    .{ "cards", h.olist() }, // Value (array)
-    .{ "createdAt", h.vstr("example_createdAt") }, // []const u8
-    .{ "id", h.vstr("example_id") }, // []const u8
-    .{ "periodId", h.vstr("example_periodId") }, // []const u8
-    .{ "token", h.vstr("example_token") }, // []const u8
-    .{ "tokens", h.olist() }, // Value (array)
-    .{ "type", h.vstr("example_type") }, // []const u8
-    .{ "updatedAt", h.vstr("example_updatedAt") }, // []const u8
-}), h.vnull())) {
-    .ok => |result| std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))}),
-    .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
-}
-```
 
 #### `list(reqmatch: Value, ctrl: Value) EntListResult`
 
-List entities matching the given criteria. The match is optional — pass `h.vnull()` to list all records. `.ok` is a slice of entities, one per record.
+List entities matching the given criteria. The match must include `account_id`, `schedule_id`. `.ok` is a slice of entities, one per record.
 
 ```zig
 switch (client.account_updater_schedule_with_result(h.vnull()).list(h.jo(&.{.{ "account_id", h.vstr("example") }, .{ "schedule_id", h.vstr("example") }}), h.vnull())) {
@@ -396,8 +320,6 @@ const account_updater_subscription_with_result = client.account_updater_subscrip
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `account_updater_pan_updates` | `Value (array)` | No | Details about the subscription to create |
-| `account_updater_shieldconex_updates` | `Value (array)` | No | Details about the records to add to the existing subscription |
-| `account_updater_token_updates` | `Value (array)` | No | Details about the subscription to create |
 | `createdAt` | `[]const u8` | No | When this schedule was created |
 | `enabled` | `bool` | No | Whether this schedule is enabled or not |
 | `id` | `[]const u8` | No | The ID of the schedule |
@@ -421,32 +343,6 @@ switch (client.account_updater_subscription_with_result(h.vnull()).create(h.jo(&
 }), h.vnull())) {
     .ok => |result| std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
-}
-```
-
-#### `load(reqmatch: Value, ctrl: Value) EntResult`
-
-Load a single entity matching the given criteria. `.ok` carries the entity, whose record `asEntity().data(null)` reads, and `.err` the branded error.
-
-```zig
-switch (client.account_updater_subscription_with_result(h.vnull()).load(h.jo(&.{.{ "account_id", h.vstr("account_id") }, .{ "subscription_id", h.vstr("subscription_id") }}), h.vnull())) {
-    .ok => |result| std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))}),
-    .err => |e| std.debug.print("load failed: {s}\n", .{e.msg}),
-}
-```
-
-#### `update(reqdata: Value, ctrl: Value) EntResult`
-
-Update an existing entity. The data must include the entity id. `.ok` carries the updated entity.
-
-```zig
-switch (client.account_updater_subscription_with_result(h.vnull()).update(h.jo(&.{
-    .{ "account_id", h.vstr("account_id") },
-    .{ "subscription_id", h.vstr("subscription_id") },
-    // Fields to update
-}), h.vnull())) {
-    .ok => |result| std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))}),
-    .err => |e| std.debug.print("update failed: {s}\n", .{e.msg}),
 }
 ```
 
@@ -499,14 +395,18 @@ const account_updater_update = client.account_updater_update(h.vnull());
 
 ### Operations
 
-#### `load(reqmatch: Value, ctrl: Value) EntResult`
+#### `list(reqmatch: Value, ctrl: Value) EntListResult`
 
-Load a single entity matching the given criteria. `.ok` carries the entity, whose record `asEntity().data(null)` reads, and `.err` the branded error.
+List entities matching the given criteria. The match must include `account_id`, `update_id`. `.ok` is a slice of entities, one per record.
 
 ```zig
-switch (client.account_updater_update(h.vnull()).load(h.jo(&.{.{ "id", h.vstr("account_updater_update_id") }, .{ "account_id", h.vstr("account_id") }}), h.vnull())) {
-    .ok => |result| std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))}),
-    .err => |e| std.debug.print("load failed: {s}\n", .{e.msg}),
+switch (client.account_updater_update(h.vnull()).list(h.jo(&.{.{ "account_id", h.vstr("example") }, .{ "update_id", h.vstr("example") }}), h.vnull())) {
+    .ok => |results| {
+        for (results) |result| {
+            std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))});
+        }
+    },
+    .err => |e| std.debug.print("list failed: {s}\n", .{e.msg}),
 }
 ```
 
@@ -571,22 +471,9 @@ const api_key = client.api_key(h.vnull());
 
 ### Operations
 
-#### `create(reqdata: Value, ctrl: Value) EntResult`
-
-Create a new entity with the given data. `.ok` carries the created entity.
-
-```zig
-switch (client.api_key(h.vnull()).create(h.jo(&.{
-    .{ "account_id", h.vstr("example_account_id") }, // []const u8
-}), h.vnull())) {
-    .ok => |result| std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))}),
-    .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
-}
-```
-
 #### `list(reqmatch: Value, ctrl: Value) EntListResult`
 
-List entities matching the given criteria. The match is optional — pass `h.vnull()` to list all records. `.ok` is a slice of entities, one per record.
+List entities matching the given criteria. The match must include `account_id`. `.ok` is a slice of entities, one per record.
 
 ```zig
 switch (client.api_key(h.vnull()).list(h.jo(&.{.{ "account_id", h.vstr("example") }}), h.vnull())) {
@@ -610,6 +497,36 @@ switch (client.api_key(h.vnull()).load(h.jo(&.{.{ "id", h.vstr("api_key_id") }, 
 }
 ```
 
+#### `create(reqdata: Value, ctrl: Value) EntResult`
+
+Create a new entity with the given data. `.ok` carries the created entity.
+
+```zig
+switch (client.api_key(h.vnull()).create(h.jo(&.{
+    .{ "account_id", h.vstr("example_account_id") }, // []const u8
+    .{ "label", h.vstr("example_label") }, // []const u8
+    .{ "scopes", h.olist() }, // Value (array)
+}), h.vnull())) {
+    .ok => |result| std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))}),
+    .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
+}
+```
+
+#### `update(reqdata: Value, ctrl: Value) EntResult`
+
+Update an existing entity. The data must include the entity `id`. `.ok` carries the updated entity.
+
+```zig
+switch (client.api_key(h.vnull()).update(h.jo(&.{
+    .{ "id", h.vstr("api_key_id") },
+    .{ "account_id", h.vstr("account_id") },
+    // Fields to update
+}), h.vnull())) {
+    .ok => |result| std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))}),
+    .err => |e| std.debug.print("update failed: {s}\n", .{e.msg}),
+}
+```
+
 #### `remove(reqmatch: Value, ctrl: Value) EntResult`
 
 Remove the entity matching the given criteria. `.ok` carries the entity, marked as deleted, and `.err` the branded error.
@@ -621,18 +538,61 @@ switch (client.api_key(h.vnull()).remove(h.jo(&.{.{ "id", h.vstr("api_key_id") }
 }
 ```
 
-#### `update(reqdata: Value, ctrl: Value) EntResult`
+### Common Methods
 
-Update an existing entity. The data must include the entity id. `.ok` carries the updated entity.
+#### `data(args: ?Value) Value`
+
+Get the entity data. Pass a map to set it.
+
+#### `matchv(args: ?Value) Value`
+
+Get the entity match criteria. Pass a map to set it.
+
+#### `stream(action: []const u8, args: Value, callopts: Value) StreamResult`
+
+Run an operation through the pipeline and materialise its result items.
+`StreamResult` is `.ok` with the items, or `.err` with the error that
+failed the operation, as an operation call reports it. Under `throw: false`
+in `callopts.ctrl`, a failed stream is `.ok` with whatever data the
+failure left.
+
+#### `get_name() []const u8`
+
+Return the entity name.
+
+
+---
+
+## ApiKeyScopeEntity
 
 ```zig
-switch (client.api_key(h.vnull()).update(h.jo(&.{
-    .{ "id", h.vstr("api_key_id") },
-    .{ "account_id", h.vstr("account_id") },
-    // Fields to update
-}), h.vnull())) {
-    .ok => |result| std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))}),
-    .err => |e| std.debug.print("update failed: {s}\n", .{e.msg}),
+const api_key_scope = client.api_key_scope(h.vnull());
+```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `category` | `[]const u8` | No | Scoped category |
+| `description` | `[]const u8` | No | A short description for the scope |
+| `enabled` | `bool` | No | Indicates if the scope is enabled. |
+| `level` | `i64` | No | The scopes level. |
+| `scope` | `[]const u8` | No | \| **Scope** \| **Description** \| \|---------------------------------------\|------------------------------------\| \| `pcx:account_updater:results:read` \|View Account Updater results \| \| `pcx:account_updater:schedules:create` \|Create an… |
+
+### Operations
+
+#### `list(reqmatch: Value, ctrl: Value) EntListResult`
+
+List entities matching the given criteria. The match is optional — pass `h.vnull()` to list all records. `.ok` is a slice of entities, one per record.
+
+```zig
+switch (client.api_key_scope(h.vnull()).list(h.vnull(), h.vnull())) {
+    .ok => |results| {
+        for (results) |result| {
+            std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))});
+        }
+    },
+    .err => |e| std.debug.print("list failed: {s}\n", .{e.msg}),
 }
 ```
 
@@ -678,7 +638,7 @@ const apple_pay_merchant_detail = client.apple_pay_merchant_detail(h.vnull());
 
 ### Field Usage by Operation
 
-| Field | list | create |
+| Field | load | create |
 | --- | --- | --- |
 | `domains` | - | - |
 | `merchantUrl` | - | Yes |
@@ -686,6 +646,17 @@ const apple_pay_merchant_detail = client.apple_pay_merchant_detail(h.vnull());
 | `payconexAccountId` | - | - |
 
 ### Operations
+
+#### `load(reqmatch: Value, ctrl: Value) EntResult`
+
+Load a single entity matching the given criteria. `.ok` carries the entity, whose record `asEntity().data(null)` reads, and `.err` the branded error.
+
+```zig
+switch (client.apple_pay_merchant_detail(h.vnull()).load(h.jo(&.{.{ "account_id", h.vnum(1) }}), h.vnull())) {
+    .ok => |result| std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))}),
+    .err => |e| std.debug.print("load failed: {s}\n", .{e.msg}),
+}
+```
 
 #### `create(reqdata: Value, ctrl: Value) EntResult`
 
@@ -695,26 +666,9 @@ Create a new entity with the given data. `.ok` carries the created entity.
 switch (client.apple_pay_merchant_detail(h.vnull()).create(h.jo(&.{
     .{ "account_id", h.vnum(1) }, // i64
     .{ "domains", h.olist() }, // Value (array)
-    .{ "merchantUrl", h.vstr("example_merchantUrl") }, // []const u8
-    .{ "payconexAccountId", h.vstr("example_payconexAccountId") }, // []const u8
 }), h.vnull())) {
     .ok => |result| std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
-}
-```
-
-#### `list(reqmatch: Value, ctrl: Value) EntListResult`
-
-List entities matching the given criteria. The match is optional — pass `h.vnull()` to list all records. `.ok` is a slice of entities, one per record.
-
-```zig
-switch (client.apple_pay_merchant_detail(h.vnull()).list(h.jo(&.{.{ "account_id", h.vnum(1) }}), h.vnull())) {
-    .ok => |results| {
-        for (results) |result| {
-            std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))});
-        }
-    },
-    .err => |e| std.debug.print("list failed: {s}\n", .{e.msg}),
 }
 ```
 
@@ -835,22 +789,9 @@ const dynamic_descriptor = client.dynamic_descriptor(h.vnull());
 
 ### Operations
 
-#### `create(reqdata: Value, ctrl: Value) EntResult`
-
-Create a new entity with the given data. `.ok` carries the created entity.
-
-```zig
-switch (client.dynamic_descriptor(h.vnull()).create(h.jo(&.{
-    .{ "account_id", h.vstr("example_account_id") }, // []const u8
-}), h.vnull())) {
-    .ok => |result| std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))}),
-    .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
-}
-```
-
 #### `list(reqmatch: Value, ctrl: Value) EntListResult`
 
-List entities matching the given criteria. The match is optional — pass `h.vnull()` to list all records. `.ok` is a slice of entities, one per record.
+List entities matching the given criteria. The match must include `account_id`. `.ok` is a slice of entities, one per record.
 
 ```zig
 switch (client.dynamic_descriptor(h.vnull()).list(h.jo(&.{.{ "account_id", h.vstr("example") }}), h.vnull())) {
@@ -874,20 +815,26 @@ switch (client.dynamic_descriptor(h.vnull()).load(h.jo(&.{.{ "id", h.vstr("dynam
 }
 ```
 
-#### `remove(reqmatch: Value, ctrl: Value) EntResult`
+#### `create(reqdata: Value, ctrl: Value) EntResult`
 
-Remove the entity matching the given criteria. `.ok` carries the entity, marked as deleted, and `.err` the branded error.
+Create a new entity with the given data. `.ok` carries the created entity.
 
 ```zig
-switch (client.dynamic_descriptor(h.vnull()).remove(h.jo(&.{.{ "id", h.vstr("dynamic_descriptor_id") }, .{ "account_id", h.vstr("account_id") }}), h.vnull())) {
+switch (client.dynamic_descriptor(h.vnull()).create(h.jo(&.{
+    .{ "account_id", h.vstr("example_account_id") }, // []const u8
+    .{ "city", h.vstr("example_city") }, // []const u8
+    .{ "descriptor", h.vstr("example_descriptor") }, // []const u8
+    .{ "name", h.vstr("example_name") }, // []const u8
+    .{ "state", h.vstr("example_state") }, // []const u8
+}), h.vnull())) {
     .ok => |result| std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))}),
-    .err => |e| std.debug.print("remove failed: {s}\n", .{e.msg}),
+    .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
 }
 ```
 
 #### `update(reqdata: Value, ctrl: Value) EntResult`
 
-Update an existing entity. The data must include the entity id. `.ok` carries the updated entity.
+Update an existing entity. The data must include the entity `id`. `.ok` carries the updated entity.
 
 ```zig
 switch (client.dynamic_descriptor(h.vnull()).update(h.jo(&.{
@@ -900,115 +847,14 @@ switch (client.dynamic_descriptor(h.vnull()).update(h.jo(&.{
 }
 ```
 
-### Common Methods
+#### `remove(reqmatch: Value, ctrl: Value) EntResult`
 
-#### `data(args: ?Value) Value`
-
-Get the entity data. Pass a map to set it.
-
-#### `matchv(args: ?Value) Value`
-
-Get the entity match criteria. Pass a map to set it.
-
-#### `stream(action: []const u8, args: Value, callopts: Value) StreamResult`
-
-Run an operation through the pipeline and materialise its result items.
-`StreamResult` is `.ok` with the items, or `.err` with the error that
-failed the operation, as an operation call reports it. Under `throw: false`
-in `callopts.ctrl`, a failed stream is `.ok` with whatever data the
-failure left.
-
-#### `get_name() []const u8`
-
-Return the entity name.
-
-
----
-
-## IFrameCreateInstanceEntity
+Remove the entity matching the given criteria. `.ok` carries the entity, marked as deleted, and `.err` the branded error.
 
 ```zig
-const i_frame_create_instance = client.i_frame_create_instance(h.vnull());
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `amount` | `[]const u8` | No | The amount that the payment iFrame is for |
-| `currency` | `[]const u8` | No |  |
-| `customer` | `Value (object)` | No |  |
-| `initializeTransaction` | `bool` | No | Make a tranaction init in the background |
-| `label` | `[]const u8` | Yes | A word or short phrase that describes the iframe instance. |
-| `language` | `[]const u8` | No |  |
-| `reference` | `[]const u8` | No | Merchant reference. |
-| `timeout` | `f64` | No | timeout in seconds |
-| `tokens` | `Value (array)` | No |  |
-
-### Operations
-
-#### `create(reqdata: Value, ctrl: Value) EntResult`
-
-Create a new entity with the given data. `.ok` carries the created entity.
-
-```zig
-switch (client.i_frame_create_instance(h.vnull()).create(h.jo(&.{
-    .{ "account_id", h.vstr("example_account_id") }, // []const u8
-    .{ "payment_iframe_id", h.vstr("example_payment_iframe_id") }, // []const u8
-    .{ "label", h.vstr("example_label") }, // []const u8
-}), h.vnull())) {
+switch (client.dynamic_descriptor(h.vnull()).remove(h.jo(&.{.{ "id", h.vstr("dynamic_descriptor_id") }, .{ "account_id", h.vstr("account_id") }}), h.vnull())) {
     .ok => |result| std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))}),
-    .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
-}
-```
-
-### Common Methods
-
-#### `data(args: ?Value) Value`
-
-Get the entity data. Pass a map to set it.
-
-#### `matchv(args: ?Value) Value`
-
-Get the entity match criteria. Pass a map to set it.
-
-#### `stream(action: []const u8, args: Value, callopts: Value) StreamResult`
-
-Run an operation through the pipeline and materialise its result items.
-`StreamResult` is `.ok` with the items, or `.err` with the error that
-failed the operation, as an operation call reports it. Under `throw: false`
-in `callopts.ctrl`, a failed stream is `.ok` with whatever data the
-failure left.
-
-#### `get_name() []const u8`
-
-Return the entity name.
-
-
----
-
-## IFrameInstanceEntity
-
-```zig
-const i_frame_instance = client.i_frame_instance(h.vnull());
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `id` | `[]const u8` | No |  |
-
-### Operations
-
-#### `load(reqmatch: Value, ctrl: Value) EntResult`
-
-Load a single entity matching the given criteria. `.ok` carries the entity, whose record `asEntity().data(null)` reads, and `.err` the branded error.
-
-```zig
-switch (client.i_frame_instance(h.vnull()).load(h.jo(&.{.{ "id", h.vstr("i_frame_instance_id") }, .{ "account_id", h.vstr("account_id") }, .{ "payment_iframe_id", h.vstr("payment_iframe_id") }}), h.vnull())) {
-    .ok => |result| std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))}),
-    .err => |e| std.debug.print("load failed: {s}\n", .{e.msg}),
+    .err => |e| std.debug.print("remove failed: {s}\n", .{e.msg}),
 }
 ```
 
@@ -1060,40 +906,24 @@ const iframe = client.iframe(h.vnull());
 
 ### Field Usage by Operation
 
-| Field | load | list | create | update |
-| --- | --- | --- | --- | --- |
-| `achSettings` | - | - | - | - |
-| `allowedParentDomains` | - | Yes | - | Yes |
-| `allowedPaymentMethods` | - | Yes | - | Yes |
-| `cardSettings` | - | - | - | - |
-| `clickToPaySettings` | - | - | - | - |
-| `currency` | - | - | - | - |
-| `id` | - | - | - | - |
-| `label` | - | Yes | - | Yes |
-| `language` | - | - | - | - |
-| `timeout` | - | - | - | - |
+| Field | load | list | create | update | remove |
+| --- | --- | --- | --- | --- | --- |
+| `achSettings` | - | - | - | - | - |
+| `allowedParentDomains` | - | Yes | - | Yes | - |
+| `allowedPaymentMethods` | - | Yes | - | Yes | - |
+| `cardSettings` | - | - | - | - | - |
+| `clickToPaySettings` | - | - | - | - | - |
+| `currency` | - | - | - | - | - |
+| `id` | - | - | - | - | - |
+| `label` | - | Yes | - | Yes | - |
+| `language` | - | - | - | - | - |
+| `timeout` | - | - | - | - | - |
 
 ### Operations
 
-#### `create(reqdata: Value, ctrl: Value) EntResult`
-
-Create a new entity with the given data. `.ok` carries the created entity.
-
-```zig
-switch (client.iframe(h.vnull()).create(h.jo(&.{
-    .{ "account_id", h.vstr("example_account_id") }, // []const u8
-    .{ "allowedParentDomains", h.olist() }, // Value (array)
-    .{ "allowedPaymentMethods", h.olist() }, // Value (array)
-    .{ "label", h.vstr("example_label") }, // []const u8
-}), h.vnull())) {
-    .ok => |result| std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))}),
-    .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
-}
-```
-
 #### `list(reqmatch: Value, ctrl: Value) EntListResult`
 
-List entities matching the given criteria. The match is optional — pass `h.vnull()` to list all records. `.ok` is a slice of entities, one per record.
+List entities matching the given criteria. The match must include `account_id`. `.ok` is a slice of entities, one per record.
 
 ```zig
 switch (client.iframe(h.vnull()).list(h.jo(&.{.{ "account_id", h.vstr("example") }}), h.vnull())) {
@@ -1117,9 +947,25 @@ switch (client.iframe(h.vnull()).load(h.jo(&.{.{ "account_id", h.vstr("account_i
 }
 ```
 
+#### `create(reqdata: Value, ctrl: Value) EntResult`
+
+Create a new entity with the given data. `.ok` carries the created entity.
+
+```zig
+switch (client.iframe(h.vnull()).create(h.jo(&.{
+    .{ "account_id", h.vstr("example_account_id") }, // []const u8
+    .{ "allowedParentDomains", h.olist() }, // Value (array)
+    .{ "allowedPaymentMethods", h.olist() }, // Value (array)
+    .{ "label", h.vstr("example_label") }, // []const u8
+}), h.vnull())) {
+    .ok => |result| std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))}),
+    .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
+}
+```
+
 #### `update(reqdata: Value, ctrl: Value) EntResult`
 
-Update an existing entity. The data must include the entity id. `.ok` carries the updated entity.
+Update an existing entity. `.ok` carries the updated entity.
 
 ```zig
 switch (client.iframe(h.vnull()).update(h.jo(&.{
@@ -1132,168 +978,12 @@ switch (client.iframe(h.vnull()).update(h.jo(&.{
 }
 ```
 
-### Common Methods
-
-#### `data(args: ?Value) Value`
-
-Get the entity data. Pass a map to set it.
-
-#### `matchv(args: ?Value) Value`
-
-Get the entity match criteria. Pass a map to set it.
-
-#### `stream(action: []const u8, args: Value, callopts: Value) StreamResult`
-
-Run an operation through the pipeline and materialise its result items.
-`StreamResult` is `.ok` with the items, or `.err` with the error that
-failed the operation, as an operation call reports it. Under `throw: false`
-in `callopts.ctrl`, a failed stream is `.ok` with whatever data the
-failure left.
-
-#### `get_name() []const u8`
-
-Return the entity name.
-
-
----
-
-## InitEntity
-
-```zig
-const init = client.init(h.vnull());
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `customer` | `Value (object)` | No |  |
-| `description` | `[]const u8` | No |  |
-| `items` | `Value (array)` | No |  |
-| `level2` | `Value (object)` | No |  |
-| `level3` | `Value (object)` | No |  |
-| `shippingAddress` | `Value (object)` | Yes |  |
-| `trace` | `Value (object)` | No |  |
-
-### Operations
-
-#### `create(reqdata: Value, ctrl: Value) EntResult`
-
-Create a new entity with the given data. `.ok` carries the created entity.
-
-```zig
-switch (client.init(h.vnull()).create(h.jo(&.{
-    .{ "account_id", h.vstr("example_account_id") }, // []const u8
-    .{ "shippingAddress", h.omap() }, // Value (object)
-}), h.vnull())) {
-    .ok => |result| std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))}),
-    .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
-}
-```
-
-### Common Methods
-
-#### `data(args: ?Value) Value`
-
-Get the entity data. Pass a map to set it.
-
-#### `matchv(args: ?Value) Value`
-
-Get the entity match criteria. Pass a map to set it.
-
-#### `stream(action: []const u8, args: Value, callopts: Value) StreamResult`
-
-Run an operation through the pipeline and materialise its result items.
-`StreamResult` is `.ok` with the items, or `.err` with the error that
-failed the operation, as an operation call reports it. Under `throw: false`
-in `callopts.ctrl`, a failed stream is `.ok` with whatever data the
-failure left.
-
-#### `get_name() []const u8`
-
-Return the entity name.
-
-
----
-
-## ListApiKeyScopesEntryEntity
-
-```zig
-const list_api_key_scopes_entry = client.list_api_key_scopes_entry(h.vnull());
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `category` | `[]const u8` | No | Scoped category |
-| `description` | `[]const u8` | No | A short description for the scope |
-| `enabled` | `bool` | No | Indicates if the scope is enabled. |
-| `level` | `i64` | No | The scopes level. |
-| `scope` | `[]const u8` | No | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
-
-### Operations
-
-#### `list(reqmatch: Value, ctrl: Value) EntListResult`
-
-List entities matching the given criteria. The match is optional — pass `h.vnull()` to list all records. `.ok` is a slice of entities, one per record.
-
-```zig
-switch (client.list_api_key_scopes_entry(h.vnull()).list(h.vnull(), h.vnull())) {
-    .ok => |results| {
-        for (results) |result| {
-            std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))});
-        }
-    },
-    .err => |e| std.debug.print("list failed: {s}\n", .{e.msg}),
-}
-```
-
-### Common Methods
-
-#### `data(args: ?Value) Value`
-
-Get the entity data. Pass a map to set it.
-
-#### `matchv(args: ?Value) Value`
-
-Get the entity match criteria. Pass a map to set it.
-
-#### `stream(action: []const u8, args: Value, callopts: Value) StreamResult`
-
-Run an operation through the pipeline and materialise its result items.
-`StreamResult` is `.ok` with the items, or `.err` with the error that
-failed the operation, as an operation call reports it. Under `throw: false`
-in `callopts.ctrl`, a failed stream is `.ok` with whatever data the
-failure left.
-
-#### `get_name() []const u8`
-
-Return the entity name.
-
-
----
-
-## PaymentIframeEntity
-
-```zig
-const payment_iframe = client.payment_iframe(h.vnull());
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `id` | `[]const u8` | No |  |
-
-### Operations
-
 #### `remove(reqmatch: Value, ctrl: Value) EntResult`
 
 Remove the entity matching the given criteria. `.ok` carries the entity, marked as deleted, and `.err` the branded error.
 
 ```zig
-switch (client.payment_iframe(h.vnull()).remove(h.jo(&.{.{ "id", h.vstr("payment_iframe_id") }, .{ "account_id", h.vstr("account_id") }}), h.vnull())) {
+switch (client.iframe(h.vnull()).remove(h.jo(&.{.{ "account_id", h.vstr("account_id") }, .{ "iframe_id", h.vstr("iframe_id") }}), h.vnull())) {
     .ok => |result| std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))}),
     .err => |e| std.debug.print("remove failed: {s}\n", .{e.msg}),
 }
@@ -1324,23 +1014,262 @@ Return the entity name.
 
 ---
 
-## ThreeDSecureAuthEntity
+## IframeInstanceEntity
 
 ```zig
-const three_d_secure_auth = client.three_d_secure_auth(h.vnull());
+const iframe_instance = client.iframe_instance(h.vnull());
 ```
 
 ### Fields
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `browser` | `Value (object)` | Yes |  |
-| `card` | `Value (object)` | Yes |  |
-| `challenge` | `Value (object)` | No |  |
+| `amount` | `[]const u8` | No | The amount that the payment iFrame is for |
+| `currency` | `[]const u8` | No |  |
 | `customer` | `Value (object)` | No |  |
-| `purchase` | `Value (object)` | Yes |  |
+| `id` | `[]const u8` | No |  |
+| `initializeTransaction` | `bool` | No | Make a tranaction init in the background |
+| `label` | `[]const u8` | Yes | A word or short phrase that describes the iframe instance. |
+| `language` | `[]const u8` | No |  |
+| `reference` | `[]const u8` | No | Merchant reference. |
+| `timeout` | `f64` | No | timeout in seconds |
+| `tokens` | `Value (array)` | No |  |
+
+### Operations
+
+#### `load(reqmatch: Value, ctrl: Value) EntResult`
+
+Load a single entity matching the given criteria. `.ok` carries the entity, whose record `asEntity().data(null)` reads, and `.err` the branded error.
+
+```zig
+switch (client.iframe_instance(h.vnull()).load(h.jo(&.{.{ "id", h.vstr("iframe_instance_id") }, .{ "account_id", h.vstr("account_id") }, .{ "payment_iframe_id", h.vstr("payment_iframe_id") }}), h.vnull())) {
+    .ok => |result| std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))}),
+    .err => |e| std.debug.print("load failed: {s}\n", .{e.msg}),
+}
+```
+
+#### `create(reqdata: Value, ctrl: Value) EntResult`
+
+Create a new entity with the given data. `.ok` carries the created entity.
+
+```zig
+switch (client.iframe_instance(h.vnull()).create(h.jo(&.{
+    .{ "account_id", h.vstr("example_account_id") }, // []const u8
+    .{ "payment_iframe_id", h.vstr("example_payment_iframe_id") }, // []const u8
+    .{ "label", h.vstr("example_label") }, // []const u8
+}), h.vnull())) {
+    .ok => |result| std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))}),
+    .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
+}
+```
+
+### Common Methods
+
+#### `data(args: ?Value) Value`
+
+Get the entity data. Pass a map to set it.
+
+#### `matchv(args: ?Value) Value`
+
+Get the entity match criteria. Pass a map to set it.
+
+#### `stream(action: []const u8, args: Value, callopts: Value) StreamResult`
+
+Run an operation through the pipeline and materialise its result items.
+`StreamResult` is `.ok` with the items, or `.err` with the error that
+failed the operation, as an operation call reports it. Under `throw: false`
+in `callopts.ctrl`, a failed stream is `.ok` with whatever data the
+failure left.
+
+#### `get_name() []const u8`
+
+Return the entity name.
+
+
+---
+
+## N3DEntity
+
+```zig
+const n3_d = client.n3_d(h.vnull());
+```
+
+### Common Methods
+
+#### `data(args: ?Value) Value`
+
+Get the entity data. Pass a map to set it.
+
+#### `matchv(args: ?Value) Value`
+
+Get the entity match criteria. Pass a map to set it.
+
+#### `stream(action: []const u8, args: Value, callopts: Value) StreamResult`
+
+Run an operation through the pipeline and materialise its result items.
+`StreamResult` is `.ok` with the items, or `.err` with the error that
+failed the operation, as an operation call reports it. Under `throw: false`
+in `callopts.ctrl`, a failed stream is `.ok` with whatever data the
+failure left.
+
+#### `get_name() []const u8`
+
+Return the entity name.
+
+
+---
+
+## RecordEntity
+
+```zig
+const record = client.record(h.vnull());
+```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `[]const u8` | No |  |
+
+### Operations
+
+#### `remove(reqmatch: Value, ctrl: Value) EntResult`
+
+Remove the entity matching the given criteria. `.ok` carries the entity, marked as deleted, and `.err` the branded error.
+
+```zig
+switch (client.record(h.vnull()).remove(h.jo(&.{.{ "id", h.vstr("record_id") }, .{ "account_id", h.vstr("account_id") }, .{ "subscription_id", h.vstr("subscription_id") }}), h.vnull())) {
+    .ok => |result| std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))}),
+    .err => |e| std.debug.print("remove failed: {s}\n", .{e.msg}),
+}
+```
+
+### Common Methods
+
+#### `data(args: ?Value) Value`
+
+Get the entity data. Pass a map to set it.
+
+#### `matchv(args: ?Value) Value`
+
+Get the entity match criteria. Pass a map to set it.
+
+#### `stream(action: []const u8, args: Value, callopts: Value) StreamResult`
+
+Run an operation through the pipeline and materialise its result items.
+`StreamResult` is `.ok` with the items, or `.err` with the error that
+failed the operation, as an operation call reports it. Under `throw: false`
+in `callopts.ctrl`, a failed stream is `.ok` with whatever data the
+failure left.
+
+#### `get_name() []const u8`
+
+Return the entity name.
+
+
+---
+
+## SubscriptionEntity
+
+```zig
+const subscription = client.subscription(h.vnull());
+```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `createdAt` | `[]const u8` | No | When this schedule was created |
+| `enabled` | `bool` | No | Whether this schedule is enabled or not |
+| `id` | `[]const u8` | No | The ID of the schedule |
+| `periodDate` | `[]const u8` | No | The date that should be used to calculate when a schedule should run |
+| `periodId` | `[]const u8` | No | How often a specified action should happen. |
+| `records` | `Value (array)` | No |  |
+| `responseFormat` | `[]const u8` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | `[]const u8` | No | The ShieldConex template reference |
+| `updatedAt` | `[]const u8` | No | When this record was last updated |
+
+### Operations
+
+#### `load(reqmatch: Value, ctrl: Value) EntResult`
+
+Load a single entity matching the given criteria. `.ok` carries the entity, whose record `asEntity().data(null)` reads, and `.err` the branded error.
+
+```zig
+switch (client.subscription(h.vnull()).load(h.jo(&.{.{ "id", h.vstr("subscription_id") }, .{ "account_id", h.vstr("account_id") }}), h.vnull())) {
+    .ok => |result| std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))}),
+    .err => |e| std.debug.print("load failed: {s}\n", .{e.msg}),
+}
+```
+
+#### `update(reqdata: Value, ctrl: Value) EntResult`
+
+Update an existing entity. The data must include the entity `id`. `.ok` carries the updated entity.
+
+```zig
+switch (client.subscription(h.vnull()).update(h.jo(&.{
+    .{ "id", h.vstr("subscription_id") },
+    .{ "account_id", h.vstr("account_id") },
+    // Fields to update
+}), h.vnull())) {
+    .ok => |result| std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))}),
+    .err => |e| std.debug.print("update failed: {s}\n", .{e.msg}),
+}
+```
+
+#### `remove(reqmatch: Value, ctrl: Value) EntResult`
+
+Remove the entity matching the given criteria. `.ok` carries the entity, marked as deleted, and `.err` the branded error.
+
+```zig
+switch (client.subscription(h.vnull()).remove(h.jo(&.{.{ "id", h.vstr("subscription_id") }, .{ "account_id", h.vstr("account_id") }}), h.vnull())) {
+    .ok => |result| std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))}),
+    .err => |e| std.debug.print("remove failed: {s}\n", .{e.msg}),
+}
+```
+
+### Common Methods
+
+#### `data(args: ?Value) Value`
+
+Get the entity data. Pass a map to set it.
+
+#### `matchv(args: ?Value) Value`
+
+Get the entity match criteria. Pass a map to set it.
+
+#### `stream(action: []const u8, args: Value, callopts: Value) StreamResult`
+
+Run an operation through the pipeline and materialise its result items.
+`StreamResult` is `.ok` with the items, or `.err` with the error that
+failed the operation, as an operation call reports it. Under `throw: false`
+in `callopts.ctrl`, a failed stream is `.ok` with whatever data the
+failure left.
+
+#### `get_name() []const u8`
+
+Return the entity name.
+
+
+---
+
+## ThreeDSecureBrowserAuthenticateEntity
+
+```zig
+const three_d_secure_browser_authenticate = client.three_d_secure_browser_authenticate(h.vnull());
+```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `browser` | `Value (object)` | No |  |
+| `card` | `Value (object)` | No |  |
+| `challenge` | `Value (object)` | No |  |
+| `customer` | `Value` | No |  |
+| `purchase` | `Value (object)` | No |  |
 | `serverTransactionID` | `[]const u8` | No | server transaction id |
-| `shipping` | `Value (object)` | Yes |  |
+| `shipping` | `Value (object)` | No |  |
 | `status` | `[]const u8` | No | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `[]const u8` | No |  |
 | `threeDSecureId` | `[]const u8` | No | 3DSecure transaction id |
@@ -1353,13 +1282,9 @@ const three_d_secure_auth = client.three_d_secure_auth(h.vnull());
 Create a new entity with the given data. `.ok` carries the created entity.
 
 ```zig
-switch (client.three_d_secure_auth(h.vnull()).create(h.jo(&.{
+switch (client.three_d_secure_browser_authenticate(h.vnull()).create(h.jo(&.{
     .{ "account_id", h.vstr("example_account_id") }, // []const u8
     .{ "resource_id", h.vstr("example_resource_id") }, // []const u8
-    .{ "browser", h.omap() }, // Value (object)
-    .{ "card", h.omap() }, // Value (object)
-    .{ "purchase", h.omap() }, // Value (object)
-    .{ "shipping", h.omap() }, // Value (object)
 }), h.vnull())) {
     .ok => |result| std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))}),
     .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
@@ -1401,8 +1326,8 @@ const three_d_secure_browser_init = client.three_d_secure_browser_init(h.vnull()
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acsResultUrl` | `[]const u8` | No | acs result checker url |
-| `acsUrl` | `[]const u8` | No | acs url |
+| `acsResultUrl` | `Value` | No | acs result checker url |
+| `acsUrl` | `Value` | No | acs url |
 | `cvv` | `[]const u8` | No |  |
 | `expiry` | `[]const u8` | Yes | The expiration date of the card |
 | `pan` | `[]const u8` | Yes |  |
@@ -1454,22 +1379,30 @@ Return the entity name.
 
 ---
 
-## ThreeDSecureStatusEntity
+## TransactionDetailEntity
 
 ```zig
-const three_d_secure_status = client.three_d_secure_status(h.vnull());
+const transaction_detail = client.transaction_detail(h.vnull());
 ```
 
 ### Fields
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `error` | `Value (object)` | No |  |
-| `info` | `Value (object)` | No |  |
-| `serverTransactionID` | `[]const u8` | No | server transaction id |
-| `status` | `[]const u8` | No | 3DS Internal status |
-| `threeDSecure` | `Value (object)` | No |  |
-| `threeDSecureId` | `[]const u8` | No | 3DSecure transaction id |
+| `amounts` | `Value (object)` | No |  |
+| `auth` | `Value (object)` | No |  |
+| `card` | `Value (object)` | No | Details about the card used for the transaction |
+| `customer` | `Value (object)` | No |  |
+| `description` | `[]const u8` | No |  |
+| `id` | `[]const u8` | No | Transaction id. |
+| `items` | `Value (array)` | No |  |
+| `level2` | `Value (object)` | No |  |
+| `level3` | `Value (object)` | No |  |
+| `overrides` | `Value (object)` | No |  |
+| `shippingAddress` | `Value (object)` | No |  |
+| `status` | `[]const u8` | Yes | The status of the transaction \| Status \| Description \| \| ------------- \| --------------------------------------------- \| \| `APPROVED` \| The transaction was approved \| \| `DECLINED` \| The transaction was declined \| \| `FAILED` \| ??? |
+| `timestamp` | `[]const u8` | No |  |
+| `trace` | `Value (object)` | No |  |
 
 ### Operations
 
@@ -1478,9 +1411,24 @@ const three_d_secure_status = client.three_d_secure_status(h.vnull());
 Load a single entity matching the given criteria. `.ok` carries the entity, whose record `asEntity().data(null)` reads, and `.err` the branded error.
 
 ```zig
-switch (client.three_d_secure_status(h.vnull()).load(h.jo(&.{.{ "account_id", h.vstr("account_id") }, .{ "resource_id", h.vstr("resource_id") }}), h.vnull())) {
+switch (client.transaction_detail(h.vnull()).load(h.jo(&.{.{ "account_id", h.vstr("account_id") }, .{ "transaction_id", h.vstr("transaction_id") }}), h.vnull())) {
     .ok => |result| std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))}),
     .err => |e| std.debug.print("load failed: {s}\n", .{e.msg}),
+}
+```
+
+#### `update(reqdata: Value, ctrl: Value) EntResult`
+
+Update an existing entity. `.ok` carries the updated entity.
+
+```zig
+switch (client.transaction_detail(h.vnull()).update(h.jo(&.{
+    .{ "account_id", h.vstr("account_id") },
+    .{ "transaction_id", h.vstr("transaction_id") },
+    // Fields to update
+}), h.vnull())) {
+    .ok => |result| std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))}),
+    .err => |e| std.debug.print("update failed: {s}\n", .{e.msg}),
 }
 ```
 
@@ -1509,75 +1457,36 @@ Return the entity name.
 
 ---
 
-## TransactionDetailEntity
+## TransactionMetaEntity
 
 ```zig
-const transaction_detail = client.transaction_detail(h.vnull());
+const transaction_meta = client.transaction_meta(h.vnull());
 ```
 
 ### Fields
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amounts` | `Value (object)` | Yes |  |
-| `auth` | `Value (object)` | Yes |  |
-| `card` | `Value (object)` | No | Details about the card used for the transaction |
 | `customer` | `Value (object)` | No |  |
 | `description` | `[]const u8` | No |  |
-| `id` | `[]const u8` | No | Transaction id. |
 | `items` | `Value (array)` | No |  |
 | `level2` | `Value (object)` | No |  |
 | `level3` | `Value (object)` | No |  |
-| `overrides` | `Value (object)` | No |  |
-| `shippingAddress` | `Value (object)` | Yes |  |
-| `status` | `[]const u8` | Yes | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
-| `timestamp` | `[]const u8` | No |  |
+| `shippingAddress` | `Value (object)` | No |  |
 | `trace` | `Value (object)` | No |  |
-
-### Field Usage by Operation
-
-| Field | load | update |
-| --- | --- | --- |
-| `amounts` | - | - |
-| `auth` | - | - |
-| `card` | - | - |
-| `customer` | - | - |
-| `description` | - | - |
-| `id` | - | - |
-| `items` | - | - |
-| `level2` | - | - |
-| `level3` | - | - |
-| `overrides` | - | - |
-| `shippingAddress` | - | Yes |
-| `status` | - | - |
-| `timestamp` | - | - |
-| `trace` | - | - |
 
 ### Operations
 
-#### `load(reqmatch: Value, ctrl: Value) EntResult`
+#### `create(reqdata: Value, ctrl: Value) EntResult`
 
-Load a single entity matching the given criteria. `.ok` carries the entity, whose record `asEntity().data(null)` reads, and `.err` the branded error.
-
-```zig
-switch (client.transaction_detail(h.vnull()).load(h.jo(&.{.{ "account_id", h.vstr("account_id") }, .{ "transaction_id", h.vstr("transaction_id") }}), h.vnull())) {
-    .ok => |result| std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))}),
-    .err => |e| std.debug.print("load failed: {s}\n", .{e.msg}),
-}
-```
-
-#### `update(reqdata: Value, ctrl: Value) EntResult`
-
-Update an existing entity. The data must include the entity id. `.ok` carries the updated entity.
+Create a new entity with the given data. `.ok` carries the created entity.
 
 ```zig
-switch (client.transaction_detail(h.vnull()).update(h.jo(&.{
-    .{ "account_id", h.vstr("account_id") },
-    .{ "transaction_id", h.vstr("transaction_id") },
-    // Fields to update
+switch (client.transaction_meta(h.vnull()).create(h.jo(&.{
+    .{ "account_id", h.vstr("example_account_id") }, // []const u8
 }), h.vnull())) {
     .ok => |result| std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))}),
-    .err => |e| std.debug.print("update failed: {s}\n", .{e.msg}),
+    .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
 }
 ```
 
@@ -1622,24 +1531,9 @@ const webhook = client.webhook(h.vnull());
 
 ### Operations
 
-#### `create(reqdata: Value, ctrl: Value) EntResult`
-
-Create a new entity with the given data. `.ok` carries the created entity.
-
-```zig
-switch (client.webhook(h.vnull()).create(h.jo(&.{
-    .{ "account_id", h.vstr("example_account_id") }, // []const u8
-    .{ "event", h.vstr("example_event") }, // []const u8
-    .{ "url", h.vstr("example_url") }, // []const u8
-}), h.vnull())) {
-    .ok => |result| std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))}),
-    .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
-}
-```
-
 #### `list(reqmatch: Value, ctrl: Value) EntListResult`
 
-List entities matching the given criteria. The match is optional — pass `h.vnull()` to list all records. `.ok` is a slice of entities, one per record.
+List entities matching the given criteria. The match must include `account_id`. `.ok` is a slice of entities, one per record.
 
 ```zig
 switch (client.webhook(h.vnull()).list(h.jo(&.{.{ "account_id", h.vstr("example") }}), h.vnull())) {
@@ -1663,20 +1557,24 @@ switch (client.webhook(h.vnull()).load(h.jo(&.{.{ "id", h.vstr("webhook_id") }, 
 }
 ```
 
-#### `remove(reqmatch: Value, ctrl: Value) EntResult`
+#### `create(reqdata: Value, ctrl: Value) EntResult`
 
-Remove the entity matching the given criteria. `.ok` carries the entity, marked as deleted, and `.err` the branded error.
+Create a new entity with the given data. `.ok` carries the created entity.
 
 ```zig
-switch (client.webhook(h.vnull()).remove(h.jo(&.{.{ "id", h.vstr("webhook_id") }, .{ "account_id", h.vstr("account_id") }}), h.vnull())) {
+switch (client.webhook(h.vnull()).create(h.jo(&.{
+    .{ "account_id", h.vstr("example_account_id") }, // []const u8
+    .{ "event", h.vstr("example_event") }, // []const u8
+    .{ "url", h.vstr("example_url") }, // []const u8
+}), h.vnull())) {
     .ok => |result| std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))}),
-    .err => |e| std.debug.print("remove failed: {s}\n", .{e.msg}),
+    .err => |e| std.debug.print("create failed: {s}\n", .{e.msg}),
 }
 ```
 
 #### `update(reqdata: Value, ctrl: Value) EntResult`
 
-Update an existing entity. The data must include the entity id. `.ok` carries the updated entity.
+Update an existing entity. The data must include the entity `id`. `.ok` carries the updated entity.
 
 ```zig
 switch (client.webhook(h.vnull()).update(h.jo(&.{
@@ -1686,6 +1584,17 @@ switch (client.webhook(h.vnull()).update(h.jo(&.{
 }), h.vnull())) {
     .ok => |result| std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))}),
     .err => |e| std.debug.print("update failed: {s}\n", .{e.msg}),
+}
+```
+
+#### `remove(reqmatch: Value, ctrl: Value) EntResult`
+
+Remove the entity matching the given criteria. `.ok` carries the entity, marked as deleted, and `.err` the branded error.
+
+```zig
+switch (client.webhook(h.vnull()).remove(h.jo(&.{.{ "id", h.vstr("webhook_id") }, .{ "account_id", h.vstr("account_id") }}), h.vnull())) {
+    .ok => |result| std.debug.print("{s}\n", .{h.stringify(result.asEntity().data(null))}),
+    .err => |e| std.debug.print("remove failed: {s}\n", .{e.msg}),
 }
 ```
 
@@ -1714,6 +1623,50 @@ Return the entity name.
 
 ---
 
+## Client options
+
+A client takes these options when it is created. Where you leave one out, it
+starts from the default shown: the SDK's own configuration where it sets one,
+else the option schema's.
+A dotted name is a key inside a block, so `allow.method` is the
+`method` key of `allow`.
+A credential's default is never printed.
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `allow.method` | string | `'GET,PUT,POST,PATCH,DELETE,OPTIONS'` | The HTTP methods the client may send, comma-separated. |
+| `allow.op` | string | `'create,update,patch,load,list,remove,command,direct,graphql'` | The operations the client may call, comma-separated, each an operation key such as `load` or `<entity>.<op>`. |
+| `apikey` | string | none | The API key the client authenticates with. |
+| `auth` | map | `{basic: true, in: '', name: '', prefix: 'Basic', scheme: ''}` | How the client sends its credential, set key by key in the `auth.*` rows. Null sends no credential, so a client that calls only endpoints needing none is created without one. |
+| `auth.basic` | boolean | `true` | Whether the API key is sent as an HTTP Basic credential. |
+| `auth.in` | string | `''` | Where the credential is sent: `header`, `query` or `cookie`. Empty is the header. |
+| `auth.name` | string | `''` | The header, query parameter or cookie that carries the credential. Empty is the name the API declares. |
+| `auth.prefix` | string | `'Basic'` | The scheme word sent before the credential, such as `Bearer`. Empty sends the credential alone. |
+| `base` | string | `'https://api.payconex.net/'` | The base URL every request path is joined to. |
+| `clean.active` | boolean | `true` | Whether the client masks credentials in everything it emits. |
+| `clean.hint` | string | `'0'` | How many trailing characters of a masked value stay visible. |
+| `clean.keys` | string | `'key,secret,token,refresh,password,passwd,authorization,cookie,credential,signature'` | Field names whose values are masked, comma-separated, matched by containment ignoring case, `-` and `_`. |
+| `clean.mask` | string | `'[redacted]'` | The text that replaces a masked value. |
+| `clean.min` | string | `'4'` | The length of the shortest value the client registers for masking. |
+| `clean.values` | string | `''` | Further values to mask wherever they appear, comma-separated. |
+| `entity` | map | none | Settings per entity, keyed by entity name. |
+| `feature` | map | none | Settings per feature, keyed by feature name. Each feature lists its own options. |
+| `headers` | map | `{content-type: 'application/json'}` | Headers sent with every request, keyed by header name. |
+| `maxBuffer` | number \| nil | none | The most bytes a response body read into memory may hold. Unset, the client allows 16 MiB. |
+| `params` | map | none | Default values for path and query parameters, keyed by parameter name. A value given on the call or the entity wins, and an operation never receives a parameter it does not declare. |
+| `prefix` | string | `''` | A path added before every request path. |
+| `secret` | string | none | The API secret: the password sent with the API key as an HTTP Basic credential, or the key a signing scheme signs each request with. |
+| `server` | string \| map \| nil | none | The name of a declared server, or values for the variables in the base URL keyed by variable name. A non-empty `base` wins. |
+| `suffix` | string | `''` | A path added after every request path. |
+| `system.fetch` | any | none | A transport function the client sends every request through, in place of its own. |
+| `test.active` | boolean | `false` | Whether the client is in test mode. |
+| `test.entity` | map | none | Test-mode settings, keyed by entity name. |
+| `tls.ca` | string | `''` | A PEM certificate authority, trusted in place of the system's. |
+| `tls.fingerprint` | string | `''` | The SHA-256 fingerprint of the one server certificate to trust. |
+
+
+---
+
 ## Features
 
 | Feature | Version | Description |
@@ -1735,7 +1688,7 @@ Return the entity name.
 Features are activated via the `feature` option:
 
 ```zig
-const client = sdk.BluefinPayconexSDK.new(h.jo(&.{
+const client = switch (sdk.BluefinPayconexSDK.new(h.jo(&.{
     .{ "feature", h.jo(&.{
         .{ "audit", h.jo(&.{.{ "active", h.vbool(true) }}) },
         .{ "clienttrack", h.jo(&.{.{ "active", h.vbool(true) }}) },
@@ -1750,17 +1703,20 @@ const client = sdk.BluefinPayconexSDK.new(h.jo(&.{
         .{ "test", h.jo(&.{.{ "active", h.vbool(true) }}) },
         .{ "timeout", h.jo(&.{.{ "active", h.vbool(true) }}) },
     }) },
-}));
+}))) {
+    .ok => |c| c,
+    .err => |e| std.debug.panic("{s}", .{e.msg}),
+};
 ```
 
 
 ### Configuring features
 
 Each feature is inactive until switched on, and an SDK with no feature
-configured does no feature work at all. Every option below keeps its default
-unless you name it.
+configured does no feature work at all.
+Every option below keeps its default unless you name it.
 
-The array form of \`feature\` is significant: several features wrap the
+The array form of `feature` is significant: several features wrap the
 transport, and the order you list them in is the order they nest.
 
 #### Ordering
@@ -1771,10 +1727,10 @@ a feature activated later sits OUTSIDE one activated earlier, and sees the call
 first.
 
 That decides behaviour, not just sequence: a feature that short-circuits the
-call, such as a cache serving a hit, stops every feature nested inside it from
+call stops every feature nested inside it from
 ever seeing that call.
 
-`audit`, `clienttrack`, `debug`, `idempotency`, `log`, `metrics`, `paging`, `telemetry`, `test` attach to pipeline hooks
+`audit`, `clienttrack`, `debug`, `idempotency`, `log`, `metrics`, `paging`, `telemetry` attach to pipeline hooks
 rather than the transport, so their order does not affect what they observe.
 
 #### `audit`
@@ -1851,6 +1807,7 @@ Debug capture.
 | `active` | `false` |
 | `max` | `100` |
 | `redact` | `['authorization', 'cookie', 'set-cookie', 'api-key', 'apikey', 'x-api-key', 'idempotency-key']` |
+| `trace` | `false` |
 
 | Option | Type |
 |---|---|
@@ -1910,7 +1867,7 @@ Logging.
 
 | Option | Default |
 |---|---|
-| `active` | `true` |
+| `active` | `false` |
 
 | Option | Type |
 |---|---|
@@ -1944,6 +1901,7 @@ Metrics.
 | Option | Type |
 |---|---|
 | `now` | function |
+| `sink` | function |
 
 These take no default: the feature behaves one way when you supply them and
 another when you do not.
@@ -1972,6 +1930,7 @@ Paging.
 | `cursorParam` | `'cursor'` |
 | `firstVar` | `'first'` |
 | `limitParam` | `'limit'` |
+| `next` | `'auto'` |
 | `pageParam` | `'page'` |
 | `startPage` | `1` |
 
@@ -2003,11 +1962,11 @@ Rate limiting.
 | Option | Default |
 |---|---|
 | `active` | `false` |
-| `burst` | `5` |
 | `rate` | `5` |
 
 | Option | Type |
 |---|---|
+| `burst` | number |
 | `now` | function |
 | `sleep` | function |
 
@@ -2115,10 +2074,9 @@ its default unless you name it.
 
 **Considerations**
 
-- Attaches to pipeline hooks, not the transport, so activation order does
-  not change what it observes.
 - Installs the BASE transport that the wrapping features wrap, so it must be
   activated before them.
+- Also attaches to pipeline hooks.
 - Inactive by default: leaving it out costs nothing at runtime.
 
 #### `timeout`

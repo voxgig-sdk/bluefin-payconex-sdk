@@ -10,11 +10,12 @@ import voxgig.bluefinpayconexsdk.core.{Helpers, SdkEntity, BluefinPayconexSDK}
 
 object WebhookDirectTest {
 
-  private class DirectSetup(val client: BluefinPayconexSDK, val calls: JList[JMap[String, Object]])
+  private class DirectSetup(val client: BluefinPayconexSDK, val calls: JList[JMap[String, Object]], val body: String)
 
   private def directSetup(mockres: Object): DirectSetup = {
     val calls = new ArrayList[JMap[String, Object]]()
     val mockdata: Object = if (mockres != null) mockres else SdkTestSupport.om("id" -> "direct01")
+    val body = voxgig.bluefinpayconexsdk.utility.struct.Struct.jsonify(mockdata)
     val mockFetch: BiFunction[String, JMap[String, Object], Object] =
       (url, init) => {
         calls.add(SdkTestSupport.om("url" -> url, "init" -> init))
@@ -23,12 +24,14 @@ object WebhookDirectTest {
           "status" -> SdkTestSupport.I(200),
           "statusText" -> "OK",
           "headers" -> new LinkedHashMap[String, Object](),
-          "json" -> js)
+          "json" -> js,
+          "body" -> body)
       }
     val client = new BluefinPayconexSDK(SdkTestSupport.om(
+      "auth" -> null,
       "base" -> "http://localhost:8080",
       "system" -> SdkTestSupport.om("fetch" -> mockFetch)))
-    new DirectSetup(client, calls)
+    new DirectSetup(client, calls, body)
   }
 
   def run(rep: SdkTestReport): Unit = {
@@ -50,6 +53,7 @@ object WebhookDirectTest {
       rep.check("direct-list-webhook.islist", result.get("data").isInstanceOf[JList[?]], "expected data to be an array, got " + result.get("data"))
       val listData = result.get("data").asInstanceOf[JList[Object]]
       rep.eqI("direct-list-webhook.size", 2, listData.size())
+      rep.eq("direct-list-webhook.text", setup.body, result.get("text"))
       rep.eqI("direct-list-webhook.calls", 1, setup.calls.size())
       val url = setup.calls.get(0).get("url") match { case s: String => s; case _ => "" }
       rep.check("direct-list-webhook.url1", url.contains("direct01"), "expected url to contain direct01, got " + url)
@@ -72,6 +76,7 @@ object WebhookDirectTest {
       rep.check("direct-load-webhook.data", result.get("data") != null, "expected data to be non-null")
       val dataMap = Helpers.toMapAny(result.get("data"))
       if (dataMap != null) rep.eq("direct-load-webhook.dataId", "direct01", dataMap.get("id"))
+      rep.eq("direct-load-webhook.text", setup.body, result.get("text"))
       rep.eqI("direct-load-webhook.calls", 1, setup.calls.size())
       val url = setup.calls.get(0).get("url") match { case s: String => s; case _ => "" }
       rep.check("direct-load-webhook.url1", url.contains("direct01"), "expected url to contain direct01, got " + url)

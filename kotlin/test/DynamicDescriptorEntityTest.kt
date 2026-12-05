@@ -49,6 +49,57 @@ class DynamicDescriptorEntityTest {
         if (reason == null || "" == reason) "skipped via sdk-test-control.json" else reason,
       )
     }
+    if (setup.live && "TRUE" == System.getenv("VOXGIG_GETONLY_GUARD")) {
+      println("LIVE STEP {\"id\":\"dynamic_descriptor.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{accountId}/dynamic_descriptors\"}")
+      println("LIVE STEP {\"id\":\"dynamic_descriptor.update.2\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs PATCH /api/v4/accounts/{accountId}/dynamic_descriptors/{id}\"}")
+      println("LIVE STEP {\"id\":\"dynamic_descriptor.remove.4\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs DELETE /api/v4/accounts/{accountId}/dynamic_descriptors/{id}\"}")
+      println("LIVE STEP {\"id\":\"dynamic_descriptor.list.5\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: checks a removal this run does not make\"}")
+    if (setup.live && (setup.syntheticOnly || setup.idmap?.get("account01") == null)) {
+      setup.idmap?.put("account01", 180000027666L)
+    }
+    val client = setup.client
+    if (setup.live) {
+      val liveId: Any? = (if (setup.syntheticOnly) null else setup.idmap?.get("dynamic_descriptor01")) ?: "ddesc_1669911404412ae74cd5eef8f463495d6b"
+      RunnerSupport.livePace()
+      RunnerSupport.liveExisting(setup.data!!, LIVE_STRICT, "dynamic_descriptor",
+        "id", liveId) {
+        client.dynamicDescriptor(null).list(linkedMapOf<String, Any?>("account_id" to setup.idmap?.get("account01")), null)
+      }
+    }
+
+    // Bootstrap entity data from existing test data (no create step in flow).
+    val dynamicDescriptorRef01DataRaw = Struct.items(Helpers.toMapAny(
+        Struct.getpath(setup.data, "existing.dynamic_descriptor")))
+    val dynamicDescriptorRef01Data: MutableMap<String, Any?> = if (dynamicDescriptorRef01DataRaw.isEmpty())
+        linkedMapOf() else (Helpers.toMapAny(dynamicDescriptorRef01DataRaw[0][1]) ?: linkedMapOf())
+
+    if (setup.live) {
+      RunnerSupport.livePace()
+    }
+    // LIST
+    val dynamicDescriptorRef01Ent = client.dynamicDescriptor(null)
+    val dynamicDescriptorRef01Match = linkedMapOf<String, Any?>()
+    dynamicDescriptorRef01Match["account_id"] = setup.idmap!!["account01"]
+
+    val dynamicDescriptorRef01ListResult = dynamicDescriptorRef01Ent.list(dynamicDescriptorRef01Match, null)
+    assertTrue(dynamicDescriptorRef01ListResult is List<*>,
+        "expected list result to be an array, got " + dynamicDescriptorRef01ListResult)
+
+    if (setup.live) {
+      RunnerSupport.livePace()
+    }
+    // LOAD
+    val dynamicDescriptorRef01MatchDt0 = linkedMapOf<String, Any?>()
+    dynamicDescriptorRef01MatchDt0["id"] = dynamicDescriptorRef01Data["id"]
+    dynamicDescriptorRef01MatchDt0["account_id"] = setup.idmap?.get("account_id") ?: setup.idmap?.get("account01")
+    val dynamicDescriptorRef01DataDt0Loaded = dynamicDescriptorRef01Ent.load(dynamicDescriptorRef01MatchDt0, null)
+    val dynamicDescriptorRef01DataDt0LoadResult = Helpers.toMapAny(if (dynamicDescriptorRef01DataDt0Loaded is SdkEntity) dynamicDescriptorRef01DataDt0Loaded.data() else dynamicDescriptorRef01DataDt0Loaded) ?: linkedMapOf()
+    assertNotNull(dynamicDescriptorRef01DataDt0LoadResult, "expected load result to be a map")
+    assertTrue(RunnerSupport.liveSameId(dynamicDescriptorRef01DataDt0LoadResult["id"], dynamicDescriptorRef01Data["id"]), "expected load result id to match")
+
+      return
+    }
+
     if (setup.live) {
       for (liveKey in arrayOf<String>("account01")) {
         if (setup.syntheticOnly || setup.idmap?.get(liveKey) == null) {
@@ -58,6 +109,9 @@ class DynamicDescriptorEntityTest {
     }
     val client = setup.client
 
+    if (setup.live) {
+      RunnerSupport.livePace()
+    }
     // CREATE
     val dynamicDescriptorRef01Ent = client.dynamicDescriptor(null)
     var dynamicDescriptorRef01Data: MutableMap<String, Any?> = (Helpers.toMapAny(Struct.getprop(
@@ -69,6 +123,9 @@ class DynamicDescriptorEntityTest {
     assertNotNull(dynamicDescriptorRef01Data, "expected create result to be a map")
     assertNotNull(dynamicDescriptorRef01Data["id"], "expected created entity to have an id")
 
+    if (setup.live) {
+      RunnerSupport.livePace()
+    }
     // LIST
     val dynamicDescriptorRef01Match = linkedMapOf<String, Any?>()
     dynamicDescriptorRef01Match["account_id"] = setup.idmap!!["account01"]
@@ -83,6 +140,9 @@ class DynamicDescriptorEntityTest {
         Struct.jm("id", dynamicDescriptorRef01Data["id"]))
     assertFalse(Struct.isempty(foundItem), "expected to find created entity in list")
 
+    if (setup.live) {
+      RunnerSupport.livePace()
+    }
     // UPDATE
     val dynamicDescriptorRef01DataUp0Up = linkedMapOf<String, Any?>()
     dynamicDescriptorRef01DataUp0Up["id"] = dynamicDescriptorRef01Data["id"]
@@ -95,11 +155,13 @@ class DynamicDescriptorEntityTest {
     val dynamicDescriptorRef01ResdataUp0Result = dynamicDescriptorRef01Ent.update(dynamicDescriptorRef01DataUp0Up, null)
     val dynamicDescriptorRef01ResdataUp0 = Helpers.toMapAny(if (dynamicDescriptorRef01ResdataUp0Result is SdkEntity) dynamicDescriptorRef01ResdataUp0Result.data() else dynamicDescriptorRef01ResdataUp0Result) ?: linkedMapOf()
     assertNotNull(dynamicDescriptorRef01ResdataUp0, "expected update result to be a map")
-    assertEquals(dynamicDescriptorRef01DataUp0Up["id"], dynamicDescriptorRef01ResdataUp0["id"],
-        "expected update result id to match")
+    assertTrue(RunnerSupport.liveSameId(dynamicDescriptorRef01ResdataUp0["id"], dynamicDescriptorRef01DataUp0Up["id"]), "expected update result id to match")
     assertEquals(dynamicDescriptorRef01MarkdefUp0Value, dynamicDescriptorRef01ResdataUp0[dynamicDescriptorRef01MarkdefUp0Name],
         "expected " + dynamicDescriptorRef01MarkdefUp0Name + " to be updated")
 
+    if (setup.live) {
+      RunnerSupport.livePace()
+    }
     // LOAD
     val dynamicDescriptorRef01MatchDt0 = linkedMapOf<String, Any?>()
     dynamicDescriptorRef01MatchDt0["id"] = dynamicDescriptorRef01Data["id"]
@@ -107,15 +169,20 @@ class DynamicDescriptorEntityTest {
     val dynamicDescriptorRef01DataDt0Loaded = dynamicDescriptorRef01Ent.load(dynamicDescriptorRef01MatchDt0, null)
     val dynamicDescriptorRef01DataDt0LoadResult = Helpers.toMapAny(if (dynamicDescriptorRef01DataDt0Loaded is SdkEntity) dynamicDescriptorRef01DataDt0Loaded.data() else dynamicDescriptorRef01DataDt0Loaded) ?: linkedMapOf()
     assertNotNull(dynamicDescriptorRef01DataDt0LoadResult, "expected load result to be a map")
-    assertEquals(dynamicDescriptorRef01Data["id"], dynamicDescriptorRef01DataDt0LoadResult["id"],
-        "expected load result id to match")
+    assertTrue(RunnerSupport.liveSameId(dynamicDescriptorRef01DataDt0LoadResult["id"], dynamicDescriptorRef01Data["id"]), "expected load result id to match")
 
+    if (setup.live) {
+      RunnerSupport.livePace()
+    }
     // REMOVE
     val dynamicDescriptorRef01MatchRm0 = linkedMapOf<String, Any?>()
     dynamicDescriptorRef01MatchRm0["id"] = dynamicDescriptorRef01Data["id"]
     dynamicDescriptorRef01MatchRm0["account_id"] = setup.idmap?.get("account_id") ?: setup.idmap?.get("account01")
     dynamicDescriptorRef01Ent.remove(dynamicDescriptorRef01MatchRm0, null)
 
+    if (setup.live) {
+      RunnerSupport.livePace()
+    }
     // LIST
     val dynamicDescriptorRef01MatchRt0 = linkedMapOf<String, Any?>()
     dynamicDescriptorRef01MatchRt0["account_id"] = setup.idmap!!["account01"]
@@ -149,6 +216,28 @@ class DynamicDescriptorEntityTest {
     assertEquals("validate_failed", err.code)
   }
 
+  @Test
+  fun createRoute() {
+    val client = BluefinPayconexSDK.testSDK(null, null)
+    val onEntity = client.dynamicDescriptor(linkedMapOf<String, Any?>("account_id" to "route101"))
+    assertTrue(onEntity === onEntity.create(linkedMapOf<String, Any?>(), null))
+    val inData = client.dynamicDescriptor(null)
+    assertTrue(inData === inData.create(linkedMapOf<String, Any?>("account_id" to "route101"), null))
+    val byOption = BluefinPayconexSDK.testSDK(null, linkedMapOf<String, Any?>("params" to linkedMapOf<String, Any?>("account_id" to "route101"))).dynamicDescriptor(null)
+    assertTrue(byOption === byOption.create(linkedMapOf<String, Any?>(), null))
+  }
+
+  @Test
+  fun directRoute() {
+    val given = linkedMapOf<String, Any?>("account_id" to "route101")
+    val fetchdef = BluefinPayconexSDK.testSDK(null, linkedMapOf<String, Any?>("params" to given))
+      .prepare(linkedMapOf<String, Any?>("path" to "/api/v4/accounts/{accountId}/dynamic_descriptors", "method" to "GET"))
+    val url = fetchdef["url"].toString()
+    for (v in given.values) {
+      assertTrue(url.contains(v.toString()), url)
+    }
+  }
+
   companion object {
     fun dynamicDescriptorBasicSetup(extra: MutableMap<String, Any?>?): RunnerSupport.EntityTestSetup {
       RunnerSupport.loadEnvLocal()
@@ -173,6 +262,8 @@ class DynamicDescriptorEntityTest {
       idnames.add("dynamic_descriptor02")
       idnames.add("dynamic_descriptor03")
       idnames.add("account01")
+      idnames.add("account02")
+      idnames.add("account03")
       val idmap = Struct.transform(idnames, Json.parse(
           "{\"`\$PACK`\": [\"\", {" +
           "\"`\$KEY`\": \"`\$COPY`\"," +
@@ -187,7 +278,8 @@ class DynamicDescriptorEntityTest {
       envm["BLUEFIN_PAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID"] = idmap
       envm["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE"
       envm["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] = "FALSE"
-      envm["BLUEFIN_PAYCONEX_APIKEY"] = "NONE"
+      envm["BLUEFIN_PAYCONEX_APIKEY"] = ""
+      envm["BLUEFIN_PAYCONEX_SECRET"] = ""
       val env = RunnerSupport.envOverride(envm)
 
       var idmapResolved = Helpers.toMapAny(env["BLUEFIN_PAYCONEX_TEST_DYNAMIC_DESCRIPTOR_ENTID"])
@@ -201,9 +293,13 @@ class DynamicDescriptorEntityTest {
 
       val live = "TRUE" == env["BLUEFIN_PAYCONEX_TEST_LIVE"]
       if (live) {
-        val liveOpts = linkedMapOf<String, Any?>()
+        // sdk-test-control.json's test.client.options seeds the live
+        // client; the generated fields below overwrite anything they name.
+        val liveOpts = RunnerSupport.liveClientOptions()
         liveOpts["apikey"] = env["BLUEFIN_PAYCONEX_APIKEY"]
-        val mergedOpts = Struct.merge(Struct.jt(liveOpts, extra))
+        liveOpts["secret"] = env["BLUEFIN_PAYCONEX_SECRET"]
+        // An empty map, not null: merge answers null when its last entry is null.
+        val mergedOpts = Struct.merge(Struct.jt(liveOpts, extra ?: linkedMapOf<String, Any?>()))
         client = BluefinPayconexSDK(Helpers.toMapAny(mergedOpts))
       }
 

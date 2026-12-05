@@ -44,6 +44,12 @@ describe("ApplePaySessionEntity", function()
         return
       end
     end
+    if setup.live and os.getenv("VOXGIG_GETONLY_GUARD") == "TRUE" then
+      print("LIVE STEP {\"id\":\"apple_pay_session.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{accountId}/applePay/session\"}")
+      pending("Live coverage incomplete: apple_pay_session.create.0 excluded (GET-only live run: needs POST /api/v4/accounts/{accountId}/applePay/session)")
+      return
+    end
+
     if setup.live then
       for _, _live_key in ipairs({"account01"}) do
         if setup.synthetic_only or setup.idmap[_live_key] == nil then
@@ -53,6 +59,9 @@ describe("ApplePaySessionEntity", function()
     end
     local client = setup.client
 
+    if setup.live then
+      runner.live_pace()
+    end
     -- CREATE
     local apple_pay_session_ref01_ent = client:ApplePaySession(nil)
     local apple_pay_session_ref01_data = helpers.to_map(vs.getprop(
@@ -87,7 +96,7 @@ function apple_pay_session_basic_setup(extra)
 
   -- Generate idmap via transform.
   local idmap = vs.transform(
-    { "apple_pay_session01", "apple_pay_session02", "apple_pay_session03", "account01" },
+    { "apple_pay_session01", "apple_pay_session02", "apple_pay_session03", "account01", "account02", "account03" },
     {
       ["`$PACK`"] = { "", {
         ["`$KEY`"] = "`$COPY`",
@@ -106,6 +115,7 @@ function apple_pay_session_basic_setup(extra)
     ["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE",
     ["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] = "FALSE",
     ["BLUEFIN_PAYCONEX_APIKEY"] = "",
+    ["BLUEFIN_PAYCONEX_SECRET"] = "",
   })
 
   local idmap_resolved = helpers.to_map(
@@ -121,6 +131,7 @@ function apple_pay_session_basic_setup(extra)
       runner.live_client_options(),
       {
         apikey = env["BLUEFIN_PAYCONEX_APIKEY"],
+        secret = env["BLUEFIN_PAYCONEX_SECRET"],
       },
       extra or {},
     })

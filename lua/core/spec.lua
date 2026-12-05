@@ -1,5 +1,6 @@
 -- BluefinPayconex SDK spec
 
+---@class BluefinPayconexSpec
 local Spec = {}
 Spec.__index = Spec
 

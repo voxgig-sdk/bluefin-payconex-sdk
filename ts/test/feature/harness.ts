@@ -58,6 +58,12 @@ function defaultServer(): ServerFn {
 }
 
 
+// Which request argument an operation reads, as the generated Context decides.
+function opInput(op: string): string {
+  return ('create' === op || 'update' === op || 'patch' === op) ? 'data' : 'match'
+}
+
+
 function defaultMethod(op: string): string {
   if ('create' === op) return 'POST'
   if ('update' === op || 'patch' === op) return 'PATCH'
@@ -74,6 +80,7 @@ function makeClient(spec: {
   mode?: string
   base?: string
   headers?: Record<string, any>
+  options?: Record<string, any>
 }) {
   const base = spec.base || 'http://api.test'
   const server: ServerFn = spec.server || defaultServer()
@@ -84,18 +91,15 @@ function makeClient(spec: {
     clean: (stdutil as any).clean,
     cleanAdd: (stdutil as any).cleanAdd,
     fetcher: server,
-    param: (ctx: any, name: string) => {
-      const p = (ctx.spec && ctx.spec.params) || {}
-      const q = (ctx.spec && ctx.spec.query) || {}
-      return null != p[name] ? p[name] : q[name]
-    },
   }
 
   // One clean registry per client, as makeOptions gives a real one, so a value
   // a feature registers with cleanAdd is masked by every clean after it.
-  const derived = (stdutil as any).makeOptions({
-    utility, options: { feature: { test: { active: true } } }, config: {},
-  }).__derived__
+  const regctx: any = {
+    utility, options: { feature: { test: { active: true } }, ...(spec.options || {}) },
+    config: { feature: { test: {} } },
+  }
+  const derived = (stdutil as any).makeOptions(regctx).__derived__
 
   const client: any = {
     _mode: spec.mode || 'test',
@@ -121,11 +125,14 @@ function makeClient(spec: {
       client,
       utility,
       options: client._options,
+      cleancfg: regctx.cleancfg,
       out: {},
       ctrl: over.ctrl || {},
       meta: {},
       op: over.op,
       entity: over.entity,
+      reqdata: over.reqdata || {},
+      reqmatch: over.reqmatch || {},
       spec: undefined,
       response: undefined,
       result: undefined,
@@ -210,15 +217,19 @@ function makeClient(spec: {
     headers?: any
     body?: any
     ctrl?: any
+    reqdata?: any
+    reqmatch?: any
   }): Promise<any> {
     const entity = o.entity || 'widget'
     const opname = o.op || 'load'
     const method = o.method || defaultMethod(opname)
 
     const ctx = makeCtx({
-      op: { name: opname, entity },
+      op: { name: opname, entity, input: opInput(opname) },
       entity: { name: entity },
       ctrl: o.ctrl || {},
+      reqdata: o.reqdata,
+      reqmatch: o.reqmatch,
     })
 
     await featureHook(ctx, 'PostConstructEntity')
@@ -246,15 +257,19 @@ function makeClient(spec: {
         response = ctx.out.request
       }
       else {
+        const body = ctx.spec.body
         const fetchdef: any = {
           url: ctx.spec.url,
           method: ctx.spec.method,
           headers: ctx.spec.headers,
-          body: ctx.spec.body,
+          // Serialised, as makeFetchDef serialises a structured body.
+          body: null != body && 'object' === typeof body && !ArrayBuffer.isView(body) ?
+            struct.jsonify(body) : body,
         }
         if (null != ctx.ctrl.signal) {
           fetchdef.signal = ctx.ctrl.signal
         }
+        ctx.out.fetchdef = fetchdef
         response = await utility.fetcher(ctx, fetchdef.url, fetchdef)
       }
       ctx.response = response

@@ -83,7 +83,7 @@ class Config {
         'now': '`\$FUNCTION`',
         'sink': '`\$FUNCTION`',
       },
-      'strict': false,
+      'strict': true,
       'transport': 'none',
     },
     'clienttrack': <String, dynamic>{
@@ -98,7 +98,7 @@ class Config {
         'idgen': '`\$FUNCTION`',
         'sessionId': '`\$STRING`',
       },
-      'strict': false,
+      'strict': true,
       'transport': 'none',
     },
     'debug': <String, dynamic>{
@@ -114,12 +114,13 @@ class Config {
           'x-api-key',
           'idempotency-key',
         ],
+        'trace': false,
       },
       'optspec': <String, dynamic>{
         'now': '`\$FUNCTION`',
         'onEntry': '`\$FUNCTION`',
       },
-      'strict': false,
+      'strict': true,
       'transport': 'none',
     },
     'idempotency': <String, dynamic>{
@@ -141,18 +142,18 @@ class Config {
       'optspec': <String, dynamic>{
         'keygen': '`\$FUNCTION`',
       },
-      'strict': false,
+      'strict': true,
       'transport': 'none',
     },
     'log': <String, dynamic>{
       'options': <String, dynamic>{
-        'active': true,
+        'active': false,
       },
       'optspec': <String, dynamic>{
         'level': '`\$STRING`',
         'logger': '`\$ANY`',
       },
-      'strict': false,
+      'strict': true,
       'transport': 'none',
     },
     'metrics': <String, dynamic>{
@@ -161,8 +162,9 @@ class Config {
       },
       'optspec': <String, dynamic>{
         'now': '`\$FUNCTION`',
+        'sink': '`\$FUNCTION`',
       },
-      'strict': false,
+      'strict': true,
       'transport': 'none',
     },
     'paging': <String, dynamic>{
@@ -172,6 +174,7 @@ class Config {
         'cursorParam': 'cursor',
         'firstVar': 'first',
         'limitParam': 'limit',
+        'next': 'auto',
         'pageParam': 'page',
         'startPage': 1,
       },
@@ -179,20 +182,20 @@ class Config {
         'limit': '`\$NUMBER`',
         'ops': '`\$LIST`',
       },
-      'strict': false,
+      'strict': true,
       'transport': 'none',
     },
     'ratelimit': <String, dynamic>{
       'options': <String, dynamic>{
         'active': false,
-        'burst': 5,
         'rate': 5,
       },
       'optspec': <String, dynamic>{
+        'burst': '`\$NUMBER`',
         'now': '`\$FUNCTION`',
         'sleep': '`\$FUNCTION`',
       },
-      'strict': false,
+      'strict': true,
       'transport': 'wrap',
     },
     'retry': <String, dynamic>{
@@ -216,7 +219,7 @@ class Config {
         'jitter': '`\$BOOLEAN`',
         'sleep': '`\$FUNCTION`',
       },
-      'strict': false,
+      'strict': true,
       'transport': 'wrap',
     },
     'telemetry': <String, dynamic>{
@@ -229,7 +232,7 @@ class Config {
         'idgen': '`\$FUNCTION`',
         'now': '`\$FUNCTION`',
       },
-      'strict': false,
+      'strict': true,
       'transport': 'none',
     },
     'test': <String, dynamic>{
@@ -240,7 +243,7 @@ class Config {
         'entity': '`\$MAP`',
         'net': '`\$MAP`',
       },
-      'strict': false,
+      'strict': true,
       'transport': 'base',
     },
     'timeout': <String, dynamic>{
@@ -253,7 +256,7 @@ class Config {
         'now': '`\$FUNCTION`',
         'setTimer': '`\$FUNCTION`',
       },
-      'strict': false,
+      'strict': true,
       'transport': 'wrap',
     },
 
@@ -274,250 +277,121 @@ class Config {
       'content-type': 'application/json',
     },
     'entity': <String, dynamic>{
-      'account_updater': <String, dynamic>{},
-      'account_updater_schedule': <String, dynamic>{},
+      'account': <String, dynamic>{},
       'account_updater_schedule_with_result': <String, dynamic>{},
       'account_updater_subscription_with_result': <String, dynamic>{},
       'account_updater_update': <String, dynamic>{},
       'api_key': <String, dynamic>{},
+      'api_key_scope': <String, dynamic>{},
       'apple_pay_merchant_detail': <String, dynamic>{},
       'apple_pay_session': <String, dynamic>{},
       'dynamic_descriptor': <String, dynamic>{},
-      'i_frame_create_instance': <String, dynamic>{},
-      'i_frame_instance': <String, dynamic>{},
       'iframe': <String, dynamic>{},
-      'init': <String, dynamic>{},
-      'list_api_key_scopes_entry': <String, dynamic>{},
-      'payment_iframe': <String, dynamic>{},
-      'three_d_secure_auth': <String, dynamic>{},
+      'iframe_instance': <String, dynamic>{},
+      'n3_d': <String, dynamic>{},
+      'record': <String, dynamic>{},
+      'subscription': <String, dynamic>{},
+      'three_d_secure_browser_authenticate': <String, dynamic>{},
       'three_d_secure_browser_init': <String, dynamic>{},
-      'three_d_secure_status': <String, dynamic>{},
       'transaction_detail': <String, dynamic>{},
+      'transaction_meta': <String, dynamic>{},
       'webhook': <String, dynamic>{},
     },
   };
 
   final Map<String, dynamic> entity = <String, dynamic>{
-    'account_updater': <String, dynamic>{
-      'fields': <dynamic>[],
-      'name': 'account_updater',
-      'op': <String, dynamic>{
-        'remove': <String, dynamic>{
-          'input': 'data',
-          'name': 'remove',
-          'points': <dynamic>[
-            <String, dynamic>{
-              'kind': 'http',
-              'method': 'DELETE',
-              'orig': '/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}',
-              'segments': <dynamic>[
-                <String, dynamic>{
-                  'lit': 'api',
-                },
-                <String, dynamic>{
-                  'lit': 'v4',
-                },
-                <String, dynamic>{
-                  'lit': 'accounts',
-                },
-                <String, dynamic>{
-                  'var': 'account_id',
-                },
-                <String, dynamic>{
-                  'lit': 'account-updater',
-                },
-                <String, dynamic>{
-                  'lit': 'subscriptions',
-                },
-                <String, dynamic>{
-                  'var': 'subscription_id',
-                },
-                <String, dynamic>{
-                  'lit': 'records',
-                },
-                <String, dynamic>{
-                  'var': 'record_id',
-                },
-              ],
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'account-updater',
-                'subscriptions',
-                '{subscription_id}',
-                'records',
-                '{record_id}',
-              ],
-              'rename': <String, dynamic>{
-                'param': <String, dynamic>{
-                  'account': 'account_id',
-                  'recordId': 'record_id',
-                  'subscriptionId': 'subscription_id',
-                },
-              },
-              'transform': <String, dynamic>{
-                'req': '`reqdata`',
-                'res': '`body`',
-              },
-              'args': <String, dynamic>{
-                'params': <dynamic>[
-                  <String, dynamic>{
-                    'name': 'account_id',
-                    'orig': 'account',
-                    'type': '`\$STRING`',
-                    'kind': 'param',
-                    'reqd': true,
-                    'example': 120615523104,
-                  },
-                  <String, dynamic>{
-                    'name': 'record_id',
-                    'orig': 'recordId',
-                    'type': '`\$STRING`',
-                    'kind': 'param',
-                    'reqd': true,
-                    'example': 120615523104,
-                  },
-                  <String, dynamic>{
-                    'name': 'subscription_id',
-                    'orig': 'subscriptionId',
-                    'type': '`\$STRING`',
-                    'kind': 'param',
-                    'reqd': true,
-                    'example': 120615523104,
-                  },
-                ],
-              },
-              'select': <String, dynamic>{
-                'exist': <dynamic>[
-                  'account_id',
-                  'record_id',
-                  'subscription_id',
-                ],
-              },
-            },
-            <String, dynamic>{
-              'kind': 'http',
-              'method': 'DELETE',
-              'orig': '/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}',
-              'segments': <dynamic>[
-                <String, dynamic>{
-                  'lit': 'api',
-                },
-                <String, dynamic>{
-                  'lit': 'v4',
-                },
-                <String, dynamic>{
-                  'lit': 'accounts',
-                },
-                <String, dynamic>{
-                  'var': 'account_id',
-                },
-                <String, dynamic>{
-                  'lit': 'account-updater',
-                },
-                <String, dynamic>{
-                  'lit': 'subscriptions',
-                },
-                <String, dynamic>{
-                  'var': 'subscription_id',
-                },
-              ],
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'account-updater',
-                'subscriptions',
-                '{subscription_id}',
-              ],
-              'rename': <String, dynamic>{
-                'param': <String, dynamic>{
-                  'account': 'account_id',
-                  'subscriptionId': 'subscription_id',
-                },
-              },
-              'transform': <String, dynamic>{
-                'req': '`reqdata`',
-                'res': '`body`',
-              },
-              'args': <String, dynamic>{
-                'params': <dynamic>[
-                  <String, dynamic>{
-                    'name': 'account_id',
-                    'orig': 'account',
-                    'type': '`\$STRING`',
-                    'kind': 'param',
-                    'reqd': true,
-                    'example': 120615523104,
-                  },
-                  <String, dynamic>{
-                    'name': 'subscription_id',
-                    'orig': 'subscriptionId',
-                    'type': '`\$STRING`',
-                    'kind': 'param',
-                    'reqd': true,
-                    'example': 120615523104,
-                  },
-                ],
-              },
-              'select': <String, dynamic>{
-                'exist': <dynamic>[
-                  'account_id',
-                  'subscription_id',
-                ],
-              },
-            },
-          ],
-        },
-      },
-      'relations': <String, dynamic>{
-        'ancestors': <dynamic>[],
-      },
-    },
-    'account_updater_schedule': <String, dynamic>{
+    'account': <String, dynamic>{
       'fields': <dynamic>[
         <String, dynamic>{
-          'name': 'enabled',
-          'title': 'Enabled',
-          'type': '`\$BOOLEAN`',
-          'short': 'Whether the schedule is enabled or disabled',
-        },
-        <String, dynamic>{
-          'name': 'periodDate',
-          'title': 'Period Date',
+          'name': 'id',
+          'title': 'Id',
           'type': '`\$STRING`',
-          'short': 'The date that should be used for calculating when a token should be sent to card_sync',
-          'format': 'date',
-        },
-        <String, dynamic>{
-          'name': 'periodId',
-          'title': 'Period Id',
-          'type': '`\$STRING`',
-          'req': true,
-          'short': 'How often a specified action should happen.',
-        },
-        <String, dynamic>{
-          'name': 'responseFormat',
-          'title': 'Response Format',
-          'type': '`\$STRING`',
-          'short': 'The formats that an Account Updater schedule can be created with, and that the values can be returned in.',
-        },
-        <String, dynamic>{
-          'name': 'tokens',
-          'title': 'Tokens',
-          'type': '`\$ARRAY`',
-          'req': true,
         },
       ],
-      'name': 'account_updater_schedule',
+      'id': <String, dynamic>{
+        'field': 'id',
+        'name': 'id',
+      },
+      'name': 'account',
       'op': <String, dynamic>{
         'create': <String, dynamic>{
           'input': 'data',
           'name': 'create',
           'points': <dynamic>[
+            <String, dynamic>{
+              'kind': 'http',
+              'method': 'POST',
+              'orig': '/api/v4/accounts/{accountId}/account-updater/pan/subscribe',
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'id',
+                },
+                <String, dynamic>{
+                  'lit': 'account-updater',
+                },
+                <String, dynamic>{
+                  'lit': 'pan',
+                },
+                <String, dynamic>{
+                  'lit': 'subscribe',
+                },
+              ],
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{id}',
+                'account-updater',
+                'pan',
+                'subscribe',
+              ],
+              'rename': <String, dynamic>{
+                'param': <String, dynamic>{
+                  'accountId': 'id',
+                },
+              },
+              'transform': <String, dynamic>{
+                'req': <String, dynamic>{
+                  'cards': '`reqdata.card`',
+                  'enabled': '`reqdata.enabled`',
+                  'periodDate': '`reqdata.period_date`',
+                  'periodId': '`reqdata.period_id`',
+                  'responseFormat': '`reqdata.response_format`',
+                },
+                'res': '`body`',
+              },
+              'args': <String, dynamic>{
+                'params': <dynamic>[
+                  <String, dynamic>{
+                    'name': 'id',
+                    'orig': 'accountId',
+                    'type': '`\$STRING`',
+                    'kind': 'param',
+                    'reqd': true,
+                    'example': '120615523104',
+                  },
+                ],
+              },
+              'select': <String, dynamic>{
+                '\$action': 'account_updater_pan_subscribe',
+                'exist': <dynamic>[
+                  'id',
+                ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
+              },
+            },
             <String, dynamic>{
               'kind': 'http',
               'method': 'POST',
@@ -533,7 +407,7 @@ class Config {
                   'lit': 'accounts',
                 },
                 <String, dynamic>{
-                  'var': 'account_id',
+                  'var': 'id',
                 },
                 <String, dynamic>{
                   'lit': 'account-updater',
@@ -549,14 +423,14 @@ class Config {
                 'api',
                 'v4',
                 'accounts',
-                '{account_id}',
+                '{id}',
                 'account-updater',
                 'payconex',
                 'subscribe',
               ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
-                  'accountId': 'account_id',
+                  'accountId': 'id',
                 },
               },
               'transform': <String, dynamic>{
@@ -572,7 +446,7 @@ class Config {
               'args': <String, dynamic>{
                 'params': <dynamic>[
                   <String, dynamic>{
-                    'name': 'account_id',
+                    'name': 'id',
                     'orig': 'accountId',
                     'type': '`\$STRING`',
                     'kind': 'param',
@@ -582,8 +456,83 @@ class Config {
                 ],
               },
               'select': <String, dynamic>{
+                '\$action': 'account_updater_payconex_subscribe',
                 'exist': <dynamic>[
-                  'account_id',
+                  'id',
+                ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
+              },
+            },
+            <String, dynamic>{
+              'kind': 'http',
+              'method': 'POST',
+              'orig': '/api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe',
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'id',
+                },
+                <String, dynamic>{
+                  'lit': 'account-updater',
+                },
+                <String, dynamic>{
+                  'lit': 'shieldconex',
+                },
+                <String, dynamic>{
+                  'lit': 'subscribe',
+                },
+              ],
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{id}',
+                'account-updater',
+                'shieldconex',
+                'subscribe',
+              ],
+              'rename': <String, dynamic>{
+                'param': <String, dynamic>{
+                  'accountId': 'id',
+                },
+              },
+              'transform': <String, dynamic>{
+                'req': <String, dynamic>{
+                  'enabled': '`reqdata.enabled`',
+                  'periodDate': '`reqdata.period_date`',
+                  'periodId': '`reqdata.period_id`',
+                  'responseFormat': '`reqdata.response_format`',
+                  'tokens': '`reqdata.token`',
+                },
+                'res': '`body`',
+              },
+              'args': <String, dynamic>{
+                'params': <dynamic>[
+                  <String, dynamic>{
+                    'name': 'id',
+                    'orig': 'accountId',
+                    'type': '`\$STRING`',
+                    'kind': 'param',
+                    'reqd': true,
+                    'example': '120615523104',
+                  },
+                ],
+              },
+              'select': <String, dynamic>{
+                '\$action': 'account_updater_shieldconex_subscribe',
+                'exist': <dynamic>[
+                  'id',
                 ],
               },
               'response': <String, dynamic>{
@@ -601,12 +550,6 @@ class Config {
     'account_updater_schedule_with_result': <String, dynamic>{
       'fields': <dynamic>[
         <String, dynamic>{
-          'name': 'cards',
-          'title': 'Cards',
-          'type': '`\$ARRAY`',
-          'req': true,
-        },
-        <String, dynamic>{
           'name': 'createdAt',
           'title': 'Created At',
           'type': '`\$STRING`',
@@ -618,13 +561,8 @@ class Config {
           'name': 'enabled',
           'title': 'Enabled',
           'type': '`\$BOOLEAN`',
-          'op': <String, dynamic>{
-            'list': <String, dynamic>{
-              'req': true,
-              'type': '`\$BOOLEAN`',
-            },
-          },
-          'short': 'Whether the schedule is enabled or disabled',
+          'req': true,
+          'short': 'Whether this record is enabled or not',
         },
         <String, dynamic>{
           'name': 'expiry',
@@ -647,37 +585,11 @@ class Config {
           'type': '`\$OBJECT`',
         },
         <String, dynamic>{
-          'name': 'periodDate',
-          'title': 'Period Date',
-          'type': '`\$STRING`',
-          'short': 'The date that should be used for calculating when a token should be sent to card_sync',
-          'format': 'date',
-        },
-        <String, dynamic>{
-          'name': 'periodId',
-          'title': 'Period Id',
-          'type': '`\$STRING`',
-          'req': true,
-          'short': 'How often a specified action should happen.',
-        },
-        <String, dynamic>{
-          'name': 'responseFormat',
-          'title': 'Response Format',
-          'type': '`\$STRING`',
-          'short': 'The formats that an Account Updater schedule can be created with, and that the values can be returned in.',
-        },
-        <String, dynamic>{
           'name': 'token',
           'title': 'Token',
           'type': '`\$STRING`',
           'req': true,
           'short': 'The token that can be used to fetch the real PAN to be updated',
-        },
-        <String, dynamic>{
-          'name': 'tokens',
-          'title': 'Tokens',
-          'type': '`\$ARRAY`',
-          'req': true,
         },
         <String, dynamic>{
           'name': 'type',
@@ -701,158 +613,6 @@ class Config {
       },
       'name': 'account_updater_schedule_with_result',
       'op': <String, dynamic>{
-        'create': <String, dynamic>{
-          'input': 'data',
-          'name': 'create',
-          'points': <dynamic>[
-            <String, dynamic>{
-              'kind': 'http',
-              'method': 'POST',
-              'orig': '/api/v4/accounts/{accountId}/account-updater/pan/subscribe',
-              'segments': <dynamic>[
-                <String, dynamic>{
-                  'lit': 'api',
-                },
-                <String, dynamic>{
-                  'lit': 'v4',
-                },
-                <String, dynamic>{
-                  'lit': 'accounts',
-                },
-                <String, dynamic>{
-                  'var': 'account_id',
-                },
-                <String, dynamic>{
-                  'lit': 'account-updater',
-                },
-                <String, dynamic>{
-                  'lit': 'pan',
-                },
-                <String, dynamic>{
-                  'lit': 'subscribe',
-                },
-              ],
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'account-updater',
-                'pan',
-                'subscribe',
-              ],
-              'rename': <String, dynamic>{
-                'param': <String, dynamic>{
-                  'accountId': 'account_id',
-                },
-              },
-              'transform': <String, dynamic>{
-                'req': <String, dynamic>{
-                  'cards': '`reqdata.card`',
-                  'enabled': '`reqdata.enabled`',
-                  'periodDate': '`reqdata.period_date`',
-                  'periodId': '`reqdata.period_id`',
-                  'responseFormat': '`reqdata.response_format`',
-                },
-                'res': '`body`',
-              },
-              'args': <String, dynamic>{
-                'params': <dynamic>[
-                  <String, dynamic>{
-                    'name': 'account_id',
-                    'orig': 'accountId',
-                    'type': '`\$STRING`',
-                    'kind': 'param',
-                    'reqd': true,
-                    'example': '120615523104',
-                  },
-                ],
-              },
-              'select': <String, dynamic>{
-                'exist': <dynamic>[
-                  'account_id',
-                ],
-              },
-              'response': <String, dynamic>{
-                'kind': 'json',
-                'media': 'application/json',
-              },
-            },
-            <String, dynamic>{
-              'kind': 'http',
-              'method': 'POST',
-              'orig': '/api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe',
-              'segments': <dynamic>[
-                <String, dynamic>{
-                  'lit': 'api',
-                },
-                <String, dynamic>{
-                  'lit': 'v4',
-                },
-                <String, dynamic>{
-                  'lit': 'accounts',
-                },
-                <String, dynamic>{
-                  'var': 'account_id',
-                },
-                <String, dynamic>{
-                  'lit': 'account-updater',
-                },
-                <String, dynamic>{
-                  'lit': 'shieldconex',
-                },
-                <String, dynamic>{
-                  'lit': 'subscribe',
-                },
-              ],
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'account-updater',
-                'shieldconex',
-                'subscribe',
-              ],
-              'rename': <String, dynamic>{
-                'param': <String, dynamic>{
-                  'accountId': 'account_id',
-                },
-              },
-              'transform': <String, dynamic>{
-                'req': <String, dynamic>{
-                  'enabled': '`reqdata.enabled`',
-                  'periodDate': '`reqdata.period_date`',
-                  'periodId': '`reqdata.period_id`',
-                  'responseFormat': '`reqdata.response_format`',
-                  'tokens': '`reqdata.token`',
-                },
-                'res': '`body`',
-              },
-              'args': <String, dynamic>{
-                'params': <dynamic>[
-                  <String, dynamic>{
-                    'name': 'account_id',
-                    'orig': 'accountId',
-                    'type': '`\$STRING`',
-                    'kind': 'param',
-                    'reqd': true,
-                    'example': '120615523104',
-                  },
-                ],
-              },
-              'select': <String, dynamic>{
-                'exist': <dynamic>[
-                  'account_id',
-                ],
-              },
-              'response': <String, dynamic>{
-                'kind': 'json',
-                'media': 'application/json',
-              },
-            },
-          ],
-        },
         'list': <String, dynamic>{
           'input': 'data',
           'name': 'list',
@@ -942,7 +702,11 @@ class Config {
         },
       },
       'relations': <String, dynamic>{
-        'ancestors': <dynamic>[],
+        'ancestors': <dynamic>[
+          <dynamic>[
+            '\$.main.kit.entity.account',
+          ],
+        ],
       },
     },
     'account_updater_subscription_with_result': <String, dynamic>{
@@ -950,18 +714,6 @@ class Config {
         <String, dynamic>{
           'name': 'account_updater_pan_updates',
           'title': 'Account Updater Pan Updates',
-          'type': '`\$ARRAY`',
-          'short': 'Details about the subscription to create',
-        },
-        <String, dynamic>{
-          'name': 'account_updater_shieldconex_updates',
-          'title': 'Account Updater Shieldconex Updates',
-          'type': '`\$ARRAY`',
-          'short': 'Details about the records to add to the existing subscription',
-        },
-        <String, dynamic>{
-          'name': 'account_updater_token_updates',
-          'title': 'Account Updater Token Updates',
           'type': '`\$ARRAY`',
           'short': 'Details about the subscription to create',
         },
@@ -1117,88 +869,6 @@ class Config {
             <String, dynamic>{
               'kind': 'http',
               'method': 'POST',
-              'orig': '/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex',
-              'segments': <dynamic>[
-                <String, dynamic>{
-                  'lit': 'api',
-                },
-                <String, dynamic>{
-                  'lit': 'v4',
-                },
-                <String, dynamic>{
-                  'lit': 'accounts',
-                },
-                <String, dynamic>{
-                  'var': 'account_id',
-                },
-                <String, dynamic>{
-                  'lit': 'account-updater',
-                },
-                <String, dynamic>{
-                  'lit': 'subscriptions',
-                },
-                <String, dynamic>{
-                  'var': 'subscription_id',
-                },
-                <String, dynamic>{
-                  'lit': 'shieldconex',
-                },
-              ],
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'account-updater',
-                'subscriptions',
-                '{subscription_id}',
-                'shieldconex',
-              ],
-              'rename': <String, dynamic>{
-                'param': <String, dynamic>{
-                  'account': 'account_id',
-                  'subscriptionId': 'subscription_id',
-                },
-              },
-              'transform': <String, dynamic>{
-                'req': '`reqdata.account_updater_shieldconex_updates`',
-                'res': '`body`',
-              },
-              'args': <String, dynamic>{
-                'params': <dynamic>[
-                  <String, dynamic>{
-                    'name': 'account_id',
-                    'orig': 'account',
-                    'type': '`\$STRING`',
-                    'kind': 'param',
-                    'reqd': true,
-                    'example': 120615523104,
-                  },
-                  <String, dynamic>{
-                    'name': 'subscription_id',
-                    'orig': 'subscriptionId',
-                    'type': '`\$STRING`',
-                    'kind': 'param',
-                    'reqd': true,
-                    'example': 'css_42ffe2fd59e74d719970f1c966430323',
-                  },
-                ],
-              },
-              'select': <String, dynamic>{
-                'exist': <dynamic>[
-                  'account_id',
-                  'account_updater_shieldconex_updates',
-                  'subscription_id',
-                ],
-              },
-              'response': <String, dynamic>{
-                'kind': 'json',
-                'media': 'application/json',
-              },
-            },
-            <String, dynamic>{
-              'kind': 'http',
-              'method': 'POST',
               'orig': '/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex',
               'segments': <dynamic>[
                 <String, dynamic>{
@@ -1267,6 +937,7 @@ class Config {
                 ],
               },
               'select': <String, dynamic>{
+                '\$action': 'payconex',
                 'exist': <dynamic>[
                   'account_id',
                   'account_updater_token_updates',
@@ -1278,16 +949,10 @@ class Config {
                 'media': 'application/json',
               },
             },
-          ],
-        },
-        'load': <String, dynamic>{
-          'input': 'data',
-          'name': 'load',
-          'points': <dynamic>[
             <String, dynamic>{
               'kind': 'http',
-              'method': 'GET',
-              'orig': '/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}',
+              'method': 'POST',
+              'orig': '/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex',
               'segments': <dynamic>[
                 <String, dynamic>{
                   'lit': 'api',
@@ -1310,6 +975,9 @@ class Config {
                 <String, dynamic>{
                   'var': 'subscription_id',
                 },
+                <String, dynamic>{
+                  'lit': 'shieldconex',
+                },
               ],
               'parts': <dynamic>[
                 'api',
@@ -1319,6 +987,7 @@ class Config {
                 'account-updater',
                 'subscriptions',
                 '{subscription_id}',
+                'shieldconex',
               ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
@@ -1327,7 +996,7 @@ class Config {
                 },
               },
               'transform': <String, dynamic>{
-                'req': '`reqdata`',
+                'req': '`reqdata.account_updater_shieldconex_updates`',
                 'res': '`body`',
               },
               'args': <String, dynamic>{
@@ -1351,96 +1020,10 @@ class Config {
                 ],
               },
               'select': <String, dynamic>{
+                '\$action': 'shieldconex',
                 'exist': <dynamic>[
                   'account_id',
-                  'subscription_id',
-                ],
-              },
-              'response': <String, dynamic>{
-                'kind': 'json',
-                'media': 'application/json',
-              },
-            },
-          ],
-        },
-        'update': <String, dynamic>{
-          'input': 'data',
-          'name': 'update',
-          'points': <dynamic>[
-            <String, dynamic>{
-              'kind': 'http',
-              'method': 'PATCH',
-              'orig': '/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}',
-              'segments': <dynamic>[
-                <String, dynamic>{
-                  'lit': 'api',
-                },
-                <String, dynamic>{
-                  'lit': 'v4',
-                },
-                <String, dynamic>{
-                  'lit': 'accounts',
-                },
-                <String, dynamic>{
-                  'var': 'account_id',
-                },
-                <String, dynamic>{
-                  'lit': 'account-updater',
-                },
-                <String, dynamic>{
-                  'lit': 'subscriptions',
-                },
-                <String, dynamic>{
-                  'var': 'subscription_id',
-                },
-              ],
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'account-updater',
-                'subscriptions',
-                '{subscription_id}',
-              ],
-              'rename': <String, dynamic>{
-                'param': <String, dynamic>{
-                  'account': 'account_id',
-                  'subscriptionId': 'subscription_id',
-                },
-              },
-              'transform': <String, dynamic>{
-                'req': <String, dynamic>{
-                  'enabled': '`reqdata.enabled`',
-                  'periodDate': '`reqdata.period_date`',
-                  'periodId': '`reqdata.period_id`',
-                  'responseFormat': '`reqdata.response_format`',
-                },
-                'res': '`body`',
-              },
-              'args': <String, dynamic>{
-                'params': <dynamic>[
-                  <String, dynamic>{
-                    'name': 'account_id',
-                    'orig': 'account',
-                    'type': '`\$STRING`',
-                    'kind': 'param',
-                    'reqd': true,
-                    'example': 120615523104,
-                  },
-                  <String, dynamic>{
-                    'name': 'subscription_id',
-                    'orig': 'subscriptionId',
-                    'type': '`\$STRING`',
-                    'kind': 'param',
-                    'reqd': true,
-                    'example': 'css_42ffe2fd59e74d719970f1c966430323',
-                  },
-                ],
-              },
-              'select': <String, dynamic>{
-                'exist': <dynamic>[
-                  'account_id',
+                  'account_updater_shieldconex_updates',
                   'subscription_id',
                 ],
               },
@@ -1453,7 +1036,12 @@ class Config {
         },
       },
       'relations': <String, dynamic>{
-        'ancestors': <dynamic>[],
+        'ancestors': <dynamic>[
+          <dynamic>[
+            '\$.main.kit.entity.account',
+            '\$.main.kit.entity.subscription',
+          ],
+        ],
       },
     },
     'account_updater_update': <String, dynamic>{
@@ -1532,9 +1120,9 @@ class Config {
       },
       'name': 'account_updater_update',
       'op': <String, dynamic>{
-        'load': <String, dynamic>{
+        'list': <String, dynamic>{
           'input': 'data',
-          'name': 'load',
+          'name': 'list',
           'points': <dynamic>[
             <String, dynamic>{
               'kind': 'http',
@@ -1560,7 +1148,7 @@ class Config {
                   'lit': 'updates',
                 },
                 <String, dynamic>{
-                  'var': 'id',
+                  'var': 'update_id',
                 },
               ],
               'parts': <dynamic>[
@@ -1570,12 +1158,12 @@ class Config {
                 '{account_id}',
                 'account-updater',
                 'updates',
-                '{id}',
+                '{update_id}',
               ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'account': 'account_id',
-                  'updateId': 'id',
+                  'updateId': 'update_id',
                 },
               },
               'transform': <String, dynamic>{
@@ -1593,7 +1181,7 @@ class Config {
                     'example': 120615523104,
                   },
                   <String, dynamic>{
-                    'name': 'id',
+                    'name': 'update_id',
                     'orig': 'updateId',
                     'type': '`\$STRING`',
                     'kind': 'param',
@@ -1605,7 +1193,7 @@ class Config {
               'select': <String, dynamic>{
                 'exist': <dynamic>[
                   'account_id',
-                  'id',
+                  'update_id',
                 ],
               },
               'response': <String, dynamic>{
@@ -1617,7 +1205,11 @@ class Config {
         },
       },
       'relations': <String, dynamic>{
-        'ancestors': <dynamic>[],
+        'ancestors': <dynamic>[
+          <dynamic>[
+            '\$.main.kit.entity.account',
+          ],
+        ],
       },
     },
     'api_key': <String, dynamic>{
@@ -2097,6 +1689,88 @@ class Config {
         },
       },
       'relations': <String, dynamic>{
+        'ancestors': <dynamic>[
+          <dynamic>[
+            '\$.main.kit.entity.account',
+          ],
+        ],
+      },
+    },
+    'api_key_scope': <String, dynamic>{
+      'fields': <dynamic>[
+        <String, dynamic>{
+          'name': 'category',
+          'title': 'Category',
+          'type': '`\$STRING`',
+          'short': 'Scoped category',
+        },
+        <String, dynamic>{
+          'name': 'description',
+          'title': 'Description',
+          'type': '`\$STRING`',
+          'short': 'A short description for the scope',
+        },
+        <String, dynamic>{
+          'name': 'enabled',
+          'title': 'Enabled',
+          'type': '`\$BOOLEAN`',
+          'short': 'Indicates if the scope is enabled.',
+        },
+        <String, dynamic>{
+          'name': 'level',
+          'title': 'Level',
+          'type': '`\$INTEGER`',
+          'short': 'The scopes level.',
+        },
+        <String, dynamic>{
+          'name': 'scope',
+          'title': 'Scope',
+          'type': '`\$STRING`',
+          'short': '| **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an…',
+        },
+      ],
+      'name': 'api_key_scope',
+      'op': <String, dynamic>{
+        'list': <String, dynamic>{
+          'input': 'data',
+          'name': 'list',
+          'points': <dynamic>[
+            <String, dynamic>{
+              'kind': 'http',
+              'method': 'GET',
+              'orig': '/api/v4/api-key-scopes',
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'api-key-scopes',
+                },
+              ],
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'api-key-scopes',
+              ],
+              'rename': <String, dynamic>{},
+              'transform': <String, dynamic>{
+                'req': '`reqdata`',
+                'res': '`body`',
+              },
+              'args': <String, dynamic>{},
+              'select': <String, dynamic>{},
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
+              },
+            },
+          ],
+        },
+      },
+      'relations': <String, dynamic>{
         'ancestors': <dynamic>[],
       },
     },
@@ -2205,9 +1879,9 @@ class Config {
             },
           ],
         },
-        'list': <String, dynamic>{
+        'load': <String, dynamic>{
           'input': 'data',
-          'name': 'list',
+          'name': 'load',
           'points': <dynamic>[
             <String, dynamic>{
               'kind': 'http',
@@ -2248,7 +1922,7 @@ class Config {
               },
               'transform': <String, dynamic>{
                 'req': '`reqdata`',
-                'res': '`body.domains`',
+                'res': '`body`',
               },
               'args': <String, dynamic>{
                 'params': <dynamic>[
@@ -2275,7 +1949,11 @@ class Config {
         },
       },
       'relations': <String, dynamic>{
-        'ancestors': <dynamic>[],
+        'ancestors': <dynamic>[
+          <dynamic>[
+            '\$.main.kit.entity.account',
+          ],
+        ],
       },
     },
     'apple_pay_session': <String, dynamic>{
@@ -2426,7 +2104,11 @@ class Config {
         },
       },
       'relations': <String, dynamic>{
-        'ancestors': <dynamic>[],
+        'ancestors': <dynamic>[
+          <dynamic>[
+            '\$.main.kit.entity.account',
+          ],
+        ],
       },
     },
     'dynamic_descriptor': <String, dynamic>{
@@ -2877,287 +2559,9 @@ class Config {
         },
       },
       'relations': <String, dynamic>{
-        'ancestors': <dynamic>[],
-      },
-    },
-    'i_frame_create_instance': <String, dynamic>{
-      'fields': <dynamic>[
-        <String, dynamic>{
-          'name': 'amount',
-          'title': 'Amount',
-          'type': '`\$STRING`',
-          'short': 'The amount that the payment iFrame is for',
-        },
-        <String, dynamic>{
-          'name': 'currency',
-          'title': 'Currency',
-          'type': '`\$STRING`',
-        },
-        <String, dynamic>{
-          'name': 'customer',
-          'title': 'Customer',
-          'type': '`\$OBJECT`',
-        },
-        <String, dynamic>{
-          'name': 'initializeTransaction',
-          'title': 'Initialize Transaction',
-          'type': '`\$BOOLEAN`',
-          'short': 'Make a tranaction init in the background',
-        },
-        <String, dynamic>{
-          'name': 'label',
-          'title': 'Label',
-          'type': '`\$STRING`',
-          'req': true,
-          'short': 'A word or short phrase that describes the iframe instance.',
-        },
-        <String, dynamic>{
-          'name': 'language',
-          'title': 'Language',
-          'type': '`\$STRING`',
-        },
-        <String, dynamic>{
-          'name': 'reference',
-          'title': 'Reference',
-          'type': '`\$STRING`',
-          'short': 'Merchant reference.',
-        },
-        <String, dynamic>{
-          'name': 'timeout',
-          'title': 'Timeout',
-          'type': '`\$NUMBER`',
-          'short': 'timeout in seconds',
-        },
-        <String, dynamic>{
-          'name': 'tokens',
-          'title': 'Tokens',
-          'type': '`\$ARRAY`',
-        },
-      ],
-      'name': 'i_frame_create_instance',
-      'op': <String, dynamic>{
-        'create': <String, dynamic>{
-          'input': 'data',
-          'name': 'create',
-          'points': <dynamic>[
-            <String, dynamic>{
-              'kind': 'http',
-              'method': 'POST',
-              'orig': '/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init',
-              'segments': <dynamic>[
-                <String, dynamic>{
-                  'lit': 'api',
-                },
-                <String, dynamic>{
-                  'lit': 'v4',
-                },
-                <String, dynamic>{
-                  'lit': 'accounts',
-                },
-                <String, dynamic>{
-                  'var': 'account_id',
-                },
-                <String, dynamic>{
-                  'lit': 'payment-iframe',
-                },
-                <String, dynamic>{
-                  'var': 'payment_iframe_id',
-                },
-                <String, dynamic>{
-                  'lit': 'instance',
-                },
-                <String, dynamic>{
-                  'lit': 'init',
-                },
-              ],
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'payment-iframe',
-                '{payment_iframe_id}',
-                'instance',
-                'init',
-              ],
-              'rename': <String, dynamic>{
-                'param': <String, dynamic>{
-                  'accountId': 'account_id',
-                  'iframeId': 'payment_iframe_id',
-                },
-              },
-              'transform': <String, dynamic>{
-                'req': <String, dynamic>{
-                  'amount': '`reqdata.amount`',
-                  'currency': '`reqdata.currency`',
-                  'customer': '`reqdata.customer`',
-                  'initializeTransaction': '`reqdata.initialize_transaction`',
-                  'label': '`reqdata.label`',
-                  'language': '`reqdata.language`',
-                  'reference': '`reqdata.reference`',
-                  'timeout': '`reqdata.timeout`',
-                  'tokens': '`reqdata.token`',
-                },
-                'res': '`body`',
-              },
-              'args': <String, dynamic>{
-                'params': <dynamic>[
-                  <String, dynamic>{
-                    'name': 'account_id',
-                    'orig': 'accountId',
-                    'type': '`\$STRING`',
-                    'kind': 'param',
-                    'reqd': true,
-                    'example': 120615523104,
-                  },
-                  <String, dynamic>{
-                    'name': 'payment_iframe_id',
-                    'orig': 'iframeId',
-                    'type': '`\$STRING`',
-                    'kind': 'param',
-                    'reqd': true,
-                    'example': 'ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9',
-                  },
-                ],
-              },
-              'select': <String, dynamic>{
-                'exist': <dynamic>[
-                  'account_id',
-                  'payment_iframe_id',
-                ],
-              },
-              'response': <String, dynamic>{
-                'kind': 'json',
-                'media': 'application/json',
-              },
-            },
-          ],
-        },
-      },
-      'relations': <String, dynamic>{
         'ancestors': <dynamic>[
           <dynamic>[
-            '\$.main.kit.entity.payment_iframe',
-          ],
-        ],
-      },
-    },
-    'i_frame_instance': <String, dynamic>{
-      'fields': <dynamic>[
-        <String, dynamic>{
-          'name': 'id',
-          'title': 'Id',
-          'type': '`\$STRING`',
-        },
-      ],
-      'id': <String, dynamic>{
-        'field': 'id',
-        'name': 'id',
-      },
-      'name': 'i_frame_instance',
-      'op': <String, dynamic>{
-        'load': <String, dynamic>{
-          'input': 'data',
-          'name': 'load',
-          'points': <dynamic>[
-            <String, dynamic>{
-              'kind': 'http',
-              'method': 'GET',
-              'orig': '/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}',
-              'segments': <dynamic>[
-                <String, dynamic>{
-                  'lit': 'api',
-                },
-                <String, dynamic>{
-                  'lit': 'v4',
-                },
-                <String, dynamic>{
-                  'lit': 'accounts',
-                },
-                <String, dynamic>{
-                  'var': 'account_id',
-                },
-                <String, dynamic>{
-                  'lit': 'payment-iframe',
-                },
-                <String, dynamic>{
-                  'var': 'payment_iframe_id',
-                },
-                <String, dynamic>{
-                  'lit': 'instance',
-                },
-                <String, dynamic>{
-                  'var': 'id',
-                },
-              ],
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'payment-iframe',
-                '{payment_iframe_id}',
-                'instance',
-                '{id}',
-              ],
-              'rename': <String, dynamic>{
-                'param': <String, dynamic>{
-                  'accountId': 'account_id',
-                  'iframeId': 'payment_iframe_id',
-                  'iframeInstanceId': 'id',
-                },
-              },
-              'transform': <String, dynamic>{
-                'req': '`reqdata`',
-                'res': '`body`',
-              },
-              'args': <String, dynamic>{
-                'params': <dynamic>[
-                  <String, dynamic>{
-                    'name': 'account_id',
-                    'orig': 'accountId',
-                    'type': '`\$STRING`',
-                    'kind': 'param',
-                    'reqd': true,
-                    'example': 120615523104,
-                  },
-                  <String, dynamic>{
-                    'name': 'id',
-                    'orig': 'iframeInstanceId',
-                    'type': '`\$STRING`',
-                    'kind': 'param',
-                    'reqd': true,
-                    'example': 'ifri_2a08d8fc30b64a8a9d8b9f0ec37b59c9',
-                  },
-                  <String, dynamic>{
-                    'name': 'payment_iframe_id',
-                    'orig': 'iframeId',
-                    'type': '`\$STRING`',
-                    'kind': 'param',
-                    'reqd': true,
-                    'example': 'ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9',
-                  },
-                ],
-              },
-              'select': <String, dynamic>{
-                'exist': <dynamic>[
-                  'account_id',
-                  'id',
-                  'payment_iframe_id',
-                ],
-              },
-              'response': <String, dynamic>{
-                'kind': 'json',
-                'media': 'application/json',
-              },
-            },
-          ],
-        },
-      },
-      'relations': <String, dynamic>{
-        'ancestors': <dynamic>[
-          <dynamic>[
-            '\$.main.kit.entity.payment_iframe',
+            '\$.main.kit.entity.account',
           ],
         ],
       },
@@ -3473,6 +2877,81 @@ class Config {
             },
           ],
         },
+        'remove': <String, dynamic>{
+          'input': 'data',
+          'name': 'remove',
+          'points': <dynamic>[
+            <String, dynamic>{
+              'kind': 'http',
+              'method': 'DELETE',
+              'orig': '/api/v4/accounts/{accountId}/payment-iframe/{iframeId}',
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'payment-iframe',
+                },
+                <String, dynamic>{
+                  'var': 'iframe_id',
+                },
+              ],
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'payment-iframe',
+                '{iframe_id}',
+              ],
+              'rename': <String, dynamic>{
+                'param': <String, dynamic>{
+                  'accountId': 'account_id',
+                  'iframeId': 'iframe_id',
+                },
+              },
+              'transform': <String, dynamic>{
+                'req': '`reqdata`',
+                'res': '`body`',
+              },
+              'args': <String, dynamic>{
+                'params': <dynamic>[
+                  <String, dynamic>{
+                    'name': 'account_id',
+                    'orig': 'accountId',
+                    'type': '`\$STRING`',
+                    'kind': 'param',
+                    'reqd': true,
+                    'example': 120615523104,
+                  },
+                  <String, dynamic>{
+                    'name': 'iframe_id',
+                    'orig': 'iframeId',
+                    'type': '`\$STRING`',
+                    'kind': 'param',
+                    'reqd': true,
+                    'example': 'ifr_d193148ac2624de7b43a191682a8822f',
+                  },
+                ],
+              },
+              'select': <String, dynamic>{
+                'exist': <dynamic>[
+                  'account_id',
+                  'iframe_id',
+                ],
+              },
+            },
+          ],
+        },
         'update': <String, dynamic>{
           'input': 'data',
           'name': 'update',
@@ -3566,51 +3045,78 @@ class Config {
       'relations': <String, dynamic>{
         'ancestors': <dynamic>[
           <dynamic>[
-            '\$.main.kit.entity.payment_iframe',
+            '\$.main.kit.entity.account',
+          ],
+          <dynamic>[
+            '\$.main.kit.entity.account',
           ],
         ],
       },
     },
-    'init': <String, dynamic>{
+    'iframe_instance': <String, dynamic>{
       'fields': <dynamic>[
+        <String, dynamic>{
+          'name': 'amount',
+          'title': 'Amount',
+          'type': '`\$STRING`',
+          'short': 'The amount that the payment iFrame is for',
+        },
+        <String, dynamic>{
+          'name': 'currency',
+          'title': 'Currency',
+          'type': '`\$STRING`',
+        },
         <String, dynamic>{
           'name': 'customer',
           'title': 'Customer',
           'type': '`\$OBJECT`',
         },
         <String, dynamic>{
-          'name': 'description',
-          'title': 'Description',
+          'name': 'id',
+          'title': 'Id',
           'type': '`\$STRING`',
         },
         <String, dynamic>{
-          'name': 'items',
-          'title': 'Items',
+          'name': 'initializeTransaction',
+          'title': 'Initialize Transaction',
+          'type': '`\$BOOLEAN`',
+          'short': 'Make a tranaction init in the background',
+        },
+        <String, dynamic>{
+          'name': 'label',
+          'title': 'Label',
+          'type': '`\$STRING`',
+          'req': true,
+          'short': 'A word or short phrase that describes the iframe instance.',
+        },
+        <String, dynamic>{
+          'name': 'language',
+          'title': 'Language',
+          'type': '`\$STRING`',
+        },
+        <String, dynamic>{
+          'name': 'reference',
+          'title': 'Reference',
+          'type': '`\$STRING`',
+          'short': 'Merchant reference.',
+        },
+        <String, dynamic>{
+          'name': 'timeout',
+          'title': 'Timeout',
+          'type': '`\$NUMBER`',
+          'short': 'timeout in seconds',
+        },
+        <String, dynamic>{
+          'name': 'tokens',
+          'title': 'Tokens',
           'type': '`\$ARRAY`',
         },
-        <String, dynamic>{
-          'name': 'level2',
-          'title': 'Level2',
-          'type': '`\$OBJECT`',
-        },
-        <String, dynamic>{
-          'name': 'level3',
-          'title': 'Level3',
-          'type': '`\$OBJECT`',
-        },
-        <String, dynamic>{
-          'name': 'shippingAddress',
-          'title': 'Shipping Address',
-          'type': '`\$OBJECT`',
-          'req': true,
-        },
-        <String, dynamic>{
-          'name': 'trace',
-          'title': 'Trace',
-          'type': '`\$OBJECT`',
-        },
       ],
-      'name': 'init',
+      'id': <String, dynamic>{
+        'field': 'id',
+        'name': 'id',
+      },
+      'name': 'iframe_instance',
       'op': <String, dynamic>{
         'create': <String, dynamic>{
           'input': 'data',
@@ -3619,173 +3125,7 @@ class Config {
             <String, dynamic>{
               'kind': 'http',
               'method': 'POST',
-              'orig': '/api/v4/accounts/{accountId}/payments/init',
-              'segments': <dynamic>[
-                <String, dynamic>{
-                  'lit': 'api',
-                },
-                <String, dynamic>{
-                  'lit': 'v4',
-                },
-                <String, dynamic>{
-                  'lit': 'accounts',
-                },
-                <String, dynamic>{
-                  'var': 'account_id',
-                },
-                <String, dynamic>{
-                  'lit': 'payments',
-                },
-                <String, dynamic>{
-                  'lit': 'init',
-                },
-              ],
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                'payments',
-                'init',
-              ],
-              'rename': <String, dynamic>{
-                'param': <String, dynamic>{
-                  'accountId': 'account_id',
-                },
-              },
-              'transform': <String, dynamic>{
-                'req': '`reqdata`',
-                'res': '`body`',
-              },
-              'args': <String, dynamic>{
-                'params': <dynamic>[
-                  <String, dynamic>{
-                    'name': 'account_id',
-                    'orig': 'accountId',
-                    'type': '`\$STRING`',
-                    'kind': 'param',
-                    'reqd': true,
-                    'example': '120615523104',
-                  },
-                ],
-              },
-              'select': <String, dynamic>{
-                'exist': <dynamic>[
-                  'account_id',
-                ],
-              },
-              'response': <String, dynamic>{
-                'kind': 'json',
-                'media': 'application/json',
-              },
-            },
-          ],
-        },
-      },
-      'relations': <String, dynamic>{
-        'ancestors': <dynamic>[],
-      },
-    },
-    'list_api_key_scopes_entry': <String, dynamic>{
-      'fields': <dynamic>[
-        <String, dynamic>{
-          'name': 'category',
-          'title': 'Category',
-          'type': '`\$STRING`',
-          'short': 'Scoped category',
-        },
-        <String, dynamic>{
-          'name': 'description',
-          'title': 'Description',
-          'type': '`\$STRING`',
-          'short': 'A short description for the scope',
-        },
-        <String, dynamic>{
-          'name': 'enabled',
-          'title': 'Enabled',
-          'type': '`\$BOOLEAN`',
-          'short': 'Indicates if the scope is enabled.',
-        },
-        <String, dynamic>{
-          'name': 'level',
-          'title': 'Level',
-          'type': '`\$INTEGER`',
-          'short': 'The scopes level.',
-        },
-        <String, dynamic>{
-          'name': 'scope',
-          'title': 'Scope',
-          'type': '`\$STRING`',
-          'short': '| **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account…',
-        },
-      ],
-      'name': 'list_api_key_scopes_entry',
-      'op': <String, dynamic>{
-        'list': <String, dynamic>{
-          'input': 'data',
-          'name': 'list',
-          'points': <dynamic>[
-            <String, dynamic>{
-              'kind': 'http',
-              'method': 'GET',
-              'orig': '/api/v4/api-key-scopes',
-              'segments': <dynamic>[
-                <String, dynamic>{
-                  'lit': 'api',
-                },
-                <String, dynamic>{
-                  'lit': 'v4',
-                },
-                <String, dynamic>{
-                  'lit': 'api-key-scopes',
-                },
-              ],
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'api-key-scopes',
-              ],
-              'rename': <String, dynamic>{},
-              'transform': <String, dynamic>{
-                'req': '`reqdata`',
-                'res': '`body`',
-              },
-              'args': <String, dynamic>{},
-              'select': <String, dynamic>{},
-              'response': <String, dynamic>{
-                'kind': 'json',
-                'media': 'application/json',
-              },
-            },
-          ],
-        },
-      },
-      'relations': <String, dynamic>{
-        'ancestors': <dynamic>[],
-      },
-    },
-    'payment_iframe': <String, dynamic>{
-      'fields': <dynamic>[
-        <String, dynamic>{
-          'name': 'id',
-          'title': 'Id',
-          'type': '`\$STRING`',
-        },
-      ],
-      'id': <String, dynamic>{
-        'field': 'id',
-        'name': 'id',
-      },
-      'name': 'payment_iframe',
-      'op': <String, dynamic>{
-        'remove': <String, dynamic>{
-          'input': 'data',
-          'name': 'remove',
-          'points': <dynamic>[
-            <String, dynamic>{
-              'kind': 'http',
-              'method': 'DELETE',
-              'orig': '/api/v4/accounts/{accountId}/payment-iframe/{iframeId}',
+              'orig': '/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init',
               'segments': <dynamic>[
                 <String, dynamic>{
                   'lit': 'api',
@@ -3803,6 +3143,109 @@ class Config {
                   'lit': 'payment-iframe',
                 },
                 <String, dynamic>{
+                  'var': 'payment_iframe_id',
+                },
+                <String, dynamic>{
+                  'lit': 'instance',
+                },
+                <String, dynamic>{
+                  'lit': 'init',
+                },
+              ],
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'payment-iframe',
+                '{payment_iframe_id}',
+                'instance',
+                'init',
+              ],
+              'rename': <String, dynamic>{
+                'param': <String, dynamic>{
+                  'accountId': 'account_id',
+                  'iframeId': 'payment_iframe_id',
+                },
+              },
+              'transform': <String, dynamic>{
+                'req': <String, dynamic>{
+                  'amount': '`reqdata.amount`',
+                  'currency': '`reqdata.currency`',
+                  'customer': '`reqdata.customer`',
+                  'initializeTransaction': '`reqdata.initialize_transaction`',
+                  'label': '`reqdata.label`',
+                  'language': '`reqdata.language`',
+                  'reference': '`reqdata.reference`',
+                  'timeout': '`reqdata.timeout`',
+                  'tokens': '`reqdata.token`',
+                },
+                'res': '`body`',
+              },
+              'args': <String, dynamic>{
+                'params': <dynamic>[
+                  <String, dynamic>{
+                    'name': 'account_id',
+                    'orig': 'accountId',
+                    'type': '`\$STRING`',
+                    'kind': 'param',
+                    'reqd': true,
+                    'example': 120615523104,
+                  },
+                  <String, dynamic>{
+                    'name': 'payment_iframe_id',
+                    'orig': 'iframeId',
+                    'type': '`\$STRING`',
+                    'kind': 'param',
+                    'reqd': true,
+                    'example': 'ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9',
+                  },
+                ],
+              },
+              'select': <String, dynamic>{
+                'exist': <dynamic>[
+                  'account_id',
+                  'payment_iframe_id',
+                ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
+              },
+            },
+          ],
+        },
+        'load': <String, dynamic>{
+          'input': 'data',
+          'name': 'load',
+          'points': <dynamic>[
+            <String, dynamic>{
+              'kind': 'http',
+              'method': 'GET',
+              'orig': '/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}',
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'payment-iframe',
+                },
+                <String, dynamic>{
+                  'var': 'payment_iframe_id',
+                },
+                <String, dynamic>{
+                  'lit': 'instance',
+                },
+                <String, dynamic>{
                   'var': 'id',
                 },
               ],
@@ -3812,12 +3255,15 @@ class Config {
                 'accounts',
                 '{account_id}',
                 'payment-iframe',
+                '{payment_iframe_id}',
+                'instance',
                 '{id}',
               ],
               'rename': <String, dynamic>{
                 'param': <String, dynamic>{
                   'accountId': 'account_id',
-                  'iframeId': 'id',
+                  'iframeId': 'payment_iframe_id',
+                  'iframeInstanceId': 'id',
                 },
               },
               'transform': <String, dynamic>{
@@ -3836,11 +3282,478 @@ class Config {
                   },
                   <String, dynamic>{
                     'name': 'id',
+                    'orig': 'iframeInstanceId',
+                    'type': '`\$STRING`',
+                    'kind': 'param',
+                    'reqd': true,
+                    'example': 'ifri_2a08d8fc30b64a8a9d8b9f0ec37b59c9',
+                  },
+                  <String, dynamic>{
+                    'name': 'payment_iframe_id',
                     'orig': 'iframeId',
                     'type': '`\$STRING`',
                     'kind': 'param',
                     'reqd': true,
-                    'example': 'ifr_d193148ac2624de7b43a191682a8822f',
+                    'example': 'ifr_2a08d8fc30b64a8a9d8b9f0ec37b59c9',
+                  },
+                ],
+              },
+              'select': <String, dynamic>{
+                'exist': <dynamic>[
+                  'account_id',
+                  'id',
+                  'payment_iframe_id',
+                ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
+              },
+            },
+          ],
+        },
+      },
+      'relations': <String, dynamic>{
+        'ancestors': <dynamic>[
+          <dynamic>[
+            '\$.main.kit.entity.account',
+          ],
+        ],
+      },
+    },
+    'n3_d': <String, dynamic>{
+      'fields': <dynamic>[],
+      'name': 'n3_d',
+      'op': <String, dynamic>{
+        'load': <String, dynamic>{
+          'input': 'data',
+          'name': 'load',
+          'points': <dynamic>[
+            <String, dynamic>{
+              'kind': 'http',
+              'method': 'GET',
+              'orig': '/api/v4/accounts/{accountId}/3DS/{resourceId}/status',
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': '3DS',
+                },
+                <String, dynamic>{
+                  'var': 'resource_id',
+                },
+                <String, dynamic>{
+                  'lit': 'status',
+                },
+              ],
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                '3DS',
+                '{resource_id}',
+                'status',
+              ],
+              'rename': <String, dynamic>{
+                'param': <String, dynamic>{
+                  'accountId': 'account_id',
+                  'resourceId': 'resource_id',
+                },
+              },
+              'transform': <String, dynamic>{
+                'req': '`reqdata`',
+                'res': '`body`',
+              },
+              'args': <String, dynamic>{
+                'params': <dynamic>[
+                  <String, dynamic>{
+                    'name': 'account_id',
+                    'orig': 'accountId',
+                    'type': '`\$STRING`',
+                    'kind': 'param',
+                    'reqd': true,
+                    'example': '120615523104',
+                  },
+                  <String, dynamic>{
+                    'name': 'resource_id',
+                    'orig': 'resourceId',
+                    'type': '`\$STRING`',
+                    'kind': 'param',
+                    'reqd': true,
+                    'example': 'tds_23d0e53de3c64e94887116da65abc8ce',
+                  },
+                ],
+              },
+              'select': <String, dynamic>{
+                '\$action': 'status',
+                'exist': <dynamic>[
+                  'account_id',
+                  'resource_id',
+                ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
+              },
+            },
+          ],
+        },
+      },
+      'relations': <String, dynamic>{
+        'ancestors': <dynamic>[
+          <dynamic>[
+            '\$.main.kit.entity.account',
+          ],
+        ],
+      },
+    },
+    'record': <String, dynamic>{
+      'fields': <dynamic>[
+        <String, dynamic>{
+          'name': 'id',
+          'title': 'Id',
+          'type': '`\$STRING`',
+        },
+      ],
+      'id': <String, dynamic>{
+        'field': 'id',
+        'name': 'id',
+      },
+      'name': 'record',
+      'op': <String, dynamic>{
+        'remove': <String, dynamic>{
+          'input': 'data',
+          'name': 'remove',
+          'points': <dynamic>[
+            <String, dynamic>{
+              'kind': 'http',
+              'method': 'DELETE',
+              'orig': '/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}',
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'account-updater',
+                },
+                <String, dynamic>{
+                  'lit': 'subscriptions',
+                },
+                <String, dynamic>{
+                  'var': 'subscription_id',
+                },
+                <String, dynamic>{
+                  'lit': 'records',
+                },
+                <String, dynamic>{
+                  'var': 'id',
+                },
+              ],
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'account-updater',
+                'subscriptions',
+                '{subscription_id}',
+                'records',
+                '{id}',
+              ],
+              'rename': <String, dynamic>{
+                'param': <String, dynamic>{
+                  'account': 'account_id',
+                  'recordId': 'id',
+                  'subscriptionId': 'subscription_id',
+                },
+              },
+              'transform': <String, dynamic>{
+                'req': '`reqdata`',
+                'res': '`body`',
+              },
+              'args': <String, dynamic>{
+                'params': <dynamic>[
+                  <String, dynamic>{
+                    'name': 'account_id',
+                    'orig': 'account',
+                    'type': '`\$STRING`',
+                    'kind': 'param',
+                    'reqd': true,
+                    'example': 120615523104,
+                  },
+                  <String, dynamic>{
+                    'name': 'id',
+                    'orig': 'recordId',
+                    'type': '`\$STRING`',
+                    'kind': 'param',
+                    'reqd': true,
+                    'example': 120615523104,
+                  },
+                  <String, dynamic>{
+                    'name': 'subscription_id',
+                    'orig': 'subscriptionId',
+                    'type': '`\$STRING`',
+                    'kind': 'param',
+                    'reqd': true,
+                    'example': 120615523104,
+                  },
+                ],
+              },
+              'select': <String, dynamic>{
+                'exist': <dynamic>[
+                  'account_id',
+                  'id',
+                  'subscription_id',
+                ],
+              },
+            },
+          ],
+        },
+      },
+      'relations': <String, dynamic>{
+        'ancestors': <dynamic>[
+          <dynamic>[
+            '\$.main.kit.entity.account',
+            '\$.main.kit.entity.subscription',
+          ],
+        ],
+      },
+    },
+    'subscription': <String, dynamic>{
+      'fields': <dynamic>[
+        <String, dynamic>{
+          'name': 'createdAt',
+          'title': 'Created At',
+          'type': '`\$STRING`',
+          'short': 'When this schedule was created',
+          'format': 'date-time',
+        },
+        <String, dynamic>{
+          'name': 'enabled',
+          'title': 'Enabled',
+          'type': '`\$BOOLEAN`',
+          'short': 'Whether this schedule is enabled or not',
+        },
+        <String, dynamic>{
+          'name': 'id',
+          'title': 'Id',
+          'type': '`\$STRING`',
+          'short': 'The ID of the schedule',
+        },
+        <String, dynamic>{
+          'name': 'periodDate',
+          'title': 'Period Date',
+          'type': '`\$STRING`',
+          'short': 'The date that should be used to calculate when a schedule should run',
+          'format': 'date',
+        },
+        <String, dynamic>{
+          'name': 'periodId',
+          'title': 'Period Id',
+          'type': '`\$STRING`',
+          'short': 'How often a specified action should happen.',
+        },
+        <String, dynamic>{
+          'name': 'records',
+          'title': 'Records',
+          'type': '`\$ARRAY`',
+        },
+        <String, dynamic>{
+          'name': 'responseFormat',
+          'title': 'Response Format',
+          'type': '`\$STRING`',
+          'short': 'The formats that an Account Updater schedule can be created with, and that the values can be returned in.',
+        },
+        <String, dynamic>{
+          'name': 'templateRef',
+          'title': 'Template Ref',
+          'type': '`\$STRING`',
+          'short': 'The ShieldConex template reference',
+        },
+        <String, dynamic>{
+          'name': 'updatedAt',
+          'title': 'Updated At',
+          'type': '`\$STRING`',
+          'short': 'When this record was last updated',
+          'format': 'date-time',
+        },
+      ],
+      'id': <String, dynamic>{
+        'field': 'id',
+        'name': 'id',
+      },
+      'name': 'subscription',
+      'op': <String, dynamic>{
+        'load': <String, dynamic>{
+          'input': 'data',
+          'name': 'load',
+          'points': <dynamic>[
+            <String, dynamic>{
+              'kind': 'http',
+              'method': 'GET',
+              'orig': '/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}',
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'account-updater',
+                },
+                <String, dynamic>{
+                  'lit': 'subscriptions',
+                },
+                <String, dynamic>{
+                  'var': 'id',
+                },
+              ],
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'account-updater',
+                'subscriptions',
+                '{id}',
+              ],
+              'rename': <String, dynamic>{
+                'param': <String, dynamic>{
+                  'account': 'account_id',
+                  'subscriptionId': 'id',
+                },
+              },
+              'transform': <String, dynamic>{
+                'req': '`reqdata`',
+                'res': '`body`',
+              },
+              'args': <String, dynamic>{
+                'params': <dynamic>[
+                  <String, dynamic>{
+                    'name': 'account_id',
+                    'orig': 'account',
+                    'type': '`\$STRING`',
+                    'kind': 'param',
+                    'reqd': true,
+                    'example': 120615523104,
+                  },
+                  <String, dynamic>{
+                    'name': 'id',
+                    'orig': 'subscriptionId',
+                    'type': '`\$STRING`',
+                    'kind': 'param',
+                    'reqd': true,
+                    'example': 'css_42ffe2fd59e74d719970f1c966430323',
+                  },
+                ],
+              },
+              'select': <String, dynamic>{
+                'exist': <dynamic>[
+                  'account_id',
+                  'id',
+                ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
+              },
+            },
+          ],
+        },
+        'remove': <String, dynamic>{
+          'input': 'data',
+          'name': 'remove',
+          'points': <dynamic>[
+            <String, dynamic>{
+              'kind': 'http',
+              'method': 'DELETE',
+              'orig': '/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}',
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'account-updater',
+                },
+                <String, dynamic>{
+                  'lit': 'subscriptions',
+                },
+                <String, dynamic>{
+                  'var': 'id',
+                },
+              ],
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'account-updater',
+                'subscriptions',
+                '{id}',
+              ],
+              'rename': <String, dynamic>{
+                'param': <String, dynamic>{
+                  'account': 'account_id',
+                  'subscriptionId': 'id',
+                },
+              },
+              'transform': <String, dynamic>{
+                'req': '`reqdata`',
+                'res': '`body`',
+              },
+              'args': <String, dynamic>{
+                'params': <dynamic>[
+                  <String, dynamic>{
+                    'name': 'account_id',
+                    'orig': 'account',
+                    'type': '`\$STRING`',
+                    'kind': 'param',
+                    'reqd': true,
+                    'example': 120615523104,
+                  },
+                  <String, dynamic>{
+                    'name': 'id',
+                    'orig': 'subscriptionId',
+                    'type': '`\$STRING`',
+                    'kind': 'param',
+                    'reqd': true,
+                    'example': 120615523104,
                   },
                 ],
               },
@@ -3853,24 +3766,114 @@ class Config {
             },
           ],
         },
+        'update': <String, dynamic>{
+          'input': 'data',
+          'name': 'update',
+          'points': <dynamic>[
+            <String, dynamic>{
+              'kind': 'http',
+              'method': 'PATCH',
+              'orig': '/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}',
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'account-updater',
+                },
+                <String, dynamic>{
+                  'lit': 'subscriptions',
+                },
+                <String, dynamic>{
+                  'var': 'id',
+                },
+              ],
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'account-updater',
+                'subscriptions',
+                '{id}',
+              ],
+              'rename': <String, dynamic>{
+                'param': <String, dynamic>{
+                  'account': 'account_id',
+                  'subscriptionId': 'id',
+                },
+              },
+              'transform': <String, dynamic>{
+                'req': <String, dynamic>{
+                  'enabled': '`reqdata.enabled`',
+                  'periodDate': '`reqdata.period_date`',
+                  'periodId': '`reqdata.period_id`',
+                  'responseFormat': '`reqdata.response_format`',
+                },
+                'res': '`body`',
+              },
+              'args': <String, dynamic>{
+                'params': <dynamic>[
+                  <String, dynamic>{
+                    'name': 'account_id',
+                    'orig': 'account',
+                    'type': '`\$STRING`',
+                    'kind': 'param',
+                    'reqd': true,
+                    'example': 120615523104,
+                  },
+                  <String, dynamic>{
+                    'name': 'id',
+                    'orig': 'subscriptionId',
+                    'type': '`\$STRING`',
+                    'kind': 'param',
+                    'reqd': true,
+                    'example': 'css_42ffe2fd59e74d719970f1c966430323',
+                  },
+                ],
+              },
+              'select': <String, dynamic>{
+                'exist': <dynamic>[
+                  'account_id',
+                  'id',
+                ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
+              },
+            },
+          ],
+        },
       },
       'relations': <String, dynamic>{
-        'ancestors': <dynamic>[],
+        'ancestors': <dynamic>[
+          <dynamic>[
+            '\$.main.kit.entity.account',
+          ],
+        ],
       },
     },
-    'three_d_secure_auth': <String, dynamic>{
+    'three_d_secure_browser_authenticate': <String, dynamic>{
       'fields': <dynamic>[
         <String, dynamic>{
           'name': 'browser',
           'title': 'Browser',
           'type': '`\$OBJECT`',
-          'req': true,
         },
         <String, dynamic>{
           'name': 'card',
           'title': 'Card',
           'type': '`\$OBJECT`',
-          'req': true,
         },
         <String, dynamic>{
           'name': 'challenge',
@@ -3880,13 +3883,18 @@ class Config {
         <String, dynamic>{
           'name': 'customer',
           'title': 'Customer',
-          'type': '`\$OBJECT`',
+          'type': <dynamic>[
+            '`\$ONE`',
+            <dynamic>[
+              '`\$OBJECT`',
+              '`\$NULL`',
+            ],
+          ],
         },
         <String, dynamic>{
           'name': 'purchase',
           'title': 'Purchase',
           'type': '`\$OBJECT`',
-          'req': true,
         },
         <String, dynamic>{
           'name': 'serverTransactionID',
@@ -3898,7 +3906,6 @@ class Config {
           'name': 'shipping',
           'title': 'Shipping',
           'type': '`\$OBJECT`',
-          'req': true,
         },
         <String, dynamic>{
           'name': 'status',
@@ -3923,7 +3930,7 @@ class Config {
           'type': '`\$OBJECT`',
         },
       ],
-      'name': 'three_d_secure_auth',
+      'name': 'three_d_secure_browser_authenticate',
       'op': <String, dynamic>{
         'create': <String, dynamic>{
           'input': 'data',
@@ -4018,7 +4025,11 @@ class Config {
         },
       },
       'relations': <String, dynamic>{
-        'ancestors': <dynamic>[],
+        'ancestors': <dynamic>[
+          <dynamic>[
+            '\$.main.kit.entity.account',
+          ],
+        ],
       },
     },
     'three_d_secure_browser_init': <String, dynamic>{
@@ -4026,13 +4037,25 @@ class Config {
         <String, dynamic>{
           'name': 'acsResultUrl',
           'title': 'Acs Result Url',
-          'type': '`\$STRING`',
+          'type': <dynamic>[
+            '`\$ONE`',
+            <dynamic>[
+              '`\$STRING`',
+              '`\$NULL`',
+            ],
+          ],
           'short': 'acs result checker url',
         },
         <String, dynamic>{
           'name': 'acsUrl',
           'title': 'Acs Url',
-          'type': '`\$STRING`',
+          'type': <dynamic>[
+            '`\$ONE`',
+            <dynamic>[
+              '`\$STRING`',
+              '`\$NULL`',
+            ],
+          ],
           'short': 'acs url',
         },
         <String, dynamic>{
@@ -4163,133 +4186,11 @@ class Config {
         },
       },
       'relations': <String, dynamic>{
-        'ancestors': <dynamic>[],
-      },
-    },
-    'three_d_secure_status': <String, dynamic>{
-      'fields': <dynamic>[
-        <String, dynamic>{
-          'name': 'error',
-          'title': 'Error',
-          'type': '`\$OBJECT`',
-        },
-        <String, dynamic>{
-          'name': 'info',
-          'title': 'Info',
-          'type': '`\$OBJECT`',
-        },
-        <String, dynamic>{
-          'name': 'serverTransactionID',
-          'title': 'Server Transaction Id',
-          'type': '`\$STRING`',
-          'short': 'server transaction id',
-        },
-        <String, dynamic>{
-          'name': 'status',
-          'title': 'Status',
-          'type': '`\$STRING`',
-          'short': '3DS Internal status',
-        },
-        <String, dynamic>{
-          'name': 'threeDSecure',
-          'title': 'Three D Secure',
-          'type': '`\$OBJECT`',
-        },
-        <String, dynamic>{
-          'name': 'threeDSecureId',
-          'title': 'Three D Secure Id',
-          'type': '`\$STRING`',
-          'short': '3DSecure transaction id',
-        },
-      ],
-      'name': 'three_d_secure_status',
-      'op': <String, dynamic>{
-        'load': <String, dynamic>{
-          'input': 'data',
-          'name': 'load',
-          'points': <dynamic>[
-            <String, dynamic>{
-              'kind': 'http',
-              'method': 'GET',
-              'orig': '/api/v4/accounts/{accountId}/3DS/{resourceId}/status',
-              'segments': <dynamic>[
-                <String, dynamic>{
-                  'lit': 'api',
-                },
-                <String, dynamic>{
-                  'lit': 'v4',
-                },
-                <String, dynamic>{
-                  'lit': 'accounts',
-                },
-                <String, dynamic>{
-                  'var': 'account_id',
-                },
-                <String, dynamic>{
-                  'lit': '3DS',
-                },
-                <String, dynamic>{
-                  'var': 'resource_id',
-                },
-                <String, dynamic>{
-                  'lit': 'status',
-                },
-              ],
-              'parts': <dynamic>[
-                'api',
-                'v4',
-                'accounts',
-                '{account_id}',
-                '3DS',
-                '{resource_id}',
-                'status',
-              ],
-              'rename': <String, dynamic>{
-                'param': <String, dynamic>{
-                  'accountId': 'account_id',
-                  'resourceId': 'resource_id',
-                },
-              },
-              'transform': <String, dynamic>{
-                'req': '`reqdata`',
-                'res': '`body`',
-              },
-              'args': <String, dynamic>{
-                'params': <dynamic>[
-                  <String, dynamic>{
-                    'name': 'account_id',
-                    'orig': 'accountId',
-                    'type': '`\$STRING`',
-                    'kind': 'param',
-                    'reqd': true,
-                    'example': '120615523104',
-                  },
-                  <String, dynamic>{
-                    'name': 'resource_id',
-                    'orig': 'resourceId',
-                    'type': '`\$STRING`',
-                    'kind': 'param',
-                    'reqd': true,
-                    'example': 'tds_23d0e53de3c64e94887116da65abc8ce',
-                  },
-                ],
-              },
-              'select': <String, dynamic>{
-                'exist': <dynamic>[
-                  'account_id',
-                  'resource_id',
-                ],
-              },
-              'response': <String, dynamic>{
-                'kind': 'json',
-                'media': 'application/json',
-              },
-            },
+        'ancestors': <dynamic>[
+          <dynamic>[
+            '\$.main.kit.entity.account',
           ],
-        },
-      },
-      'relations': <String, dynamic>{
-        'ancestors': <dynamic>[],
+        ],
       },
     },
     'transaction_detail': <String, dynamic>{
@@ -4298,13 +4199,11 @@ class Config {
           'name': 'amounts',
           'title': 'Amounts',
           'type': '`\$OBJECT`',
-          'req': true,
         },
         <String, dynamic>{
           'name': 'auth',
           'title': 'Auth',
           'type': '`\$OBJECT`',
-          'req': true,
         },
         <String, dynamic>{
           'name': 'card',
@@ -4352,12 +4251,6 @@ class Config {
           'name': 'shippingAddress',
           'title': 'Shipping Address',
           'type': '`\$OBJECT`',
-          'req': true,
-          'op': <String, dynamic>{
-            'update': <String, dynamic>{
-              'type': '`\$OBJECT`',
-            },
-          },
         },
         <String, dynamic>{
           'name': 'status',
@@ -4544,7 +4437,129 @@ class Config {
         },
       },
       'relations': <String, dynamic>{
-        'ancestors': <dynamic>[],
+        'ancestors': <dynamic>[
+          <dynamic>[
+            '\$.main.kit.entity.account',
+          ],
+        ],
+      },
+    },
+    'transaction_meta': <String, dynamic>{
+      'fields': <dynamic>[
+        <String, dynamic>{
+          'name': 'customer',
+          'title': 'Customer',
+          'type': '`\$OBJECT`',
+        },
+        <String, dynamic>{
+          'name': 'description',
+          'title': 'Description',
+          'type': '`\$STRING`',
+        },
+        <String, dynamic>{
+          'name': 'items',
+          'title': 'Items',
+          'type': '`\$ARRAY`',
+        },
+        <String, dynamic>{
+          'name': 'level2',
+          'title': 'Level2',
+          'type': '`\$OBJECT`',
+        },
+        <String, dynamic>{
+          'name': 'level3',
+          'title': 'Level3',
+          'type': '`\$OBJECT`',
+        },
+        <String, dynamic>{
+          'name': 'shippingAddress',
+          'title': 'Shipping Address',
+          'type': '`\$OBJECT`',
+        },
+        <String, dynamic>{
+          'name': 'trace',
+          'title': 'Trace',
+          'type': '`\$OBJECT`',
+        },
+      ],
+      'name': 'transaction_meta',
+      'op': <String, dynamic>{
+        'create': <String, dynamic>{
+          'input': 'data',
+          'name': 'create',
+          'points': <dynamic>[
+            <String, dynamic>{
+              'kind': 'http',
+              'method': 'POST',
+              'orig': '/api/v4/accounts/{accountId}/payments/init',
+              'segments': <dynamic>[
+                <String, dynamic>{
+                  'lit': 'api',
+                },
+                <String, dynamic>{
+                  'lit': 'v4',
+                },
+                <String, dynamic>{
+                  'lit': 'accounts',
+                },
+                <String, dynamic>{
+                  'var': 'account_id',
+                },
+                <String, dynamic>{
+                  'lit': 'payments',
+                },
+                <String, dynamic>{
+                  'lit': 'init',
+                },
+              ],
+              'parts': <dynamic>[
+                'api',
+                'v4',
+                'accounts',
+                '{account_id}',
+                'payments',
+                'init',
+              ],
+              'rename': <String, dynamic>{
+                'param': <String, dynamic>{
+                  'accountId': 'account_id',
+                },
+              },
+              'transform': <String, dynamic>{
+                'req': '`reqdata`',
+                'res': '`body`',
+              },
+              'args': <String, dynamic>{
+                'params': <dynamic>[
+                  <String, dynamic>{
+                    'name': 'account_id',
+                    'orig': 'accountId',
+                    'type': '`\$STRING`',
+                    'kind': 'param',
+                    'reqd': true,
+                    'example': '120615523104',
+                  },
+                ],
+              },
+              'select': <String, dynamic>{
+                'exist': <dynamic>[
+                  'account_id',
+                ],
+              },
+              'response': <String, dynamic>{
+                'kind': 'json',
+                'media': 'application/json',
+              },
+            },
+          ],
+        },
+      },
+      'relations': <String, dynamic>{
+        'ancestors': <dynamic>[
+          <dynamic>[
+            '\$.main.kit.entity.account',
+          ],
+        ],
       },
     },
     'webhook': <String, dynamic>{
@@ -4941,7 +4956,11 @@ class Config {
         },
       },
       'relations': <String, dynamic>{
-        'ancestors': <dynamic>[],
+        'ancestors': <dynamic>[
+          <dynamic>[
+            '\$.main.kit.entity.account',
+          ],
+        ],
       },
     },
   };

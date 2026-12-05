@@ -19,6 +19,13 @@ const Feature = types.Feature;
 const OpResult = types.OpResult;
 const Spec = spec_mod.Spec;
 
+// A client, or the error that refused its options: an error union carries no
+// payload, so the error travels here, as an operation's does in OpResult.
+pub const NewResult = union(enum) {
+    ok: *BluefinPayconexSDK,
+    err: *errmod.BluefinPayconexError,
+};
+
 pub const BluefinPayconexSDK = struct {
     mode: []const u8 = "live",
     options: Value = .{ .null = {} },
@@ -39,7 +46,7 @@ pub const BluefinPayconexSDK = struct {
     features: std.ArrayList(Feature),
     rootctx: ?*Context = null,
 
-    pub fn new(options: Value) *BluefinPayconexSDK {
+    pub fn new(options: Value) NewResult {
         return new_with(options, &.{});
     }
 
@@ -55,7 +62,7 @@ pub const BluefinPayconexSDK = struct {
     // purchases) by probing the config first; here the seam itself keeps the
     // set to one feature per name, so a suite can always hand in the feature
     // it needs and hold in any generated tree.
-    pub fn new_with(options: Value, extend: []const Feature) *BluefinPayconexSDK {
+    pub fn new_with(options: Value, extend: []const Feature) NewResult {
         const sdk = h.A().create(BluefinPayconexSDK) catch unreachable;
         sdk.* = .{
             .mode = "live",
@@ -77,7 +84,13 @@ pub const BluefinPayconexSDK = struct {
             .shared = h.omap(),
         }, null);
 
-        const opts = sdk.sdkUtility.make_options(rootctx);
+        // make_options refuses an active feature the config lacks unless an
+        // extension carries its name, so it reads the names from here.
+        const extended = h.omap();
+        for (extend) |f| h.setp(extended, f.name(), h.vbool(true));
+        h.setp(rootctx.shared, "extend$", extended);
+
+        const opts = sdk.sdkUtility.make_options(rootctx) catch return .{ .err = rootctx.take_err().? };
         sdk.options = opts;
 
         if (h.veq(h.getpath(&.{ "feature", "test", "active" }, opts), h.vbool(true))) {
@@ -90,41 +103,88 @@ pub const BluefinPayconexSDK = struct {
         // Add features in the resolved order (make_options puts an explicit
         // list order first, else defaults to test-first). Ordering matters:
         // the `test` feature installs the base mock transport and the
-        // transport features (retry/cache/netsim/proxy/ratelimit) wrap
-        // whatever is current, so `test` must be added before them to sit at
-        // the base of the transport wrapper chain.
+        // features whose model declares `transport: 'wrap'` wrap whatever is
+        // current, so `test` must be added before them to sit at the base of
+        // the transport wrapper chain.
         const feature_opts = h.to_map(h.getp(opts, "feature"));
         const feature_order = h.getpath(&.{ "__derived__", "featureorder" }, opts);
+        var placed: std.ArrayList([]const u8) = .empty;
         if (feature_opts == .object and feature_order == .array) {
             for (feature_order.array.data.items) |fname_v| {
                 if (fname_v != .string) continue;
                 const fname = fname_v.string;
-                const fopts = h.getp(feature_opts, fname);
-                if (fopts == .object) {
-                    if (h.get_bool(fopts, "active") orelse false) {
-                        sdk.sdkUtility.feature_add(rootctx, config.make_feature(fname));
+                if (!featureActive(feature_opts, fname)) continue;
+                const gen = config.make_feature(fname);
+                // An active name with no generated class is legal when an
+                // extend-supplied instance carries that name (station's adopt
+                // path): the instance takes the slot the order gives its name.
+                var carried: ?Feature = null;
+                if (!std.mem.eql(u8, gen.name(), fname)) {
+                    for (extend) |f| {
+                        if (std.mem.eql(u8, f.name(), fname)) {
+                            carried = f;
+                            break;
+                        }
                     }
+                }
+                if (carried) |f| {
+                    placed.append(h.A(), fname) catch {};
+                    sdk.sdkUtility.feature_add(rootctx, f);
+                } else {
+                    sdk.sdkUtility.feature_add(rootctx, gen);
                 }
             }
         }
 
-        // Add extension features (see new_with).
+        // Add extension features (see new_with). An extend feature is
+        // active by its option, else by its own flag.
         for (extend) |f| {
             var present = false;
+            for (placed.items) |name| {
+                if (std.mem.eql(u8, name, f.name())) present = true;
+            }
             for (sdk.features.items) |have| {
                 if (std.mem.eql(u8, have.name(), f.name())) present = true;
             }
-            if (!present) sdk.sdkUtility.feature_add(rootctx, f);
+            if (!present and extActive(feature_opts, f)) sdk.sdkUtility.feature_add(rootctx, f);
         }
 
-        // Initialize features.
+        // A signer wraps the base transport wherever it sits in the order: it
+        // inits after the last base feature and before every wrapping one.
         var snap: std.ArrayList(Feature) = .empty;
-        for (sdk.features.items) |f| snap.append(h.A(), f) catch {};
+        var signers: std.ArrayList(Feature) = .empty;
+        var at: usize = 0;
+        for (sdk.features.items) |f| {
+            const role = h.getpath(&.{ "feature", f.name(), "transport" }, cfg);
+            if (role == .string and std.mem.eql(u8, role.string, "sign")) {
+                signers.append(h.A(), f) catch {};
+                continue;
+            }
+            snap.append(h.A(), f) catch {};
+            if (role == .string and std.mem.eql(u8, role.string, "base")) at = snap.items.len;
+        }
+        snap.insertSlice(h.A(), at, signers.items) catch {};
         for (snap.items) |f| sdk.sdkUtility.feature_init(rootctx, f);
 
         sdk.sdkUtility.feature_hook(rootctx, "PostConstruct");
 
-        return sdk;
+        return .{ .ok = sdk };
+    }
+
+    fn featureActive(feature_opts: Value, fname: []const u8) bool {
+        if (feature_opts != .object) return false;
+        const fopts = h.getp(feature_opts, fname);
+        return fopts == .object and (h.get_bool(fopts, "active") orelse false);
+    }
+
+    fn extActive(feature_opts: Value, f: Feature) bool {
+        if (feature_opts == .object) {
+            const fopts = h.getp(feature_opts, f.name());
+            if (fopts == .object) {
+                if (h.get_bool(fopts, "active")) |b| return b;
+            }
+        }
+        return f.active();
     }
 
     pub fn options_map(self: *BluefinPayconexSDK) Value {
@@ -177,10 +237,7 @@ pub const BluefinPayconexSDK = struct {
                 .{ method, shown }) catch "");
         }
 
-        const params: Value = switch (h.to_map(h.getp(fetchargs, "params"))) {
-            .object => h.to_map(h.getp(fetchargs, "params")),
-            else => h.omap(),
-        };
+        const params: Value = utility_mod.direct_params(ctx, path, h.to_map(h.getp(fetchargs, "params")));
         const query: Value = switch (h.to_map(h.getp(fetchargs, "query"))) {
             .object => h.to_map(h.getp(fetchargs, "query")),
             else => h.omap(),
@@ -208,6 +265,22 @@ pub const BluefinPayconexSDK = struct {
             const uh = h.getp(fetchargs, "headers");
             var it = uh.object.iterator();
             while (it.next()) |kv| h.setp(spec.headers, kv.key_ptr.*, kv.value_ptr.*);
+        }
+
+        // A raw request has no point to declare its response type, so it
+        // asks for the JSON it reads: an API that negotiates on Accept
+        // otherwise answers in its own default format. A caller's own accept
+        // wins.
+        if (spec.headers == .object) {
+            var has_accept = false;
+            var hit = spec.headers.object.iterator();
+            while (hit.next()) |kv| {
+                if (std.ascii.eqlIgnoreCase(kv.key_ptr.*, "accept")) {
+                    has_accept = true;
+                    break;
+                }
+            }
+            if (!has_accept) h.setp(spec.headers, "accept", h.vstr("application/json"));
         }
 
         _ = try self.sdkUtility.prepare_auth(ctx);
@@ -301,27 +374,42 @@ pub const BluefinPayconexSDK = struct {
                 break :blk if (jf == .function) h.call_json(jf) else h.vnull();
             };
 
+            // Bytes are not text: decoding them would invent characters.
+            const rawbody = h.getp(fetched, "body");
+            const rawtext: ?Value = if (utility_mod.is_binary_response(h.vnull(), utility_mod.body_header(headers, "content-type")))
+                null
+            else if (no_body)
+                h.vstr("")
+            else if (rawbody == .string)
+                rawbody
+            else
+                null;
+
             if (!no_body and (h.get_bool(fetched, "unreadable") orelse false)) {
                 const failed: ?*errmod.BluefinPayconexError = if (200 <= status and status < 300) null else ctx.make_error(
                     "request_status",
                     std.fmt.allocPrint(h.A(), "request: {d}: {s}", .{ status, h.get_str(fetched, "statusText") orelse "" }) catch "",
                 );
-                const body_err = utility_mod.unreadable_body(ctx, status, headers, h.getp(fetched, "body"), h.getp(fetchdef, "headers"), failed);
-                return h.jo(&.{
+                const body_err = utility_mod.unreadable_body(ctx, status, headers, rawbody, h.getp(fetchdef, "headers"), failed);
+                const unread = h.jo(&.{
                     .{ "ok", h.vbool(false) },
                     .{ "status", h.vnum(status) },
                     .{ "headers", headers },
                     .{ "data", json_data },
                     .{ "err", h.vstr(self.sdkUtility.clean_str(ctx, body_err.msg)) },
                 });
+                if (rawtext) |t| h.setp(unread, "text", t);
+                return unread;
             }
 
-            return h.jo(&.{
+            const answer = h.jo(&.{
                 .{ "ok", h.vbool(200 <= status and status < 300) },
                 .{ "status", h.vnum(status) },
                 .{ "headers", headers },
                 .{ "data", json_data },
             });
+            if (rawtext) |t| h.setp(answer, "text", t);
+            return answer;
         }
 
         return h.jo(&.{
@@ -340,8 +428,8 @@ pub const BluefinPayconexSDK = struct {
     // 200 as a top-level `errors` array, so status alone would report a
     // failed query as ok.
     //
-    // NOTE: like direct, this bypasses the feature pipeline — no retry,
-    // ratelimit or paging features apply.
+    // NOTE: like direct, this bypasses the feature pipeline: no feature
+    // hook runs on this path.
     pub fn graphql(
         self: *BluefinPayconexSDK, query: []const u8, variables: Value, ctrl: Value,
     ) Value {
@@ -390,14 +478,9 @@ pub const BluefinPayconexSDK = struct {
     }
 
 
-    /// AccountUpdater entity bound to this client.
-    pub fn account_updater(self: *@This(), entopts: Value) *@import("../entity/account_updater.zig").AccountUpdaterEntity {
-        return @import("../entity/account_updater.zig").AccountUpdaterEntity.new(self, entopts);
-    }
-
-    /// AccountUpdaterSchedule entity bound to this client.
-    pub fn account_updater_schedule(self: *@This(), entopts: Value) *@import("../entity/account_updater_schedule.zig").AccountUpdaterScheduleEntity {
-        return @import("../entity/account_updater_schedule.zig").AccountUpdaterScheduleEntity.new(self, entopts);
+    /// Account entity bound to this client.
+    pub fn account(self: *@This(), entopts: Value) *@import("../entity/account.zig").AccountEntity {
+        return @import("../entity/account.zig").AccountEntity.new(self, entopts);
     }
 
     /// AccountUpdaterScheduleWithResult entity bound to this client.
@@ -420,6 +503,11 @@ pub const BluefinPayconexSDK = struct {
         return @import("../entity/api_key.zig").ApiKeyEntity.new(self, entopts);
     }
 
+    /// ApiKeyScope entity bound to this client.
+    pub fn api_key_scope(self: *@This(), entopts: Value) *@import("../entity/api_key_scope.zig").ApiKeyScopeEntity {
+        return @import("../entity/api_key_scope.zig").ApiKeyScopeEntity.new(self, entopts);
+    }
+
     /// ApplePayMerchantDetail entity bound to this client.
     pub fn apple_pay_merchant_detail(self: *@This(), entopts: Value) *@import("../entity/apple_pay_merchant_detail.zig").ApplePayMerchantDetailEntity {
         return @import("../entity/apple_pay_merchant_detail.zig").ApplePayMerchantDetailEntity.new(self, entopts);
@@ -435,39 +523,34 @@ pub const BluefinPayconexSDK = struct {
         return @import("../entity/dynamic_descriptor.zig").DynamicDescriptorEntity.new(self, entopts);
     }
 
-    /// IFrameCreateInstance entity bound to this client.
-    pub fn i_frame_create_instance(self: *@This(), entopts: Value) *@import("../entity/i_frame_create_instance.zig").IFrameCreateInstanceEntity {
-        return @import("../entity/i_frame_create_instance.zig").IFrameCreateInstanceEntity.new(self, entopts);
-    }
-
-    /// IFrameInstance entity bound to this client.
-    pub fn i_frame_instance(self: *@This(), entopts: Value) *@import("../entity/i_frame_instance.zig").IFrameInstanceEntity {
-        return @import("../entity/i_frame_instance.zig").IFrameInstanceEntity.new(self, entopts);
-    }
-
     /// Iframe entity bound to this client.
     pub fn iframe(self: *@This(), entopts: Value) *@import("../entity/iframe.zig").IframeEntity {
         return @import("../entity/iframe.zig").IframeEntity.new(self, entopts);
     }
 
-    /// Init entity bound to this client.
-    pub fn init(self: *@This(), entopts: Value) *@import("../entity/init.zig").InitEntity {
-        return @import("../entity/init.zig").InitEntity.new(self, entopts);
+    /// IframeInstance entity bound to this client.
+    pub fn iframe_instance(self: *@This(), entopts: Value) *@import("../entity/iframe_instance.zig").IframeInstanceEntity {
+        return @import("../entity/iframe_instance.zig").IframeInstanceEntity.new(self, entopts);
     }
 
-    /// ListApiKeyScopesEntry entity bound to this client.
-    pub fn list_api_key_scopes_entry(self: *@This(), entopts: Value) *@import("../entity/list_api_key_scopes_entry.zig").ListApiKeyScopesEntryEntity {
-        return @import("../entity/list_api_key_scopes_entry.zig").ListApiKeyScopesEntryEntity.new(self, entopts);
+    /// N3D entity bound to this client.
+    pub fn n3_d(self: *@This(), entopts: Value) *@import("../entity/n3_d.zig").N3DEntity {
+        return @import("../entity/n3_d.zig").N3DEntity.new(self, entopts);
     }
 
-    /// PaymentIframe entity bound to this client.
-    pub fn payment_iframe(self: *@This(), entopts: Value) *@import("../entity/payment_iframe.zig").PaymentIframeEntity {
-        return @import("../entity/payment_iframe.zig").PaymentIframeEntity.new(self, entopts);
+    /// Record entity bound to this client.
+    pub fn record(self: *@This(), entopts: Value) *@import("../entity/record.zig").RecordEntity {
+        return @import("../entity/record.zig").RecordEntity.new(self, entopts);
     }
 
-    /// ThreeDSecureAuth entity bound to this client.
-    pub fn three_d_secure_auth(self: *@This(), entopts: Value) *@import("../entity/three_d_secure_auth.zig").ThreeDSecureAuthEntity {
-        return @import("../entity/three_d_secure_auth.zig").ThreeDSecureAuthEntity.new(self, entopts);
+    /// Subscription entity bound to this client.
+    pub fn subscription(self: *@This(), entopts: Value) *@import("../entity/subscription.zig").SubscriptionEntity {
+        return @import("../entity/subscription.zig").SubscriptionEntity.new(self, entopts);
+    }
+
+    /// ThreeDSecureBrowserAuthenticate entity bound to this client.
+    pub fn three_d_secure_browser_authenticate(self: *@This(), entopts: Value) *@import("../entity/three_d_secure_browser_authenticate.zig").ThreeDSecureBrowserAuthenticateEntity {
+        return @import("../entity/three_d_secure_browser_authenticate.zig").ThreeDSecureBrowserAuthenticateEntity.new(self, entopts);
     }
 
     /// ThreeDSecureBrowserInit entity bound to this client.
@@ -475,14 +558,14 @@ pub const BluefinPayconexSDK = struct {
         return @import("../entity/three_d_secure_browser_init.zig").ThreeDSecureBrowserInitEntity.new(self, entopts);
     }
 
-    /// ThreeDSecureStatus entity bound to this client.
-    pub fn three_d_secure_status(self: *@This(), entopts: Value) *@import("../entity/three_d_secure_status.zig").ThreeDSecureStatusEntity {
-        return @import("../entity/three_d_secure_status.zig").ThreeDSecureStatusEntity.new(self, entopts);
-    }
-
     /// TransactionDetail entity bound to this client.
     pub fn transaction_detail(self: *@This(), entopts: Value) *@import("../entity/transaction_detail.zig").TransactionDetailEntity {
         return @import("../entity/transaction_detail.zig").TransactionDetailEntity.new(self, entopts);
+    }
+
+    /// TransactionMeta entity bound to this client.
+    pub fn transaction_meta(self: *@This(), entopts: Value) *@import("../entity/transaction_meta.zig").TransactionMetaEntity {
+        return @import("../entity/transaction_meta.zig").TransactionMetaEntity.new(self, entopts);
     }
 
     /// Webhook entity bound to this client.
@@ -504,11 +587,15 @@ pub fn test_sdk(testopts_in: Value, sdkopts_in: Value) *BluefinPayconexSDK {
     };
     h.setp(testopts, "active", h.vbool(true));
 
-    // set_path mutates `sdkopts` in place; keep the ROOT (gotcha #8 — do not
-    // rebind to the return of setpath).
+    // set_path mutates `sdkopts` in place; keep the ROOT (do not rebind to
+    // the return of setpath).
     h.setpath(sdkopts, &.{ "feature", "test" }, testopts);
 
-    const sdk = BluefinPayconexSDK.new(sdkopts);
+    // Test mode fills every server variable, so construction cannot refuse.
+    const sdk = switch (BluefinPayconexSDK.new(sdkopts)) {
+        .ok => |client| client,
+        .err => |e| std.debug.panic("{s}", .{e.msg}),
+    };
     sdk.mode = "test";
 
     return sdk;

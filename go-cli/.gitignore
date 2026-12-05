@@ -1,4 +1,6 @@
 /dist/
 /bluefin-payconex-cli
 /go-cli
+/go.work
+/go.work.sum
 .jostraca/

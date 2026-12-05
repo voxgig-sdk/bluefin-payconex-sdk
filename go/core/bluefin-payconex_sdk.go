@@ -14,9 +14,13 @@ type BluefinPayconexSDK struct {
 	utility  *Utility
 	Features []Feature
 	rootctx  *Context
+	// Builds the file sources a binary field or a raw body takes.
+	Binary BinaryMaker
+	// Signs a redirect hop the transport follows; set by a signing feature.
+	Signer func(ctx *Context, fullurl string, fetchdef map[string]any) (map[string]any, error) `json:"-"`
 }
 
-func NewBluefinPayconexSDK(options map[string]any) *BluefinPayconexSDK {
+func NewBluefinPayconexSDK(options map[string]any) (*BluefinPayconexSDK, error) {
 	sdk := &BluefinPayconexSDK{
 		Mode:     "live",
 		Features: []Feature{},
@@ -34,7 +38,11 @@ func NewBluefinPayconexSDK(options map[string]any) *BluefinPayconexSDK {
 		"shared":  map[string]any{},
 	}, nil)
 
-	sdk.options = sdk.utility.MakeOptions(sdk.rootctx)
+	opts, err := sdk.utility.MakeOptions(sdk.rootctx)
+	if err != nil {
+		return nil, err
+	}
+	sdk.options = opts
 
 	if vs.GetPath(sdk.options, []any{"feature", "test", "active"}) == true {
 		sdk.Mode = "test"
@@ -44,45 +52,92 @@ func NewBluefinPayconexSDK(options map[string]any) *BluefinPayconexSDK {
 
 	// Add features in the resolved order (MakeOptions puts an explicit array
 	// order first, else defaults to test-first). Ordering matters: the `test`
-	// feature installs the base mock transport and the transport features
-	// (retry/cache/netsim/proxy/ratelimit) wrap whatever is current, so `test`
+	// feature installs the base mock transport and the features whose model
+	// declares `transport: 'wrap'` wrap whatever is current, so `test`
 	// must be added before them to sit at the base of the chain.
 	featureOpts := ToMapAny(vs.GetProp(sdk.options, "feature"))
+	active := func(fname string) bool {
+		ab, _ := ToMapAny(featureOpts[fname])["active"].(bool)
+		return ab
+	}
+	// An extend feature is active by its option, else by its own flag.
+	extActive := func(feat Feature) bool {
+		if ab, ok := ToMapAny(featureOpts[feat.GetName()])["active"].(bool); ok {
+			return ab
+		}
+		return feat.GetActive()
+	}
+
+	var extList []any
+	if el, ok := vs.GetProp(sdk.options, "extend").([]any); ok {
+		extList = el
+	}
+	carried := func(fname string) Feature {
+		for _, f := range extList {
+			if feat, ok := f.(Feature); ok && feat.GetName() == fname {
+				return feat
+			}
+		}
+		return nil
+	}
+
+	placed := map[Feature]bool{}
 	if featureOpts != nil {
 		if fo, ok := vs.GetPath(sdk.options, []any{"__derived__", "featureorder"}).([]any); ok {
 			for _, n := range fo {
 				fname, _ := n.(string)
-				fopts := ToMapAny(featureOpts[fname])
-				if fopts != nil {
-					if active, ok := fopts["active"]; ok {
-						if ab, ok := active.(bool); ok && ab {
-							sdk.utility.FeatureAdd(sdk.rootctx, makeFeature(fname))
-						}
+				if !active(fname) {
+					continue
+				}
+				gen := makeFeature(fname)
+				// An active name with no generated class is legal when an
+				// extend-supplied instance carries that name (station's adopt
+				// path): the instance takes the slot the order gives its name.
+				if gen == nil || gen.GetName() != fname {
+					if feat := carried(fname); feat != nil {
+						placed[feat] = true
+						sdk.utility.FeatureAdd(sdk.rootctx, feat)
+						continue
 					}
 				}
+				sdk.utility.FeatureAdd(sdk.rootctx, gen)
 			}
 		}
 	}
 
-	// Add extension features.
-	if extend := vs.GetProp(sdk.options, "extend"); extend != nil {
-		if extList, ok := extend.([]any); ok {
-			for _, f := range extList {
-				if feat, ok := f.(Feature); ok {
-					sdk.utility.FeatureAdd(sdk.rootctx, feat)
-				}
-			}
+	for _, f := range extList {
+		if feat, ok := f.(Feature); ok && !placed[feat] && extActive(feat) {
+			sdk.utility.FeatureAdd(sdk.rootctx, feat)
 		}
 	}
 
-	// Initialize features.
+	// A signer wraps the base transport wherever it sits in the order: it
+	// inits after the last base feature and before every wrapping one.
+	role := func(f Feature) any {
+		return vs.GetPath(config, []any{"feature", f.GetName(), "transport"})
+	}
+	rest, signers := []Feature{}, []Feature{}
 	for _, f := range sdk.Features {
+		if "sign" == role(f) {
+			signers = append(signers, f)
+		} else {
+			rest = append(rest, f)
+		}
+	}
+	at := 0
+	for i, f := range rest {
+		if "base" == role(f) {
+			at = i + 1
+		}
+	}
+	ordered := append(append(append([]Feature{}, rest[:at]...), signers...), rest[at:]...)
+	for _, f := range ordered {
 		sdk.utility.FeatureInit(sdk.rootctx, f)
 	}
 
 	sdk.utility.FeatureHook(sdk.rootctx, "PostConstruct")
 
-	return sdk
+	return sdk, nil
 }
 
 // The client holds the credential in its options, so a print or a JSON dump
@@ -155,10 +210,7 @@ func (sdk *BluefinPayconexSDK) Prepare(fetchargs map[string]any) (map[string]any
 			"Method \""+method+"\" not allowed by SDK option allow.method value: \""+allowMethod+"\"")
 	}
 
-	params := ToMapAny(vs.GetProp(fetchargs, "params"))
-	if params == nil {
-		params = map[string]any{}
-	}
+	params := utility.DirectParams(ctx, path, ToMapAny(vs.GetProp(fetchargs, "params")))
 	query := ToMapAny(vs.GetProp(fetchargs, "query"))
 	if query == nil {
 		query = map[string]any{}
@@ -190,6 +242,20 @@ func (sdk *BluefinPayconexSDK) Prepare(fetchargs map[string]any) (map[string]any
 				ctx.Spec.Headers[k] = v
 			}
 		}
+	}
+
+	// A raw request has no point to declare its response type, so it asks
+	// for the JSON it reads: an API that negotiates on Accept otherwise
+	// answers in its own default format. A caller's own accept wins.
+	hasAccept := false
+	for k := range ctx.Spec.Headers {
+		if strings.ToLower(k) == "accept" {
+			hasAccept = true
+			break
+		}
+	}
+	if !hasAccept {
+		ctx.Spec.Headers["accept"] = "application/json"
 	}
 
 	_, err := utility.PrepareAuth(ctx)
@@ -309,6 +375,14 @@ func (sdk *BluefinPayconexSDK) rawRequest(fetchargs map[string]any) (map[string]
 			"headers": headers,
 			"data":    jsonData,
 		}
+		// Bytes are not text: decoding them would invent characters.
+		text, isText := vs.GetProp(fm, "body").(string)
+		if noBody {
+			text, isText = "", true
+		}
+		if isText && !IsBinaryResponse(nil, HeaderValue(headers, "content-type")) {
+			out["text"] = text
+		}
 		if bodyErr != nil {
 			out["err"] = sdk.cleanErr(ctx, bodyErr)
 		}
@@ -372,26 +446,18 @@ func (sdk *BluefinPayconexSDK) Graphql(
 }
 
 
-// AccountUpdater returns a AccountUpdater entity bound to this client.
-// Idiomatic usage: client.AccountUpdater(nil).List(nil, nil) or
-// client.AccountUpdater(nil).Load(map[string]any{"id": ...}, nil).
-func (sdk *BluefinPayconexSDK) AccountUpdater(data map[string]any) BluefinPayconexEntity {
-	return NewAccountUpdaterEntityFunc(sdk, data)
-}
-
-
-// AccountUpdaterSchedule returns a AccountUpdaterSchedule entity bound to this client.
-// Idiomatic usage: client.AccountUpdaterSchedule(nil).List(nil, nil) or
-// client.AccountUpdaterSchedule(nil).Load(map[string]any{"id": ...}, nil).
-func (sdk *BluefinPayconexSDK) AccountUpdaterSchedule(data map[string]any) BluefinPayconexEntity {
-	return NewAccountUpdaterScheduleEntityFunc(sdk, data)
+// Account returns a Account entity bound to this client.
+// Idiomatic usage: client.Account(nil).List(nil, nil) or
+// client.Account(nil).Load(map[string]any{"id": ...}, nil).
+func (sdk *BluefinPayconexSDK) Account(data map[string]any) BluefinPayconexEntityBase {
+	return NewAccountEntityFunc(sdk, data)
 }
 
 
 // AccountUpdaterScheduleWithResult returns a AccountUpdaterScheduleWithResult entity bound to this client.
 // Idiomatic usage: client.AccountUpdaterScheduleWithResult(nil).List(nil, nil) or
 // client.AccountUpdaterScheduleWithResult(nil).Load(map[string]any{"id": ...}, nil).
-func (sdk *BluefinPayconexSDK) AccountUpdaterScheduleWithResult(data map[string]any) BluefinPayconexEntity {
+func (sdk *BluefinPayconexSDK) AccountUpdaterScheduleWithResult(data map[string]any) BluefinPayconexEntityBase {
 	return NewAccountUpdaterScheduleWithResultEntityFunc(sdk, data)
 }
 
@@ -399,7 +465,7 @@ func (sdk *BluefinPayconexSDK) AccountUpdaterScheduleWithResult(data map[string]
 // AccountUpdaterSubscriptionWithResult returns a AccountUpdaterSubscriptionWithResult entity bound to this client.
 // Idiomatic usage: client.AccountUpdaterSubscriptionWithResult(nil).List(nil, nil) or
 // client.AccountUpdaterSubscriptionWithResult(nil).Load(map[string]any{"id": ...}, nil).
-func (sdk *BluefinPayconexSDK) AccountUpdaterSubscriptionWithResult(data map[string]any) BluefinPayconexEntity {
+func (sdk *BluefinPayconexSDK) AccountUpdaterSubscriptionWithResult(data map[string]any) BluefinPayconexEntityBase {
 	return NewAccountUpdaterSubscriptionWithResultEntityFunc(sdk, data)
 }
 
@@ -407,7 +473,7 @@ func (sdk *BluefinPayconexSDK) AccountUpdaterSubscriptionWithResult(data map[str
 // AccountUpdaterUpdate returns a AccountUpdaterUpdate entity bound to this client.
 // Idiomatic usage: client.AccountUpdaterUpdate(nil).List(nil, nil) or
 // client.AccountUpdaterUpdate(nil).Load(map[string]any{"id": ...}, nil).
-func (sdk *BluefinPayconexSDK) AccountUpdaterUpdate(data map[string]any) BluefinPayconexEntity {
+func (sdk *BluefinPayconexSDK) AccountUpdaterUpdate(data map[string]any) BluefinPayconexEntityBase {
 	return NewAccountUpdaterUpdateEntityFunc(sdk, data)
 }
 
@@ -415,15 +481,23 @@ func (sdk *BluefinPayconexSDK) AccountUpdaterUpdate(data map[string]any) Bluefin
 // ApiKey returns a ApiKey entity bound to this client.
 // Idiomatic usage: client.ApiKey(nil).List(nil, nil) or
 // client.ApiKey(nil).Load(map[string]any{"id": ...}, nil).
-func (sdk *BluefinPayconexSDK) ApiKey(data map[string]any) BluefinPayconexEntity {
+func (sdk *BluefinPayconexSDK) ApiKey(data map[string]any) BluefinPayconexEntityBase {
 	return NewApiKeyEntityFunc(sdk, data)
+}
+
+
+// ApiKeyScope returns a ApiKeyScope entity bound to this client.
+// Idiomatic usage: client.ApiKeyScope(nil).List(nil, nil) or
+// client.ApiKeyScope(nil).Load(map[string]any{"id": ...}, nil).
+func (sdk *BluefinPayconexSDK) ApiKeyScope(data map[string]any) BluefinPayconexEntityBase {
+	return NewApiKeyScopeEntityFunc(sdk, data)
 }
 
 
 // ApplePayMerchantDetail returns a ApplePayMerchantDetail entity bound to this client.
 // Idiomatic usage: client.ApplePayMerchantDetail(nil).List(nil, nil) or
 // client.ApplePayMerchantDetail(nil).Load(map[string]any{"id": ...}, nil).
-func (sdk *BluefinPayconexSDK) ApplePayMerchantDetail(data map[string]any) BluefinPayconexEntity {
+func (sdk *BluefinPayconexSDK) ApplePayMerchantDetail(data map[string]any) BluefinPayconexEntityBase {
 	return NewApplePayMerchantDetailEntityFunc(sdk, data)
 }
 
@@ -431,7 +505,7 @@ func (sdk *BluefinPayconexSDK) ApplePayMerchantDetail(data map[string]any) Bluef
 // ApplePaySession returns a ApplePaySession entity bound to this client.
 // Idiomatic usage: client.ApplePaySession(nil).List(nil, nil) or
 // client.ApplePaySession(nil).Load(map[string]any{"id": ...}, nil).
-func (sdk *BluefinPayconexSDK) ApplePaySession(data map[string]any) BluefinPayconexEntity {
+func (sdk *BluefinPayconexSDK) ApplePaySession(data map[string]any) BluefinPayconexEntityBase {
 	return NewApplePaySessionEntityFunc(sdk, data)
 }
 
@@ -439,95 +513,87 @@ func (sdk *BluefinPayconexSDK) ApplePaySession(data map[string]any) BluefinPayco
 // DynamicDescriptor returns a DynamicDescriptor entity bound to this client.
 // Idiomatic usage: client.DynamicDescriptor(nil).List(nil, nil) or
 // client.DynamicDescriptor(nil).Load(map[string]any{"id": ...}, nil).
-func (sdk *BluefinPayconexSDK) DynamicDescriptor(data map[string]any) BluefinPayconexEntity {
+func (sdk *BluefinPayconexSDK) DynamicDescriptor(data map[string]any) BluefinPayconexEntityBase {
 	return NewDynamicDescriptorEntityFunc(sdk, data)
-}
-
-
-// IFrameCreateInstance returns a IFrameCreateInstance entity bound to this client.
-// Idiomatic usage: client.IFrameCreateInstance(nil).List(nil, nil) or
-// client.IFrameCreateInstance(nil).Load(map[string]any{"id": ...}, nil).
-func (sdk *BluefinPayconexSDK) IFrameCreateInstance(data map[string]any) BluefinPayconexEntity {
-	return NewIFrameCreateInstanceEntityFunc(sdk, data)
-}
-
-
-// IFrameInstance returns a IFrameInstance entity bound to this client.
-// Idiomatic usage: client.IFrameInstance(nil).List(nil, nil) or
-// client.IFrameInstance(nil).Load(map[string]any{"id": ...}, nil).
-func (sdk *BluefinPayconexSDK) IFrameInstance(data map[string]any) BluefinPayconexEntity {
-	return NewIFrameInstanceEntityFunc(sdk, data)
 }
 
 
 // Iframe returns a Iframe entity bound to this client.
 // Idiomatic usage: client.Iframe(nil).List(nil, nil) or
 // client.Iframe(nil).Load(map[string]any{"id": ...}, nil).
-func (sdk *BluefinPayconexSDK) Iframe(data map[string]any) BluefinPayconexEntity {
+func (sdk *BluefinPayconexSDK) Iframe(data map[string]any) BluefinPayconexEntityBase {
 	return NewIframeEntityFunc(sdk, data)
 }
 
 
-// Init returns a Init entity bound to this client.
-// Idiomatic usage: client.Init(nil).List(nil, nil) or
-// client.Init(nil).Load(map[string]any{"id": ...}, nil).
-func (sdk *BluefinPayconexSDK) Init(data map[string]any) BluefinPayconexEntity {
-	return NewInitEntityFunc(sdk, data)
+// IframeInstance returns a IframeInstance entity bound to this client.
+// Idiomatic usage: client.IframeInstance(nil).List(nil, nil) or
+// client.IframeInstance(nil).Load(map[string]any{"id": ...}, nil).
+func (sdk *BluefinPayconexSDK) IframeInstance(data map[string]any) BluefinPayconexEntityBase {
+	return NewIframeInstanceEntityFunc(sdk, data)
 }
 
 
-// ListApiKeyScopesEntry returns a ListApiKeyScopesEntry entity bound to this client.
-// Idiomatic usage: client.ListApiKeyScopesEntry(nil).List(nil, nil) or
-// client.ListApiKeyScopesEntry(nil).Load(map[string]any{"id": ...}, nil).
-func (sdk *BluefinPayconexSDK) ListApiKeyScopesEntry(data map[string]any) BluefinPayconexEntity {
-	return NewListApiKeyScopesEntryEntityFunc(sdk, data)
+// N3D returns a N3D entity bound to this client.
+// Idiomatic usage: client.N3D(nil).List(nil, nil) or
+// client.N3D(nil).Load(map[string]any{"id": ...}, nil).
+func (sdk *BluefinPayconexSDK) N3D(data map[string]any) BluefinPayconexEntityBase {
+	return NewN3DEntityFunc(sdk, data)
 }
 
 
-// PaymentIframe returns a PaymentIframe entity bound to this client.
-// Idiomatic usage: client.PaymentIframe(nil).List(nil, nil) or
-// client.PaymentIframe(nil).Load(map[string]any{"id": ...}, nil).
-func (sdk *BluefinPayconexSDK) PaymentIframe(data map[string]any) BluefinPayconexEntity {
-	return NewPaymentIframeEntityFunc(sdk, data)
+// Record returns a Record entity bound to this client.
+// Idiomatic usage: client.Record(nil).List(nil, nil) or
+// client.Record(nil).Load(map[string]any{"id": ...}, nil).
+func (sdk *BluefinPayconexSDK) Record(data map[string]any) BluefinPayconexEntityBase {
+	return NewRecordEntityFunc(sdk, data)
 }
 
 
-// ThreeDSecureAuth returns a ThreeDSecureAuth entity bound to this client.
-// Idiomatic usage: client.ThreeDSecureAuth(nil).List(nil, nil) or
-// client.ThreeDSecureAuth(nil).Load(map[string]any{"id": ...}, nil).
-func (sdk *BluefinPayconexSDK) ThreeDSecureAuth(data map[string]any) BluefinPayconexEntity {
-	return NewThreeDSecureAuthEntityFunc(sdk, data)
+// Subscription returns a Subscription entity bound to this client.
+// Idiomatic usage: client.Subscription(nil).List(nil, nil) or
+// client.Subscription(nil).Load(map[string]any{"id": ...}, nil).
+func (sdk *BluefinPayconexSDK) Subscription(data map[string]any) BluefinPayconexEntityBase {
+	return NewSubscriptionEntityFunc(sdk, data)
+}
+
+
+// ThreeDSecureBrowserAuthenticate returns a ThreeDSecureBrowserAuthenticate entity bound to this client.
+// Idiomatic usage: client.ThreeDSecureBrowserAuthenticate(nil).List(nil, nil) or
+// client.ThreeDSecureBrowserAuthenticate(nil).Load(map[string]any{"id": ...}, nil).
+func (sdk *BluefinPayconexSDK) ThreeDSecureBrowserAuthenticate(data map[string]any) BluefinPayconexEntityBase {
+	return NewThreeDSecureBrowserAuthenticateEntityFunc(sdk, data)
 }
 
 
 // ThreeDSecureBrowserInit returns a ThreeDSecureBrowserInit entity bound to this client.
 // Idiomatic usage: client.ThreeDSecureBrowserInit(nil).List(nil, nil) or
 // client.ThreeDSecureBrowserInit(nil).Load(map[string]any{"id": ...}, nil).
-func (sdk *BluefinPayconexSDK) ThreeDSecureBrowserInit(data map[string]any) BluefinPayconexEntity {
+func (sdk *BluefinPayconexSDK) ThreeDSecureBrowserInit(data map[string]any) BluefinPayconexEntityBase {
 	return NewThreeDSecureBrowserInitEntityFunc(sdk, data)
-}
-
-
-// ThreeDSecureStatus returns a ThreeDSecureStatus entity bound to this client.
-// Idiomatic usage: client.ThreeDSecureStatus(nil).List(nil, nil) or
-// client.ThreeDSecureStatus(nil).Load(map[string]any{"id": ...}, nil).
-func (sdk *BluefinPayconexSDK) ThreeDSecureStatus(data map[string]any) BluefinPayconexEntity {
-	return NewThreeDSecureStatusEntityFunc(sdk, data)
 }
 
 
 // TransactionDetail returns a TransactionDetail entity bound to this client.
 // Idiomatic usage: client.TransactionDetail(nil).List(nil, nil) or
 // client.TransactionDetail(nil).Load(map[string]any{"id": ...}, nil).
-func (sdk *BluefinPayconexSDK) TransactionDetail(data map[string]any) BluefinPayconexEntity {
+func (sdk *BluefinPayconexSDK) TransactionDetail(data map[string]any) BluefinPayconexEntityBase {
 	return NewTransactionDetailEntityFunc(sdk, data)
+}
+
+
+// TransactionMeta returns a TransactionMeta entity bound to this client.
+// Idiomatic usage: client.TransactionMeta(nil).List(nil, nil) or
+// client.TransactionMeta(nil).Load(map[string]any{"id": ...}, nil).
+func (sdk *BluefinPayconexSDK) TransactionMeta(data map[string]any) BluefinPayconexEntityBase {
+	return NewTransactionMetaEntityFunc(sdk, data)
 }
 
 
 // Webhook returns a Webhook entity bound to this client.
 // Idiomatic usage: client.Webhook(nil).List(nil, nil) or
 // client.Webhook(nil).Load(map[string]any{"id": ...}, nil).
-func (sdk *BluefinPayconexSDK) Webhook(data map[string]any) BluefinPayconexEntity {
+func (sdk *BluefinPayconexSDK) Webhook(data map[string]any) BluefinPayconexEntityBase {
 	return NewWebhookEntityFunc(sdk, data)
 }
 
@@ -547,7 +613,11 @@ func TestSDK(testopts map[string]any, sdkopts map[string]any) *BluefinPayconexSD
 
 	vs.SetPath(sdkopts, []any{"feature", "test"}, testopts)
 
-	sdk := NewBluefinPayconexSDK(sdkopts)
+	sdk, err := NewBluefinPayconexSDK(sdkopts)
+	if err != nil {
+		// Test mode fills every server variable, so only a custom makeOptions refuses.
+		panic(err)
+	}
 	sdk.Mode = "test"
 
 	return sdk

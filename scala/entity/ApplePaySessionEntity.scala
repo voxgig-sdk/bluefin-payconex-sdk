@@ -12,6 +12,8 @@ class ApplePaySessionEntity(client0: SdkClient, entopts0: JMap[String, Object]) 
     new ApplePaySessionEntity(this.client, opts)
   }
 
+
+
   override def load(req: java.util.Map[String, Object], ctrl: java.util.Map[String, Object]): Object =
     throw Helpers.unsupportedOp("load", this.name)
 
@@ -54,3 +56,5 @@ class ApplePaySessionEntity(client0: SdkClient, entopts0: JMap[String, Object]) 
     throw Helpers.unsupportedOp("remove", this.name)
 
 }
+
+

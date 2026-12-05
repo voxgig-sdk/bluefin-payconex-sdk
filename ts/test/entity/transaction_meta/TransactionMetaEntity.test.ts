@@ -1,0 +1,200 @@
+
+
+import Path from 'node:path'
+import * as Fs from 'node:fs'
+
+import { test, describe, afterEach } from 'node:test'
+import assert from 'node:assert'
+import { createLiveTransport } from '../../live-runner'
+import { runLiveEntity } from '../../live-entity'
+
+
+import { BluefinPayconexSDK, BaseFeature, config, stdutil } from '../../..'
+
+import {
+  envOverride,
+  liveClientOptions,
+  liveDelay,
+  loadEnvLocal,
+  makeCtrl,
+  makeMatch,
+  makeReqdata,
+  makeStepData,
+  makeValid,
+  maybeSkipControl,
+} from '../../utility'
+
+
+loadEnvLocal(__dirname + '/../../../../.env.local')
+
+
+describe('TransactionMetaEntity', async () => {
+
+  // Per-test live pacing. Delay is read from sdk-test-control.json's
+  // `test.live.delayMs`; only sleeps when BLUEFIN_PAYCONEX_TEST_LIVE=TRUE.
+  afterEach(liveDelay('BLUEFIN_PAYCONEX_TEST_LIVE'))
+
+  test('instance', async () => {
+    const testsdk = BluefinPayconexSDK.test()
+    const ent = testsdk.TransactionMeta()
+    assert(null != ent)
+  })
+
+
+  test('validate', async (t) => {
+    if (null == (config as any).feature?.validate) {
+      t.skip('feature not present in this SDK: validate')
+      return
+    }
+    const client = BluefinPayconexSDK.test(undefined, { feature: { validate: { active: true } } })
+    await assert.rejects(client.TransactionMeta().create({"account_id":1} as any),
+      (err: any) => 'validate_failed' === err.code)
+  })
+
+  test('create-route', async () => {
+    const client = BluefinPayconexSDK.test()
+    const given: any = { account_id: "route101" }
+    const dflt = BluefinPayconexSDK.test(undefined, { params: given })
+    for (const [ent, data] of [[client.TransactionMeta(given), {}], [client.TransactionMeta(), given], [dflt.TransactionMeta(), {}]] as any[]) {
+      const explain: any = {}
+      await ent.create({ ...data }, { explain })
+      for (const val of Object.values(given)) {
+        assert(String(explain.fetchdef?.url).includes(String(val)), String(explain.fetchdef?.url))
+      }
+    }
+  })
+
+  test('direct-route', async () => {
+    const given = { account_id: "route101" }
+    const fetchdef: any = await BluefinPayconexSDK.test(undefined, { params: given })
+      .prepare({ path: "/api/v4/accounts/{accountId}/payments/init", method: 'GET' })
+    for (const val of Object.values(given)) {
+      assert(String(fetchdef?.url).includes(String(val)), String(fetchdef?.url ?? fetchdef))
+    }
+  })
+
+
+
+  test('basic', async (t) => {
+
+    const live = 'TRUE' === process.env.BLUEFIN_PAYCONEX_TEST_LIVE
+    for (const op of ['create']) {
+      if (!live && maybeSkipControl(t, 'entityOp', 'transaction_meta.' + op, live)) return
+    }
+
+    
+    const setup = basicSetup()
+    if (setup.live) {
+      return runLiveEntity(setup, {"active":true,"alias":{"field":{}},"fields":{"customer":{"a":true,"h":"Customer","n":"customer","r":false,"t":"`$OBJECT`","key$":"customer","index$":0},"description":{"a":true,"h":"Description","n":"description","r":false,"t":"`$STRING`","key$":"description","index$":1},"items":{"a":true,"h":"Items","n":"items","r":false,"t":"`$ARRAY`","key$":"items","index$":2},"level2":{"a":true,"h":"Level2","n":"level2","r":false,"t":"`$OBJECT`","key$":"level2","index$":3},"level3":{"a":true,"h":"Level3","n":"level3","r":false,"t":"`$OBJECT`","key$":"level3","index$":4},"shippingAddress":{"a":true,"h":"Shipping Address","n":"shippingAddress","r":false,"t":"`$OBJECT`","key$":"shippingAddress","index$":5},"trace":{"a":true,"h":"Trace","n":"trace","r":false,"t":"`$OBJECT`","key$":"trace","index$":6}},"name":"transaction_meta","op":{"create":{"input":"data","name":"create","points":[{"a":true,"bf":["customer","description","items","level2","level3","shippingAddress","trace"],"co":{"id":"POST /api/v4/accounts/{accountId}/payments/init","source":"openapi3","version":2},"g":{"params":[{"a":true,"ex":"120615523104","k":"param","n":"account_id","or":"accountId","r":true,"t":"`$STRING`","index$":0}]},"k":"http","m":"POST","o":"/api/v4/accounts/{accountId}/payments/init","q":{"exist":["account_id"]},"r":{"param":{"accountId":"account_id"}},"rs":{"kind":"json","media":"application/json"},"s":[{"lit":"api"},{"lit":"v4"},{"lit":"accounts"},{"var":"account_id"},{"lit":"payments"},{"lit":"init"}],"t":{"req":"`reqdata`","res":"`body`"},"index$":0}],"key$":"create"}},"relations":{"ancestors":[["$.main.kit.entity.account"]]},"key$":"transaction_meta","fact":{"desc":{"cell":"","code":"","codecell":"","flat":"","inline":"","label":"","link":"","raw":"","text":"","vendor":true}},"name__orig":"transaction_meta","Name":"TransactionMeta","name_":"transaction_meta","name-":"transaction-meta","NAME":"TRANSACTION_META","index$":17}, {"active":true,"entity":"transaction_meta","key$":"BasicTransactionMetaFlow","kind":"basic","name":"BasicTransactionMetaFlow","param":{},"step":[{"a":true,"d":{},"i":{"ref":"transaction_meta_ref01"},"m":{"account_id":"account01"},"o":"create","s":[],"v":[],"index$":0}]}, 'TransactionMeta', {"POST /api/v4/accounts/{accountId}/payments/init":{"protocol":"http","requestBody":{"description":"Transaction Details.","required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"description":{"type":"string","example":"my transaction description","key$":"description"},"customer":{"type":"object","properties":{"name":{"maxLength":100,"type":"string","description":"The name of the customer","example":"Jane Smith"},"email":{"type":"string","example":"jsmith@example.com"},"phone":{"pattern":"\\+\\d{6,16}$","type":"string","example":14441234321},"billingAddress":{"required":["address1","city","country","state"],"type":"object","properties":{"address1":{},"address2":{},"city":{},"state":{},"zip":{},"country":{},"company":{}},"x-ref":"#/components/schemas/Address"}},"x-ref":"#/components/schemas/Customer","key$":"customer"},"shippingAddress":{"required":["recipient"],"type":"object","properties":{"recipient":{"type":"string","example":"Jane Smith"}},"allOf":[{"required":["address1","city","country","state"],"type":"object","properties":{"address1":{},"address2":{},"city":{},"state":{},"zip":{},"country":{},"company":{}},"x-ref":"#/components/schemas/Address"}],"x-ref":"#/components/schemas/ShippingAddress","key$":"shippingAddress"},"level2":{"type":"object","properties":{"merchantReference":{"type":"string","example":"121231"},"orderId":{"type":"string","example":"1234567"},"tax":{"type":"string","example":"10.00"},"zip":{"type":"string","example":"90210"}},"x-ref":"#/components/schemas/Level2","key$":"level2"},"level3":{"type":"object","properties":{"merchantVatRegistrationNumber":{"maxLength":20,"type":"string","example":"1234567"},"customerVatRegistrationNumber":{"maxLength":13,"type":"string","example":"1234567"},"summaryCommodityCode":{"maxLength":4,"type":"string","example":"ABCD"},"discountAmount":{"maxLength":12,"type":"string","example":"30.00"},"freightAmount":{"maxLength":12,"type":"string","example":"2.00"},"dutyAmount":{"maxLength":12,"type":"string","example":"1.00"},"destinationZip":{"maxLength":10,"type":"string","example":"90210"},"shipFromZip":{"maxLength":10,"type":"string","example":"30350"},"destinationCountryCode":{"maxLength":3,"type":"string","example":"840"},"vatInvoiceRefNumber":{"maxLength":15,"type":"string","example":"ABC123"},"orderDate":{"maxLength":8,"type":"string","description":"Purchase order date in YYYYMMDD format.","example":"20220125"},"vatAmount":{"maxLength":12,"type":"string","example":"3.00"},"vatRate":{"maxLength":4,"type":"string","example":"1000"},"alternateTaxAmount":{"maxLength":12,"type":"string","example":"0.00"},"nationalTaxAmount":{"maxLength":12,"type":"string","example":"0.00"}},"additionalProperties":false,"x-ref":"#/components/schemas/Level3","key$":"level3"},"items":{"type":"array","items":{"type":"object","properties":{"quantity":{"maxLength":12,"type":"string","example":"1"},"brandName":{"maxLength":15,"type":"string","example":"ACME"},"category":{"type":"string","example":"Electronics"},"commodityCode":{"maxLength":12,"type":"string","example":"123ABC"},"description":{"maxLength":35,"type":"string","example":"Acme Electronics unit"},"productCode":{"maxLength":12,"type":"string","example":"ABC123"},"unitOfMeasure":{"maxLength":12,"type":"string","example":"??"},"unitCost":{"maxLength":10,"type":"string","example":"12.95"},"vatAmount":{"maxLength":12,"type":"string","example":"0.90"},"vatRate":{"maxLength":4,"type":"string","description":"Discount amount for the line item. Decimal implied percentage.","example":"700"},"discountAmount":{"maxLength":12,"type":"string","example":"0.00"},"lineItemTotal":{"maxLength":12,"type":"string","example":"12.95"},"alternateTaxId":{"maxLength":15,"type":"string","example":"987654321054321"},"vatType":{"maxLength":4,"type":"string","example":"1234"},"discountCode":{"maxLength":2,"type":"string","example":"2"},"netGrossCode":{"maxLength":2,"type":"string","example":"1"},"extendedItemAmount":{"maxLength":12,"type":"string","example":"12.95"},"debitCreditCode":{"maxLength":2,"type":"string","example":"2"},"discountRate":{"maxLength":5,"type":"string","description":"Discount rate for the line item. Decimal implied percentage.","example":"500"}},"x-ref":"#/components/schemas/ItemEntry"},"x-ref":"#/components/schemas/ItemsArray","key$":"items"},"trace":{"type":"object","properties":{"cashier":{"type":"string","example":"A920:0820617507"},"clientIp":{"type":"string","example":"192.168.0.100"},"sourceIp":{"type":"string","example":"192.168.0.101"},"source":{"type":"string","example":"PointConex"},"gpsLocation":{"required":["latitude","longitude"],"type":"object","properties":{"latitude":{},"longitude":{},"accuracy":{}},"x-ref":"#/components/schemas/GpsLocation"},"customId":{"type":"string","example":"asdf123"},"timestamp":{"type":"string","format":"date-time","example":"2017-05-08T12:15:29.000Z"},"tags":{"type":"array","items":{"maxLength":20,"minLength":1,"type":"string","example":"ACX42342"}}},"x-ref":"#/components/schemas/Trace","key$":"trace"}},"x-ref":"#/components/schemas/TransactionMeta"}}}},"parameters":[{"name":"accountId","in":"path","required":true,"schema":{"type":"string","example":"120615523104","pattern":"^\\d{12}$"},"index$":0}]}}, { strict: LIVE_STRICT, t }, 'TRUE' === process.env.VOXGIG_GETONLY_GUARD ? {"transaction_meta.create.0":"GET-only live run: needs POST /api/v4/accounts/{accountId}/payments/init"} : {})
+    }
+    const client = setup.client
+    const struct = setup.struct
+
+    const isempty = struct.isempty
+    const select = struct.select
+
+
+    // CREATE
+    const transaction_meta_ref01_ent = client.TransactionMeta()
+    let transaction_meta_ref01_data = setup.data.new.transaction_meta['transaction_meta_ref01']
+    transaction_meta_ref01_data['account_id'] = setup.idmap['account01']
+
+    transaction_meta_ref01_data = (await transaction_meta_ref01_ent.create(transaction_meta_ref01_data)).data()
+    assert(null != transaction_meta_ref01_data)
+
+
+  })
+})
+
+
+
+// main.kit.test.live.strict is true (the default is true): a live
+// request that fails, or a live test missing an input it needs,
+// fails the test.
+// An account with no record for a test to read skips it either way.
+const LIVE_STRICT = true
+
+function basicSetup(extra?: any) {
+  // TODO: fix test def options
+  const options: any = {} // null
+
+  // TODO: needs test utility to resolve path
+  const entityDataFile =
+    Path.resolve(__dirname, 
+      '../../../../.sdk/test/entity/transaction_meta/TransactionMetaTestData.json')
+
+  // TODO: file ready util needed?
+  const entityDataSource = Fs.readFileSync(entityDataFile).toString('utf8')
+
+  // TODO: need a xlang JSON parse utility in voxgig/struct with better error msgs
+  const entityData = JSON.parse(entityDataSource)
+
+  options.entity = entityData.existing
+
+  let client = BluefinPayconexSDK.test(options, extra)
+  const struct = client.utility().struct
+  const merge = struct.merge
+  const transform = struct.transform
+
+  let idmap = transform(
+    ['transaction_meta01','transaction_meta02','transaction_meta03','account01','account02','account03'],
+    {
+      '`$PACK`': ['', {
+        '`$KEY`': '`$COPY`',
+        '`$VAL`': ['`$FORMAT`', 'upper', '`$COPY`']
+      }]
+    })
+
+  const env = envOverride({
+    'BLUEFIN_PAYCONEX_TEST_TRANSACTION_META_ENTID': idmap,
+    'BLUEFIN_PAYCONEX_TEST_LIVE': 'FALSE',
+    'BLUEFIN_PAYCONEX_TEST_EXPLAIN': 'FALSE',
+    'BLUEFIN_PAYCONEX_APIKEY': '',
+    'BLUEFIN_PAYCONEX_SECRET': '',
+  })
+
+  idmap = env['BLUEFIN_PAYCONEX_TEST_TRANSACTION_META_ENTID']
+
+  const live = 'TRUE' === env.BLUEFIN_PAYCONEX_TEST_LIVE
+
+  const transport = createLiveTransport()
+  if (live) {
+    const rawIds = process.env['BLUEFIN_PAYCONEX_TEST_TRANSACTION_META_ENTID']
+    idmap = rawIds && rawIds.trim() ? JSON.parse(rawIds) : {}
+    if (!idmap || Array.isArray(idmap) || typeof idmap !== 'object') {
+      throw new Error('Live ENTID must be a JSON object')
+    }
+    client = new BluefinPayconexSDK(merge([
+      // FIRST, so the generated fields below win: sdk-test-control.json's
+      // test.client.options adds to the live client, it does not redirect it.
+      liveClientOptions(),
+      {
+        apikey: env.BLUEFIN_PAYCONEX_APIKEY,
+        secret: env.BLUEFIN_PAYCONEX_SECRET,
+      },
+      // 'extra || {}', not a bare 'extra': struct.merge returns UNDEFINED when the
+      // last entry is undefined, and basicSetup is normally called with no
+      // argument at all - so a bare 'extra' silently discarded the apikey
+      // and server values above and handed the SDK undefined. Harmless
+      // while there was nothing in that object; not harmless now.
+      extra || {},
+      { system: { fetch: transport.fetch } }
+    ]))
+  }
+
+  const setup = {
+    idmap,
+    env,
+    options,
+    client,
+    struct,
+    data: entityData,
+    explain: 'TRUE' === env.BLUEFIN_PAYCONEX_TEST_EXPLAIN,
+    live,
+    transport,
+    now: Date.now(),
+  }
+
+  return setup
+}
+  

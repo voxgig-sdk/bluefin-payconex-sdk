@@ -31,13 +31,14 @@ public enum SdkSchema {
     "basic": false,
     "in": "",
     "name": "",
-    "prefix": ""
+    "prefix": "",
+    "scheme": ""
   },
   "base": "http://localhost:8000",
   "clean": {
     "active": true,
     "hint": "0",
-    "keys": "key,secret,token,password,passwd,authorization,cookie,credential,signature",
+    "keys": "key,secret,token,refresh,password,passwd,authorization,cookie,credential,signature",
     "mask": "[redacted]",
     "min": "4",
     "values": ""
@@ -53,14 +54,56 @@ public enum SdkSchema {
   "headers": {
     "`$CHILD`": "`$STRING`"
   },
+  "maxBuffer": [
+    "`$NOF`",
+    {
+      "min": 1
+    },
+    "`$NUMBER`",
+    "`$NIL`"
+  ],
+  "params": {
+    "`$CHILD`": [
+      "`$NOF`",
+      {
+        "min": 1
+      },
+      "`$STRING`",
+      "`$NUMBER`"
+    ]
+  },
   "prefix": "",
   "secret": "",
-  "server": {
-    "`$CHILD`": ""
-  },
+  "server": [
+    "`$NOF`",
+    {
+      "min": 1
+    },
+    "`$STRING`",
+    {
+      "`$CHILD`": ""
+    },
+    "`$NIL`"
+  ],
   "suffix": "",
   "system": {
-    "fetch": "`$ANY`"
+    "fetch": "`$ANY`",
+    "nonce": [
+      "`$NOF`",
+      {
+        "min": 1
+      },
+      "`$STRING`",
+      "`$NIL`"
+    ],
+    "now": [
+      "`$NOF`",
+      {
+        "min": 1
+      },
+      "`$NUMBER`",
+      "`$NIL`"
+    ]
   },
   "test": {
     "active": false,
@@ -68,23 +111,42 @@ public enum SdkSchema {
       "`$OPEN`": true
     }
   },
+  "tls": {
+    "ca": "",
+    "fingerprint": ""
+  },
   "utility": {},
   "feature": {
     "`$CHILD`": {
       "`$OPEN`": true,
-      "active": false
+      "active": [
+        "`$NOF`",
+        {
+          "min": 1
+        },
+        "`$BOOLEAN`",
+        "`$NIL`"
+      ]
     },
     "audit": [
-      "`$ONE`",
+      "`$NOF`",
       {
-        "`$OPEN`": true,
+        "min": 1
+      },
+      {
         "active": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$BOOLEAN`",
           "`$NIL`"
         ],
         "actor": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$STRING`",
           [
             "`$EXACT`",
@@ -93,17 +155,26 @@ public enum SdkSchema {
           "`$NIL`"
         ],
         "max": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$NUMBER`",
           "`$NIL`"
         ],
         "now": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$FUNCTION`",
           "`$NIL`"
         ],
         "sink": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$FUNCTION`",
           "`$NIL`"
         ]
@@ -111,36 +182,56 @@ public enum SdkSchema {
       "`$NIL`"
     ],
     "clienttrack": [
-      "`$ONE`",
+      "`$NOF`",
       {
-        "`$OPEN`": true,
+        "min": 1
+      },
+      {
         "active": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$BOOLEAN`",
           "`$NIL`"
         ],
         "clientVersion": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$STRING`",
           "`$NIL`"
         ],
         "clientName": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$STRING`",
           "`$NIL`"
         ],
         "headers": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$MAP`",
           "`$NIL`"
         ],
         "idgen": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$FUNCTION`",
           "`$NIL`"
         ],
         "sessionId": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$STRING`",
           "`$NIL`"
         ]
@@ -148,31 +239,56 @@ public enum SdkSchema {
       "`$NIL`"
     ],
     "debug": [
-      "`$ONE`",
+      "`$NOF`",
       {
-        "`$OPEN`": true,
+        "min": 1
+      },
+      {
         "active": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$BOOLEAN`",
           "`$NIL`"
         ],
         "max": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$NUMBER`",
           "`$NIL`"
         ],
         "redact": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$LIST`",
           "`$NIL`"
         ],
+        "trace": [
+          "`$NOF`",
+          {
+            "min": 1
+          },
+          "`$BOOLEAN`",
+          "`$NIL`"
+        ],
         "now": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$FUNCTION`",
           "`$NIL`"
         ],
         "onEntry": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$FUNCTION`",
           "`$NIL`"
         ]
@@ -180,16 +296,24 @@ public enum SdkSchema {
       "`$NIL`"
     ],
     "idempotency": [
-      "`$ONE`",
+      "`$NOF`",
       {
-        "`$OPEN`": true,
+        "min": 1
+      },
+      {
         "active": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$BOOLEAN`",
           "`$NIL`"
         ],
         "header": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$STRING`",
           [
             "`$EXACT`",
@@ -198,17 +322,26 @@ public enum SdkSchema {
           "`$NIL`"
         ],
         "methods": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$LIST`",
           "`$NIL`"
         ],
         "ops": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$LIST`",
           "`$NIL`"
         ],
         "keygen": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$FUNCTION`",
           "`$NIL`"
         ]
@@ -216,16 +349,24 @@ public enum SdkSchema {
       "`$NIL`"
     ],
     "log": [
-      "`$ONE`",
+      "`$NOF`",
       {
-        "`$OPEN`": true,
+        "min": 1
+      },
+      {
         "active": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$BOOLEAN`",
           "`$NIL`"
         ],
         "level": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$STRING`",
           "`$NIL`"
         ],
@@ -234,16 +375,32 @@ public enum SdkSchema {
       "`$NIL`"
     ],
     "metrics": [
-      "`$ONE`",
+      "`$NOF`",
       {
-        "`$OPEN`": true,
+        "min": 1
+      },
+      {
         "active": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$BOOLEAN`",
           "`$NIL`"
         ],
         "now": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
+          "`$FUNCTION`",
+          "`$NIL`"
+        ],
+        "sink": [
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$FUNCTION`",
           "`$NIL`"
         ]
@@ -251,16 +408,24 @@ public enum SdkSchema {
       "`$NIL`"
     ],
     "paging": [
-      "`$ONE`",
+      "`$NOF`",
       {
-        "`$OPEN`": true,
+        "min": 1
+      },
+      {
         "active": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$BOOLEAN`",
           "`$NIL`"
         ],
         "afterVar": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$STRING`",
           [
             "`$EXACT`",
@@ -269,7 +434,10 @@ public enum SdkSchema {
           "`$NIL`"
         ],
         "cursorParam": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$STRING`",
           [
             "`$EXACT`",
@@ -278,7 +446,10 @@ public enum SdkSchema {
           "`$NIL`"
         ],
         "firstVar": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$STRING`",
           [
             "`$EXACT`",
@@ -287,7 +458,22 @@ public enum SdkSchema {
           "`$NIL`"
         ],
         "limitParam": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
+          "`$STRING`",
+          [
+            "`$EXACT`",
+            ""
+          ],
+          "`$NIL`"
+        ],
+        "next": [
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$STRING`",
           [
             "`$EXACT`",
@@ -296,7 +482,10 @@ public enum SdkSchema {
           "`$NIL`"
         ],
         "pageParam": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$STRING`",
           [
             "`$EXACT`",
@@ -305,17 +494,26 @@ public enum SdkSchema {
           "`$NIL`"
         ],
         "startPage": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$NUMBER`",
           "`$NIL`"
         ],
         "limit": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$NUMBER`",
           "`$NIL`"
         ],
         "ops": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$LIST`",
           "`$NIL`"
         ]
@@ -323,31 +521,48 @@ public enum SdkSchema {
       "`$NIL`"
     ],
     "ratelimit": [
-      "`$ONE`",
+      "`$NOF`",
       {
-        "`$OPEN`": true,
+        "min": 1
+      },
+      {
         "active": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$BOOLEAN`",
           "`$NIL`"
         ],
-        "burst": [
-          "`$ONE`",
+        "rate": [
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$NUMBER`",
           "`$NIL`"
         ],
-        "rate": [
-          "`$ONE`",
+        "burst": [
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$NUMBER`",
           "`$NIL`"
         ],
         "now": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$FUNCTION`",
           "`$NIL`"
         ],
         "sleep": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$FUNCTION`",
           "`$NIL`"
         ]
@@ -355,46 +570,72 @@ public enum SdkSchema {
       "`$NIL`"
     ],
     "retry": [
-      "`$ONE`",
+      "`$NOF`",
       {
-        "`$OPEN`": true,
+        "min": 1
+      },
+      {
         "active": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$BOOLEAN`",
           "`$NIL`"
         ],
         "factor": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$NUMBER`",
           "`$NIL`"
         ],
         "maxDelay": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$NUMBER`",
           "`$NIL`"
         ],
         "minDelay": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$NUMBER`",
           "`$NIL`"
         ],
         "retries": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$NUMBER`",
           "`$NIL`"
         ],
         "statuses": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$LIST`",
           "`$NIL`"
         ],
         "jitter": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$BOOLEAN`",
           "`$NIL`"
         ],
         "sleep": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$FUNCTION`",
           "`$NIL`"
         ]
@@ -402,31 +643,48 @@ public enum SdkSchema {
       "`$NIL`"
     ],
     "telemetry": [
-      "`$ONE`",
+      "`$NOF`",
       {
-        "`$OPEN`": true,
+        "min": 1
+      },
+      {
         "active": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$BOOLEAN`",
           "`$NIL`"
         ],
         "exporter": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$FUNCTION`",
           "`$NIL`"
         ],
         "headers": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$MAP`",
           "`$NIL`"
         ],
         "idgen": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$FUNCTION`",
           "`$NIL`"
         ],
         "now": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$FUNCTION`",
           "`$NIL`"
         ]
@@ -434,21 +692,32 @@ public enum SdkSchema {
       "`$NIL`"
     ],
     "test": [
-      "`$ONE`",
+      "`$NOF`",
       {
-        "`$OPEN`": true,
+        "min": 1
+      },
+      {
         "active": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$BOOLEAN`",
           "`$NIL`"
         ],
         "entity": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$MAP`",
           "`$NIL`"
         ],
         "net": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$MAP`",
           "`$NIL`"
         ]
@@ -456,31 +725,48 @@ public enum SdkSchema {
       "`$NIL`"
     ],
     "timeout": [
-      "`$ONE`",
+      "`$NOF`",
       {
-        "`$OPEN`": true,
+        "min": 1
+      },
+      {
         "active": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$BOOLEAN`",
           "`$NIL`"
         ],
         "ms": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$NUMBER`",
           "`$NIL`"
         ],
         "clearTimer": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$FUNCTION`",
           "`$NIL`"
         ],
         "now": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$FUNCTION`",
           "`$NIL`"
         ],
         "setTimer": [
-          "`$ONE`",
+          "`$NOF`",
+          {
+            "min": 1
+          },
           "`$FUNCTION`",
           "`$NIL`"
         ]

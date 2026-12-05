@@ -4,7 +4,7 @@
 
 The C# SDK for the BluefinPayconex API — an entity-oriented client following idiomatic C# conventions.
 
-The SDK exposes the API as capitalised, semantic **Entities** — for example `client.AccountUpdater()` — each
+The SDK exposes the API as capitalised, semantic **Entities** — for example `client.Account()` — each
 carrying a small, uniform set of operations (`list`, `load`, `create`, `update`, `remove`) instead of raw URL
 paths and query strings. You work with named resources and verbs, which
 keeps the cognitive load low.
@@ -23,10 +23,31 @@ cd csharp && dotnet build BluefinPayconexSDK.csproj
 ```
 
 
+### On Windows
+
+The Makefile's `publish` recipe runs Unix shell commands: on Windows, run
+it from Git Bash or WSL. Its other recipes call the toolchain
+directly and run from any shell, and each one names the command it runs.
+
+## Set up with a coding agent
+
+To add this SDK to a project with a coding agent, paste this prompt into
+the agent in that project:
+
+```text
+Add the PayConex 4 SDK for C# to this project.
+Install it from the release tag at https://github.com/voxgig-sdk/bluefin-payconex-sdk/tags. Its test client is `BluefinPayconexSDK.TestSDK(null, null)`.
+Write one test that builds the test client, which answers from an
+in-memory mock with no network or credentials, calls one entity
+operation and checks the result. Entity operations return the entity,
+not plain data. Run the test until it passes.
+Then show me how to build the live client with my API key.
+```
+
+
 ## Tutorial: your first API call
 
-This tutorial walks through creating a client, listing entities, and
-loading a specific record.
+This tutorial walks through creating a client.
 
 ### 1. Create a client
 
@@ -37,20 +58,21 @@ using Voxgig.Struct;
 var client = new BluefinPayconexSDK(new Dictionary<string, object?>
 {
     ["apikey"] = Environment.GetEnvironmentVariable("BLUEFIN_PAYCONEX_APIKEY"),
+    ["secret"] = Environment.GetEnvironmentVariable("BLUEFIN_PAYCONEX_SECRET"),
 });
 ```
 
-### 3. Load an iframeinstance
+### 2. Load an apikey
 
-IFrameInstance is nested under account, so provide the `account_id`.
+ApiKey is nested under account, so provide the `account_id`.
 `Load()` returns the entity (as `object?`) and raises on error; an entity's
 `Data()` reads its record.
 
 ```csharp
 try
 {
-    var iFrameInstance = (IEntity)client.IFrameInstance().Load(new Dictionary<string, object?> { ["account_id"] = "example_account_id", ["payment_iframe_id"] = "example_payment_iframe_id", ["id"] = "example_id" })!;
-    Console.WriteLine(StructUtils.Jsonify(iFrameInstance.Data()));
+    var apiKey = (IEntity)client.ApiKey().Load(new Dictionary<string, object?> { ["account_id"] = "example_account_id", ["id"] = "example_id" })!;
+    Console.WriteLine(StructUtils.Jsonify(apiKey.Data()));
 }
 catch (Exception err)
 {
@@ -58,40 +80,40 @@ catch (Exception err)
 }
 ```
 
-### 4. Create, update, and remove
-
-```csharp
-// Remove
-client.AccountUpdater().Remove(new Dictionary<string, object?> { ["account_id"] = "example_account_id", ["subscription_id"] = "example_subscription_id" });
-```
-
 
 ## Error handling
 
-Entity operations reject on failure, so wrap them in `try` / `catch`:
+Entity operations throw on failure, so wrap them in `try` / `catch`:
 
-```ts
-try {
-  const threedsecurestatus = await client.ThreeDSecureStatus().load({ account_id: "example", resource_id: "example" })
-  console.log(threedsecurestatus.data())
-} catch (err) {
-  console.error('load failed:', err)
+```csharp
+try
+{
+    var iframeInstance = (IEntity)client.IframeInstance().Load(new Dictionary<string, object?> { ["account_id"] = "example", ["id"] = "example_id", ["payment_iframe_id"] = "example" })!;
+    Console.WriteLine(StructUtils.Jsonify(iframeInstance.Data()));
+}
+catch (Exception err)
+{
+    Console.WriteLine($"load failed: {err.Message}");
 }
 ```
 
-The low-level `direct()` method does **not** throw — it returns the
-result envelope. Branch on `ok`; on failure `status` holds the HTTP status
-(for error responses) and `err` holds the error:
+`Direct()` does **not** throw — it
+returns the result dictionary. Branch on `ok`; on failure `status` holds the HTTP
+status (for error responses) and `err` holds a transport error:
 
-```ts
-const result = await client.direct({
-  path: '/api/resource/{id}',
-  method: 'GET',
-  params: { id: 'example_id' },
-})
+```csharp
+var result = client.Direct(new Dictionary<string, object?>
+{
+    ["path"] = "/api/v4/accounts/{accountId}/account-updater/pan/subscribe",
+    ["method"] = "POST",
+    ["params"] = new Dictionary<string, object?> { ["accountId"] = "example_id" },
+});
 
-if (!result.ok) {
-  console.error('request failed:', result.status, result.err)
+if (!Equals(result["ok"], true))
+{
+    result.TryGetValue("status", out var status);
+    result.TryGetValue("err", out var err);
+    Console.WriteLine($"request failed: {status} {err}");
 }
 ```
 
@@ -105,9 +127,9 @@ For endpoints not covered by entity methods:
 ```csharp
 var result = client.Direct(new Dictionary<string, object?>
 {
-    ["path"] = "/api/resource/{id}",
-    ["method"] = "GET",
-    ["params"] = new Dictionary<string, object?> { ["id"] = "example" },
+    ["path"] = "/api/v4/accounts/{accountId}/account-updater/pan/subscribe",
+    ["method"] = "POST",
+    ["params"] = new Dictionary<string, object?> { ["accountId"] = "example" },
 });
 
 if (Equals(result["ok"], true))
@@ -132,9 +154,9 @@ else
 // Prepare() returns the fetch definition and raises on error.
 var fetchdef = client.Prepare(new Dictionary<string, object?>
 {
-    ["path"] = "/api/resource/{id}",
-    ["method"] = "DELETE",
-    ["params"] = new Dictionary<string, object?> { ["id"] = "example" },
+    ["path"] = "/api/v4/accounts/{accountId}/account-updater/pan/subscribe",
+    ["method"] = "POST",
+    ["params"] = new Dictionary<string, object?> { ["accountId"] = "example" },
 });
 
 Console.WriteLine(fetchdef["url"]);
@@ -150,9 +172,9 @@ Create a mock client for unit testing — no server required:
 var client = BluefinPayconexSDK.TestSDK(null, null);
 
 // Entity ops return the entity; they raise on error.
-var threeDSecureStatus = (IEntity)client.ThreeDSecureStatus().Load(null)!;
+var iframeInstance = (IEntity)client.IframeInstance().Load(new Dictionary<string, object?> { ["id"] = "test01", ["account_id"] = "example", ["payment_iframe_id"] = "example" })!;
 // Data() reads the entity's mock record
-Console.WriteLine(StructUtils.Jsonify(threeDSecureStatus.Data()));
+Console.WriteLine(StructUtils.Jsonify(iframeInstance.Data()));
 ```
 
 ### Use a custom fetch function
@@ -186,7 +208,12 @@ Create a `.env.local` file at the project root:
 ```
 BLUEFIN_PAYCONEX_TEST_LIVE=TRUE
 BLUEFIN_PAYCONEX_APIKEY=<your-key>
+BLUEFIN_PAYCONEX_SECRET=<your-secret>
 ```
+
+Each entity's tests also read `BLUEFIN_PAYCONEX_TEST_<ENTITY>_ENTID`, with the
+entity's name in capitals: a JSON object of the ids of existing records, for
+the tests that do not create their own.
 
 Then run:
 
@@ -210,12 +237,16 @@ Creates a new SDK client. `options` is a `Dictionary<string, object?>`.
 | Option | Type | Description |
 | --- | --- | --- |
 | `apikey` | `string` | API key for authentication. |
+| `secret` | `string` | API secret for authentication. |
 | `base` | `string` | Base URL of the API server. |
 | `prefix` | `string` | URL path prefix prepended to all requests. |
 | `suffix` | `string` | URL path suffix appended to all requests. |
+| `headers` | `Dictionary` | Headers sent with every request. |
+| `params` | `Dictionary` | Defaults for the path and query parameters an operation declares, keyed by the model's name or the API's: used where the call and the entity give none, and for the placeholders of a direct request's path. A parameter no operation declares is never sent. |
 | `feature` | `Dictionary` | Feature activation flags. |
-| `extend` | `List` | Additional Feature instances to load. |
-| `system` | `Dictionary` | System overrides (e.g. custom `fetch` delegate). |
+| `extend` | `List` | Additional feature instances to load. |
+| `system` | `Dictionary` | System overrides, such as a custom fetch function. |
+| `tls` | `Dictionary` | Trust for the transport's TLS: `fingerprint`, the server certificate's SHA-256, bare or colon-paired, or `ca`, a PEM trusted as the authority. Verification stays on. |
 
 ### TestSDK
 
@@ -233,30 +264,29 @@ Creates a test-mode client with mock transport. Both arguments may be `null`.
 | `GetUtility` | `() -> Utility` | Copy of the SDK utility object. |
 | `Prepare` | `(fetchargs) -> Dictionary` | Build an HTTP request definition without sending. Raises on error. |
 | `Direct` | `(fetchargs) -> Dictionary` | Build and send an HTTP request. Returns a result dictionary (branch on `ok`). |
-| `AccountUpdater` | `(entopts) -> BluefinPayconexEntityBase` | Create an AccountUpdater entity instance. |
-| `AccountUpdaterSchedule` | `(entopts) -> BluefinPayconexEntityBase` | Create an AccountUpdaterSchedule entity instance. |
+| `Account` | `(entopts) -> BluefinPayconexEntityBase` | Create an Account entity instance. |
 | `AccountUpdaterScheduleWithResult` | `(entopts) -> BluefinPayconexEntityBase` | Create an AccountUpdaterScheduleWithResult entity instance. |
 | `AccountUpdaterSubscriptionWithResult` | `(entopts) -> BluefinPayconexEntityBase` | Create an AccountUpdaterSubscriptionWithResult entity instance. |
 | `AccountUpdaterUpdate` | `(entopts) -> BluefinPayconexEntityBase` | Create an AccountUpdaterUpdate entity instance. |
 | `ApiKey` | `(entopts) -> BluefinPayconexEntityBase` | Create an ApiKey entity instance. |
+| `ApiKeyScope` | `(entopts) -> BluefinPayconexEntityBase` | Create an ApiKeyScope entity instance. |
 | `ApplePayMerchantDetail` | `(entopts) -> BluefinPayconexEntityBase` | Create an ApplePayMerchantDetail entity instance. |
 | `ApplePaySession` | `(entopts) -> BluefinPayconexEntityBase` | Create an ApplePaySession entity instance. |
 | `DynamicDescriptor` | `(entopts) -> BluefinPayconexEntityBase` | Create a DynamicDescriptor entity instance. |
-| `IFrameCreateInstance` | `(entopts) -> BluefinPayconexEntityBase` | Create an IFrameCreateInstance entity instance. |
-| `IFrameInstance` | `(entopts) -> BluefinPayconexEntityBase` | Create an IFrameInstance entity instance. |
 | `Iframe` | `(entopts) -> BluefinPayconexEntityBase` | Create an Iframe entity instance. |
-| `Init` | `(entopts) -> BluefinPayconexEntityBase` | Create an Init entity instance. |
-| `ListApiKeyScopesEntry` | `(entopts) -> BluefinPayconexEntityBase` | Create a ListApiKeyScopesEntry entity instance. |
-| `PaymentIframe` | `(entopts) -> BluefinPayconexEntityBase` | Create a PaymentIframe entity instance. |
-| `ThreeDSecureAuth` | `(entopts) -> BluefinPayconexEntityBase` | Create a ThreeDSecureAuth entity instance. |
+| `IframeInstance` | `(entopts) -> BluefinPayconexEntityBase` | Create an IframeInstance entity instance. |
+| `N3D` | `(entopts) -> BluefinPayconexEntityBase` | Create a N3D entity instance. |
+| `Record` | `(entopts) -> BluefinPayconexEntityBase` | Create a Record entity instance. |
+| `Subscription` | `(entopts) -> BluefinPayconexEntityBase` | Create a Subscription entity instance. |
+| `ThreeDSecureBrowserAuthenticate` | `(entopts) -> BluefinPayconexEntityBase` | Create a ThreeDSecureBrowserAuthenticate entity instance. |
 | `ThreeDSecureBrowserInit` | `(entopts) -> BluefinPayconexEntityBase` | Create a ThreeDSecureBrowserInit entity instance. |
-| `ThreeDSecureStatus` | `(entopts) -> BluefinPayconexEntityBase` | Create a ThreeDSecureStatus entity instance. |
 | `TransactionDetail` | `(entopts) -> BluefinPayconexEntityBase` | Create a TransactionDetail entity instance. |
+| `TransactionMeta` | `(entopts) -> BluefinPayconexEntityBase` | Create a TransactionMeta entity instance. |
 | `Webhook` | `(entopts) -> BluefinPayconexEntityBase` | Create a Webhook entity instance. |
 
 ### Entity interface
 
-All entities share the same interface.
+Each entity has only the operations its model declares; see its section below.
 
 | Method | Signature | Description |
 | --- | --- | --- |
@@ -286,63 +316,44 @@ The `Direct()` escape hatch never raises — it returns a result
 | `status` | `int` | HTTP status code. |
 | `headers` | `Dictionary` | Response headers. |
 | `data` | `object?` | Parsed JSON response body. |
+| `text` | `string` | Response body as received, before parsing. |
 
+`text` is empty when the response has no body, and absent when the body is
+bytes rather than text or the client is in test mode.
 On error, `ok` is `false` and `err` contains the error value.
 
 ### Entities
 
-#### AccountUpdater
+#### Account
 
 | Field | Description |
 | --- | --- |
+| `id` |  |
 
-Operations: Remove.
-
-API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}`
-
-#### AccountUpdaterSchedule
-
-| Field | Description |
-| --- | --- |
-| `enabled` | Whether the schedule is enabled or disabled |
-| `periodDate` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | How often a specified action should happen. |
-| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
-| `tokens` |  |
-
-Operations: Create.
-
-API path: `/api/v4/accounts/{accountId}/account-updater/payconex/subscribe`
+API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 
 #### AccountUpdaterScheduleWithResult
 
 | Field | Description |
 | --- | --- |
-| `cards` |  |
 | `createdAt` | When this record was created |
-| `enabled` | Whether the schedule is enabled or disabled |
+| `enabled` | Whether this record is enabled or not |
 | `expiry` | The card expiration of the record |
 | `id` | The ID of this record |
 | `mostRecentUpdate` |  |
-| `periodDate` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | How often a specified action should happen. |
-| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `token` | The token that can be used to fetch the real PAN to be updated |
-| `tokens` |  |
 | `type` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `updatedAt` | When this record was updated |
 
-Operations: Create, List.
+Operations: List.
 
-API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
+API path: `/api/v4/accounts/{account}/account-updater/schedules/{scheduleId}/results`
 
 #### AccountUpdaterSubscriptionWithResult
 
 | Field | Description |
 | --- | --- |
 | `account_updater_pan_updates` | Details about the subscription to create |
-| `account_updater_shieldconex_updates` | Details about the records to add to the existing subscription |
-| `account_updater_token_updates` | Details about the subscription to create |
 | `createdAt` | When this schedule was created |
 | `enabled` | Whether this schedule is enabled or not |
 | `id` | The ID of the schedule |
@@ -353,7 +364,7 @@ API path: `/api/v4/accounts/{accountId}/account-updater/pan/subscribe`
 | `templateRef` | The ShieldConex template reference |
 | `updatedAt` | When this record was last updated |
 
-Operations: Create, Load, Update.
+Operations: Create.
 
 API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan`
 
@@ -373,7 +384,7 @@ API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptio
 | `updateId` | The ID linking updates together |
 | `updatedAt` | The time that the record was updated at |
 
-Operations: Load.
+Operations: List.
 
 API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 
@@ -391,9 +402,23 @@ API path: `/api/v4/accounts/{account}/account-updater/updates/{updateId}`
 | `scopes` |  |
 | `secret` | Secret Key. |
 
-Operations: Create, List, Load, Remove, Update.
+Operations: List, Load, Create, Update, Remove.
 
 API path: `/api/v4/accounts/{accountId}/api-keys`
+
+#### ApiKeyScope
+
+| Field | Description |
+| --- | --- |
+| `category` | Scoped category |
+| `description` | A short description for the scope |
+| `enabled` | Indicates if the scope is enabled. |
+| `level` | The scopes level. |
+| `scope` | \| **Scope** \| **Description** \| \|---------------------------------------\|------------------------------------\| \| `pcx:account_updater:results:read` \|View Account Updater results \| \| `pcx:account_updater:schedules:create` \|Create an… |
+
+Operations: List.
+
+API path: `/api/v4/api-key-scopes`
 
 #### ApplePayMerchantDetail
 
@@ -404,7 +429,7 @@ API path: `/api/v4/accounts/{accountId}/api-keys`
 | `partnerMerchantName` | The display name of the merchant |
 | `payconexAccountId` | The Account ID of the account that made the request |
 
-Operations: Create, List.
+Operations: Load, Create.
 
 API path: `/api/v4/accounts/{accountId}/applePay/enrollment`
 
@@ -439,37 +464,9 @@ API path: `/api/v4/accounts/{accountId}/applePay/session`
 | `name` | Name of the dynamic descriptor |
 | `state` |  |
 
-Operations: Create, List, Load, Remove, Update.
+Operations: List, Load, Create, Update, Remove.
 
 API path: `/api/v4/accounts/{accountId}/dynamic_descriptors`
-
-#### IFrameCreateInstance
-
-| Field | Description |
-| --- | --- |
-| `amount` | The amount that the payment iFrame is for |
-| `currency` |  |
-| `customer` |  |
-| `initializeTransaction` | Make a tranaction init in the background |
-| `label` | A word or short phrase that describes the iframe instance. |
-| `language` |  |
-| `reference` | Merchant reference. |
-| `timeout` | timeout in seconds |
-| `tokens` |  |
-
-Operations: Create.
-
-API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init`
-
-#### IFrameInstance
-
-| Field | Description |
-| --- | --- |
-| `id` |  |
-
-Operations: Load.
-
-API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}`
 
 #### Iframe
 
@@ -486,41 +483,35 @@ API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{ifra
 | `language` | The language to render the payment form in |
 | `timeout` | timeout in seconds |
 
-Operations: Create, List, Load, Update.
+Operations: List, Load, Create, Update, Remove.
 
 API path: `/api/v4/accounts/{accountId}/payment-iframe`
 
-#### Init
+#### IframeInstance
 
 | Field | Description |
 | --- | --- |
+| `amount` | The amount that the payment iFrame is for |
+| `currency` |  |
 | `customer` |  |
-| `description` |  |
-| `items` |  |
-| `level2` |  |
-| `level3` |  |
-| `shippingAddress` |  |
-| `trace` |  |
+| `id` |  |
+| `initializeTransaction` | Make a tranaction init in the background |
+| `label` | A word or short phrase that describes the iframe instance. |
+| `language` |  |
+| `reference` | Merchant reference. |
+| `timeout` | timeout in seconds |
+| `tokens` |  |
 
-Operations: Create.
+Operations: Load, Create.
 
-API path: `/api/v4/accounts/{accountId}/payments/init`
+API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}`
 
-#### ListApiKeyScopesEntry
+#### N3D
 
-| Field | Description |
-| --- | --- |
-| `category` | Scoped category |
-| `description` | A short description for the scope |
-| `enabled` | Indicates if the scope is enabled. |
-| `level` | The scopes level. |
-| `scope` | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
 
-Operations: List.
+API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 
-API path: `/api/v4/api-key-scopes`
-
-#### PaymentIframe
+#### Record
 
 | Field | Description |
 | --- | --- |
@@ -528,9 +519,27 @@ API path: `/api/v4/api-key-scopes`
 
 Operations: Remove.
 
-API path: `/api/v4/accounts/{accountId}/payment-iframe/{iframeId}`
+API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}`
 
-#### ThreeDSecureAuth
+#### Subscription
+
+| Field | Description |
+| --- | --- |
+| `createdAt` | When this schedule was created |
+| `enabled` | Whether this schedule is enabled or not |
+| `id` | The ID of the schedule |
+| `periodDate` | The date that should be used to calculate when a schedule should run |
+| `periodId` | How often a specified action should happen. |
+| `records` |  |
+| `responseFormat` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | The ShieldConex template reference |
+| `updatedAt` | When this record was last updated |
+
+Operations: Load, Update, Remove.
+
+API path: `/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}`
+
+#### ThreeDSecureBrowserAuthenticate
 
 | Field | Description |
 | --- | --- |
@@ -569,21 +578,6 @@ Operations: Create.
 
 API path: `/api/v4/accounts/{accountId}/3DS/init-card-details`
 
-#### ThreeDSecureStatus
-
-| Field | Description |
-| --- | --- |
-| `error` |  |
-| `info` |  |
-| `serverTransactionID` | server transaction id |
-| `status` | 3DS Internal status |
-| `threeDSecure` |  |
-| `threeDSecureId` | 3DSecure transaction id |
-
-Operations: Load.
-
-API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
-
 #### TransactionDetail
 
 | Field | Description |
@@ -599,13 +593,29 @@ API path: `/api/v4/accounts/{accountId}/3DS/{resourceId}/status`
 | `level3` |  |
 | `overrides` |  |
 | `shippingAddress` |  |
-| `status` | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
+| `status` | The status of the transaction \| Status \| Description \| \| ------------- \| --------------------------------------------- \| \| `APPROVED` \| The transaction was approved \| \| `DECLINED` \| The transaction was declined \| \| `FAILED` \| ??? |
 | `timestamp` |  |
 | `trace` |  |
 
 Operations: Load, Update.
 
 API path: `/api/v4/accounts/{accountId}/payments/{transactionId}`
+
+#### TransactionMeta
+
+| Field | Description |
+| --- | --- |
+| `customer` |  |
+| `description` |  |
+| `items` |  |
+| `level2` |  |
+| `level3` |  |
+| `shippingAddress` |  |
+| `trace` |  |
+
+Operations: Create.
+
+API path: `/api/v4/accounts/{accountId}/payments/init`
 
 #### Webhook
 
@@ -615,7 +625,7 @@ API path: `/api/v4/accounts/{accountId}/payments/{transactionId}`
 | `id` |  |
 | `url` | Where we should sent a notification about updates |
 
-Operations: Create, List, Load, Remove, Update.
+Operations: List, Load, Create, Update, Remove.
 
 API path: `/api/v4/accounts/{accountId}/webhooks`
 
@@ -624,47 +634,15 @@ API path: `/api/v4/accounts/{accountId}/webhooks`
 ## Entities
 
 
-### AccountUpdater
+### Account
 
-Create an instance: `var accountUpdater = client.AccountUpdater();`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `Remove(match)` | Remove the matching entity. |
-
-
-### AccountUpdaterSchedule
-
-Create an instance: `var accountUpdaterSchedule = client.AccountUpdaterSchedule();`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `Create(data)` | Create a new entity with the given data. |
+Create an instance: `var account = client.Account();`
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `enabled` | `bool` | Whether the schedule is enabled or disabled |
-| `periodDate` | `string` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `string` | How often a specified action should happen. |
-| `responseFormat` | `string` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
-| `tokens` | `List<object?>` |  |
-
-#### Example: Create
-
-```csharp
-var accountUpdaterSchedule = client.AccountUpdaterSchedule().Create(new Dictionary<string, object?>
-{
-    ["account_id"] = "example_account_id",  // string
-    ["periodId"] = "example_periodId",  // string
-    ["tokens"] = new List<object?>(),  // List<object?>
-});
-```
+| `id` | `string` |  |
 
 
 ### AccountUpdaterScheduleWithResult
@@ -675,24 +653,18 @@ Create an instance: `var accountUpdaterScheduleWithResult = client.AccountUpdate
 
 | Method | Description |
 | --- | --- |
-| `Create(data)` | Create a new entity with the given data. |
 | `List(null)` | List entities, optionally matching the given criteria. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `cards` | `List<object?>` |  |
 | `createdAt` | `string` | When this record was created |
-| `enabled` | `bool` | Whether the schedule is enabled or disabled |
+| `enabled` | `bool` | Whether this record is enabled or not |
 | `expiry` | `string` | The card expiration of the record |
 | `id` | `string` | The ID of this record |
 | `mostRecentUpdate` | `Dictionary<string, object?>` |  |
-| `periodDate` | `string` | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `string` | How often a specified action should happen. |
-| `responseFormat` | `string` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `token` | `string` | The token that can be used to fetch the real PAN to be updated |
-| `tokens` | `List<object?>` |  |
 | `type` | `string` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `updatedAt` | `string` | When this record was updated |
 
@@ -700,23 +672,6 @@ Create an instance: `var accountUpdaterScheduleWithResult = client.AccountUpdate
 
 ```csharp
 var accountUpdaterScheduleWithResultList = client.AccountUpdaterScheduleWithResult().List(new Dictionary<string, object?> { ["account_id"] = "example", ["schedule_id"] = "example" });
-```
-
-#### Example: Create
-
-```csharp
-var accountUpdaterScheduleWithResult = client.AccountUpdaterScheduleWithResult().Create(new Dictionary<string, object?>
-{
-    ["account_id"] = "example_account_id",  // string
-    ["cards"] = new List<object?>(),  // List<object?>
-    ["createdAt"] = "example_createdAt",  // string
-    ["id"] = "example_id",  // string
-    ["periodId"] = "example_periodId",  // string
-    ["token"] = "example_token",  // string
-    ["tokens"] = new List<object?>(),  // List<object?>
-    ["type"] = "example_type",  // string
-    ["updatedAt"] = "example_updatedAt",  // string
-});
 ```
 
 
@@ -729,16 +684,12 @@ Create an instance: `var accountUpdaterSubscriptionWithResult = client.AccountUp
 | Method | Description |
 | --- | --- |
 | `Create(data)` | Create a new entity with the given data. |
-| `Load(match)` | Load a single entity by match criteria. |
-| `Update(data)` | Update an existing entity. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
 | `account_updater_pan_updates` | `List<object?>` | Details about the subscription to create |
-| `account_updater_shieldconex_updates` | `List<object?>` | Details about the records to add to the existing subscription |
-| `account_updater_token_updates` | `List<object?>` | Details about the subscription to create |
 | `createdAt` | `string` | When this schedule was created |
 | `enabled` | `bool` | Whether this schedule is enabled or not |
 | `id` | `string` | The ID of the schedule |
@@ -748,12 +699,6 @@ Create an instance: `var accountUpdaterSubscriptionWithResult = client.AccountUp
 | `responseFormat` | `string` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `templateRef` | `string` | The ShieldConex template reference |
 | `updatedAt` | `string` | When this record was last updated |
-
-#### Example: Load
-
-```csharp
-var accountUpdaterSubscriptionWithResult = client.AccountUpdaterSubscriptionWithResult().Load(new Dictionary<string, object?> { ["account_id"] = "account_id", ["subscription_id"] = "subscription_id" });
-```
 
 #### Example: Create
 
@@ -774,7 +719,7 @@ Create an instance: `var accountUpdaterUpdate = client.AccountUpdaterUpdate();`
 
 | Method | Description |
 | --- | --- |
-| `Load(match)` | Load a single entity by match criteria. |
+| `List(null)` | List entities, optionally matching the given criteria. |
 
 #### Fields
 
@@ -792,10 +737,10 @@ Create an instance: `var accountUpdaterUpdate = client.AccountUpdaterUpdate();`
 | `updateId` | `string` | The ID linking updates together |
 | `updatedAt` | `string` | The time that the record was updated at |
 
-#### Example: Load
+#### Example: List
 
 ```csharp
-var accountUpdaterUpdate = client.AccountUpdaterUpdate().Load(new Dictionary<string, object?> { ["id"] = "account_updater_update_id", ["account_id"] = "account_id" });
+var accountUpdaterUpdateList = client.AccountUpdaterUpdate().List(new Dictionary<string, object?> { ["account_id"] = "example", ["update_id"] = "example" });
 ```
 
 
@@ -807,11 +752,11 @@ Create an instance: `var apiKey = client.ApiKey();`
 
 | Method | Description |
 | --- | --- |
-| `Create(data)` | Create a new entity with the given data. |
 | `List(null)` | List entities, optionally matching the given criteria. |
 | `Load(match)` | Load a single entity by match criteria. |
-| `Remove(match)` | Remove the matching entity. |
+| `Create(data)` | Create a new entity with the given data. |
 | `Update(data)` | Update an existing entity. |
+| `Remove(match)` | Remove the matching entity. |
 
 #### Fields
 
@@ -845,7 +790,36 @@ var apiKeyList = client.ApiKey().List(new Dictionary<string, object?> { ["accoun
 var apiKey = client.ApiKey().Create(new Dictionary<string, object?>
 {
     ["account_id"] = "example_account_id",  // string
+    ["label"] = "example_label",  // string
+    ["scopes"] = new List<object?>(),  // List<object?>
 });
+```
+
+
+### ApiKeyScope
+
+Create an instance: `var apiKeyScope = client.ApiKeyScope();`
+
+#### Operations
+
+| Method | Description |
+| --- | --- |
+| `List(null)` | List entities, optionally matching the given criteria. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `category` | `string` | Scoped category |
+| `description` | `string` | A short description for the scope |
+| `enabled` | `bool` | Indicates if the scope is enabled. |
+| `level` | `long` | The scopes level. |
+| `scope` | `string` | \| **Scope** \| **Description** \| \|---------------------------------------\|------------------------------------\| \| `pcx:account_updater:results:read` \|View Account Updater results \| \| `pcx:account_updater:schedules:create` \|Create an… |
+
+#### Example: List
+
+```csharp
+var apiKeyScopeList = client.ApiKeyScope().List(null);
 ```
 
 
@@ -857,8 +831,8 @@ Create an instance: `var applePayMerchantDetail = client.ApplePayMerchantDetail(
 
 | Method | Description |
 | --- | --- |
+| `Load(match)` | Load a single entity by match criteria. |
 | `Create(data)` | Create a new entity with the given data. |
-| `List(null)` | List entities, optionally matching the given criteria. |
 
 #### Fields
 
@@ -869,10 +843,10 @@ Create an instance: `var applePayMerchantDetail = client.ApplePayMerchantDetail(
 | `partnerMerchantName` | `string` | The display name of the merchant |
 | `payconexAccountId` | `string` | The Account ID of the account that made the request |
 
-#### Example: List
+#### Example: Load
 
 ```csharp
-var applePayMerchantDetailList = client.ApplePayMerchantDetail().List(new Dictionary<string, object?> { ["account_id"] = 1L });
+var applePayMerchantDetail = client.ApplePayMerchantDetail().Load(new Dictionary<string, object?> { ["account_id"] = 1L });
 ```
 
 #### Example: Create
@@ -882,8 +856,6 @@ var applePayMerchantDetail = client.ApplePayMerchantDetail().Create(new Dictiona
 {
     ["account_id"] = 1L,  // long
     ["domains"] = new List<object?>(),  // List<object?>
-    ["merchantUrl"] = "example_merchantUrl",  // string
-    ["payconexAccountId"] = "example_payconexAccountId",  // string
 });
 ```
 
@@ -934,11 +906,11 @@ Create an instance: `var dynamicDescriptor = client.DynamicDescriptor();`
 
 | Method | Description |
 | --- | --- |
-| `Create(data)` | Create a new entity with the given data. |
 | `List(null)` | List entities, optionally matching the given criteria. |
 | `Load(match)` | Load a single entity by match criteria. |
-| `Remove(match)` | Remove the matching entity. |
+| `Create(data)` | Create a new entity with the given data. |
 | `Update(data)` | Update an existing entity. |
+| `Remove(match)` | Remove the matching entity. |
 
 #### Fields
 
@@ -968,66 +940,11 @@ var dynamicDescriptorList = client.DynamicDescriptor().List(new Dictionary<strin
 var dynamicDescriptor = client.DynamicDescriptor().Create(new Dictionary<string, object?>
 {
     ["account_id"] = "example_account_id",  // string
+    ["city"] = "example_city",  // string
+    ["descriptor"] = "example_descriptor",  // string
+    ["name"] = "example_name",  // string
+    ["state"] = "example_state",  // string
 });
-```
-
-
-### IFrameCreateInstance
-
-Create an instance: `var iFrameCreateInstance = client.IFrameCreateInstance();`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `Create(data)` | Create a new entity with the given data. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `amount` | `string` | The amount that the payment iFrame is for |
-| `currency` | `string` |  |
-| `customer` | `Dictionary<string, object?>` |  |
-| `initializeTransaction` | `bool` | Make a tranaction init in the background |
-| `label` | `string` | A word or short phrase that describes the iframe instance. |
-| `language` | `string` |  |
-| `reference` | `string` | Merchant reference. |
-| `timeout` | `double` | timeout in seconds |
-| `tokens` | `List<object?>` |  |
-
-#### Example: Create
-
-```csharp
-var iFrameCreateInstance = client.IFrameCreateInstance().Create(new Dictionary<string, object?>
-{
-    ["account_id"] = "example_account_id",  // string
-    ["payment_iframe_id"] = "example_payment_iframe_id",  // string
-    ["label"] = "example_label",  // string
-});
-```
-
-
-### IFrameInstance
-
-Create an instance: `var iFrameInstance = client.IFrameInstance();`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `Load(match)` | Load a single entity by match criteria. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `id` | `string` |  |
-
-#### Example: Load
-
-```csharp
-var iFrameInstance = client.IFrameInstance().Load(new Dictionary<string, object?> { ["id"] = "i_frame_instance_id", ["account_id"] = "account_id", ["payment_iframe_id"] = "payment_iframe_id" });
 ```
 
 
@@ -1039,10 +956,11 @@ Create an instance: `var iframe = client.Iframe();`
 
 | Method | Description |
 | --- | --- |
-| `Create(data)` | Create a new entity with the given data. |
 | `List(null)` | List entities, optionally matching the given criteria. |
 | `Load(match)` | Load a single entity by match criteria. |
+| `Create(data)` | Create a new entity with the given data. |
 | `Update(data)` | Update an existing entity. |
+| `Remove(match)` | Remove the matching entity. |
 
 #### Fields
 
@@ -1084,69 +1002,58 @@ var iframe = client.Iframe().Create(new Dictionary<string, object?>
 ```
 
 
-### Init
+### IframeInstance
 
-Create an instance: `var init = client.Init();`
+Create an instance: `var iframeInstance = client.IframeInstance();`
 
 #### Operations
 
 | Method | Description |
 | --- | --- |
+| `Load(match)` | Load a single entity by match criteria. |
 | `Create(data)` | Create a new entity with the given data. |
 
 #### Fields
 
 | Field | Type | Description |
 | --- | --- | --- |
+| `amount` | `string` | The amount that the payment iFrame is for |
+| `currency` | `string` |  |
 | `customer` | `Dictionary<string, object?>` |  |
-| `description` | `string` |  |
-| `items` | `List<object?>` |  |
-| `level2` | `Dictionary<string, object?>` |  |
-| `level3` | `Dictionary<string, object?>` |  |
-| `shippingAddress` | `Dictionary<string, object?>` |  |
-| `trace` | `Dictionary<string, object?>` |  |
+| `id` | `string` |  |
+| `initializeTransaction` | `bool` | Make a tranaction init in the background |
+| `label` | `string` | A word or short phrase that describes the iframe instance. |
+| `language` | `string` |  |
+| `reference` | `string` | Merchant reference. |
+| `timeout` | `double` | timeout in seconds |
+| `tokens` | `List<object?>` |  |
+
+#### Example: Load
+
+```csharp
+var iframeInstance = client.IframeInstance().Load(new Dictionary<string, object?> { ["id"] = "iframe_instance_id", ["account_id"] = "account_id", ["payment_iframe_id"] = "payment_iframe_id" });
+```
 
 #### Example: Create
 
 ```csharp
-var init = client.Init().Create(new Dictionary<string, object?>
+var iframeInstance = client.IframeInstance().Create(new Dictionary<string, object?>
 {
     ["account_id"] = "example_account_id",  // string
-    ["shippingAddress"] = new Dictionary<string, object?>(),  // Dictionary<string, object?>
+    ["payment_iframe_id"] = "example_payment_iframe_id",  // string
+    ["label"] = "example_label",  // string
 });
 ```
 
 
-### ListApiKeyScopesEntry
+### N3D
 
-Create an instance: `var listApiKeyScopesEntry = client.ListApiKeyScopesEntry();`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `List(null)` | List entities, optionally matching the given criteria. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `category` | `string` | Scoped category |
-| `description` | `string` | A short description for the scope |
-| `enabled` | `bool` | Indicates if the scope is enabled. |
-| `level` | `long` | The scopes level. |
-| `scope` | `string` | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
-
-#### Example: List
-
-```csharp
-var listApiKeyScopesEntryList = client.ListApiKeyScopesEntry().List(null);
-```
+Create an instance: `var n3D = client.N3D();`
 
 
-### PaymentIframe
+### Record
 
-Create an instance: `var paymentIframe = client.PaymentIframe();`
+Create an instance: `var record = client.Record();`
 
 #### Operations
 
@@ -1161,9 +1068,42 @@ Create an instance: `var paymentIframe = client.PaymentIframe();`
 | `id` | `string` |  |
 
 
-### ThreeDSecureAuth
+### Subscription
 
-Create an instance: `var threeDSecureAuth = client.ThreeDSecureAuth();`
+Create an instance: `var subscription = client.Subscription();`
+
+#### Operations
+
+| Method | Description |
+| --- | --- |
+| `Load(match)` | Load a single entity by match criteria. |
+| `Update(data)` | Update an existing entity. |
+| `Remove(match)` | Remove the matching entity. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `createdAt` | `string` | When this schedule was created |
+| `enabled` | `bool` | Whether this schedule is enabled or not |
+| `id` | `string` | The ID of the schedule |
+| `periodDate` | `string` | The date that should be used to calculate when a schedule should run |
+| `periodId` | `string` | How often a specified action should happen. |
+| `records` | `List<object?>` |  |
+| `responseFormat` | `string` | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | `string` | The ShieldConex template reference |
+| `updatedAt` | `string` | When this record was last updated |
+
+#### Example: Load
+
+```csharp
+var subscription = client.Subscription().Load(new Dictionary<string, object?> { ["id"] = "subscription_id", ["account_id"] = "account_id" });
+```
+
+
+### ThreeDSecureBrowserAuthenticate
+
+Create an instance: `var threeDSecureBrowserAuthenticate = client.ThreeDSecureBrowserAuthenticate();`
 
 #### Operations
 
@@ -1178,7 +1118,7 @@ Create an instance: `var threeDSecureAuth = client.ThreeDSecureAuth();`
 | `browser` | `Dictionary<string, object?>` |  |
 | `card` | `Dictionary<string, object?>` |  |
 | `challenge` | `Dictionary<string, object?>` |  |
-| `customer` | `Dictionary<string, object?>` |  |
+| `customer` | `object?` |  |
 | `purchase` | `Dictionary<string, object?>` |  |
 | `serverTransactionID` | `string` | server transaction id |
 | `shipping` | `Dictionary<string, object?>` |  |
@@ -1190,14 +1130,10 @@ Create an instance: `var threeDSecureAuth = client.ThreeDSecureAuth();`
 #### Example: Create
 
 ```csharp
-var threeDSecureAuth = client.ThreeDSecureAuth().Create(new Dictionary<string, object?>
+var threeDSecureBrowserAuthenticate = client.ThreeDSecureBrowserAuthenticate().Create(new Dictionary<string, object?>
 {
     ["account_id"] = "example_account_id",  // string
     ["resource_id"] = "example_resource_id",  // string
-    ["browser"] = new Dictionary<string, object?>(),  // Dictionary<string, object?>
-    ["card"] = new Dictionary<string, object?>(),  // Dictionary<string, object?>
-    ["purchase"] = new Dictionary<string, object?>(),  // Dictionary<string, object?>
-    ["shipping"] = new Dictionary<string, object?>(),  // Dictionary<string, object?>
 });
 ```
 
@@ -1216,8 +1152,8 @@ Create an instance: `var threeDSecureBrowserInit = client.ThreeDSecureBrowserIni
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `acsResultUrl` | `string` | acs result checker url |
-| `acsUrl` | `string` | acs url |
+| `acsResultUrl` | `object?` | acs result checker url |
+| `acsUrl` | `object?` | acs url |
 | `cvv` | `string` |  |
 | `expiry` | `string` | The expiration date of the card |
 | `pan` | `string` |  |
@@ -1236,34 +1172,6 @@ var threeDSecureBrowserInit = client.ThreeDSecureBrowserInit().Create(new Dictio
     ["expiry"] = "example_expiry",  // string
     ["pan"] = "example_pan",  // string
 });
-```
-
-
-### ThreeDSecureStatus
-
-Create an instance: `var threeDSecureStatus = client.ThreeDSecureStatus();`
-
-#### Operations
-
-| Method | Description |
-| --- | --- |
-| `Load(match)` | Load a single entity by match criteria. |
-
-#### Fields
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `error` | `Dictionary<string, object?>` |  |
-| `info` | `Dictionary<string, object?>` |  |
-| `serverTransactionID` | `string` | server transaction id |
-| `status` | `string` | 3DS Internal status |
-| `threeDSecure` | `Dictionary<string, object?>` |  |
-| `threeDSecureId` | `string` | 3DSecure transaction id |
-
-#### Example: Load
-
-```csharp
-var threeDSecureStatus = client.ThreeDSecureStatus().Load(new Dictionary<string, object?> { ["account_id"] = "account_id", ["resource_id"] = "resource_id" });
 ```
 
 
@@ -1293,7 +1201,7 @@ Create an instance: `var transactionDetail = client.TransactionDetail();`
 | `level3` | `Dictionary<string, object?>` |  |
 | `overrides` | `Dictionary<string, object?>` |  |
 | `shippingAddress` | `Dictionary<string, object?>` |  |
-| `status` | `string` | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
+| `status` | `string` | The status of the transaction \| Status \| Description \| \| ------------- \| --------------------------------------------- \| \| `APPROVED` \| The transaction was approved \| \| `DECLINED` \| The transaction was declined \| \| `FAILED` \| ??? |
 | `timestamp` | `string` |  |
 | `trace` | `Dictionary<string, object?>` |  |
 
@@ -1301,6 +1209,38 @@ Create an instance: `var transactionDetail = client.TransactionDetail();`
 
 ```csharp
 var transactionDetail = client.TransactionDetail().Load(new Dictionary<string, object?> { ["account_id"] = "account_id", ["transaction_id"] = "transaction_id" });
+```
+
+
+### TransactionMeta
+
+Create an instance: `var transactionMeta = client.TransactionMeta();`
+
+#### Operations
+
+| Method | Description |
+| --- | --- |
+| `Create(data)` | Create a new entity with the given data. |
+
+#### Fields
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `customer` | `Dictionary<string, object?>` |  |
+| `description` | `string` |  |
+| `items` | `List<object?>` |  |
+| `level2` | `Dictionary<string, object?>` |  |
+| `level3` | `Dictionary<string, object?>` |  |
+| `shippingAddress` | `Dictionary<string, object?>` |  |
+| `trace` | `Dictionary<string, object?>` |  |
+
+#### Example: Create
+
+```csharp
+var transactionMeta = client.TransactionMeta().Create(new Dictionary<string, object?>
+{
+    ["account_id"] = "example_account_id",  // string
+});
 ```
 
 
@@ -1312,11 +1252,11 @@ Create an instance: `var webhook = client.Webhook();`
 
 | Method | Description |
 | --- | --- |
-| `Create(data)` | Create a new entity with the given data. |
 | `List(null)` | List entities, optionally matching the given criteria. |
 | `Load(match)` | Load a single entity by match criteria. |
-| `Remove(match)` | Remove the matching entity. |
+| `Create(data)` | Create a new entity with the given data. |
 | `Update(data)` | Update an existing entity. |
+| `Remove(match)` | Remove the matching entity. |
 
 #### Fields
 
@@ -1351,12 +1291,11 @@ var webhook = client.Webhook().Create(new Dictionary<string, object?>
 
 ## Features
 
-This SDK ships 12 optional features. Each is **inactive until you
-switch it on**, so an SDK you have not configured behaves exactly as if none of
-them existed — no retries, no cache, no logging, no measurable overhead.
+This SDK ships 12 optional features.
+Each is **inactive until you switch it on**, so an SDK you have not
+configured behaves exactly as if none of them existed, with no measurable overhead.
 
-Activate a feature by name in the client options, alongside the options shown
-above:
+Activate a feature by name in the `feature` client option:
 
 | Feature | What it does |
 |---|---|
@@ -1388,6 +1327,11 @@ Audit trail.
 | `actor` | `'anonymous'` |
 | `max` | `1000` |
 
+| Option | Type |
+|---|---|
+| `now` | function |
+| `sink` | function |
+
 Set `feature.audit.active` to enable it, then override any of the options above.
 
 ### clienttrack
@@ -1398,6 +1342,13 @@ Client tracking.
 |---|---|
 | `active` | `false` |
 | `clientVersion` | `'0.0.1'` |
+
+| Option | Type |
+|---|---|
+| `clientName` | string |
+| `headers` | map |
+| `idgen` | function |
+| `sessionId` | string |
 
 Set `feature.clienttrack.active` to enable it, then override any of the options above.
 
@@ -1410,6 +1361,12 @@ Debug capture.
 | `active` | `false` |
 | `max` | `100` |
 | `redact` | `['authorization', 'cookie', 'set-cookie', 'api-key', 'apikey', 'x-api-key', 'idempotency-key']` |
+| `trace` | `false` |
+
+| Option | Type |
+|---|---|
+| `now` | function |
+| `onEntry` | function |
 
 Set `feature.debug.active` to enable it, then override any of the options above.
 
@@ -1424,6 +1381,10 @@ Idempotency.
 | `methods` | `['POST', 'PUT', 'PATCH', 'DELETE']` |
 | `ops` | `['create', 'update', 'remove']` |
 
+| Option | Type |
+|---|---|
+| `keygen` | function |
+
 Set `feature.idempotency.active` to enable it, then override any of the options above.
 
 ### log
@@ -1432,7 +1393,12 @@ Logging.
 
 | Option | Default |
 |---|---|
-| `active` | `true` |
+| `active` | `false` |
+
+| Option | Type |
+|---|---|
+| `level` | string |
+| `logger` | any |
 
 Set `feature.log.active` to enable it, then override any of the options above.
 
@@ -1443,6 +1409,11 @@ Metrics.
 | Option | Default |
 |---|---|
 | `active` | `false` |
+
+| Option | Type |
+|---|---|
+| `now` | function |
+| `sink` | function |
 
 Set `feature.metrics.active` to enable it, then override any of the options above.
 
@@ -1457,8 +1428,14 @@ Paging.
 | `cursorParam` | `'cursor'` |
 | `firstVar` | `'first'` |
 | `limitParam` | `'limit'` |
+| `next` | `'auto'` |
 | `pageParam` | `'page'` |
 | `startPage` | `1` |
+
+| Option | Type |
+|---|---|
+| `limit` | number |
+| `ops` | list |
 
 Set `feature.paging.active` to enable it, then override any of the options above.
 
@@ -1469,8 +1446,13 @@ Rate limiting.
 | Option | Default |
 |---|---|
 | `active` | `false` |
-| `burst` | `5` |
 | `rate` | `5` |
+
+| Option | Type |
+|---|---|
+| `burst` | number |
+| `now` | function |
+| `sleep` | function |
 
 Set `feature.ratelimit.active` to enable it, then override any of the options above.
 
@@ -1491,6 +1473,11 @@ Retry.
 | `retries` | `2` |
 | `statuses` | `[408, 425, 429, 500, 502, 503, 504]` |
 
+| Option | Type |
+|---|---|
+| `jitter` | boolean |
+| `sleep` | function |
+
 Set `feature.retry.active` to enable it, then override any of the options above.
 
 `retry` wraps the transport, so its position among the other
@@ -1505,6 +1492,13 @@ Telemetry.
 |---|---|
 | `active` | `false` |
 
+| Option | Type |
+|---|---|
+| `exporter` | function |
+| `headers` | map |
+| `idgen` | function |
+| `now` | function |
+
 Set `feature.telemetry.active` to enable it, then override any of the options above.
 
 ### test
@@ -1514,6 +1508,11 @@ Test transport.
 | Option | Default |
 |---|---|
 | `active` | `false` |
+
+| Option | Type |
+|---|---|
+| `entity` | map |
+| `net` | map |
 
 Set `feature.test.active` to enable it, then override any of the options above.
 
@@ -1525,6 +1524,12 @@ Timeout.
 |---|---|
 | `active` | `false` |
 | `ms` | `30000` |
+
+| Option | Type |
+|---|---|
+| `clearTimer` | function |
+| `now` | function |
+| `setTimer` | function |
 
 Set `feature.timeout.active` to enable it, then override any of the options above.
 
@@ -1548,16 +1553,12 @@ feature hook before executing:
 PrePoint → PreSpec → PreRequest → PreResponse → PreResult → PreDone
 ```
 
-- **PrePoint**: Resolves which API endpoint to call based on the
-  operation name and entity configuration.
-- **PreSpec**: Builds the HTTP spec — URL, method, headers, body —
-  from the resolved point and the caller's parameters.
-- **PreRequest**: Sends the HTTP request. Features can intercept here
-  to replace the transport (as TestFeature does with mocks).
+- **PrePoint**: Resolves which API endpoint to call based on the operation name and entity configuration.
+- **PreSpec**: Builds the HTTP spec — URL, method, headers, body — from the resolved point and the caller's parameters.
+- **PreRequest**: Sends the HTTP request. Features can intercept here to replace the transport.
 - **PreResponse**: Parses the raw HTTP response.
 - **PreResult**: Extracts the business data from the parsed response.
-- **PreDone**: Final stage before returning to the caller. Entity
-  state (match, data) is updated here.
+- **PreDone**: Final stage before returning to the caller. Entity state (match, data) is updated here.
 
 If any stage errors, the pipeline short-circuits and the error surfaces
 to the caller — see [Error handling](#error-handling) for how that looks
@@ -1565,9 +1566,9 @@ in this language.
 
 ### Features and hooks
 
-Features are the extension mechanism. A feature is an object with a
-`hooks` map. Each hook key is a pipeline stage name, and the value is
-a function that receives the context.
+Features are the extension mechanism. A feature is a C# class extending `BaseFeature`
+with hook methods named after pipeline stages (e.g. `PrePoint`,
+`PreSpec`). Each method receives the context.
 
 The SDK ships with built-in features:
 
@@ -1605,7 +1606,7 @@ csharp/
 ├── BluefinPayconexSDK.csproj    -- Library project (compiles everything except test/)
 ├── core/                       -- Main SDK client, config, entity base, error type
 ├── entity/                     -- Entity implementations
-├── feature/                    -- Built-in features (Base, Test, Log, ...)
+├── feature/                    -- Feature implementations
 ├── utility/                    -- Utility functions and the vendored struct library
 └── test/                       -- xUnit test suites
 ```
@@ -1617,29 +1618,29 @@ utility types directly only when needed.
 ### Entity state
 
 Entity instances are stateful. After a successful `load`, the entity
-stores the returned data and match criteria internally. Subsequent
-calls on the same instance can rely on this state.
+stores the returned data and match criteria internally.
 
-```ts
-const threedsecurestatus = client.ThreeDSecureStatus()
-await threedsecurestatus.load({ account_id: "example", resource_id: "example" })
+```csharp
+var iframeInstance = client.IframeInstance();
+iframeInstance.Load(new Dictionary<string, object?> { ["account_id"] = "example", ["id"] = "example_id", ["payment_iframe_id"] = "example" });
 
-// threedsecurestatus.data() now returns the threedsecurestatus data from the last `load`
-// threedsecurestatus.match() returns the last match criteria
+// iframeInstance.Data() now returns the iframeInstance data from the last Load
+// iframeInstance.Match() returns the last match criteria
 ```
 
-Call `make()` to create a fresh instance with the same configuration
+Call `Make()` to create a fresh instance with the same configuration
 but no stored state.
 
 ### Direct vs entity access
 
 The entity interface handles URL construction, parameter placement,
-and response parsing automatically. Use it for standard CRUD operations.
+and response parsing automatically. Use it for the operations each
+entity declares.
 
-The `direct` method gives full control over the HTTP request. Use it
-for non-standard endpoints, bulk operations, or any path not modelled
-as an entity. The `prepare` method is useful for debugging — it
-shows exactly what `direct` would send.
+`Direct()` gives full control over the HTTP request. Use it for
+non-standard endpoints, bulk operations, or any path not modelled as
+an entity. `Prepare()` builds the request without sending it — useful
+for debugging or custom transport.
 
 
 ## Full Reference

@@ -2,11 +2,11 @@
 
 [MCP](https://modelcontextprotocol.io) server exposing the BluefinPayconex SDK as
 2 agent tools, `bluefin-payconex_list` and `bluefin-payconex_load`, built on the
-[official Go MCP SDK](https://github.com/modelcontextprotocol/go-sdk) and the
-sibling Go SDK at `../go`. Runs over **stdio** (default, for spawnable installs)
+[official Go MCP SDK](https://github.com/modelcontextprotocol/go-sdk) and
+the sibling Go SDK at `../go`. Runs over **stdio** (default, for spawnable installs)
 or **streamable HTTP** (one shared server for several agents).
 
-The server only reads. Create, update, patch and remove become tools too when the
+The server only reads. Create, update and remove become tools too when the
 SDK's own model sets `main: kit: target: 'go-mcp': tool: write: true`; they are off by default, as an agent calling
 them changes the API's data.
 
@@ -17,7 +17,8 @@ them changes the API's data.
 make build
 
 # 2. Provide credentials via the environment
-export BLUEFIN_PAYCONEX_APIKEY=sk_live_xxx
+export BLUEFIN_PAYCONEX_APIKEY=apikey_xxx
+export BLUEFIN_PAYCONEX_SECRET=secret_xxx
 
 # 3a. Install into Claude Code over stdio (most common)
 claude mcp add --scope user bluefin-payconex \
@@ -34,7 +35,7 @@ Tool-call arguments (what an agent sends):
 { "entity": "account_updater_schedule_with_result", "query": { "account_id": "example", "schedule_id": "example" } }
 
 // bluefin-payconex_load: one record
-{ "entity": "account_updater_subscription_with_result", "query": { "account_id": "example", "subscription_id": "example" } }
+{ "entity": "api_key", "query": { "account_id": "example", "id": "example_id" } }
 ```
 
 > The rest of this guide follows the [Diátaxis](https://diataxis.fr) framework:
@@ -49,10 +50,11 @@ Tool-call arguments (what an agent sends):
    make build          # -> dist/<os>-<arch>/bluefin-payconex-mcp
    ```
 
-2. **Set your API key:**
+2. **Set your API key and secret:**
 
    ```sh
-   export BLUEFIN_PAYCONEX_APIKEY=sk_live_xxx
+   export BLUEFIN_PAYCONEX_APIKEY=apikey_xxx
+   export BLUEFIN_PAYCONEX_SECRET=secret_xxx
    ```
 
 3. **Install it into Claude Code** (stdio transport):
@@ -73,7 +75,8 @@ Tool-call arguments (what an agent sends):
 Configuration is read from the environment — nothing is written to disk:
 
 ```sh
-export BLUEFIN_PAYCONEX_APIKEY=sk_live_xxx            # API key
+export BLUEFIN_PAYCONEX_APIKEY=apikey_xxx             # API key
+export BLUEFIN_PAYCONEX_SECRET=secret_xxx             # API secret
 export BLUEFIN_PAYCONEX_BASE=https://api.example.com  # optional: override the API base URL
 ```
 
@@ -91,8 +94,8 @@ default) spawns a fresh process per client.
 
 ### Call the `bluefin-payconex_list` tool
 
-Args: `entity` (required), `query` (optional: optional filter map; omit it for the first page).
-Returns the first page of records as JSON:
+Args: `entity` (required), `query` (optional: filter map; account_updater_schedule_with_result, account_updater_update, api_key, dynamic_descriptor, iframe and webhook need one naming the parent, and for the others omit it for the first page).
+Returns the first page of records under `items` as JSON:
 
 ```jsonc
 { "entity": "account_updater_schedule_with_result", "query": { "account_id": "example", "schedule_id": "example" } }
@@ -100,11 +103,11 @@ Returns the first page of records as JSON:
 
 ### Call the `bluefin-payconex_load` tool
 
-Args: `entity` (required), `query` (required: match map naming the record, such as {"id":1}).
+Args: `entity` (required), `query` (required: match map naming the record by its identifying fields).
 Returns the record as JSON:
 
 ```jsonc
-{ "entity": "account_updater_subscription_with_result", "query": { "account_id": "example", "subscription_id": "example" } }
+{ "entity": "api_key", "query": { "account_id": "example", "id": "example_id" } }
 ```
 
 ### Turn on the write tools
@@ -122,14 +125,29 @@ make build       # native binary for this machine
 make build-all   # linux/darwin/windows x amd64/arm64, under dist/<os>-<arch>/
 ```
 
+### Install with go install
+
+Once this module's release tag is on its repository, Go builds and installs the
+binary without a clone:
+
+```sh
+go install github.com/voxgig-sdk/bluefin-payconex-sdk/go-mcp@latest   # -> $(go env GOPATH)/bin/go-mcp
+```
+
+The binary takes the module's last path element as its name, `go-mcp`.
+
 ## Reference
 
 ### Tools
 
 | Tool | Args | Returns | MCP hints |
 |------|------|---------|-----------|
-| `bluefin-payconex_list` | `entity`, `query` (optional map) | The first page of records as JSON | read-only |
+| `bluefin-payconex_list` | `entity`, `query` (optional map) | The first page of records under `items` as JSON | read-only |
 | `bluefin-payconex_load` | `entity`, `query` (required map) | The record as JSON | read-only |
+
+A list tool returns an object, `{ "items": [...] }`, as MCP requires a tool's
+`structuredContent` to be a JSON object; every other tool returns the record
+itself. The same JSON is the result's text content.
 
 On error, a tool returns an MCP error result (`isError: true`) whose text is the
 failure message (e.g. unknown entity, or an API error).
@@ -137,12 +155,12 @@ failure message (e.g. unknown entity, or an API error).
 ### Entities
 
 Each tool takes as its `entity` argument one of the entities that has its
-operation, of the 20 the SDK has:
+operation, of the 19 the SDK has:
 
 | Tool | Entities |
 |------|----------|
-| `bluefin-payconex_list` | account_updater_schedule_with_result, api_key, apple_pay_merchant_detail, dynamic_descriptor, iframe, list_api_key_scopes_entry, webhook |
-| `bluefin-payconex_load` | account_updater_subscription_with_result, account_updater_update, api_key, dynamic_descriptor, i_frame_instance, iframe, three_d_secure_status, transaction_detail, webhook |
+| `bluefin-payconex_list` | account_updater_schedule_with_result, account_updater_update, api_key, api_key_scope, dynamic_descriptor, iframe, webhook |
+| `bluefin-payconex_load` | api_key, apple_pay_merchant_detail, dynamic_descriptor, iframe, iframe_instance, subscription, transaction_detail, webhook |
 
 JSON schemas are emitted by the SDK from each tool's argument struct's
 `json` / `jsonschema` tags — no schema is hand-written. Each tool's
@@ -161,6 +179,7 @@ any other before it runs a call.
 | Variable | Purpose |
 |----------|---------|
 | `BLUEFIN_PAYCONEX_APIKEY` | API key sent with every request. |
+| `BLUEFIN_PAYCONEX_SECRET` | Secret sent with the API key, as HTTP Basic credentials. |
 | `BLUEFIN_PAYCONEX_BASE` | Optional override of the API base URL. |
 
 ### Smoke test via HTTP (raw JSON-RPC)
@@ -192,7 +211,16 @@ curl -sN -X POST http://localhost:18080 \
 one tool per operation the SDK's entities have. Each dispatches on the
 `entity` argument to the matching entity in the sibling Go SDK at `../go`,
 calls its operation, unwraps the `Entity` wrappers to plain data, and returns
-it as pretty-printed JSON.
+it as pretty-printed JSON, a list under `items`.
+
+### How the SDK is resolved
+
+`go.mod` requires `github.com/voxgig-sdk/bluefin-payconex-sdk/go` at `v0.1.1`, the SDK's own release
+tag, with no `replace`, so `go install` and the Go module proxy can resolve it.
+`make build` first writes a `go.work`, which git ignores, that replaces the SDK
+with the sibling Go SDK at `../go`, so a local build reads the SDK
+checkout instead of the release. The release tag of this module is cut
+only once the SDK's own `v0.1.1` tag is on the repository.
 
 ### Why two transports
 

@@ -42,13 +42,19 @@ class AccountUpdaterSubscriptionWithResultEntityTest {
     val setup = accountUpdaterSubscriptionWithResultBasicSetup(null)
     // Per-op sdk-test-control.json skip.
     val mode = if (setup.live) "live" else "unit"
-    for (op in arrayOf<String>("create", "update", "load")) {
+    for (op in arrayOf<String>("create")) {
       val reason = RunnerSupport.skipReason("entityOp", "account_updater_subscription_with_result.$op", mode)
       Assumptions.assumeTrue(
         reason == null,
         if (reason == null || "" == reason) "skipped via sdk-test-control.json" else reason,
       )
     }
+    if (setup.live && "TRUE" == System.getenv("VOXGIG_GETONLY_GUARD")) {
+      println("LIVE STEP {\"id\":\"account_updater_subscription_with_result.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan\"}")
+      Assumptions.assumeTrue(false, "Live coverage incomplete: account_updater_subscription_with_result.create.0 excluded (GET-only live run: needs POST /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan)")
+      return
+    }
+
     if (setup.live) {
       for (liveKey in arrayOf<String>("account01", "subscription01")) {
         if (setup.syntheticOnly || setup.idmap?.get(liveKey) == null) {
@@ -58,6 +64,9 @@ class AccountUpdaterSubscriptionWithResultEntityTest {
     }
     val client = setup.client
 
+    if (setup.live) {
+      RunnerSupport.livePace()
+    }
     // CREATE
     val accountUpdaterSubscriptionWithResultRef01Ent = client.accountUpdaterSubscriptionWithResult(null)
     var accountUpdaterSubscriptionWithResultRef01Data: MutableMap<String, Any?> = (Helpers.toMapAny(Struct.getprop(
@@ -69,33 +78,6 @@ class AccountUpdaterSubscriptionWithResultEntityTest {
     accountUpdaterSubscriptionWithResultRef01Data = Helpers.toMapAny(if (accountUpdaterSubscriptionWithResultRef01DataResult is SdkEntity) accountUpdaterSubscriptionWithResultRef01DataResult.data() else accountUpdaterSubscriptionWithResultRef01DataResult) ?: linkedMapOf()
     assertNotNull(accountUpdaterSubscriptionWithResultRef01Data, "expected create result to be a map")
     assertNotNull(accountUpdaterSubscriptionWithResultRef01Data["id"], "expected created entity to have an id")
-
-    // UPDATE
-    val accountUpdaterSubscriptionWithResultRef01DataUp0Up = linkedMapOf<String, Any?>()
-    accountUpdaterSubscriptionWithResultRef01DataUp0Up["id"] = accountUpdaterSubscriptionWithResultRef01Data["id"]
-    accountUpdaterSubscriptionWithResultRef01DataUp0Up["account_id"] = setup.idmap!!["account_id"]
-
-    val accountUpdaterSubscriptionWithResultRef01MarkdefUp0Name = "createdAt"
-    val accountUpdaterSubscriptionWithResultRef01MarkdefUp0Value = "Mark01-account_updater_subscription_with_result_ref01_" + setup.now
-    accountUpdaterSubscriptionWithResultRef01DataUp0Up[accountUpdaterSubscriptionWithResultRef01MarkdefUp0Name] = accountUpdaterSubscriptionWithResultRef01MarkdefUp0Value
-
-    val accountUpdaterSubscriptionWithResultRef01ResdataUp0Result = accountUpdaterSubscriptionWithResultRef01Ent.update(accountUpdaterSubscriptionWithResultRef01DataUp0Up, null)
-    val accountUpdaterSubscriptionWithResultRef01ResdataUp0 = Helpers.toMapAny(if (accountUpdaterSubscriptionWithResultRef01ResdataUp0Result is SdkEntity) accountUpdaterSubscriptionWithResultRef01ResdataUp0Result.data() else accountUpdaterSubscriptionWithResultRef01ResdataUp0Result) ?: linkedMapOf()
-    assertNotNull(accountUpdaterSubscriptionWithResultRef01ResdataUp0, "expected update result to be a map")
-    assertEquals(accountUpdaterSubscriptionWithResultRef01DataUp0Up["id"], accountUpdaterSubscriptionWithResultRef01ResdataUp0["id"],
-        "expected update result id to match")
-    assertEquals(accountUpdaterSubscriptionWithResultRef01MarkdefUp0Value, accountUpdaterSubscriptionWithResultRef01ResdataUp0[accountUpdaterSubscriptionWithResultRef01MarkdefUp0Name],
-        "expected " + accountUpdaterSubscriptionWithResultRef01MarkdefUp0Name + " to be updated")
-
-    // LOAD
-    val accountUpdaterSubscriptionWithResultRef01MatchDt0 = linkedMapOf<String, Any?>()
-    accountUpdaterSubscriptionWithResultRef01MatchDt0["id"] = accountUpdaterSubscriptionWithResultRef01Data["id"]
-    accountUpdaterSubscriptionWithResultRef01MatchDt0["account_id"] = setup.idmap?.get("account_id") ?: setup.idmap?.get("account01")
-    val accountUpdaterSubscriptionWithResultRef01DataDt0Loaded = accountUpdaterSubscriptionWithResultRef01Ent.load(accountUpdaterSubscriptionWithResultRef01MatchDt0, null)
-    val accountUpdaterSubscriptionWithResultRef01DataDt0LoadResult = Helpers.toMapAny(if (accountUpdaterSubscriptionWithResultRef01DataDt0Loaded is SdkEntity) accountUpdaterSubscriptionWithResultRef01DataDt0Loaded.data() else accountUpdaterSubscriptionWithResultRef01DataDt0Loaded) ?: linkedMapOf()
-    assertNotNull(accountUpdaterSubscriptionWithResultRef01DataDt0LoadResult, "expected load result to be a map")
-    assertEquals(accountUpdaterSubscriptionWithResultRef01Data["id"], accountUpdaterSubscriptionWithResultRef01DataDt0LoadResult["id"],
-        "expected load result id to match")
 
   }
 
@@ -111,9 +93,31 @@ class AccountUpdaterSubscriptionWithResultEntityTest {
       "feature" to linkedMapOf<String, Any?>(
         "validate" to linkedMapOf<String, Any?>("active" to true))))
     val err = assertThrows(SdkError::class.java) {
-      client.accountUpdaterSubscriptionWithResult(null).load(linkedMapOf<String, Any?>("account_id" to 1, "subscription_id" to "x"), null)
+      client.accountUpdaterSubscriptionWithResult(null).create(linkedMapOf<String, Any?>("account_id" to 1, "subscription_id" to "x"), null)
     }
     assertEquals("validate_failed", err.code)
+  }
+
+  @Test
+  fun createRoute() {
+    val client = BluefinPayconexSDK.testSDK(null, null)
+    val onEntity = client.accountUpdaterSubscriptionWithResult(linkedMapOf<String, Any?>("account_id" to "route101", "subscription_id" to "route102"))
+    assertTrue(onEntity === onEntity.create(linkedMapOf<String, Any?>(), null))
+    val inData = client.accountUpdaterSubscriptionWithResult(null)
+    assertTrue(inData === inData.create(linkedMapOf<String, Any?>("account_id" to "route101", "subscription_id" to "route102"), null))
+    val byOption = BluefinPayconexSDK.testSDK(null, linkedMapOf<String, Any?>("params" to linkedMapOf<String, Any?>("account_id" to "route101", "subscription_id" to "route102"))).accountUpdaterSubscriptionWithResult(null)
+    assertTrue(byOption === byOption.create(linkedMapOf<String, Any?>(), null))
+  }
+
+  @Test
+  fun directRoute() {
+    val given = linkedMapOf<String, Any?>("account_id" to "route101", "subscription_id" to "route102")
+    val fetchdef = BluefinPayconexSDK.testSDK(null, linkedMapOf<String, Any?>("params" to given))
+      .prepare(linkedMapOf<String, Any?>("path" to "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan", "method" to "GET"))
+    val url = fetchdef["url"].toString()
+    for (v in given.values) {
+      assertTrue(url.contains(v.toString()), url)
+    }
   }
 
   companion object {
@@ -140,7 +144,11 @@ class AccountUpdaterSubscriptionWithResultEntityTest {
       idnames.add("account_updater_subscription_with_result02")
       idnames.add("account_updater_subscription_with_result03")
       idnames.add("account01")
+      idnames.add("account02")
+      idnames.add("account03")
       idnames.add("subscription01")
+      idnames.add("subscription02")
+      idnames.add("subscription03")
       val idmap = Struct.transform(idnames, Json.parse(
           "{\"`\$PACK`\": [\"\", {" +
           "\"`\$KEY`\": \"`\$COPY`\"," +
@@ -155,23 +163,24 @@ class AccountUpdaterSubscriptionWithResultEntityTest {
       envm["BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID"] = idmap
       envm["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE"
       envm["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] = "FALSE"
-      envm["BLUEFIN_PAYCONEX_APIKEY"] = "NONE"
+      envm["BLUEFIN_PAYCONEX_APIKEY"] = ""
+      envm["BLUEFIN_PAYCONEX_SECRET"] = ""
       val env = RunnerSupport.envOverride(envm)
 
       var idmapResolved = Helpers.toMapAny(env["BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID"])
       if (idmapResolved == null) {
         idmapResolved = Helpers.toMapAny(idmap) ?: linkedMapOf()
       }
-      // Add account_id alias for update test.
-      if (idmapResolved["account_id"] == null) {
-        idmapResolved["account_id"] = idmapResolved["account01"]
-      }
 
       val live = "TRUE" == env["BLUEFIN_PAYCONEX_TEST_LIVE"]
       if (live) {
-        val liveOpts = linkedMapOf<String, Any?>()
+        // sdk-test-control.json's test.client.options seeds the live
+        // client; the generated fields below overwrite anything they name.
+        val liveOpts = RunnerSupport.liveClientOptions()
         liveOpts["apikey"] = env["BLUEFIN_PAYCONEX_APIKEY"]
-        val mergedOpts = Struct.merge(Struct.jt(liveOpts, extra))
+        liveOpts["secret"] = env["BLUEFIN_PAYCONEX_SECRET"]
+        // An empty map, not null: merge answers null when its last entry is null.
+        val mergedOpts = Struct.merge(Struct.jt(liveOpts, extra ?: linkedMapOf<String, Any?>()))
         client = BluefinPayconexSDK(Helpers.toMapAny(mergedOpts))
       }
 

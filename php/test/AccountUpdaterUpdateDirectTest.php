@@ -22,48 +22,59 @@ class AccountUpdaterUpdateDirectTest extends TestCase
         return empty($result["err"]) && !empty($result["ok"]) && $status >= 200 && $status < 300;
     }
 
-    public function test_direct_load_account_updater_update(): void
+    public function test_direct_list_account_updater_update(): void
     {
-        $setup = account_updater_update_direct_setup(["id" => "direct01"]);
-        [$_shouldSkip, $_reason] = Runner::is_control_skipped("direct", "direct-load-account_updater_update", $setup["live"] ? "live" : "unit");
+        $setup = account_updater_update_direct_setup([
+            ["id" => "direct01"],
+            ["id" => "direct02"],
+        ]);
+        [$_shouldSkip, $_reason] = Runner::is_control_skipped("direct", "direct-list-account_updater_update", $setup["live"] ? "live" : "unit");
         if ($_shouldSkip) {
             $this->markTestSkipped($_reason ?? "skipped via sdk-test-control.json");
             return;
+        }
+        if (!empty($setup["live"]) && getenv('VOXGIG_GETONLY_GUARD') === "TRUE" && null === ($setup["idmap"]['account01'] ?? null)) {
+            fwrite(STDOUT, 'LIVE STEP {"id":"direct-list-account_updater_update","state":"excluded","attempted":false,"reason":"GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives"}' . "\n");
+            $this->markTestSkipped('Live coverage incomplete: direct-list-account_updater_update excluded (GET-only live run: needs account01, which only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe gives)');
+        }
+        if ($setup["live"]) {
+            foreach (["account01", "update01"] as $_liveKey) {
+                if (null === ($setup["idmap"][$_liveKey] ?? null)) {
+                    Runner::live_miss(self::LIVE_STRICT, "Live test blocked: needs " . $_liveKey . " via BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_UPDATE_ENTID");
+                }
+            }
+        }
+        if (!empty($setup["live"])) {
+            Runner::live_pace();
         }
         $client = $setup["client"];
 
         $params = [];
         $query = [];
-        if ($setup["live"]) {
-            $params["account_id"] = 120615523104;
-            $params["id"] = 120615523104;
-        } else {
-            $params["account_id"] = "direct01";
-            $params["id"] = "direct02";
-        }
+        $params["account_id"] = $setup["live"] ? ($setup["idmap"]["account01"] ?? null) : "direct01";
+        $params["update_id"] = $setup["live"] ? ($setup["idmap"]["update01"] ?? null) : "direct02";
 
         $result = $client->direct([
-            "path" => "api/v4/accounts/{account_id}/account-updater/updates/{id}",
+            "path" => "api/v4/accounts/{account_id}/account-updater/updates/{update_id}",
             "method" => "GET",
             "params" => $params,
             "query" => $query,
         ]);
         if ($setup["live"]) {
             if (!self::liveOk($result)) {
-                Runner::live_miss(self::LIVE_STRICT, "Live load failed: " . Runner::live_describe($result));
+                Runner::live_miss(self::LIVE_STRICT, "Live list failed: " . Runner::live_describe($result));
             }
-            if (null === ($result["data"] ?? null)) {
-                Runner::live_miss(self::LIVE_STRICT, "Live load returned no data: " . Runner::live_describe($result));
+            if (null === Runner::live_list($result["data"] ?? null)) {
+                Runner::live_miss(self::LIVE_STRICT, "Live list returned no list: " . Runner::live_describe($result));
             }
-            $this->assertNotNull($result["data"]);
+            $this->assertIsArray(Runner::live_list($result["data"]));
         } else {
             $this->assertArrayNotHasKey("err", $result);
             $this->assertTrue($result["ok"]);
             $this->assertEquals(200, Helpers::to_int($result["status"]));
-            $this->assertNotNull($result["data"]);
-            if (is_array($result["data"]) && isset($result["data"]["id"])) {
-                $this->assertEquals("direct01", $result["data"]["id"]);
-            }
+            $this->assertIsArray($result["data"]);
+            $this->assertCount(2, $result["data"]);
+            $this->assertSame($setup["body"], $result["text"]);
             $this->assertCount(1, $setup["calls"]);
         }
     }
@@ -81,6 +92,7 @@ function account_updater_update_direct_setup($mockres)
         "BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_UPDATE_ENTID" => [],
         "BLUEFIN_PAYCONEX_TEST_LIVE" => "FALSE",
         "BLUEFIN_PAYCONEX_APIKEY" => "",
+        "BLUEFIN_PAYCONEX_SECRET" => "",
     ]);
 
     $live = $env["BLUEFIN_PAYCONEX_TEST_LIVE"] === "TRUE";
@@ -90,9 +102,13 @@ function account_updater_update_direct_setup($mockres)
         // test.client.options adds to the live client, it does not redirect it.
         $merged_opts = array_merge(Runner::live_client_options(), [
             "apikey" => $env["BLUEFIN_PAYCONEX_APIKEY"],
+            "secret" => $env["BLUEFIN_PAYCONEX_SECRET"],
         ]);
         $client = new BluefinPayconexSDK($merged_opts);
         $idmap = $env["BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_UPDATE_ENTID"] ?? [];
+        // A path parameter's example stands in for an id *_ENTID does not give.
+        $idmap = array_merge(["account01" => 120615523104, "update01" => 120615523104],
+            is_array($idmap) ? $idmap : []);
         return [
             "client" => $client,
             "calls" => $calls,
@@ -101,7 +117,10 @@ function account_updater_update_direct_setup($mockres)
         ];
     }
 
-    $mock_fetch = function ($url, $init) use ($calls, $mockres) {
+    $mockres = $mockres ?? ["id" => "direct01"];
+    $body = json_encode($mockres);
+
+    $mock_fetch = function ($url, $init) use ($calls, $mockres, $body) {
         $calls[] = ["url" => $url, "init" => $init];
         return [
             [
@@ -109,18 +128,16 @@ function account_updater_update_direct_setup($mockres)
                 "statusText" => "OK",
                 "headers" => [],
                 "json" => function () use ($mockres) {
-                    if ($mockres !== null) {
-                        return $mockres;
-                    }
-                    return ["id" => "direct01"];
+                    return $mockres;
                 },
-                "body" => "mock",
+                "body" => $body,
             ],
             null,
         ];
     };
 
     $client = new BluefinPayconexSDK([
+        "auth" => null,
         "base" => "http://localhost:8080",
         "system" => [
             "fetch" => $mock_fetch,
@@ -132,5 +149,6 @@ function account_updater_update_direct_setup($mockres)
         "calls" => $calls,
         "live" => false,
         "idmap" => [],
+        "body" => $body,
     ];
 }

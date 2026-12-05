@@ -1,11 +1,6 @@
 {
   point: "warning"
-  note: "Points POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe and POST /api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe on entity=account_updater_schedule_with_result op=create have the same selector (exist: account_id), so only POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe is ever chosen. An action or another entity in guide.aontu tells them apart."
-  entity: "account_updater_schedule_with_result"
+  note: "Create on entity=account has no route of its own, only the action account_updater_pan_subscribe, account_updater_payconex_subscribe, account_updater_shieldconex_subscribe, so a create must name it with $action. Set the route's op in the guide if it is not a create."
+  entity: "account"
   op: "create"
-  points: [
-    "POST /api/v4/accounts/{accountId}/account-updater/pan/subscribe"
-    "POST /api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe"
-  ]
-
 }

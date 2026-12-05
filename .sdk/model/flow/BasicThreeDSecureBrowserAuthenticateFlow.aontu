@@ -1,0 +1,23 @@
+# BasicThreeDSecureBrowserAuthenticateFlow
+
+main: kit: flow: BasicThreeDSecureBrowserAuthenticateFlow:
+{
+  entity: "three_d_secure_browser_authenticate",
+  kind: "basic",
+  name: "BasicThreeDSecureBrowserAuthenticateFlow",
+  step: [
+    {
+      i: {
+        ref: "three_d_secure_browser_authenticate_ref01"
+      }
+
+      m: {
+        account_id: "account01",
+        resource_id: "resource01"
+      }
+
+      o: "create"
+    }
+  ],
+  "key$": "BasicThreeDSecureBrowserAuthenticateFlow"
+}

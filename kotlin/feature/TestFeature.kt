@@ -8,6 +8,7 @@ import voxgig.bluefinpayconexsdk.core.FetcherFn
 import voxgig.bluefinpayconexsdk.core.Helpers
 import voxgig.bluefinpayconexsdk.core.Operation
 import voxgig.bluefinpayconexsdk.core.SdkClient
+import voxgig.bluefinpayconexsdk.utility.paramValue
 import voxgig.bluefinpayconexsdk.utility.struct.Struct
 
 /**
@@ -36,6 +37,10 @@ class TestFeature : BaseFeature("test", "0.0.1", true) {
       Struct.WalkApply { key, value, _, path ->
         if (path.size == 2 && value is MutableMap<*, *> && key != null) {
           (value as MutableMap<String, Any?>)["id"] = key
+          val idField = declaredIdField(ctx.config, path[0])
+          if (idField != null) {
+            (value as MutableMap<String, Any?>)[idField] = key
+          }
         }
         value
       },
@@ -52,6 +57,13 @@ class TestFeature : BaseFeature("test", "0.0.1", true) {
     } else {
       ctx.utility!!.fetcher = makeNetsim(net, testFetcher)
     }
+  }
+
+  // The entity's declared identity field (`entity.id.field`), where it names
+  // one other than the `id` every record already carries.
+  private fun declaredIdField(config: Any?, entityName: String): String? {
+    val field = Struct.getpath(config, listOf("entity", entityName, "id", "field"))
+    return if (field is String && field != "" && field != "id") field else null
   }
 
   // THE MOCK HAS TO AGREE WITH THE MODEL. A point carrying
@@ -101,7 +113,8 @@ class TestFeature : BaseFeature("test", "0.0.1", true) {
     out["status"] = status
     out["statusText"] = "OK"
     out["json"] = Supplier<Any?> { payload }
-    out["body"] = "not-used"
+    // Bytes, not text: the mock offers no text.
+    out["body"] = "not-used".toByteArray()
     if (extra != null) {
       out.putAll(extra)
     }
@@ -114,21 +127,9 @@ class TestFeature : BaseFeature("test", "0.0.1", true) {
     return out
   }
 
-  // For single-entity ops (load, remove) with an empty explicit match, fall
-  // back to the id the entity client already knows from a prior create/load.
-  private fun resolveMatch(ctx: Context, explicit: MutableMap<String, Any?>?): MutableMap<String, Any?> {
-    if (explicit != null && explicit.isNotEmpty()) {
-      return explicit
-    }
-    for (src in listOf(ctx.match, ctx.data)) {
-      val v = Struct.getprop(src, "id", null)
-      if (v != null && "__UNDEFINED__" != v) {
-        val out = linkedMapOf<String, Any?>()
-        out["id"] = v
-        return out
-      }
-    }
-    return linkedMapOf()
+  private fun held(src: Map<String, Any?>?, key: String): Boolean {
+    val v = if (src == null) null else Struct.getprop(src, key, null)
+    return v != null && "__UNDEFINED__" != v
   }
 
   private fun serve(ctx: Context, entity: MutableMap<String, Any?>): Any? {
@@ -140,7 +141,7 @@ class TestFeature : BaseFeature("test", "0.0.1", true) {
 
     when (op.name) {
       "load" -> {
-        val args = buildArgs(ctx, op, resolveMatch(ctx, ctx.reqmatch))
+        val args = buildArgs(ctx, op, ctx.reqmatch)
         val found = Struct.select(entmap, args)
         val ent = Struct.getelem(found, 0, null)
         if (ent == null) {
@@ -160,25 +161,8 @@ class TestFeature : BaseFeature("test", "0.0.1", true) {
         return respond(ctx, 200, out, null)
       }
       "update", "patch" -> {
-        // Match the existing entity by id only (or its alias).
-        var updateMatch: MutableMap<String, Any?> = linkedMapOf()
         val reqdata = ctx.reqdata
-        if (reqdata.containsKey("id")) {
-          updateMatch["id"] = reqdata["id"]
-        }
-        val alias = op.alias
-        if (alias != null) {
-          val aliasIdRaw = Struct.getprop(alias, "id")
-          if (aliasIdRaw is String) {
-            if (reqdata.containsKey(aliasIdRaw)) {
-              updateMatch[aliasIdRaw] = reqdata[aliasIdRaw]
-            }
-          }
-        }
-        if (updateMatch.isEmpty()) {
-          updateMatch = resolveMatch(ctx, linkedMapOf())
-        }
-        val args = buildArgs(ctx, op, updateMatch)
+        val args = buildArgs(ctx, op, record(reqdata))
         val found = Struct.select(entmap, args)
         val ent = Struct.getelem(found, 0, null)
         if (ent == null) {
@@ -193,7 +177,7 @@ class TestFeature : BaseFeature("test", "0.0.1", true) {
         return respond(ctx, 200, out, null)
       }
       "remove" -> {
-        val args = buildArgs(ctx, op, resolveMatch(ctx, ctx.reqmatch))
+        val args = buildArgs(ctx, op, ctx.reqmatch)
         val found = Struct.select(entmap, args)
         val ent = Struct.getelem(found, 0, null)
         // Remove only the first matched entity. If nothing matches, no-op.
@@ -205,7 +189,7 @@ class TestFeature : BaseFeature("test", "0.0.1", true) {
       }
       "create" -> {
         buildArgs(ctx, op, ctx.reqdata)
-        var id = ctx.utility!!.param(ctx, "id")
+        var id = paramValue(ctx, ctx.point, "id")
         if (id == null) {
           val r = ThreadLocalRandom.current()
           id = String.format(
@@ -219,6 +203,10 @@ class TestFeature : BaseFeature("test", "0.0.1", true) {
         if (ent is MutableMap<*, *>) {
           val entm = ent as MutableMap<String, Any?>
           entm["id"] = id
+          val idField = declaredIdField(ctx.config, op.entity)
+          if (idField != null && entm[idField] == null) {
+            entm[idField] = id
+          }
           if (id is String) {
             entmap[id] = entm
           }
@@ -242,28 +230,28 @@ class TestFeature : BaseFeature("test", "0.0.1", true) {
       val call = this.netcalls
 
       if (FeatureOptions.foptBool(net, "offline", false)) {
-        netSleep(net, pickLatency(net))
+        netSleep(ctx, fetchdef, net, pickLatency(net))
         throw ctx.makeError(
           "netsim_offline",
           "Simulated network offline (URL was: \"$url\")",
         )
       }
       if (call <= FeatureOptions.foptInt(net, "errorTimes", 0)) {
-        netSleep(net, pickLatency(net))
+        netSleep(ctx, fetchdef, net, pickLatency(net))
         throw ctx.makeError("netsim_conn", "Simulated connection error (call $call)")
       }
       if (call <= FeatureOptions.foptInt(net, "failTimes", 0)) {
-        netSleep(net, pickLatency(net))
+        netSleep(ctx, fetchdef, net, pickLatency(net))
         val status = FeatureOptions.foptInt(net, "failStatus", 503)
         val out = linkedMapOf<String, Any?>()
         out["status"] = status
         out["statusText"] = "Simulated Failure"
-        out["body"] = "not-used"
+        out["body"] = "not-used".toByteArray()
         out["json"] = Supplier<Any?> { null }
         out["headers"] = linkedMapOf<String, Any?>()
         out
       } else {
-        netSleep(net, pickLatency(net))
+        netSleep(ctx, fetchdef, net, pickLatency(net))
         inner(ctx, url, fetchdef)
       }
     }
@@ -287,11 +275,10 @@ class TestFeature : BaseFeature("test", "0.0.1", true) {
     return if (fixed < 0) 0 else fixed
   }
 
-  private fun netSleep(net: MutableMap<String, Any?>, ms: Int) {
-    if (ms <= 0) {
-      return
+  private fun netSleep(ctx: Context, fetchdef: MutableMap<String, Any?>, net: MutableMap<String, Any?>, ms: Int) {
+    if (FeatureOptions.fwait(net, fetchdef, ms)) {
+      throw ctx.makeError("request_aborted", "request aborted")
     }
-    FeatureOptions.foptSleep(net).accept(ms)
   }
 
   private fun buildArgs(ctx: Context, op: Operation, args: MutableMap<String, Any?>?): Any? {
@@ -345,23 +332,49 @@ class TestFeature : BaseFeature("test", "0.0.1", true) {
     val qand = Struct.jt()
     val q = Struct.jm("`\$AND`", qand)
 
-    if (args != null) {
-      for (key in Struct.keysof(args)) {
-        val isId = "id" == key
-        val selected = Struct.select(reqd, key)
-        val isReqd = !Struct.isempty(selected)
+    val entityName = if (ctx.entity == null) "" else ctx.entity!!.name
+    val idfrom = Struct.getpath(ctx.config, listOf("entity", entityName, "id", "from"))
 
-        if (isId || isReqd) {
-          val v = ctx.utility!!.param(ctx, key)
-          val ka = Struct.getprop(op.alias, key)
+    val names = if (args == null) mutableListOf() else Struct.keysof(args).toMutableList()
 
-          val qor = Struct.jt(Struct.jm(key, v))
-          if (ka is String) {
-            qor.add(Struct.jm(ka, v))
-          }
-
-          qand.add(Struct.jm("`\$OR`", qor))
+    // With no id in the call, the entity's held id (or composite parts) stands in.
+    if (args == null || args["id"] == null) {
+      val declared = Struct.getpath(ctx.config, listOf("entity", entityName, "id", "parts"))
+      val parts: List<Any?> = if (declared is List<*>) declared else if ("list" == opname) listOf() else listOf("id")
+      for (part in parts) {
+        val pname = part.toString()
+        if (!names.contains(pname) && (held(ctx.match, pname) || held(ctx.data, pname))) {
+          names.add(pname)
         }
+      }
+    }
+
+    for (key in names) {
+      val isId = "id" == key
+      val selected = Struct.select(reqd, key)
+      val isReqd = !Struct.isempty(selected)
+
+      if (isId || isReqd) {
+        val v = paramValue(ctx, ctx.point, key)
+        val ka = Struct.getprop(op.alias, key)
+
+        val qor = Struct.jt(Struct.jm(key, v))
+        if (ka is String) {
+          qor.add(Struct.jm(ka, v))
+        }
+
+        // An alternative, never a replacement: a seed keeping the parameter
+        // flat is still found.
+        val kf = Struct.getprop(idfrom, key)
+        if (kf is String && key != kf) {
+          var nest: Any? = v
+          for (seg in kf.split(".").reversed()) {
+            nest = Struct.jm(seg, nest)
+          }
+          qor.add(nest)
+        }
+
+        qand.add(Struct.jm("`\$OR`", qor))
       }
     }
 

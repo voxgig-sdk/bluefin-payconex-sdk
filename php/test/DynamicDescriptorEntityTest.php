@@ -40,6 +40,26 @@ class DynamicDescriptorEntityTest extends TestCase
         $this->assertSame('validate_failed', $err->sdk_code ?? null);
     }
 
+    public function test_create_route(): void
+    {
+        $client = BluefinPayconexSDK::test(null, null);
+        $dflt = BluefinPayconexSDK::test(null, ["params" => ["account_id" => 'route101']]);
+        foreach ([[$client->DynamicDescriptor(["account_id" => 'route101']), []], [$client->DynamicDescriptor(null), ["account_id" => 'route101']],
+            [$dflt->DynamicDescriptor(null), []]] as [$ent, $data]) {
+            $this->assertSame($ent, $ent->create($data, null));
+        }
+    }
+
+    public function test_direct_route(): void
+    {
+        $given = ["account_id" => 'route101'];
+        $fetchdef = BluefinPayconexSDK::test(null, ["params" => $given])
+            ->prepare(["path" => '/api/v4/accounts/{accountId}/dynamic_descriptors', "method" => "GET"]);
+        foreach ($given as $val) {
+            $this->assertStringContainsString((string) $val, $fetchdef["url"]);
+        }
+    }
+
     public function test_basic_flow(): void
     {
         $setup = dynamic_descriptor_basic_setup(null);
@@ -52,6 +72,63 @@ class DynamicDescriptorEntityTest extends TestCase
                 return;
             }
         }
+        if (!empty($setup["live"]) && getenv('VOXGIG_GETONLY_GUARD') === "TRUE") {
+            fwrite(STDOUT, 'LIVE STEP {"id":"dynamic_descriptor.create.0","state":"excluded","attempted":false,"reason":"GET-only live run: needs POST /api/v4/accounts/{accountId}/dynamic_descriptors"}' . "\n");
+            fwrite(STDOUT, 'LIVE STEP {"id":"dynamic_descriptor.update.2","state":"excluded","attempted":false,"reason":"GET-only live run: needs PATCH /api/v4/accounts/{accountId}/dynamic_descriptors/{id}"}' . "\n");
+            fwrite(STDOUT, 'LIVE STEP {"id":"dynamic_descriptor.remove.4","state":"excluded","attempted":false,"reason":"GET-only live run: needs DELETE /api/v4/accounts/{accountId}/dynamic_descriptors/{id}"}' . "\n");
+            fwrite(STDOUT, 'LIVE STEP {"id":"dynamic_descriptor.list.5","state":"excluded","attempted":false,"reason":"GET-only live run: checks a removal this run does not make"}' . "\n");
+        if (!empty($setup["live"])) {
+            foreach (["account01" => 180000027666] as $_liveKey => $_liveEx) {
+                if (!empty($setup["synthetic_only"]) || null === ($setup["idmap"][$_liveKey] ?? null)) {
+                    $setup["idmap"][$_liveKey] = $_liveEx;
+                }
+            }
+        }
+        $client = $setup["client"];
+        if (!empty($setup["live"])) {
+            $_liveId = empty($setup["synthetic_only"]) ? ($setup["idmap"]["dynamic_descriptor01"] ?? null) : null;
+            $_liveId = $_liveId ?? 'ddesc_1669911404412ae74cd5eef8f463495d6b';
+            Runner::live_pace();
+            Runner::live_existing($setup, self::LIVE_STRICT, "dynamic_descriptor",
+                fn() => $client->DynamicDescriptor(null)->list(["account_id" => $setup["idmap"]["account01"] ?? null], null), "id", $_liveId);
+        }
+
+        // Bootstrap entity data from existing test data.
+        $dynamic_descriptor_ref01_data_raw = Vs::items(Helpers::to_map(
+            Vs::getpath($setup["data"], "existing.dynamic_descriptor")));
+        $dynamic_descriptor_ref01_data = null;
+        if (count($dynamic_descriptor_ref01_data_raw) > 0) {
+            $dynamic_descriptor_ref01_data = Helpers::to_map($dynamic_descriptor_ref01_data_raw[0][1]);
+        }
+
+        if (!empty($setup["live"])) {
+            Runner::live_pace();
+        }
+        // LIST
+        $dynamic_descriptor_ref01_ent = $client->DynamicDescriptor(null);
+        $dynamic_descriptor_ref01_match = [
+            "account_id" => $setup["idmap"]["account01"],
+        ];
+
+        $dynamic_descriptor_ref01_list_result = $dynamic_descriptor_ref01_ent->list($dynamic_descriptor_ref01_match, null);
+        $this->assertIsArray($dynamic_descriptor_ref01_list_result);
+
+        if (!empty($setup["live"])) {
+            Runner::live_pace();
+        }
+        // LOAD
+        $dynamic_descriptor_ref01_match_dt0 = [
+            "id" => $dynamic_descriptor_ref01_data["id"],
+        ];
+        $dynamic_descriptor_ref01_match_dt0["account_id"] = $setup["idmap"]["account_id"] ?? $setup["idmap"]["account01"] ?? null;
+        $dynamic_descriptor_ref01_data_dt0_loaded = $dynamic_descriptor_ref01_ent->load($dynamic_descriptor_ref01_match_dt0, null);
+        $dynamic_descriptor_ref01_data_dt0_load_result = Helpers::to_map(is_object($dynamic_descriptor_ref01_data_dt0_loaded) && method_exists($dynamic_descriptor_ref01_data_dt0_loaded, 'data_get') ? $dynamic_descriptor_ref01_data_dt0_loaded->data_get() : $dynamic_descriptor_ref01_data_dt0_loaded);
+        $this->assertNotNull($dynamic_descriptor_ref01_data_dt0_load_result);
+        $this->assertTrue(Runner::live_same_id($dynamic_descriptor_ref01_data_dt0_load_result["id"] ?? null, $dynamic_descriptor_ref01_data["id"]));
+
+            return;
+        }
+
         if (!empty($setup["live"])) {
             foreach (["account01"] as $_liveKey) {
                 if (!empty($setup["synthetic_only"]) || null === ($setup["idmap"][$_liveKey] ?? null)) {
@@ -61,6 +138,9 @@ class DynamicDescriptorEntityTest extends TestCase
         }
         $client = $setup["client"];
 
+        if (!empty($setup["live"])) {
+            Runner::live_pace();
+        }
         // CREATE
         $dynamic_descriptor_ref01_ent = $client->DynamicDescriptor(null);
         $dynamic_descriptor_ref01_data = Helpers::to_map(Vs::getprop(
@@ -72,6 +152,9 @@ class DynamicDescriptorEntityTest extends TestCase
         $this->assertNotNull($dynamic_descriptor_ref01_data);
         $this->assertNotNull($dynamic_descriptor_ref01_data["id"]);
 
+        if (!empty($setup["live"])) {
+            Runner::live_pace();
+        }
         // LIST
         $dynamic_descriptor_ref01_match = [
             "account_id" => $setup["idmap"]["account01"],
@@ -85,6 +168,9 @@ class DynamicDescriptorEntityTest extends TestCase
             ["id" => $dynamic_descriptor_ref01_data["id"]]);
         $this->assertNotEmpty($found_item);
 
+        if (!empty($setup["live"])) {
+            Runner::live_pace();
+        }
         // UPDATE
         $dynamic_descriptor_ref01_data_up0_up = [
             "id" => $dynamic_descriptor_ref01_data["id"],
@@ -98,9 +184,12 @@ class DynamicDescriptorEntityTest extends TestCase
         $dynamic_descriptor_ref01_resdata_up0_result = $dynamic_descriptor_ref01_ent->update($dynamic_descriptor_ref01_data_up0_up, null);
         $dynamic_descriptor_ref01_resdata_up0 = Helpers::to_map(is_object($dynamic_descriptor_ref01_resdata_up0_result) && method_exists($dynamic_descriptor_ref01_resdata_up0_result, 'data_get') ? $dynamic_descriptor_ref01_resdata_up0_result->data_get() : $dynamic_descriptor_ref01_resdata_up0_result);
         $this->assertNotNull($dynamic_descriptor_ref01_resdata_up0);
-        $this->assertEquals($dynamic_descriptor_ref01_resdata_up0["id"], $dynamic_descriptor_ref01_data_up0_up["id"]);
+        $this->assertTrue(Runner::live_same_id($dynamic_descriptor_ref01_resdata_up0["id"] ?? null, $dynamic_descriptor_ref01_data_up0_up["id"]));
         $this->assertEquals($dynamic_descriptor_ref01_resdata_up0[$dynamic_descriptor_ref01_markdef_up0_name], $dynamic_descriptor_ref01_markdef_up0_value);
 
+        if (!empty($setup["live"])) {
+            Runner::live_pace();
+        }
         // LOAD
         $dynamic_descriptor_ref01_match_dt0 = [
             "id" => $dynamic_descriptor_ref01_data["id"],
@@ -109,8 +198,11 @@ class DynamicDescriptorEntityTest extends TestCase
         $dynamic_descriptor_ref01_data_dt0_loaded = $dynamic_descriptor_ref01_ent->load($dynamic_descriptor_ref01_match_dt0, null);
         $dynamic_descriptor_ref01_data_dt0_load_result = Helpers::to_map(is_object($dynamic_descriptor_ref01_data_dt0_loaded) && method_exists($dynamic_descriptor_ref01_data_dt0_loaded, 'data_get') ? $dynamic_descriptor_ref01_data_dt0_loaded->data_get() : $dynamic_descriptor_ref01_data_dt0_loaded);
         $this->assertNotNull($dynamic_descriptor_ref01_data_dt0_load_result);
-        $this->assertEquals($dynamic_descriptor_ref01_data_dt0_load_result["id"], $dynamic_descriptor_ref01_data["id"]);
+        $this->assertTrue(Runner::live_same_id($dynamic_descriptor_ref01_data_dt0_load_result["id"] ?? null, $dynamic_descriptor_ref01_data["id"]));
 
+        if (!empty($setup["live"])) {
+            Runner::live_pace();
+        }
         // REMOVE
         $dynamic_descriptor_ref01_match_rm0 = [
             "id" => $dynamic_descriptor_ref01_data["id"],
@@ -118,6 +210,9 @@ class DynamicDescriptorEntityTest extends TestCase
         $dynamic_descriptor_ref01_match_rm0["account_id"] = $setup["idmap"]["account_id"] ?? $setup["idmap"]["account01"] ?? null;
         $dynamic_descriptor_ref01_ent->remove($dynamic_descriptor_ref01_match_rm0, null);
 
+        if (!empty($setup["live"])) {
+            Runner::live_pace();
+        }
         // LIST
         $dynamic_descriptor_ref01_match_rt0 = [
             "account_id" => $setup["idmap"]["account01"],
@@ -149,7 +244,7 @@ function dynamic_descriptor_basic_setup($extra)
 
     // Generate idmap.
     $idmap = [];
-    foreach (["dynamic_descriptor01", "dynamic_descriptor02", "dynamic_descriptor03", "account01"] as $k) {
+    foreach (["dynamic_descriptor01", "dynamic_descriptor02", "dynamic_descriptor03", "account01", "account02", "account03"] as $k) {
         $idmap[$k] = strtoupper($k);
     }
 
@@ -163,6 +258,7 @@ function dynamic_descriptor_basic_setup($extra)
         "BLUEFIN_PAYCONEX_TEST_LIVE" => "FALSE",
         "BLUEFIN_PAYCONEX_TEST_EXPLAIN" => "FALSE",
         "BLUEFIN_PAYCONEX_APIKEY" => "",
+        "BLUEFIN_PAYCONEX_SECRET" => "",
     ]);
 
     $idmap_resolved = Helpers::to_map(
@@ -181,6 +277,7 @@ function dynamic_descriptor_basic_setup($extra)
             Runner::live_client_options(),
             [
                 "apikey" => $env["BLUEFIN_PAYCONEX_APIKEY"],
+                "secret" => $env["BLUEFIN_PAYCONEX_SECRET"],
             ],
             // ismap, not a plain "?? []" default: an empty PHP array is a
             // LIST, and a non-map later entry REPLACES the accumulated map in

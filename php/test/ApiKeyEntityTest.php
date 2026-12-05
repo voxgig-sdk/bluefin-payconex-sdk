@@ -40,6 +40,26 @@ class ApiKeyEntityTest extends TestCase
         $this->assertSame('validate_failed', $err->sdk_code ?? null);
     }
 
+    public function test_create_route(): void
+    {
+        $client = BluefinPayconexSDK::test(null, null);
+        $dflt = BluefinPayconexSDK::test(null, ["params" => ["account_id" => 'route101']]);
+        foreach ([[$client->ApiKey(["account_id" => 'route101']), []], [$client->ApiKey(null), ["account_id" => 'route101']],
+            [$dflt->ApiKey(null), []]] as [$ent, $data]) {
+            $this->assertSame($ent, $ent->create($data, null));
+        }
+    }
+
+    public function test_direct_route(): void
+    {
+        $given = ["account_id" => 'route101'];
+        $fetchdef = BluefinPayconexSDK::test(null, ["params" => $given])
+            ->prepare(["path" => '/api/v4/accounts/{accountId}/api-keys', "method" => "GET"]);
+        foreach ($given as $val) {
+            $this->assertStringContainsString((string) $val, $fetchdef["url"]);
+        }
+    }
+
     public function test_basic_flow(): void
     {
         $setup = api_key_basic_setup(null);
@@ -52,6 +72,63 @@ class ApiKeyEntityTest extends TestCase
                 return;
             }
         }
+        if (!empty($setup["live"]) && getenv('VOXGIG_GETONLY_GUARD') === "TRUE") {
+            fwrite(STDOUT, 'LIVE STEP {"id":"api_key.create.0","state":"excluded","attempted":false,"reason":"GET-only live run: needs POST /api/v4/accounts/{accountId}/api-keys"}' . "\n");
+            fwrite(STDOUT, 'LIVE STEP {"id":"api_key.update.2","state":"excluded","attempted":false,"reason":"GET-only live run: needs PATCH /api/v4/accounts/{accountId}/api-keys/{resourceId}"}' . "\n");
+            fwrite(STDOUT, 'LIVE STEP {"id":"api_key.remove.4","state":"excluded","attempted":false,"reason":"GET-only live run: needs DELETE /api/v4/accounts/{accountId}/api-keys/{resourceId}"}' . "\n");
+            fwrite(STDOUT, 'LIVE STEP {"id":"api_key.list.5","state":"excluded","attempted":false,"reason":"GET-only live run: checks a removal this run does not make"}' . "\n");
+        if (!empty($setup["live"])) {
+            foreach (["account01" => 180000027666] as $_liveKey => $_liveEx) {
+                if (!empty($setup["synthetic_only"]) || null === ($setup["idmap"][$_liveKey] ?? null)) {
+                    $setup["idmap"][$_liveKey] = $_liveEx;
+                }
+            }
+        }
+        $client = $setup["client"];
+        if (!empty($setup["live"])) {
+            $_liveId = empty($setup["synthetic_only"]) ? ($setup["idmap"]["api_key01"] ?? null) : null;
+            $_liveId = $_liveId ?? 'api_d193148ac2624de7b43a191682a8822f';
+            Runner::live_pace();
+            Runner::live_existing($setup, self::LIVE_STRICT, "api_key",
+                fn() => $client->ApiKey(null)->list(["account_id" => $setup["idmap"]["account01"] ?? null], null), "id", $_liveId);
+        }
+
+        // Bootstrap entity data from existing test data.
+        $api_key_ref01_data_raw = Vs::items(Helpers::to_map(
+            Vs::getpath($setup["data"], "existing.api_key")));
+        $api_key_ref01_data = null;
+        if (count($api_key_ref01_data_raw) > 0) {
+            $api_key_ref01_data = Helpers::to_map($api_key_ref01_data_raw[0][1]);
+        }
+
+        if (!empty($setup["live"])) {
+            Runner::live_pace();
+        }
+        // LIST
+        $api_key_ref01_ent = $client->ApiKey(null);
+        $api_key_ref01_match = [
+            "account_id" => $setup["idmap"]["account01"],
+        ];
+
+        $api_key_ref01_list_result = $api_key_ref01_ent->list($api_key_ref01_match, null);
+        $this->assertIsArray($api_key_ref01_list_result);
+
+        if (!empty($setup["live"])) {
+            Runner::live_pace();
+        }
+        // LOAD
+        $api_key_ref01_match_dt0 = [
+            "id" => $api_key_ref01_data["id"],
+        ];
+        $api_key_ref01_match_dt0["account_id"] = $setup["idmap"]["account_id"] ?? $setup["idmap"]["account01"] ?? null;
+        $api_key_ref01_data_dt0_loaded = $api_key_ref01_ent->load($api_key_ref01_match_dt0, null);
+        $api_key_ref01_data_dt0_load_result = Helpers::to_map(is_object($api_key_ref01_data_dt0_loaded) && method_exists($api_key_ref01_data_dt0_loaded, 'data_get') ? $api_key_ref01_data_dt0_loaded->data_get() : $api_key_ref01_data_dt0_loaded);
+        $this->assertNotNull($api_key_ref01_data_dt0_load_result);
+        $this->assertTrue(Runner::live_same_id($api_key_ref01_data_dt0_load_result["id"] ?? null, $api_key_ref01_data["id"]));
+
+            return;
+        }
+
         if (!empty($setup["live"])) {
             foreach (["account01"] as $_liveKey) {
                 if (!empty($setup["synthetic_only"]) || null === ($setup["idmap"][$_liveKey] ?? null)) {
@@ -61,6 +138,9 @@ class ApiKeyEntityTest extends TestCase
         }
         $client = $setup["client"];
 
+        if (!empty($setup["live"])) {
+            Runner::live_pace();
+        }
         // CREATE
         $api_key_ref01_ent = $client->ApiKey(null);
         $api_key_ref01_data = Helpers::to_map(Vs::getprop(
@@ -72,6 +152,9 @@ class ApiKeyEntityTest extends TestCase
         $this->assertNotNull($api_key_ref01_data);
         $this->assertNotNull($api_key_ref01_data["id"]);
 
+        if (!empty($setup["live"])) {
+            Runner::live_pace();
+        }
         // LIST
         $api_key_ref01_match = [
             "account_id" => $setup["idmap"]["account01"],
@@ -85,6 +168,9 @@ class ApiKeyEntityTest extends TestCase
             ["id" => $api_key_ref01_data["id"]]);
         $this->assertNotEmpty($found_item);
 
+        if (!empty($setup["live"])) {
+            Runner::live_pace();
+        }
         // UPDATE
         $api_key_ref01_data_up0_up = [
             "id" => $api_key_ref01_data["id"],
@@ -98,9 +184,12 @@ class ApiKeyEntityTest extends TestCase
         $api_key_ref01_resdata_up0_result = $api_key_ref01_ent->update($api_key_ref01_data_up0_up, null);
         $api_key_ref01_resdata_up0 = Helpers::to_map(is_object($api_key_ref01_resdata_up0_result) && method_exists($api_key_ref01_resdata_up0_result, 'data_get') ? $api_key_ref01_resdata_up0_result->data_get() : $api_key_ref01_resdata_up0_result);
         $this->assertNotNull($api_key_ref01_resdata_up0);
-        $this->assertEquals($api_key_ref01_resdata_up0["id"], $api_key_ref01_data_up0_up["id"]);
+        $this->assertTrue(Runner::live_same_id($api_key_ref01_resdata_up0["id"] ?? null, $api_key_ref01_data_up0_up["id"]));
         $this->assertEquals($api_key_ref01_resdata_up0[$api_key_ref01_markdef_up0_name], $api_key_ref01_markdef_up0_value);
 
+        if (!empty($setup["live"])) {
+            Runner::live_pace();
+        }
         // LOAD
         $api_key_ref01_match_dt0 = [
             "id" => $api_key_ref01_data["id"],
@@ -109,8 +198,11 @@ class ApiKeyEntityTest extends TestCase
         $api_key_ref01_data_dt0_loaded = $api_key_ref01_ent->load($api_key_ref01_match_dt0, null);
         $api_key_ref01_data_dt0_load_result = Helpers::to_map(is_object($api_key_ref01_data_dt0_loaded) && method_exists($api_key_ref01_data_dt0_loaded, 'data_get') ? $api_key_ref01_data_dt0_loaded->data_get() : $api_key_ref01_data_dt0_loaded);
         $this->assertNotNull($api_key_ref01_data_dt0_load_result);
-        $this->assertEquals($api_key_ref01_data_dt0_load_result["id"], $api_key_ref01_data["id"]);
+        $this->assertTrue(Runner::live_same_id($api_key_ref01_data_dt0_load_result["id"] ?? null, $api_key_ref01_data["id"]));
 
+        if (!empty($setup["live"])) {
+            Runner::live_pace();
+        }
         // REMOVE
         $api_key_ref01_match_rm0 = [
             "id" => $api_key_ref01_data["id"],
@@ -118,6 +210,9 @@ class ApiKeyEntityTest extends TestCase
         $api_key_ref01_match_rm0["account_id"] = $setup["idmap"]["account_id"] ?? $setup["idmap"]["account01"] ?? null;
         $api_key_ref01_ent->remove($api_key_ref01_match_rm0, null);
 
+        if (!empty($setup["live"])) {
+            Runner::live_pace();
+        }
         // LIST
         $api_key_ref01_match_rt0 = [
             "account_id" => $setup["idmap"]["account01"],
@@ -149,7 +244,7 @@ function api_key_basic_setup($extra)
 
     // Generate idmap.
     $idmap = [];
-    foreach (["api_key01", "api_key02", "api_key03", "account01"] as $k) {
+    foreach (["api_key01", "api_key02", "api_key03", "account01", "account02", "account03"] as $k) {
         $idmap[$k] = strtoupper($k);
     }
 
@@ -163,6 +258,7 @@ function api_key_basic_setup($extra)
         "BLUEFIN_PAYCONEX_TEST_LIVE" => "FALSE",
         "BLUEFIN_PAYCONEX_TEST_EXPLAIN" => "FALSE",
         "BLUEFIN_PAYCONEX_APIKEY" => "",
+        "BLUEFIN_PAYCONEX_SECRET" => "",
     ]);
 
     $idmap_resolved = Helpers::to_map(
@@ -181,6 +277,7 @@ function api_key_basic_setup($extra)
             Runner::live_client_options(),
             [
                 "apikey" => $env["BLUEFIN_PAYCONEX_APIKEY"],
+                "secret" => $env["BLUEFIN_PAYCONEX_SECRET"],
             ],
             // ismap, not a plain "?? []" default: an empty PHP array is a
             // LIST, and a non-map later entry REPLACES the accumulated map in

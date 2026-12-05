@@ -21,12 +21,28 @@ Create a new SDK client instance. `options` is a `voxgig.struct` map.
 | Key | Type | Description |
 | --- | --- | --- |
 | `apikey` | `string` | API key for authentication. |
-| `base` | `string` | Base URL for API requests. |
-| `prefix` | `string` | URL prefix appended after base. |
-| `suffix` | `string` | URL suffix appended after path. |
-| `headers` | `map` | Custom headers for all requests. |
-| `feature` | `map` | Feature configuration. |
-| `system` | `map` | System overrides (e.g. custom fetch). |
+| `secret` | `string` | API secret for authentication. |
+| `base` | `string` | Base URL of the API server. |
+| `prefix` | `string` | URL path prefix prepended to all requests. |
+| `suffix` | `string` | URL path suffix appended to all requests. |
+| `headers` | `map` | Headers sent with every request. |
+| `params` | `map` | Defaults for the path and query parameters an operation declares, keyed by the model's name or the API's: used where the call and the entity give none, and for the placeholders of a direct request's path. A parameter no operation declares is never sent. |
+| `feature` | `map` | Feature activation flags. |
+| `extend` | `vector` | Additional feature instances to load. |
+| `system` | `map` | System overrides, such as a custom fetch function. |
+| `tls` | `map` | Trust for the transport's TLS: `fingerprint`, the server certificate's SHA-256, bare or colon-paired, or `ca`, a PEM trusted as the authority. Verification stays on. |
+
+
+### Servers
+
+The API declares these servers. Pass a name from the table as the `server`
+option to send each request to that server's URL. A `base` option wins over
+it, and with neither the client uses the first server.
+
+| Name | URL |
+| --- | --- |
+| `prod` | `https://api.payconex.net/` |
+| `cert` | `https://api-cert.payconex.net` |
 
 
 ### Test client
@@ -42,85 +58,119 @@ Create a test client with mock features active. Both arguments may be `nil`.
 
 ### Client functions
 
-#### `(api/account_updater client data)`
+#### `(api/account client data)`
 
-Create a new `AccountUpdater` entity instance. Pass `nil` for no initial data.
-
-#### `(api/account_updater_schedule client data)`
-
-Create a new `AccountUpdaterSchedule` entity instance. Pass `nil` for no initial data.
+Create a new `Account` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `(api/account_updater_schedule_with_result client data)`
 
-Create a new `AccountUpdaterScheduleWithResult` entity instance. Pass `nil` for no initial data.
+Create a new `AccountUpdaterScheduleWithResult` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `(api/account_updater_subscription_with_result client data)`
 
-Create a new `AccountUpdaterSubscriptionWithResult` entity instance. Pass `nil` for no initial data.
+Create a new `AccountUpdaterSubscriptionWithResult` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `(api/account_updater_update client data)`
 
-Create a new `AccountUpdaterUpdate` entity instance. Pass `nil` for no initial data.
+Create a new `AccountUpdaterUpdate` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `(api/api_key client data)`
 
-Create a new `ApiKey` entity instance. Pass `nil` for no initial data.
+Create a new `ApiKey` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
+
+#### `(api/api_key_scope client data)`
+
+Create a new `ApiKeyScope` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `(api/apple_pay_merchant_detail client data)`
 
-Create a new `ApplePayMerchantDetail` entity instance. Pass `nil` for no initial data.
+Create a new `ApplePayMerchantDetail` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `(api/apple_pay_session client data)`
 
-Create a new `ApplePaySession` entity instance. Pass `nil` for no initial data.
+Create a new `ApplePaySession` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `(api/dynamic_descriptor client data)`
 
-Create a new `DynamicDescriptor` entity instance. Pass `nil` for no initial data.
-
-#### `(api/i_frame_create_instance client data)`
-
-Create a new `IFrameCreateInstance` entity instance. Pass `nil` for no initial data.
-
-#### `(api/i_frame_instance client data)`
-
-Create a new `IFrameInstance` entity instance. Pass `nil` for no initial data.
+Create a new `DynamicDescriptor` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `(api/iframe client data)`
 
-Create a new `Iframe` entity instance. Pass `nil` for no initial data.
+Create a new `Iframe` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `(api/init client data)`
+#### `(api/iframe_instance client data)`
 
-Create a new `Init` entity instance. Pass `nil` for no initial data.
+Create a new `IframeInstance` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `(api/list_api_key_scopes_entry client data)`
+#### `(api/n3_d client data)`
 
-Create a new `ListApiKeyScopesEntry` entity instance. Pass `nil` for no initial data.
+Create a new `N3D` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `(api/payment_iframe client data)`
+#### `(api/record client data)`
 
-Create a new `PaymentIframe` entity instance. Pass `nil` for no initial data.
+Create a new `Record` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
-#### `(api/three_d_secure_auth client data)`
+#### `(api/subscription client data)`
 
-Create a new `ThreeDSecureAuth` entity instance. Pass `nil` for no initial data.
+Create a new `Subscription` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
+
+#### `(api/three_d_secure_browser_authenticate client data)`
+
+Create a new `ThreeDSecureBrowserAuthenticate` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `(api/three_d_secure_browser_init client data)`
 
-Create a new `ThreeDSecureBrowserInit` entity instance. Pass `nil` for no initial data.
-
-#### `(api/three_d_secure_status client data)`
-
-Create a new `ThreeDSecureStatus` entity instance. Pass `nil` for no initial data.
+Create a new `ThreeDSecureBrowserInit` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `(api/transaction_detail client data)`
 
-Create a new `TransactionDetail` entity instance. Pass `nil` for no initial data.
+Create a new `TransactionDetail` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
+
+#### `(api/transaction_meta client data)`
+
+Create a new `TransactionMeta` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `(api/webhook client data)`
 
-Create a new `Webhook` entity instance. Pass `nil` for no initial data.
+Create a new `Webhook` entity instance. Pass `nil` for none.
+Its `active` member is an entity option; any other member starts the
+entity's match, such as a parent path parameter.
 
 #### `(api/options-map client) -> map`
 
@@ -132,7 +182,7 @@ Return a copy of the SDK utility object.
 
 #### `(api/direct client fetchargs) -> map`
 
-Make a direct HTTP request to any API endpoint. Returns a result `map` with `ok`, `status`, `headers`, and `data` (or `err` on failure). This escape hatch never raises — branch on `(vs/getprop result "ok")`.
+Make a direct HTTP request to any API endpoint. Returns a result `map` with `ok`, `status`, `headers`, `data`, and `text` (or `err` on failure). This escape hatch never raises — branch on `(vs/getprop result "ok")`.
 
 **Fetch args:**
 
@@ -154,89 +204,19 @@ Prepare a fetch definition without sending. Returns the `fetchdef` and raises on
 
 ---
 
-## AccountUpdater
+## Account
 
 ```clojure
-(require '[sdk.entity.account_updater :as e-account_updater])
+(require '[sdk.entity.account :as e-account])
 
-(def account_updater (api/account_updater client nil))
-```
-
-### Operations
-
-#### `(remove ent reqmatch ctrl) -> entity`
-
-Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
-
-```clojure
-(def result (e-account_updater/remove (api/account_updater client nil) (vs/jm "account_id" "account_id" "subscription_id" "subscription_id") nil))
-```
-
-### Common Members
-
-State accessors are stored on the entity map and called via keyword lookup.
-
-#### `((:data-get ent)) -> map`
-
-Get the entity data.
-
-#### `((:data-set ent) data)`
-
-Set the entity data.
-
-#### `((:match-get ent)) -> map`
-
-Get the entity match criteria.
-
-#### `((:match-set ent) match)`
-
-Set the entity match criteria.
-
-#### `((:make ent)) -> entity`
-
-Create a new `AccountUpdater` entity instance with the same options.
-
-#### `((:get-name ent)) -> string`
-
-Return the entity name.
-
-
----
-
-## AccountUpdaterSchedule
-
-```clojure
-(require '[sdk.entity.account_updater_schedule :as e-account_updater_schedule])
-
-(def account_updater_schedule (api/account_updater_schedule client nil))
+(def account (api/account client nil))
 ```
 
 ### Fields
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `enabled` | `boolean` | No | Whether the schedule is enabled or disabled |
-| `periodDate` | `string` | No | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `string` | Yes | How often a specified action should happen. |
-| `responseFormat` | `string` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
-| `tokens` | `vector` | Yes |  |
-
-### Operations
-
-#### `(create ent reqdata ctrl) -> entity`
-
-Create a new entity with the given data. Returns the created entity and raises on error.
-
-```clojure
-(def result
-  (e-account_updater_schedule/create (api/account_updater_schedule client nil)
-    (vs/jm
-      "account_id" "example_account_id"  ;; string
-      "periodId" "example_periodId"  ;; string
-      "tokens" (vs/jt)  ;; vector
-      )
-    nil))
-```
+| `id` | `string` | No |  |
 
 ### Common Members
 
@@ -260,7 +240,7 @@ Set the entity match criteria.
 
 #### `((:make ent)) -> entity`
 
-Create a new `AccountUpdaterSchedule` entity instance with the same options.
+Create a new `Account` entity instance with the same options.
 
 #### `((:get-name ent)) -> string`
 
@@ -281,64 +261,20 @@ Return the entity name.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `cards` | `vector` | Yes |  |
 | `createdAt` | `string` | Yes | When this record was created |
-| `enabled` | `boolean` | No | Whether the schedule is enabled or disabled |
+| `enabled` | `boolean` | Yes | Whether this record is enabled or not |
 | `expiry` | `string` | No | The card expiration of the record |
 | `id` | `string` | Yes | The ID of this record |
 | `mostRecentUpdate` | `map` | No |  |
-| `periodDate` | `string` | No | The date that should be used for calculating when a token should be sent to card_sync |
-| `periodId` | `string` | Yes | How often a specified action should happen. |
-| `responseFormat` | `string` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `token` | `string` | Yes | The token that can be used to fetch the real PAN to be updated |
-| `tokens` | `vector` | Yes |  |
 | `type` | `string` | Yes | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
 | `updatedAt` | `string` | Yes | When this record was updated |
 
-### Field Usage by Operation
-
-| Field | list | create |
-| --- | --- | --- |
-| `cards` | - | - |
-| `createdAt` | - | - |
-| `enabled` | Yes | - |
-| `expiry` | - | - |
-| `id` | - | - |
-| `mostRecentUpdate` | - | - |
-| `periodDate` | - | - |
-| `periodId` | - | - |
-| `responseFormat` | - | - |
-| `token` | - | - |
-| `tokens` | - | - |
-| `type` | - | - |
-| `updatedAt` | - | - |
-
 ### Operations
-
-#### `(create ent reqdata ctrl) -> entity`
-
-Create a new entity with the given data. Returns the created entity and raises on error.
-
-```clojure
-(def result
-  (e-account_updater_schedule_with_result/create (api/account_updater_schedule_with_result client nil)
-    (vs/jm
-      "account_id" "example_account_id"  ;; string
-      "cards" (vs/jt)  ;; vector
-      "createdAt" "example_createdAt"  ;; string
-      "id" "example_id"  ;; string
-      "periodId" "example_periodId"  ;; string
-      "token" "example_token"  ;; string
-      "tokens" (vs/jt)  ;; vector
-      "type" "example_type"  ;; string
-      "updatedAt" "example_updatedAt"  ;; string
-      )
-    nil))
-```
 
 #### `(list ent reqmatch ctrl) -> vector`
 
-List entities matching the given criteria. The match is optional — call with `nil` to list all records. Returns a vector of entities, one per record, and raises on error.
+List entities matching the given criteria. The match must include `account_id`, `schedule_id`. Returns a vector of entities, one per record, and raises on error.
 
 ```clojure
 (doseq [account_updater_schedule_with_result (e-account_updater_schedule_with_result/list (api/account_updater_schedule_with_result client nil) (vs/jm "account_id" "example" "schedule_id" "example") nil)]
@@ -389,8 +325,6 @@ Return the entity name.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `account_updater_pan_updates` | `vector` | No | Details about the subscription to create |
-| `account_updater_shieldconex_updates` | `vector` | No | Details about the records to add to the existing subscription |
-| `account_updater_token_updates` | `vector` | No | Details about the subscription to create |
 | `createdAt` | `string` | No | When this schedule was created |
 | `enabled` | `boolean` | No | Whether this schedule is enabled or not |
 | `id` | `string` | No | The ID of the schedule |
@@ -413,29 +347,6 @@ Create a new entity with the given data. Returns the created entity and raises o
     (vs/jm
       "account_id" "example_account_id"  ;; string
       "subscription_id" "example_subscription_id"  ;; string
-      )
-    nil))
-```
-
-#### `(load ent reqmatch ctrl) -> entity`
-
-Load a single entity matching the given criteria. Returns the entity, whose record `((:data-get ent))` reads, and raises on error.
-
-```clojure
-(def result (e-account_updater_subscription_with_result/load (api/account_updater_subscription_with_result client nil) (vs/jm "account_id" "account_id" "subscription_id" "subscription_id") nil))
-```
-
-#### `(update ent reqdata ctrl) -> entity`
-
-Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
-
-```clojure
-(def result
-  (e-account_updater_subscription_with_result/update (api/account_updater_subscription_with_result client nil)
-    (vs/jm
-      "account_id" "account_id"
-      "subscription_id" "subscription_id"
-      ;; Fields to update
       )
     nil))
 ```
@@ -497,12 +408,13 @@ Return the entity name.
 
 ### Operations
 
-#### `(load ent reqmatch ctrl) -> entity`
+#### `(list ent reqmatch ctrl) -> vector`
 
-Load a single entity matching the given criteria. Returns the entity, whose record `((:data-get ent))` reads, and raises on error.
+List entities matching the given criteria. The match must include `account_id`, `update_id`. Returns a vector of entities, one per record, and raises on error.
 
 ```clojure
-(def result (e-account_updater_update/load (api/account_updater_update client nil) (vs/jm "id" "account_updater_update_id" "account_id" "account_id") nil))
+(doseq [account_updater_update (e-account_updater_update/list (api/account_updater_update client nil) (vs/jm "account_id" "example" "update_id" "example") nil)]
+  (println ((:data-get account_updater_update))))
 ```
 
 ### Common Members
@@ -574,22 +486,9 @@ Return the entity name.
 
 ### Operations
 
-#### `(create ent reqdata ctrl) -> entity`
-
-Create a new entity with the given data. Returns the created entity and raises on error.
-
-```clojure
-(def result
-  (e-api_key/create (api/api_key client nil)
-    (vs/jm
-      "account_id" "example_account_id"  ;; string
-      )
-    nil))
-```
-
 #### `(list ent reqmatch ctrl) -> vector`
 
-List entities matching the given criteria. The match is optional — call with `nil` to list all records. Returns a vector of entities, one per record, and raises on error.
+List entities matching the given criteria. The match must include `account_id`. Returns a vector of entities, one per record, and raises on error.
 
 ```clojure
 (doseq [api_key (e-api_key/list (api/api_key client nil) (vs/jm "account_id" "example") nil)]
@@ -604,12 +503,19 @@ Load a single entity matching the given criteria. Returns the entity, whose reco
 (def result (e-api_key/load (api/api_key client nil) (vs/jm "id" "api_key_id" "account_id" "account_id") nil))
 ```
 
-#### `(remove ent reqmatch ctrl) -> entity`
+#### `(create ent reqdata ctrl) -> entity`
 
-Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```clojure
-(def result (e-api_key/remove (api/api_key client nil) (vs/jm "id" "api_key_id" "account_id" "account_id") nil))
+(def result
+  (e-api_key/create (api/api_key client nil)
+    (vs/jm
+      "account_id" "example_account_id"  ;; string
+      "label" "example_label"  ;; string
+      "scopes" (vs/jt)  ;; vector
+      )
+    nil))
 ```
 
 #### `(update ent reqdata ctrl) -> entity`
@@ -625,6 +531,14 @@ Update an existing entity. The data must include the entity `id`. Returns the up
       ;; Fields to update
       )
     nil))
+```
+
+#### `(remove ent reqmatch ctrl) -> entity`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
+
+```clojure
+(def result (e-api_key/remove (api/api_key client nil) (vs/jm "id" "api_key_id" "account_id" "account_id") nil))
 ```
 
 ### Common Members
@@ -658,6 +572,66 @@ Return the entity name.
 
 ---
 
+## ApiKeyScope
+
+```clojure
+(require '[sdk.entity.api_key_scope :as e-api_key_scope])
+
+(def api_key_scope (api/api_key_scope client nil))
+```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `category` | `string` | No | Scoped category |
+| `description` | `string` | No | A short description for the scope |
+| `enabled` | `boolean` | No | Indicates if the scope is enabled. |
+| `level` | `long` | No | The scopes level. |
+| `scope` | `string` | No | \| **Scope** \| **Description** \| \|---------------------------------------\|------------------------------------\| \| `pcx:account_updater:results:read` \|View Account Updater results \| \| `pcx:account_updater:schedules:create` \|Create an… |
+
+### Operations
+
+#### `(list ent reqmatch ctrl) -> vector`
+
+List entities matching the given criteria. The match is optional — call with `nil` to list all records. Returns a vector of entities, one per record, and raises on error.
+
+```clojure
+(doseq [api_key_scope (e-api_key_scope/list (api/api_key_scope client nil) nil nil)]
+  (println ((:data-get api_key_scope))))
+```
+
+### Common Members
+
+State accessors are stored on the entity map and called via keyword lookup.
+
+#### `((:data-get ent)) -> map`
+
+Get the entity data.
+
+#### `((:data-set ent) data)`
+
+Set the entity data.
+
+#### `((:match-get ent)) -> map`
+
+Get the entity match criteria.
+
+#### `((:match-set ent) match)`
+
+Set the entity match criteria.
+
+#### `((:make ent)) -> entity`
+
+Create a new `ApiKeyScope` entity instance with the same options.
+
+#### `((:get-name ent)) -> string`
+
+Return the entity name.
+
+
+---
+
 ## ApplePayMerchantDetail
 
 ```clojure
@@ -677,7 +651,7 @@ Return the entity name.
 
 ### Field Usage by Operation
 
-| Field | list | create |
+| Field | load | create |
 | --- | --- | --- |
 | `domains` | - | - |
 | `merchantUrl` | - | Yes |
@@ -685,6 +659,14 @@ Return the entity name.
 | `payconexAccountId` | - | - |
 
 ### Operations
+
+#### `(load ent reqmatch ctrl) -> entity`
+
+Load a single entity matching the given criteria. Returns the entity, whose record `((:data-get ent))` reads, and raises on error.
+
+```clojure
+(def result (e-apple_pay_merchant_detail/load (api/apple_pay_merchant_detail client nil) (vs/jm "account_id" 1) nil))
+```
 
 #### `(create ent reqdata ctrl) -> entity`
 
@@ -696,19 +678,8 @@ Create a new entity with the given data. Returns the created entity and raises o
     (vs/jm
       "account_id" 1  ;; long
       "domains" (vs/jt)  ;; vector
-      "merchantUrl" "example_merchantUrl"  ;; string
-      "payconexAccountId" "example_payconexAccountId"  ;; string
       )
     nil))
-```
-
-#### `(list ent reqmatch ctrl) -> vector`
-
-List entities matching the given criteria. The match is optional — call with `nil` to list all records. Returns a vector of entities, one per record, and raises on error.
-
-```clojure
-(doseq [apple_pay_merchant_detail (e-apple_pay_merchant_detail/list (api/apple_pay_merchant_detail client nil) (vs/jm "account_id" 1) nil)]
-  (println ((:data-get apple_pay_merchant_detail))))
 ```
 
 ### Common Members
@@ -844,22 +815,9 @@ Return the entity name.
 
 ### Operations
 
-#### `(create ent reqdata ctrl) -> entity`
-
-Create a new entity with the given data. Returns the created entity and raises on error.
-
-```clojure
-(def result
-  (e-dynamic_descriptor/create (api/dynamic_descriptor client nil)
-    (vs/jm
-      "account_id" "example_account_id"  ;; string
-      )
-    nil))
-```
-
 #### `(list ent reqmatch ctrl) -> vector`
 
-List entities matching the given criteria. The match is optional — call with `nil` to list all records. Returns a vector of entities, one per record, and raises on error.
+List entities matching the given criteria. The match must include `account_id`. Returns a vector of entities, one per record, and raises on error.
 
 ```clojure
 (doseq [dynamic_descriptor (e-dynamic_descriptor/list (api/dynamic_descriptor client nil) (vs/jm "account_id" "example") nil)]
@@ -874,12 +832,21 @@ Load a single entity matching the given criteria. Returns the entity, whose reco
 (def result (e-dynamic_descriptor/load (api/dynamic_descriptor client nil) (vs/jm "id" "dynamic_descriptor_id" "account_id" "account_id") nil))
 ```
 
-#### `(remove ent reqmatch ctrl) -> entity`
+#### `(create ent reqdata ctrl) -> entity`
 
-Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
+Create a new entity with the given data. Returns the created entity and raises on error.
 
 ```clojure
-(def result (e-dynamic_descriptor/remove (api/dynamic_descriptor client nil) (vs/jm "id" "dynamic_descriptor_id" "account_id" "account_id") nil))
+(def result
+  (e-dynamic_descriptor/create (api/dynamic_descriptor client nil)
+    (vs/jm
+      "account_id" "example_account_id"  ;; string
+      "city" "example_city"  ;; string
+      "descriptor" "example_descriptor"  ;; string
+      "name" "example_name"  ;; string
+      "state" "example_state"  ;; string
+      )
+    nil))
 ```
 
 #### `(update ent reqdata ctrl) -> entity`
@@ -895,6 +862,14 @@ Update an existing entity. The data must include the entity `id`. Returns the up
       ;; Fields to update
       )
     nil))
+```
+
+#### `(remove ent reqmatch ctrl) -> entity`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
+
+```clojure
+(def result (e-dynamic_descriptor/remove (api/dynamic_descriptor client nil) (vs/jm "id" "dynamic_descriptor_id" "account_id" "account_id") nil))
 ```
 
 ### Common Members
@@ -928,131 +903,6 @@ Return the entity name.
 
 ---
 
-## IFrameCreateInstance
-
-```clojure
-(require '[sdk.entity.i_frame_create_instance :as e-i_frame_create_instance])
-
-(def i_frame_create_instance (api/i_frame_create_instance client nil))
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `amount` | `string` | No | The amount that the payment iFrame is for |
-| `currency` | `string` | No |  |
-| `customer` | `map` | No |  |
-| `initializeTransaction` | `boolean` | No | Make a tranaction init in the background |
-| `label` | `string` | Yes | A word or short phrase that describes the iframe instance. |
-| `language` | `string` | No |  |
-| `reference` | `string` | No | Merchant reference. |
-| `timeout` | `double` | No | timeout in seconds |
-| `tokens` | `vector` | No |  |
-
-### Operations
-
-#### `(create ent reqdata ctrl) -> entity`
-
-Create a new entity with the given data. Returns the created entity and raises on error.
-
-```clojure
-(def result
-  (e-i_frame_create_instance/create (api/i_frame_create_instance client nil)
-    (vs/jm
-      "account_id" "example_account_id"  ;; string
-      "payment_iframe_id" "example_payment_iframe_id"  ;; string
-      "label" "example_label"  ;; string
-      )
-    nil))
-```
-
-### Common Members
-
-State accessors are stored on the entity map and called via keyword lookup.
-
-#### `((:data-get ent)) -> map`
-
-Get the entity data.
-
-#### `((:data-set ent) data)`
-
-Set the entity data.
-
-#### `((:match-get ent)) -> map`
-
-Get the entity match criteria.
-
-#### `((:match-set ent) match)`
-
-Set the entity match criteria.
-
-#### `((:make ent)) -> entity`
-
-Create a new `IFrameCreateInstance` entity instance with the same options.
-
-#### `((:get-name ent)) -> string`
-
-Return the entity name.
-
-
----
-
-## IFrameInstance
-
-```clojure
-(require '[sdk.entity.i_frame_instance :as e-i_frame_instance])
-
-(def i_frame_instance (api/i_frame_instance client nil))
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `id` | `string` | No |  |
-
-### Operations
-
-#### `(load ent reqmatch ctrl) -> entity`
-
-Load a single entity matching the given criteria. Returns the entity, whose record `((:data-get ent))` reads, and raises on error.
-
-```clojure
-(def result (e-i_frame_instance/load (api/i_frame_instance client nil) (vs/jm "id" "i_frame_instance_id" "account_id" "account_id" "payment_iframe_id" "payment_iframe_id") nil))
-```
-
-### Common Members
-
-State accessors are stored on the entity map and called via keyword lookup.
-
-#### `((:data-get ent)) -> map`
-
-Get the entity data.
-
-#### `((:data-set ent) data)`
-
-Set the entity data.
-
-#### `((:match-get ent)) -> map`
-
-Get the entity match criteria.
-
-#### `((:match-set ent) match)`
-
-Set the entity match criteria.
-
-#### `((:make ent)) -> entity`
-
-Create a new `IFrameInstance` entity instance with the same options.
-
-#### `((:get-name ent)) -> string`
-
-Return the entity name.
-
-
----
-
 ## Iframe
 
 ```clojure
@@ -1078,20 +928,37 @@ Return the entity name.
 
 ### Field Usage by Operation
 
-| Field | load | list | create | update |
-| --- | --- | --- | --- | --- |
-| `achSettings` | - | - | - | - |
-| `allowedParentDomains` | - | Yes | - | Yes |
-| `allowedPaymentMethods` | - | Yes | - | Yes |
-| `cardSettings` | - | - | - | - |
-| `clickToPaySettings` | - | - | - | - |
-| `currency` | - | - | - | - |
-| `id` | - | - | - | - |
-| `label` | - | Yes | - | Yes |
-| `language` | - | - | - | - |
-| `timeout` | - | - | - | - |
+| Field | load | list | create | update | remove |
+| --- | --- | --- | --- | --- | --- |
+| `achSettings` | - | - | - | - | - |
+| `allowedParentDomains` | - | Yes | - | Yes | - |
+| `allowedPaymentMethods` | - | Yes | - | Yes | - |
+| `cardSettings` | - | - | - | - | - |
+| `clickToPaySettings` | - | - | - | - | - |
+| `currency` | - | - | - | - | - |
+| `id` | - | - | - | - | - |
+| `label` | - | Yes | - | Yes | - |
+| `language` | - | - | - | - | - |
+| `timeout` | - | - | - | - | - |
 
 ### Operations
+
+#### `(list ent reqmatch ctrl) -> vector`
+
+List entities matching the given criteria. The match must include `account_id`. Returns a vector of entities, one per record, and raises on error.
+
+```clojure
+(doseq [iframe (e-iframe/list (api/iframe client nil) (vs/jm "account_id" "example") nil)]
+  (println ((:data-get iframe))))
+```
+
+#### `(load ent reqmatch ctrl) -> entity`
+
+Load a single entity matching the given criteria. Returns the entity, whose record `((:data-get ent))` reads, and raises on error.
+
+```clojure
+(def result (e-iframe/load (api/iframe client nil) (vs/jm "account_id" "account_id" "iframe_id" "iframe_id") nil))
+```
 
 #### `(create ent reqdata ctrl) -> entity`
 
@@ -1109,26 +976,9 @@ Create a new entity with the given data. Returns the created entity and raises o
     nil))
 ```
 
-#### `(list ent reqmatch ctrl) -> vector`
-
-List entities matching the given criteria. The match is optional — call with `nil` to list all records. Returns a vector of entities, one per record, and raises on error.
-
-```clojure
-(doseq [iframe (e-iframe/list (api/iframe client nil) (vs/jm "account_id" "example") nil)]
-  (println ((:data-get iframe))))
-```
-
-#### `(load ent reqmatch ctrl) -> entity`
-
-Load a single entity matching the given criteria. Returns the entity, whose record `((:data-get ent))` reads, and raises on error.
-
-```clojure
-(def result (e-iframe/load (api/iframe client nil) (vs/jm "account_id" "account_id" "iframe_id" "iframe_id") nil))
-```
-
 #### `(update ent reqdata ctrl) -> entity`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
+Update an existing entity. Returns the updated entity and raises on error.
 
 ```clojure
 (def result
@@ -1139,6 +989,14 @@ Update an existing entity. The data must include the entity `id`. Returns the up
       ;; Fields to update
       )
     nil))
+```
+
+#### `(remove ent reqmatch ctrl) -> entity`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
+
+```clojure
+(def result (e-iframe/remove (api/iframe client nil) (vs/jm "account_id" "account_id" "iframe_id" "iframe_id") nil))
 ```
 
 ### Common Members
@@ -1172,27 +1030,38 @@ Return the entity name.
 
 ---
 
-## Init
+## IframeInstance
 
 ```clojure
-(require '[sdk.entity.init :as e-init])
+(require '[sdk.entity.iframe_instance :as e-iframe_instance])
 
-(def init (api/init client nil))
+(def iframe_instance (api/iframe_instance client nil))
 ```
 
 ### Fields
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
+| `amount` | `string` | No | The amount that the payment iFrame is for |
+| `currency` | `string` | No |  |
 | `customer` | `map` | No |  |
-| `description` | `string` | No |  |
-| `items` | `vector` | No |  |
-| `level2` | `map` | No |  |
-| `level3` | `map` | No |  |
-| `shippingAddress` | `map` | Yes |  |
-| `trace` | `map` | No |  |
+| `id` | `string` | No |  |
+| `initializeTransaction` | `boolean` | No | Make a tranaction init in the background |
+| `label` | `string` | Yes | A word or short phrase that describes the iframe instance. |
+| `language` | `string` | No |  |
+| `reference` | `string` | No | Merchant reference. |
+| `timeout` | `double` | No | timeout in seconds |
+| `tokens` | `vector` | No |  |
 
 ### Operations
+
+#### `(load ent reqmatch ctrl) -> entity`
+
+Load a single entity matching the given criteria. Returns the entity, whose record `((:data-get ent))` reads, and raises on error.
+
+```clojure
+(def result (e-iframe_instance/load (api/iframe_instance client nil) (vs/jm "id" "iframe_instance_id" "account_id" "account_id" "payment_iframe_id" "payment_iframe_id") nil))
+```
 
 #### `(create ent reqdata ctrl) -> entity`
 
@@ -1200,10 +1069,11 @@ Create a new entity with the given data. Returns the created entity and raises o
 
 ```clojure
 (def result
-  (e-init/create (api/init client nil)
+  (e-iframe_instance/create (api/iframe_instance client nil)
     (vs/jm
       "account_id" "example_account_id"  ;; string
-      "shippingAddress" (vs/jm)  ;; map
+      "payment_iframe_id" "example_payment_iframe_id"  ;; string
+      "label" "example_label"  ;; string
       )
     nil))
 ```
@@ -1230,7 +1100,7 @@ Set the entity match criteria.
 
 #### `((:make ent)) -> entity`
 
-Create a new `Init` entity instance with the same options.
+Create a new `IframeInstance` entity instance with the same options.
 
 #### `((:get-name ent)) -> string`
 
@@ -1239,33 +1109,12 @@ Return the entity name.
 
 ---
 
-## ListApiKeyScopesEntry
+## N3D
 
 ```clojure
-(require '[sdk.entity.list_api_key_scopes_entry :as e-list_api_key_scopes_entry])
+(require '[sdk.entity.n3_d :as e-n3_d])
 
-(def list_api_key_scopes_entry (api/list_api_key_scopes_entry client nil))
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `category` | `string` | No | Scoped category |
-| `description` | `string` | No | A short description for the scope |
-| `enabled` | `boolean` | No | Indicates if the scope is enabled. |
-| `level` | `long` | No | The scopes level. |
-| `scope` | `string` | No | | **Scope** | **Description** | |---------------------------------------|------------------------------------| | `pcx:account_updater:results:read` |View Account Updater results | | `pcx:account_updater:schedules:create` |Create an Account… |
-
-### Operations
-
-#### `(list ent reqmatch ctrl) -> vector`
-
-List entities matching the given criteria. The match is optional — call with `nil` to list all records. Returns a vector of entities, one per record, and raises on error.
-
-```clojure
-(doseq [list_api_key_scopes_entry (e-list_api_key_scopes_entry/list (api/list_api_key_scopes_entry client nil) nil nil)]
-  (println ((:data-get list_api_key_scopes_entry))))
+(def n3_d (api/n3_d client nil))
 ```
 
 ### Common Members
@@ -1290,7 +1139,7 @@ Set the entity match criteria.
 
 #### `((:make ent)) -> entity`
 
-Create a new `ListApiKeyScopesEntry` entity instance with the same options.
+Create a new `N3D` entity instance with the same options.
 
 #### `((:get-name ent)) -> string`
 
@@ -1299,12 +1148,12 @@ Return the entity name.
 
 ---
 
-## PaymentIframe
+## Record
 
 ```clojure
-(require '[sdk.entity.payment_iframe :as e-payment_iframe])
+(require '[sdk.entity.record :as e-record])
 
-(def payment_iframe (api/payment_iframe client nil))
+(def record (api/record client nil))
 ```
 
 ### Fields
@@ -1320,7 +1169,7 @@ Return the entity name.
 Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
 
 ```clojure
-(def result (e-payment_iframe/remove (api/payment_iframe client nil) (vs/jm "id" "payment_iframe_id" "account_id" "account_id") nil))
+(def result (e-record/remove (api/record client nil) (vs/jm "id" "record_id" "account_id" "account_id" "subscription_id" "subscription_id") nil))
 ```
 
 ### Common Members
@@ -1345,7 +1194,7 @@ Set the entity match criteria.
 
 #### `((:make ent)) -> entity`
 
-Create a new `PaymentIframe` entity instance with the same options.
+Create a new `Record` entity instance with the same options.
 
 #### `((:get-name ent)) -> string`
 
@@ -1354,25 +1203,111 @@ Return the entity name.
 
 ---
 
-## ThreeDSecureAuth
+## Subscription
 
 ```clojure
-(require '[sdk.entity.three_d_secure_auth :as e-three_d_secure_auth])
+(require '[sdk.entity.subscription :as e-subscription])
 
-(def three_d_secure_auth (api/three_d_secure_auth client nil))
+(def subscription (api/subscription client nil))
 ```
 
 ### Fields
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `browser` | `map` | Yes |  |
-| `card` | `map` | Yes |  |
+| `createdAt` | `string` | No | When this schedule was created |
+| `enabled` | `boolean` | No | Whether this schedule is enabled or not |
+| `id` | `string` | No | The ID of the schedule |
+| `periodDate` | `string` | No | The date that should be used to calculate when a schedule should run |
+| `periodId` | `string` | No | How often a specified action should happen. |
+| `records` | `vector` | No |  |
+| `responseFormat` | `string` | No | The formats that an Account Updater schedule can be created with, and that the values can be returned in. |
+| `templateRef` | `string` | No | The ShieldConex template reference |
+| `updatedAt` | `string` | No | When this record was last updated |
+
+### Operations
+
+#### `(load ent reqmatch ctrl) -> entity`
+
+Load a single entity matching the given criteria. Returns the entity, whose record `((:data-get ent))` reads, and raises on error.
+
+```clojure
+(def result (e-subscription/load (api/subscription client nil) (vs/jm "id" "subscription_id" "account_id" "account_id") nil))
+```
+
+#### `(update ent reqdata ctrl) -> entity`
+
+Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
+
+```clojure
+(def result
+  (e-subscription/update (api/subscription client nil)
+    (vs/jm
+      "id" "subscription_id"
+      "account_id" "account_id"
+      ;; Fields to update
+      )
+    nil))
+```
+
+#### `(remove ent reqmatch ctrl) -> entity`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
+
+```clojure
+(def result (e-subscription/remove (api/subscription client nil) (vs/jm "id" "subscription_id" "account_id" "account_id") nil))
+```
+
+### Common Members
+
+State accessors are stored on the entity map and called via keyword lookup.
+
+#### `((:data-get ent)) -> map`
+
+Get the entity data.
+
+#### `((:data-set ent) data)`
+
+Set the entity data.
+
+#### `((:match-get ent)) -> map`
+
+Get the entity match criteria.
+
+#### `((:match-set ent) match)`
+
+Set the entity match criteria.
+
+#### `((:make ent)) -> entity`
+
+Create a new `Subscription` entity instance with the same options.
+
+#### `((:get-name ent)) -> string`
+
+Return the entity name.
+
+
+---
+
+## ThreeDSecureBrowserAuthenticate
+
+```clojure
+(require '[sdk.entity.three_d_secure_browser_authenticate :as e-three_d_secure_browser_authenticate])
+
+(def three_d_secure_browser_authenticate (api/three_d_secure_browser_authenticate client nil))
+```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `browser` | `map` | No |  |
+| `card` | `map` | No |  |
 | `challenge` | `map` | No |  |
-| `customer` | `map` | No |  |
-| `purchase` | `map` | Yes |  |
+| `customer` | `any` | No |  |
+| `purchase` | `map` | No |  |
 | `serverTransactionID` | `string` | No | server transaction id |
-| `shipping` | `map` | Yes |  |
+| `shipping` | `map` | No |  |
 | `status` | `string` | No | 3DS Internal status |
 | `threeDSecureChallengeIndicator` | `string` | No |  |
 | `threeDSecureId` | `string` | No | 3DSecure transaction id |
@@ -1386,14 +1321,10 @@ Create a new entity with the given data. Returns the created entity and raises o
 
 ```clojure
 (def result
-  (e-three_d_secure_auth/create (api/three_d_secure_auth client nil)
+  (e-three_d_secure_browser_authenticate/create (api/three_d_secure_browser_authenticate client nil)
     (vs/jm
       "account_id" "example_account_id"  ;; string
       "resource_id" "example_resource_id"  ;; string
-      "browser" (vs/jm)  ;; map
-      "card" (vs/jm)  ;; map
-      "purchase" (vs/jm)  ;; map
-      "shipping" (vs/jm)  ;; map
       )
     nil))
 ```
@@ -1420,7 +1351,7 @@ Set the entity match criteria.
 
 #### `((:make ent)) -> entity`
 
-Create a new `ThreeDSecureAuth` entity instance with the same options.
+Create a new `ThreeDSecureBrowserAuthenticate` entity instance with the same options.
 
 #### `((:get-name ent)) -> string`
 
@@ -1441,8 +1372,8 @@ Return the entity name.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `acsResultUrl` | `string` | No | acs result checker url |
-| `acsUrl` | `string` | No | acs url |
+| `acsResultUrl` | `any` | No | acs result checker url |
+| `acsUrl` | `any` | No | acs url |
 | `cvv` | `string` | No |  |
 | `expiry` | `string` | Yes | The expiration date of the card |
 | `pan` | `string` | Yes |  |
@@ -1500,66 +1431,6 @@ Return the entity name.
 
 ---
 
-## ThreeDSecureStatus
-
-```clojure
-(require '[sdk.entity.three_d_secure_status :as e-three_d_secure_status])
-
-(def three_d_secure_status (api/three_d_secure_status client nil))
-```
-
-### Fields
-
-| Field | Type | Required | Description |
-| --- | --- | --- | --- |
-| `error` | `map` | No |  |
-| `info` | `map` | No |  |
-| `serverTransactionID` | `string` | No | server transaction id |
-| `status` | `string` | No | 3DS Internal status |
-| `threeDSecure` | `map` | No |  |
-| `threeDSecureId` | `string` | No | 3DSecure transaction id |
-
-### Operations
-
-#### `(load ent reqmatch ctrl) -> entity`
-
-Load a single entity matching the given criteria. Returns the entity, whose record `((:data-get ent))` reads, and raises on error.
-
-```clojure
-(def result (e-three_d_secure_status/load (api/three_d_secure_status client nil) (vs/jm "account_id" "account_id" "resource_id" "resource_id") nil))
-```
-
-### Common Members
-
-State accessors are stored on the entity map and called via keyword lookup.
-
-#### `((:data-get ent)) -> map`
-
-Get the entity data.
-
-#### `((:data-set ent) data)`
-
-Set the entity data.
-
-#### `((:match-get ent)) -> map`
-
-Get the entity match criteria.
-
-#### `((:match-set ent) match)`
-
-Set the entity match criteria.
-
-#### `((:make ent)) -> entity`
-
-Create a new `ThreeDSecureStatus` entity instance with the same options.
-
-#### `((:get-name ent)) -> string`
-
-Return the entity name.
-
-
----
-
 ## TransactionDetail
 
 ```clojure
@@ -1572,8 +1443,8 @@ Return the entity name.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `amounts` | `map` | Yes |  |
-| `auth` | `map` | Yes |  |
+| `amounts` | `map` | No |  |
+| `auth` | `map` | No |  |
 | `card` | `map` | No | Details about the card used for the transaction |
 | `customer` | `map` | No |  |
 | `description` | `string` | No |  |
@@ -1582,29 +1453,10 @@ Return the entity name.
 | `level2` | `map` | No |  |
 | `level3` | `map` | No |  |
 | `overrides` | `map` | No |  |
-| `shippingAddress` | `map` | Yes |  |
-| `status` | `string` | Yes | The status of the transaction | Status | Description | | ------------- | --------------------------------------------- | | `APPROVED` | The transaction was approved | | `DECLINED` | The transaction was declined | | `FAILED` | ??? |
+| `shippingAddress` | `map` | No |  |
+| `status` | `string` | Yes | The status of the transaction \| Status \| Description \| \| ------------- \| --------------------------------------------- \| \| `APPROVED` \| The transaction was approved \| \| `DECLINED` \| The transaction was declined \| \| `FAILED` \| ??? |
 | `timestamp` | `string` | No |  |
 | `trace` | `map` | No |  |
-
-### Field Usage by Operation
-
-| Field | load | update |
-| --- | --- | --- |
-| `amounts` | - | - |
-| `auth` | - | - |
-| `card` | - | - |
-| `customer` | - | - |
-| `description` | - | - |
-| `id` | - | - |
-| `items` | - | - |
-| `level2` | - | - |
-| `level3` | - | - |
-| `overrides` | - | - |
-| `shippingAddress` | - | Yes |
-| `status` | - | - |
-| `timestamp` | - | - |
-| `trace` | - | - |
 
 ### Operations
 
@@ -1618,7 +1470,7 @@ Load a single entity matching the given criteria. Returns the entity, whose reco
 
 #### `(update ent reqdata ctrl) -> entity`
 
-Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
+Update an existing entity. Returns the updated entity and raises on error.
 
 ```clojure
 (def result
@@ -1662,6 +1514,72 @@ Return the entity name.
 
 ---
 
+## TransactionMeta
+
+```clojure
+(require '[sdk.entity.transaction_meta :as e-transaction_meta])
+
+(def transaction_meta (api/transaction_meta client nil))
+```
+
+### Fields
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `customer` | `map` | No |  |
+| `description` | `string` | No |  |
+| `items` | `vector` | No |  |
+| `level2` | `map` | No |  |
+| `level3` | `map` | No |  |
+| `shippingAddress` | `map` | No |  |
+| `trace` | `map` | No |  |
+
+### Operations
+
+#### `(create ent reqdata ctrl) -> entity`
+
+Create a new entity with the given data. Returns the created entity and raises on error.
+
+```clojure
+(def result
+  (e-transaction_meta/create (api/transaction_meta client nil)
+    (vs/jm
+      "account_id" "example_account_id"  ;; string
+      )
+    nil))
+```
+
+### Common Members
+
+State accessors are stored on the entity map and called via keyword lookup.
+
+#### `((:data-get ent)) -> map`
+
+Get the entity data.
+
+#### `((:data-set ent) data)`
+
+Set the entity data.
+
+#### `((:match-get ent)) -> map`
+
+Get the entity match criteria.
+
+#### `((:match-set ent) match)`
+
+Set the entity match criteria.
+
+#### `((:make ent)) -> entity`
+
+Create a new `TransactionMeta` entity instance with the same options.
+
+#### `((:get-name ent)) -> string`
+
+Return the entity name.
+
+
+---
+
 ## Webhook
 
 ```clojure
@@ -1680,6 +1598,23 @@ Return the entity name.
 
 ### Operations
 
+#### `(list ent reqmatch ctrl) -> vector`
+
+List entities matching the given criteria. The match must include `account_id`. Returns a vector of entities, one per record, and raises on error.
+
+```clojure
+(doseq [webhook (e-webhook/list (api/webhook client nil) (vs/jm "account_id" "example") nil)]
+  (println ((:data-get webhook))))
+```
+
+#### `(load ent reqmatch ctrl) -> entity`
+
+Load a single entity matching the given criteria. Returns the entity, whose record `((:data-get ent))` reads, and raises on error.
+
+```clojure
+(def result (e-webhook/load (api/webhook client nil) (vs/jm "id" "webhook_id" "account_id" "account_id") nil))
+```
+
 #### `(create ent reqdata ctrl) -> entity`
 
 Create a new entity with the given data. Returns the created entity and raises on error.
@@ -1695,31 +1630,6 @@ Create a new entity with the given data. Returns the created entity and raises o
     nil))
 ```
 
-#### `(list ent reqmatch ctrl) -> vector`
-
-List entities matching the given criteria. The match is optional — call with `nil` to list all records. Returns a vector of entities, one per record, and raises on error.
-
-```clojure
-(doseq [webhook (e-webhook/list (api/webhook client nil) (vs/jm "account_id" "example") nil)]
-  (println ((:data-get webhook))))
-```
-
-#### `(load ent reqmatch ctrl) -> entity`
-
-Load a single entity matching the given criteria. Returns the entity, whose record `((:data-get ent))` reads, and raises on error.
-
-```clojure
-(def result (e-webhook/load (api/webhook client nil) (vs/jm "id" "webhook_id" "account_id" "account_id") nil))
-```
-
-#### `(remove ent reqmatch ctrl) -> entity`
-
-Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
-
-```clojure
-(def result (e-webhook/remove (api/webhook client nil) (vs/jm "id" "webhook_id" "account_id" "account_id") nil))
-```
-
 #### `(update ent reqdata ctrl) -> entity`
 
 Update an existing entity. The data must include the entity `id`. Returns the updated entity and raises on error.
@@ -1733,6 +1643,14 @@ Update an existing entity. The data must include the entity `id`. Returns the up
       ;; Fields to update
       )
     nil))
+```
+
+#### `(remove ent reqmatch ctrl) -> entity`
+
+Remove the entity matching the given criteria. Returns the entity, marked as deleted, and raises on error.
+
+```clojure
+(def result (e-webhook/remove (api/webhook client nil) (vs/jm "id" "webhook_id" "account_id" "account_id") nil))
 ```
 
 ### Common Members
@@ -1762,6 +1680,52 @@ Create a new `Webhook` entity instance with the same options.
 #### `((:get-name ent)) -> string`
 
 Return the entity name.
+
+
+---
+
+## Client options
+
+A client takes these options when it is created. Where you leave one out, it
+starts from the default shown: the SDK's own configuration where it sets one,
+else the option schema's.
+A dotted name is a key inside a block, so `allow.method` is the
+`method` key of `allow`.
+A credential's default is never printed.
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `allow.method` | string | `'GET,PUT,POST,PATCH,DELETE,OPTIONS'` | The HTTP methods the client may send, comma-separated. |
+| `allow.op` | string | `'create,update,patch,load,list,remove,command,direct,graphql'` | The operations the client may call, comma-separated, each an operation key such as `load` or `<entity>.<op>`. |
+| `apikey` | string | none | The API key the client authenticates with. |
+| `auth` | map | `{basic: true, in: '', name: '', prefix: 'Basic', scheme: ''}` | How the client sends its credential, set key by key in the `auth.*` rows. Null sends no credential, so a client that calls only endpoints needing none is created without one. |
+| `auth.basic` | boolean | `true` | Whether the API key is sent as an HTTP Basic credential. |
+| `auth.in` | string | `''` | Where the credential is sent: `header`, `query` or `cookie`. Empty is the header. |
+| `auth.name` | string | `''` | The header, query parameter or cookie that carries the credential. Empty is the name the API declares. |
+| `auth.prefix` | string | `'Basic'` | The scheme word sent before the credential, such as `Bearer`. Empty sends the credential alone. |
+| `base` | string | `'https://api.payconex.net/'` | The base URL every request path is joined to. |
+| `clean.active` | boolean | `true` | Whether the client masks credentials in everything it emits. |
+| `clean.hint` | string | `'0'` | How many trailing characters of a masked value stay visible. |
+| `clean.keys` | string | `'key,secret,token,refresh,password,passwd,authorization,cookie,credential,signature'` | Field names whose values are masked, comma-separated, matched by containment ignoring case, `-` and `_`. |
+| `clean.mask` | string | `'[redacted]'` | The text that replaces a masked value. |
+| `clean.min` | string | `'4'` | The length of the shortest value the client registers for masking. |
+| `clean.values` | string | `''` | Further values to mask wherever they appear, comma-separated. |
+| `entity` | map | none | Settings per entity, keyed by entity name. |
+| `extend` | any | none | Feature instances to add to the client, beside those its options switch on. |
+| `feature` | map | none | Settings per feature, keyed by feature name. Each feature lists its own options. |
+| `headers` | map | `{content-type: 'application/json'}` | Headers sent with every request, keyed by header name. |
+| `maxBuffer` | number \| nil | none | The most bytes a response body read into memory may hold. Unset, the client allows 16 MiB. |
+| `params` | map | none | Default values for path and query parameters, keyed by parameter name. A value given on the call or the entity wins, and an operation never receives a parameter it does not declare. |
+| `prefix` | string | `''` | A path added before every request path. |
+| `secret` | string | none | The API secret: the password sent with the API key as an HTTP Basic credential, or the key a signing scheme signs each request with. |
+| `server` | string \| map \| nil | none | The name of a declared server, or values for the variables in the base URL keyed by variable name. A non-empty `base` wins. |
+| `suffix` | string | `''` | A path added after every request path. |
+| `system.fetch` | any | none | A transport function the client sends every request through, in place of its own. |
+| `test.active` | boolean | `false` | Whether the client is in test mode. |
+| `test.entity` | map | none | Test-mode settings, keyed by entity name. |
+| `tls.ca` | string | `''` | A PEM certificate authority, trusted in place of the system's. |
+| `tls.fingerprint` | string | `''` | The SHA-256 fingerprint of the one server certificate to trust. |
+| `utility` | map | none | Utilities to use in place of the client's own, keyed by utility name. |
 
 
 ---
@@ -1810,10 +1774,10 @@ Features are activated via the `feature` option:
 ### Configuring features
 
 Each feature is inactive until switched on, and an SDK with no feature
-configured does no feature work at all. Every option below keeps its default
-unless you name it.
+configured does no feature work at all.
+Every option below keeps its default unless you name it.
 
-The array form of \`feature\` is significant: several features wrap the
+The array form of `feature` is significant: several features wrap the
 transport, and the order you list them in is the order they nest.
 
 #### Ordering
@@ -1824,10 +1788,10 @@ a feature activated later sits OUTSIDE one activated earlier, and sees the call
 first.
 
 That decides behaviour, not just sequence: a feature that short-circuits the
-call, such as a cache serving a hit, stops every feature nested inside it from
+call stops every feature nested inside it from
 ever seeing that call.
 
-`audit`, `clienttrack`, `debug`, `idempotency`, `log`, `metrics`, `paging`, `telemetry`, `test` attach to pipeline hooks
+`audit`, `clienttrack`, `debug`, `idempotency`, `log`, `metrics`, `paging`, `telemetry` attach to pipeline hooks
 rather than the transport, so their order does not affect what they observe.
 
 #### `audit`
@@ -1904,6 +1868,7 @@ Debug capture.
 | `active` | `false` |
 | `max` | `100` |
 | `redact` | `['authorization', 'cookie', 'set-cookie', 'api-key', 'apikey', 'x-api-key', 'idempotency-key']` |
+| `trace` | `false` |
 
 | Option | Type |
 |---|---|
@@ -1963,7 +1928,7 @@ Logging.
 
 | Option | Default |
 |---|---|
-| `active` | `true` |
+| `active` | `false` |
 
 | Option | Type |
 |---|---|
@@ -1997,6 +1962,7 @@ Metrics.
 | Option | Type |
 |---|---|
 | `now` | function |
+| `sink` | function |
 
 These take no default: the feature behaves one way when you supply them and
 another when you do not.
@@ -2025,6 +1991,7 @@ Paging.
 | `cursorParam` | `'cursor'` |
 | `firstVar` | `'first'` |
 | `limitParam` | `'limit'` |
+| `next` | `'auto'` |
 | `pageParam` | `'page'` |
 | `startPage` | `1` |
 
@@ -2056,11 +2023,11 @@ Rate limiting.
 | Option | Default |
 |---|---|
 | `active` | `false` |
-| `burst` | `5` |
 | `rate` | `5` |
 
 | Option | Type |
 |---|---|
+| `burst` | number |
 | `now` | function |
 | `sleep` | function |
 
@@ -2168,10 +2135,9 @@ its default unless you name it.
 
 **Considerations**
 
-- Attaches to pipeline hooks, not the transport, so activation order does
-  not change what it observes.
 - Installs the BASE transport that the wrapping features wrap, so it must be
   activated before them.
+- Also attaches to pipeline hooks.
 - Inactive by default: leaving it out costs nothing at runtime.
 
 #### `timeout`

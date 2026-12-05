@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import voxgig.bluefinpayconexsdk.core.Helpers;
 import voxgig.bluefinpayconexsdk.core.BluefinPayconexSDK;
 import voxgig.bluefinpayconexsdk.utility.Json;
+import voxgig.bluefinpayconexsdk.utility.struct.Struct;
 
 @SuppressWarnings({"unchecked", "unused"})
 public class TransactionDetailDirectTest {
@@ -49,6 +50,9 @@ public class TransactionDetailDirectTest {
     Assumptions.assumeTrue(reason == null,
         reason == null || "".equals(reason)
             ? "skipped via sdk-test-control.json" : reason);
+    if (setup.live) {
+      RunnerSupport.livePace();
+    }
     BluefinPayconexSDK client = setup.client;
 
     Map<String, Object> params = new LinkedHashMap<>();
@@ -86,6 +90,7 @@ public class TransactionDetailDirectTest {
       if (dataMap != null) {
         assertEquals("direct01", dataMap.get("id"), "expected data.id to be direct01");
       }
+      assertEquals(setup.body, result.get("text"), "expected text to be the body sent");
 
       assertEquals(1, setup.calls.size(), "expected 1 call");
       Map<String, Object> call = setup.calls.get(0);
@@ -106,6 +111,7 @@ public class TransactionDetailDirectTest {
     List<Map<String, Object>> calls;
     boolean live;
     Map<String, Object> idmap;
+    String body;
   }
 
   static DirectSetup directSetup(Object mockres) {
@@ -117,6 +123,7 @@ public class TransactionDetailDirectTest {
     envm.put("BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID", new LinkedHashMap<>());
     envm.put("BLUEFIN_PAYCONEX_TEST_LIVE", "FALSE");
     envm.put("BLUEFIN_PAYCONEX_APIKEY", "");
+    envm.put("BLUEFIN_PAYCONEX_SECRET", "");
     Map<String, Object> env = RunnerSupport.envOverride(envm);
 
     boolean live = "TRUE".equals(env.get("BLUEFIN_PAYCONEX_TEST_LIVE"));
@@ -130,6 +137,7 @@ public class TransactionDetailDirectTest {
       Map<String, Object> mergedOpts =
           new LinkedHashMap<>(RunnerSupport.liveClientOptions());
       mergedOpts.put("apikey", env.get("BLUEFIN_PAYCONEX_APIKEY"));
+      mergedOpts.put("secret", env.get("BLUEFIN_PAYCONEX_SECRET"));
       setup.client = new BluefinPayconexSDK(mergedOpts);
       setup.live = true;
 
@@ -144,11 +152,16 @@ public class TransactionDetailDirectTest {
       else if (entidRaw instanceof Map) {
         idmap = (Map<String, Object>) entidRaw;
       }
+      // A path parameter's example stands in for an id *_ENTID does not give.
+      idmap = new LinkedHashMap<>(idmap);
+      idmap.putIfAbsent("account01", "120615523104");
+      idmap.putIfAbsent("transaction01", 1861);
       setup.idmap = idmap;
       return setup;
     }
 
     final Object mockdata = mockres != null ? mockres : jm("id", "direct01");
+    final String body = Struct.jsonify(mockdata);
     BiFunction<String, Map<String, Object>, Map<String, Object>> mockFetch =
         (url, init) -> {
           calls.add(jm("url", url, "init", init));
@@ -156,14 +169,17 @@ public class TransactionDetailDirectTest {
               "status", 200,
               "statusText", "OK",
               "headers", new LinkedHashMap<>(),
-              "json", (Supplier<Object>) () -> mockdata);
+              "json", (Supplier<Object>) () -> mockdata,
+              "body", body);
         };
 
     setup.client = new BluefinPayconexSDK(jm(
+        "auth", null,
         "base", "http://localhost:8080",
         "system", jm("fetch", mockFetch)));
     setup.live = false;
     setup.idmap = new LinkedHashMap<>();
+    setup.body = body;
     return setup;
   }
 }

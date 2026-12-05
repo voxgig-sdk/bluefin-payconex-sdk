@@ -13,7 +13,7 @@ use ExtUtils::MakeMaker;
 WriteMakefile(
     NAME             => 'BluefinPayconexSDK',
     VERSION_FROM     => 'lib/BluefinPayconexSDK.pm',
-    ABSTRACT         => 'Unofficial generated perl SDK for the PayConex 4 public API. Not affiliated with or endorsed by the upstream API provider.',
+    ABSTRACT         => 'Unofficial generated Perl SDK for the PayConex 4 public API. Not affiliated with or endorsed by the upstream API provider.',
     AUTHOR           => 'Voxgig',
     LICENSE          => 'mit',
     MIN_PERL_VERSION => '5.018',

@@ -58,7 +58,16 @@ private fun unfilledParams(ctx: Context, point: Map<String, Any?>?): List<String
 }
 
 @Suppress("UNCHECKED_CAST")
+// Once the point is known, a body of bytes it answers is refused and the
+// sources its binary fields carry are lifted out of the data.
 fun makePoint(ctx: Context): Map<String, Any?> {
+  val point = selectPoint(ctx)
+  Sources.bytesRefused(ctx)
+  Sources.liftSources(ctx)
+  return point
+}
+
+private fun selectPoint(ctx: Context): Map<String, Any?> {
   val outPoint = ctx.out["point"]
   if (outPoint != null) {
     // A PrePoint feature hook (e.g. rbac) may short-circuit the
@@ -78,10 +87,11 @@ fun makePoint(ctx: Context): Map<String, Any?> {
 
   val allowOpRaw = Struct.getpath(options, listOf("allow", "op"))
   val allowOp = if (allowOpRaw is String) allowOpRaw else ""
-  if (!Helpers.allowed(allowOpRaw, op.name)) {
+  if (opKeys(ctx).none { Helpers.allowed(allowOpRaw, it) }) {
+    val action = opAction(ctx)
     throw ctx.makeError(
       "point_op_allow",
-      "Operation \"" + op.name +
+      "Operation \"" + op.name + (if (action == null) "" else ":" + action) +
         "\" not allowed by SDK option allow.op value: \"" + allowOp + "\"",
     )
   }
@@ -93,20 +103,25 @@ fun makePoint(ctx: Context): Map<String, Any?> {
     )
   }
 
-  if (op.points.size == 1) {
+  val reqselector: MutableMap<String, Any?>?
+  val selector: MutableMap<String, Any?>?
+
+  if ("data" == op.input) {
+    reqselector = ctx.reqdata
+    selector = ctx.data
+  } else {
+    reqselector = ctx.reqmatch
+    selector = ctx.match
+  }
+
+  // A lone point still needs the call's action to agree with its own; the
+  // selection below refuses a mismatch either way.
+  if (op.points.size == 1 &&
+    Struct.getprop(reqselector, "\$action", null) ==
+    Struct.getprop(Helpers.toMapAny(Struct.getprop(op.points[0], "select")), "\$action", null)
+  ) {
     ctx.point = op.points[0]
   } else {
-    val reqselector: MutableMap<String, Any?>?
-    val selector: MutableMap<String, Any?>?
-
-    if ("data" == op.input) {
-      reqselector = ctx.reqdata
-      selector = ctx.data
-    } else {
-      reqselector = ctx.reqmatch
-      selector = ctx.match
-    }
-
     var point: MutableMap<String, Any?>? = null
     var matched = false
     for (i in op.points.indices) {
@@ -154,6 +169,28 @@ fun makePoint(ctx: Context): Map<String, Any?> {
       // the chosen point's $action and would wave the request through
       // whenever the fallback lands on the action point itself.
       val unmatchedAction = Struct.getprop(reqselector, "\$action", null)
+      val acting = if (unmatchedAction == null) emptyList() else op.points.filter {
+        unmatchedAction == Struct.getprop(Helpers.toMapAny(Struct.getprop(it, "select")), "\$action", null)
+      }
+      if (acting.isNotEmpty()) {
+        val missing = mutableListOf<String>()
+        for (cand in acting) {
+          val exist = Struct.getprop(Helpers.toMapAny(Struct.getprop(cand, "select")), "exist")
+          for (ek in (exist as? List<*>) ?: emptyList<Any?>()) {
+            val key = ek.toString()
+            if (Struct.getprop(reqselector, key, null) == null &&
+              Struct.getprop(selector, key, null) == null && key !in missing) {
+              missing.add(key)
+            }
+          }
+        }
+        throw ctx.makeError(
+          "point_no_match",
+          "Operation \"" + op.name + "\" action \"" + Struct.stringify(unmatchedAction) +
+            "\" has no endpoint whose required fields are all given (missing: " +
+            missing.joinToString(", ") + ").",
+        )
+      }
       if (unmatchedAction != null) {
         throw ctx.makeError(
           "point_action_invalid",

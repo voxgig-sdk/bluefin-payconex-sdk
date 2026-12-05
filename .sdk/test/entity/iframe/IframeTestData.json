@@ -76,6 +76,11 @@
       "version": 2,
       "source": "openapi3"
     },
+    "DELETE /api/v4/accounts/{accountId}/payment-iframe/{iframeId}": {
+      "provenance": "operation-contract",
+      "version": 2,
+      "source": "openapi3"
+    },
     "PATCH /api/v4/accounts/{accountId}/payment-iframe/{iframeId}": {
       "provenance": "operation-contract",
       "version": 2,

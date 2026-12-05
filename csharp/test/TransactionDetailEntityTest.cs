@@ -28,6 +28,19 @@ public class TransactionDetailEntityTest
     public void Basic()
     {
         var setup = TransactionDetailBasicSetup(null);
+        if (setup.Live && Environment.GetEnvironmentVariable("VOXGIG_GETONLY_GUARD") == "TRUE")
+        {
+            Console.WriteLine("LIVE STEP {\"id\":\"transaction_detail.update.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs PATCH /api/v4/accounts/{accountId}/payments/{transactionId}\"}");
+            Console.WriteLine("skip: Live coverage incomplete: transaction_detail.update.0 excluded (GET-only live run: needs PATCH /api/v4/accounts/{accountId}/payments/{transactionId})");
+            return;
+        }
+
+        if (setup.Live)
+        {
+            Console.WriteLine("skip: Live coverage incomplete: the flow has no step to run");
+            return;
+        }
+
         // Bootstrap entity data from existing test data (no create step in flow).
         var transactionDetailRef01DataRaw = StructUtils.Items(
             Helpers.ToMapAny(StructUtils.GetPath(setup.Data, "existing.transaction_detail")));
@@ -77,7 +90,7 @@ public class TransactionDetailEntityTest
 
         // Generate idmap via transform, matching the TS pattern.
         var idmap = StructUtils.Transform(
-            new List<object?> { "transaction_detail01", "transaction_detail02", "transaction_detail03" },
+            new List<object?> { "transaction_detail01", "transaction_detail02", "transaction_detail03", "account01", "account02", "account03" },
             new Dictionary<string, object?>
             {
                 ["`$PACK`"] = new List<object?>
@@ -104,6 +117,7 @@ public class TransactionDetailEntityTest
             ["BLUEFIN_PAYCONEX_TEST_LIVE"] = "FALSE",
             ["BLUEFIN_PAYCONEX_TEST_EXPLAIN"] = "FALSE",
             ["BLUEFIN_PAYCONEX_APIKEY"] = "",
+            ["BLUEFIN_PAYCONEX_SECRET"] = "",
         });
 
         var idmapResolved = Helpers.ToMapAny(env["BLUEFIN_PAYCONEX_TEST_TRANSACTION_DETAIL_ENTID"])
@@ -125,6 +139,7 @@ public class TransactionDetailEntityTest
                 new Dictionary<string, object?>
                 {
                     ["apikey"] = env["BLUEFIN_PAYCONEX_APIKEY"],
+                    ["secret"] = env["BLUEFIN_PAYCONEX_SECRET"],
                 },
                 extraOpts,
             });

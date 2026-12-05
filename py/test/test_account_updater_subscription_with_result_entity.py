@@ -37,8 +37,22 @@ class TestAccountUpdaterSubscriptionWithResultEntity:
         client = BluefinPayconexSDK.test(
             None, {"feature": {"validate": {"active": True}}})
         with pytest.raises(Exception) as err:
-            client.AccountUpdaterSubscriptionWithResult(None).load({"account_id": 1, "subscription_id": "x"}, None)
+            client.AccountUpdaterSubscriptionWithResult(None).create({"account_id": 1, "subscription_id": "x"}, None)
         assert "validate_failed" == getattr(err.value, "code", None)
+
+    def test_should_take_create_route_params(self):
+        client = BluefinPayconexSDK.test(None, None)
+        dflt = BluefinPayconexSDK.test(None, {"params": {"account_id": "route101", "subscription_id": "route102"}})
+        for ent, data in [(client.AccountUpdaterSubscriptionWithResult({"account_id": "route101", "subscription_id": "route102"}), {}), (client.AccountUpdaterSubscriptionWithResult(None), {"account_id": "route101", "subscription_id": "route102"}),
+                          (dflt.AccountUpdaterSubscriptionWithResult(None), {})]:
+            assert ent.create(data, None) is ent
+
+    def test_should_take_direct_route_params(self):
+        given = {"account_id": "route101", "subscription_id": "route102"}
+        fetchdef = BluefinPayconexSDK.test(None, {"params": given}).prepare(
+            {"path": "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan", "method": "GET"})
+        for val in given.values():
+            assert str(val) in fetchdef["url"], fetchdef["url"]
 
     def test_should_run_basic_flow(self):
         setup = _account_updater_subscription_with_result_basic_setup(None)
@@ -46,17 +60,23 @@ class TestAccountUpdaterSubscriptionWithResultEntity:
         # multiple ops; skipping any one skips the whole flow (steps depend
         # on each other).
         _live = setup.get("live", False)
-        for _op in ["create", "update", "load"]:
+        for _op in ["create"]:
             _skip, _reason = runner.is_control_skipped("entityOp", "account_updater_subscription_with_result." + _op, "live" if _live else "unit")
             if _skip:
                 pytest.skip(_reason or "skipped via sdk-test-control.json")
                 return
+        if setup["live"] and os.environ.get("VOXGIG_GETONLY_GUARD") == "TRUE":
+            print("LIVE STEP {\"id\":\"account_updater_subscription_with_result.create.0\",\"state\":\"excluded\",\"attempted\":false,\"reason\":\"GET-only live run: needs POST /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan\"}")
+            pytest.skip("Live coverage incomplete: account_updater_subscription_with_result.create.0 excluded (GET-only live run: needs POST /api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan)")
+
         if setup["live"]:
             for _live_key in ["account01", "subscription01"]:
                 if setup.get("synthetic_only") or setup["idmap"].get(_live_key) is None:
                     runner.live_miss(LIVE_STRICT, f"Live entity test blocked: needs {_live_key} via BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID")
         client = setup["client"]
 
+        if setup["live"]:
+            runner.live_pace()
         # CREATE
         account_updater_subscription_with_result_ref01_ent = client.AccountUpdaterSubscriptionWithResult(None)
         account_updater_subscription_with_result_ref01_data = helpers.to_map(vs.getprop(
@@ -67,31 +87,6 @@ class TestAccountUpdaterSubscriptionWithResultEntity:
         account_updater_subscription_with_result_ref01_data = helpers.to_map(runner.entity_data(account_updater_subscription_with_result_ref01_ent.create(account_updater_subscription_with_result_ref01_data, None)))
         assert account_updater_subscription_with_result_ref01_data is not None
         assert account_updater_subscription_with_result_ref01_data["id"] is not None
-
-        # UPDATE
-        account_updater_subscription_with_result_ref01_data_up0_up = {
-            "id": account_updater_subscription_with_result_ref01_data["id"],
-            "account_id": setup["idmap"]["account_id"],
-        }
-
-        account_updater_subscription_with_result_ref01_markdef_up0_name = "createdAt"
-        account_updater_subscription_with_result_ref01_markdef_up0_value = "Mark01-account_updater_subscription_with_result_ref01_" + str(setup["now"])
-        account_updater_subscription_with_result_ref01_data_up0_up[account_updater_subscription_with_result_ref01_markdef_up0_name] = account_updater_subscription_with_result_ref01_markdef_up0_value
-
-        account_updater_subscription_with_result_ref01_resdata_up0 = helpers.to_map(runner.entity_data(account_updater_subscription_with_result_ref01_ent.update(account_updater_subscription_with_result_ref01_data_up0_up, None)))
-        assert account_updater_subscription_with_result_ref01_resdata_up0 is not None
-        assert account_updater_subscription_with_result_ref01_resdata_up0["id"] == account_updater_subscription_with_result_ref01_data_up0_up["id"]
-        assert account_updater_subscription_with_result_ref01_resdata_up0[account_updater_subscription_with_result_ref01_markdef_up0_name] == account_updater_subscription_with_result_ref01_markdef_up0_value
-
-        # LOAD
-        account_updater_subscription_with_result_ref01_match_dt0 = {
-            "id": account_updater_subscription_with_result_ref01_data["id"],
-        }
-        account_updater_subscription_with_result_ref01_match_dt0["account_id"] = setup["idmap"].get("account_id") or setup["idmap"].get("account01")
-        account_updater_subscription_with_result_ref01_data_dt0_loaded = account_updater_subscription_with_result_ref01_ent.load(account_updater_subscription_with_result_ref01_match_dt0, None)
-        account_updater_subscription_with_result_ref01_data_dt0_load_result = helpers.to_map(runner.entity_data(account_updater_subscription_with_result_ref01_data_dt0_loaded))
-        assert account_updater_subscription_with_result_ref01_data_dt0_load_result is not None
-        assert account_updater_subscription_with_result_ref01_data_dt0_load_result["id"] == account_updater_subscription_with_result_ref01_data["id"]
 
 
 
@@ -111,7 +106,7 @@ def _account_updater_subscription_with_result_basic_setup(extra):
 
     # Generate idmap via transform.
     idmap = vs.transform(
-        ["account_updater_subscription_with_result01", "account_updater_subscription_with_result02", "account_updater_subscription_with_result03", "account01", "subscription01"],
+        ["account_updater_subscription_with_result01", "account_updater_subscription_with_result02", "account_updater_subscription_with_result03", "account01", "account02", "account03", "subscription01", "subscription02", "subscription03"],
         {
             "`$PACK`": ["", {
                 "`$KEY`": "`$COPY`",
@@ -131,14 +126,13 @@ def _account_updater_subscription_with_result_basic_setup(extra):
         "BLUEFIN_PAYCONEX_TEST_LIVE": "FALSE",
         "BLUEFIN_PAYCONEX_TEST_EXPLAIN": "FALSE",
         "BLUEFIN_PAYCONEX_APIKEY": "",
+        "BLUEFIN_PAYCONEX_SECRET": "",
     })
 
     idmap_resolved = helpers.to_map(
         env.get("BLUEFIN_PAYCONEX_TEST_ACCOUNT_UPDATER_SUBSCRIPTION_WITH_RESULT_ENTID"))
     if idmap_resolved is None:
         idmap_resolved = helpers.to_map(idmap)
-    if idmap_resolved.get("account_id") is None:
-        idmap_resolved["account_id"] = idmap_resolved.get("account01")
 
     if env.get("BLUEFIN_PAYCONEX_TEST_LIVE") == "TRUE":
         merged_opts = vs.merge([
@@ -148,6 +142,7 @@ def _account_updater_subscription_with_result_basic_setup(extra):
             runner.live_client_options(),
             {
                 "apikey": env.get("BLUEFIN_PAYCONEX_APIKEY"),
+                "secret": env.get("BLUEFIN_PAYCONEX_SECRET"),
             },
             extra or {},
         ])

@@ -7,6 +7,10 @@ require_once __DIR__ . '/Param.php';
 
 class BluefinPayconexPrepareQuery
 {
+    /**
+     * @param BluefinPayconexContext $ctx
+     * @return array<string, mixed>
+     */
     public static function call(BluefinPayconexContext $ctx): array
     {
         $point = $ctx->point;
@@ -30,8 +34,9 @@ class BluefinPayconexPrepareQuery
                 }
             }
             // A header or cookie parameter travels in the headers, which
-            // prepareHeaders fills, unless a query parameter shares its name:
-            // then both are sent.
+            // prepareHeaders fills, and a field the point's body declares
+            // travels in the body, which prepareBody fills, unless a query
+            // parameter shares its name: then both are sent.
             $ql = \Voxgig\Struct\Struct::getpath($point, 'args.query');
             $declared = is_array($ql)
                 ? array_map(fn($qd) => \Voxgig\Struct\Struct::getprop($qd, 'name'), $ql) : [];
@@ -44,6 +49,12 @@ class BluefinPayconexPrepareQuery
                             $params[] = $name;
                         }
                     }
+                }
+            }
+            $fields = \Voxgig\Struct\Struct::getprop($point, 'fields');
+            foreach (is_array($fields) ? $fields : [] as $name) {
+                if (is_string($name) && !in_array($name, $declared, true)) {
+                    $params[] = $name;
                 }
             }
         }
@@ -73,9 +84,16 @@ class BluefinPayconexPrepareQuery
                 }
             }
         }
-        // A create or update passes its query arguments in its data.
+        // A create or update passes its query arguments in its data, and the
+        // client's params option gives one the call does not.
         foreach (BluefinPayconexParam::callArgs($ctx, 'query') as [$name, $orig, $val]) {
-            if (null !== $val && !in_array($name, $params, true)) {
+            if (in_array($name, $params, true)) {
+                continue;
+            }
+            if (null === $val && null === ($out[$orig] ?? null)) {
+                $val = BluefinPayconexParam::paramDefault($ctx, $name, $orig);
+            }
+            if (null !== $val) {
                 $out[$orig] = $val;
             }
         }
