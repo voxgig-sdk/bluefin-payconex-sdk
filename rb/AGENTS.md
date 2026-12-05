@@ -53,6 +53,7 @@ listed here: customise that and regenerate.
 | **audit** — Audit trail | `.sdk/tm/rb/feature/audit_feature.rb` | `PreDone`, `PreUnexpected` |
 | **clienttrack** — Client tracking | `.sdk/tm/rb/feature/clienttrack_feature.rb` | `PostConstruct`, `PreRequest` |
 | **debug** — Debug capture | `.sdk/tm/rb/feature/debug_feature.rb` | `PreDone`, `PrePoint`, `PreRequest`, `PreResponse`, `PreUnexpected` |
+| **hmac** — HMAC signing | `.sdk/tm/rb/feature/hmac_feature.rb` | — |
 | **idempotency** — Idempotency | `.sdk/tm/rb/feature/idempotency_feature.rb` | `PreRequest` |
 | **log** — Logging | `.sdk/tm/rb/feature/log_feature.rb` | `GetData`, `GetMatch`, `PostConstruct`, `PostConstructEntity`, `PrePoint`, `PreRequest`, `PreResponse`, `PreResult`, `PreSpec`, `SetData`, `SetMatch` |
 | **metrics** — Metrics | `.sdk/tm/rb/feature/metrics_feature.rb` | `PreDone`, `PrePoint`, `PreUnexpected` |

@@ -5815,6 +5815,168 @@
           "transport": "none",
           "version": "0.0.1"
         },
+        "hmac": {
+          "active": true,
+          "base": "node_modules/@voxgig/sdkgen/project/.sdk",
+          "config": {
+            "options": {
+              "active": true
+            },
+            "optspec": {},
+            "strict": true
+          },
+          "description": "Signs each request with the HMAC the API's security scheme describes, afresh on every attempt",
+          "hook": {
+            "GetData": {
+              "active": false,
+              "await": false
+            },
+            "GetMatch": {
+              "active": false,
+              "await": false
+            },
+            "PostConstruct": {
+              "active": false,
+              "await": false
+            },
+            "PostConstructEntity": {
+              "active": false,
+              "await": false
+            },
+            "PostOperation": {
+              "active": false,
+              "await": false
+            },
+            "PreDone": {
+              "active": false,
+              "await": false
+            },
+            "PrePoint": {
+              "active": false,
+              "await": false
+            },
+            "PreRequest": {
+              "active": false,
+              "await": false
+            },
+            "PreResponse": {
+              "active": false,
+              "await": false
+            },
+            "PreResult": {
+              "active": false,
+              "await": false
+            },
+            "PreSpec": {
+              "active": false,
+              "await": false
+            },
+            "PreTarget": {
+              "active": false,
+              "await": false
+            },
+            "PreUnexpected": {
+              "active": false,
+              "await": false
+            },
+            "SetData": {
+              "active": false,
+              "await": false
+            },
+            "SetMatch": {
+              "active": false,
+              "await": false
+            }
+          },
+          "name": "hmac",
+          "needs": {
+            "sign": true
+          },
+          "origname": "",
+          "package": "@voxgig/sdkgen",
+          "plugin": {},
+          "spec": {},
+          "target": {
+            "c": {
+              "deps": {}
+            },
+            "clojure": {
+              "deps": {}
+            },
+            "cpp": {
+              "deps": {}
+            },
+            "csharp": {
+              "deps": {}
+            },
+            "dart": {
+              "deps": {}
+            },
+            "elixir": {
+              "deps": {}
+            },
+            "go": {
+              "deps": {}
+            },
+            "go-cli": {
+              "deps": {}
+            },
+            "go-mcp": {
+              "deps": {}
+            },
+            "haskell": {
+              "deps": {}
+            },
+            "java": {
+              "deps": {}
+            },
+            "js": {
+              "deps": {}
+            },
+            "kotlin": {
+              "deps": {}
+            },
+            "lean": {
+              "deps": {}
+            },
+            "lua": {
+              "deps": {}
+            },
+            "ocaml": {
+              "deps": {}
+            },
+            "perl": {
+              "deps": {}
+            },
+            "php": {
+              "deps": {}
+            },
+            "py": {
+              "deps": {}
+            },
+            "rb": {
+              "deps": {}
+            },
+            "rust": {
+              "deps": {}
+            },
+            "scala": {
+              "deps": {}
+            },
+            "swift": {
+              "deps": {}
+            },
+            "ts": {
+              "deps": {}
+            },
+            "zig": {
+              "deps": {}
+            }
+          },
+          "title": "HMAC signing",
+          "transport": "sign",
+          "version": "0.0.1"
+        },
         "idempotency": {
           "active": true,
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
@@ -8290,21 +8452,49 @@
         },
         "description": "The PayConex 4 API.",
         "security": {
-          "in": "header",
-          "name": "Authorization",
-          "prefix": "Basic",
-          "scheme": "basicAuth",
-          "type": "http"
+          "alternatives": [
+            [
+              {
+                "in": "header",
+                "name": "Authorization",
+                "prefix": "Basic",
+                "scheme": "basicAuth",
+                "type": "http"
+              }
+            ]
+          ],
+          "hmac": {
+            "body": {
+              "digest": "sha256",
+              "output": "hex"
+            },
+            "digest": "sha256",
+            "header": "authorization",
+            "key": "utf8",
+            "nonce": {
+              "bytes": 32,
+              "output": "hex"
+            },
+            "output": "hex",
+            "path": "path",
+            "sign": "{method} {path}\n{nonce}\n{timestamp}\n\n{bodyhash}",
+            "time": "unix",
+            "value": "Hmac id=\"{id}\", nonce=\"{nonce}\", timestamp=\"{timestamp}\", response=\"{signature}\""
+          },
+          "scheme": "hmac",
+          "type": "hmac"
         },
         "servers": [
           {
             "description": "Production",
             "name": "prod",
+            "scheme": "hmac",
             "url": "https://api.payconex.net/"
           },
           {
             "description": "Certification (testing)",
             "name": "cert",
+            "scheme": "basicAuth",
             "url": "https://api-cert.payconex.net"
           }
         ],

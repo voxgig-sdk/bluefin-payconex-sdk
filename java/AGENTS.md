@@ -52,6 +52,7 @@ listed here: customise that and regenerate.
 | **audit** — Audit trail | `.sdk/tm/java/feature/AuditFeature.java` | `PreDone`, `PreUnexpected` |
 | **clienttrack** — Client tracking | `.sdk/tm/java/feature/ClienttrackFeature.java` | `PostConstruct`, `PreRequest` |
 | **debug** — Debug capture | `.sdk/tm/java/feature/DebugFeature.java` | `PreDone`, `PrePoint`, `PreRequest`, `PreResponse`, `PreUnexpected` |
+| **hmac** — HMAC signing | `.sdk/tm/java/feature/HmacFeature.java` | — |
 | **idempotency** — Idempotency | `.sdk/tm/java/feature/IdempotencyFeature.java` | `PreRequest` |
 | **log** — Logging | `.sdk/tm/java/feature/LogFeature.java` | `GetData`, `GetMatch`, `PostConstruct`, `PostConstructEntity`, `PrePoint`, `PreRequest`, `PreResponse`, `PreResult`, `PreSpec`, `SetData`, `SetMatch` |
 | **metrics** — Metrics | `.sdk/tm/java/feature/MetricsFeature.java` | `PreDone`, `PrePoint`, `PreUnexpected` |

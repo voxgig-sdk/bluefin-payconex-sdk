@@ -52,6 +52,7 @@ listed here: customise that and regenerate.
 | **audit** — Audit trail | `.sdk/tm/rust/feature/audit.rs` | `PreDone`, `PreUnexpected` |
 | **clienttrack** — Client tracking | `.sdk/tm/rust/feature/clienttrack.rs` | `PostConstruct`, `PreRequest` |
 | **debug** — Debug capture | `.sdk/tm/rust/feature/debug.rs` | `PreDone`, `PrePoint`, `PreRequest`, `PreResponse`, `PreUnexpected` |
+| **hmac** — HMAC signing | `.sdk/tm/rust/feature/hmac/` | — |
 | **idempotency** — Idempotency | `.sdk/tm/rust/feature/idempotency.rs` | `PreRequest` |
 | **log** — Logging | `.sdk/tm/rust/feature/log.rs` | `GetData`, `GetMatch`, `PostConstruct`, `PostConstructEntity`, `PrePoint`, `PreRequest`, `PreResponse`, `PreResult`, `PreSpec`, `SetData`, `SetMatch` |
 | **metrics** — Metrics | `.sdk/tm/rust/feature/metrics.rs` | `PreDone`, `PrePoint`, `PreUnexpected` |

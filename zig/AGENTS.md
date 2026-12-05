@@ -52,6 +52,7 @@ listed here: customise that and regenerate.
 | **audit** — Audit trail | `.sdk/tm/zig/feature/audit.zig` | `PreDone`, `PreUnexpected` |
 | **clienttrack** — Client tracking | `.sdk/tm/zig/feature/clienttrack.zig` | `PostConstruct`, `PreRequest` |
 | **debug** — Debug capture | `.sdk/tm/zig/feature/debug.zig` | `PreDone`, `PrePoint`, `PreRequest`, `PreResponse`, `PreUnexpected` |
+| **hmac** — HMAC signing | `.sdk/tm/zig/feature/hmac.zig` | — |
 | **idempotency** — Idempotency | `.sdk/tm/zig/feature/idempotency.zig` | `PreRequest` |
 | **log** — Logging | `.sdk/tm/zig/feature/log.zig` | `GetData`, `GetMatch`, `PostConstruct`, `PostConstructEntity`, `PrePoint`, `PreRequest`, `PreResponse`, `PreResult`, `PreSpec`, `SetData`, `SetMatch` |
 | **metrics** — Metrics | `.sdk/tm/zig/feature/metrics.zig` | `PreDone`, `PrePoint`, `PreUnexpected` |

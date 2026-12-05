@@ -42,12 +42,19 @@ guide: entity: iframe_instance: {
   }
 }
 
+# The definition declares only Basic, which the API takes on its
+# certification server alone; production takes HMAC. Every hmac field keeps
+# its default, which is PayConex's published scheme.
+guide: security: hmac: { type: 'hmac', primary: true }
+
 # The definition declares one server; the API answers at both.
 guide: server: prod: {
   url: 'https://api.payconex.net/'
   description: 'Production'
+  scheme: 'hmac'
 }
 guide: server: cert: {
   url: 'https://api-cert.payconex.net'
   description: 'Certification (testing)'
+  scheme: 'basicAuth'
 }

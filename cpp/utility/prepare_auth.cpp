@@ -62,6 +62,12 @@ SpecPtr prepareAuth(CtxPtr ctx) {
     return spec;
   }
 
+  // A signing scheme places no credential: the hmac feature signs each attempt.
+  if ("hmac" == as_str(Struct::getpath(options, {"__derived__", "scheme", "kind"}))) {
+    map_remove(headers, CRED_NAME);
+    return spec;
+  }
+
   // The client's auth.name option, when set, replaces the name the API declares.
   std::string name = as_str(Struct::getpath(options, {"auth", "name"}));
   if (name.empty()) {

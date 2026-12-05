@@ -41,6 +41,11 @@ fun prepareAuth(ctx: Context): Spec {
     return spec
   }
 
+  if ("hmac" == Struct.getpath(options, listOf("__derived__", "scheme", "kind"))) {
+    headers.remove(HEADER_AUTH)
+    return spec
+  }
+
   val name = prepareAuthName(options)
 
   // A credential left under the declared name would travel beside the renamed one.

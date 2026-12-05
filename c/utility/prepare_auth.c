@@ -207,6 +207,14 @@ Spec* prepare_auth_util(Context* ctx, PNError** err) {
     return spec;
   }
 
+  voxgig_value* kind = getpath3(options, "__derived__", "scheme", "kind");
+  if (voxgig_is_string(kind) && 0 == strcmp("hmac", voxgig_as_string(kind))) {
+    voxgig_value* k = voxgig_new_string(CRED_NAME);
+    voxgig_delprop(headers, k);
+    voxgig_release(k);
+    return spec;
+  }
+
   char* owned = NULL;
   const char* name = auth_name(options, &owned);
   if (NULL == name) {

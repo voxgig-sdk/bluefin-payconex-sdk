@@ -14,3 +14,7 @@ flate2 = "1"
 getrandom = "0.2"
 rustls = { version = "0.23", default-features = false, features = ["std", "ring", "tls12"] }
 ureq = "2"
+
+[[test]]
+name = "hmac_feature"
+path = "tests/feature/hmac/main.rs"

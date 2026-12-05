@@ -52,6 +52,7 @@ listed here: customise that and regenerate.
 | **audit** — Audit trail | `.sdk/tm/kotlin/feature/AuditFeature.kt` | `PreDone`, `PreUnexpected` |
 | **clienttrack** — Client tracking | `.sdk/tm/kotlin/feature/ClienttrackFeature.kt` | `PostConstruct`, `PreRequest` |
 | **debug** — Debug capture | `.sdk/tm/kotlin/feature/DebugFeature.kt` | `PreDone`, `PrePoint`, `PreRequest`, `PreResponse`, `PreUnexpected` |
+| **hmac** — HMAC signing | `.sdk/tm/kotlin/feature/HmacFeature.kt` | — |
 | **idempotency** — Idempotency | `.sdk/tm/kotlin/feature/IdempotencyFeature.kt` | `PreRequest` |
 | **log** — Logging | `.sdk/tm/kotlin/feature/LogFeature.kt` | `GetData`, `GetMatch`, `PostConstruct`, `PostConstructEntity`, `PrePoint`, `PreRequest`, `PreResponse`, `PreResult`, `PreSpec`, `SetData`, `SetMatch` |
 | **metrics** — Metrics | `.sdk/tm/kotlin/feature/MetricsFeature.kt` | `PreDone`, `PrePoint`, `PreUnexpected` |

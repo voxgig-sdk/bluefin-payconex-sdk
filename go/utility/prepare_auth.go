@@ -55,6 +55,11 @@ func prepareAuthUtil(ctx *core.Context) (*core.Spec, error) {
 		return spec, nil
 	}
 
+	if "hmac" == vs.GetPath(options, []any{"__derived__", "scheme", "kind"}) {
+		delete(headers, credName)
+		return spec, nil
+	}
+
 	name := authName(options)
 
 	// A credential left under the declared name would travel beside the renamed one.

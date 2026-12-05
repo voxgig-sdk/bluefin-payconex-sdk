@@ -65,6 +65,14 @@ pub fn make_config() Value {
                 .{ "strict", h.vbool(true) },
                 .{ "transport", h.vstr("none") },
             }) },
+            .{ "hmac", h.jo(&.{
+                .{ "options", h.jo(&.{
+                    .{ "active", h.vbool(true) },
+                }) },
+                .{ "optspec", h.omap() },
+                .{ "strict", h.vbool(true) },
+                .{ "transport", h.vstr("sign") },
+            }) },
             .{ "idempotency", h.jo(&.{
                 .{ "options", h.jo(&.{
                     .{ "active", h.vbool(false) },
@@ -205,8 +213,7 @@ pub fn make_config() Value {
         .{ "options", h.jo(&.{
             .{ "base", h.vstr("https://api.payconex.net/") },
             .{ "auth", h.jo(&.{
-                .{ "prefix", h.vstr("Basic") },
-                .{ "basic", h.vbool(true) },
+                .{ "prefix", h.vstr("Bearer") },
             }) },
             .{ "headers", h.jo(&.{
                 .{ "content-type", h.vstr("application/json") },
@@ -4902,10 +4909,12 @@ pub fn make_config() Value {
             h.jo(&.{
                 .{ "name", h.vstr("prod") },
                 .{ "url", h.vstr("https://api.payconex.net/") },
+                .{ "scheme", h.vstr("hmac") },
             }),
             h.jo(&.{
                 .{ "name", h.vstr("cert") },
                 .{ "url", h.vstr("https://api-cert.payconex.net") },
+                .{ "scheme", h.vstr("basicAuth") },
             }),
         }) },
         .{ "credential", h.ja(&.{
@@ -4913,6 +4922,54 @@ pub fn make_config() Value {
             h.vstr("secret"),
         }) },
         .{ "schemes", h.ja(&.{
+            h.jo(&.{
+                .{ "name", h.vstr("hmac") },
+                .{ "kind", h.vstr("hmac") },
+                .{ "credential", h.ja(&.{
+                    h.vstr("apikey"),
+                    h.vstr("secret"),
+                }) },
+                .{ "hmac", h.jo(&.{
+                    .{ "body", h.jo(&.{
+                        .{ "digest", h.vstr("sha256") },
+                        .{ "output", h.vstr("hex") },
+                    }) },
+                    .{ "decode", h.vstr("utf8") },
+                    .{ "digest", h.vstr("sha256") },
+                    .{ "header", h.vstr("authorization") },
+                    .{ "nonce", h.jo(&.{
+                        .{ "bytes", h.vnum(32) },
+                        .{ "output", h.vstr("hex") },
+                    }) },
+                    .{ "output", h.vstr("hex") },
+                    .{ "path", h.vstr("path") },
+                    .{ "sign", h.ja(&.{
+                        h.vstr(""),
+                        h.vstr("method"),
+                        h.vstr(" "),
+                        h.vstr("path"),
+                        h.vstr("\n"),
+                        h.vstr("nonce"),
+                        h.vstr("\n"),
+                        h.vstr("timestamp"),
+                        h.vstr("\n\n"),
+                        h.vstr("bodyhash"),
+                        h.vstr(""),
+                    }) },
+                    .{ "time", h.vstr("unix") },
+                    .{ "value", h.ja(&.{
+                        h.vstr("Hmac id=\""),
+                        h.vstr("id"),
+                        h.vstr("\", nonce=\""),
+                        h.vstr("nonce"),
+                        h.vstr("\", timestamp=\""),
+                        h.vstr("timestamp"),
+                        h.vstr("\", response=\""),
+                        h.vstr("signature"),
+                        h.vstr("\""),
+                    }) },
+                }) },
+            }),
             h.jo(&.{
                 .{ "name", h.vstr("basicAuth") },
                 .{ "kind", h.vstr("basic") },
@@ -4923,6 +4980,8 @@ pub fn make_config() Value {
                 .{ "auth", h.jo(&.{
                     .{ "prefix", h.vstr("Basic") },
                     .{ "basic", h.vbool(true) },
+                    .{ "in", h.vstr("header") },
+                    .{ "name", h.vstr("Authorization") },
                 }) },
             }),
         }) },
@@ -4970,5 +5029,6 @@ pub fn make_feature(name: []const u8) Feature {
     if (std.mem.eql(u8, name, "telemetry")) return @import("../feature/telemetry.zig").TelemetryFeature.make();
     if (std.mem.eql(u8, name, "test")) return @import("../feature/test.zig").TestFeature.make();
     if (std.mem.eql(u8, name, "timeout")) return @import("../feature/timeout.zig").TimeoutFeature.make();
+    if (std.mem.eql(u8, name, "hmac")) return @import("../feature/hmac.zig").HmacFeature.make();
     return @import("../feature/base.zig").BaseFeature.make();
 }

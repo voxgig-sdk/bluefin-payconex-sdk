@@ -8,6 +8,7 @@ pub mod base;
 pub mod audit;
 pub mod clienttrack;
 pub mod debug;
+pub mod hmac;
 pub mod idempotency;
 pub mod log;
 pub mod metrics;

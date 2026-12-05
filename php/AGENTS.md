@@ -53,6 +53,7 @@ listed here: customise that and regenerate.
 | **audit** — Audit trail | `.sdk/tm/php/feature/AuditFeature.php` | `PreDone`, `PreUnexpected` |
 | **clienttrack** — Client tracking | `.sdk/tm/php/feature/ClienttrackFeature.php` | `PostConstruct`, `PreRequest` |
 | **debug** — Debug capture | `.sdk/tm/php/feature/DebugFeature.php` | `PreDone`, `PrePoint`, `PreRequest`, `PreResponse`, `PreUnexpected` |
+| **hmac** — HMAC signing | `.sdk/tm/php/feature/HmacFeature.php` | — |
 | **idempotency** — Idempotency | `.sdk/tm/php/feature/IdempotencyFeature.php` | `PreRequest` |
 | **log** — Logging | `.sdk/tm/php/feature/LogFeature.php` | `GetData`, `GetMatch`, `PostConstruct`, `PostConstructEntity`, `PrePoint`, `PreRequest`, `PreResponse`, `PreResult`, `PreSpec`, `SetData`, `SetMatch` |
 | **metrics** — Metrics | `.sdk/tm/php/feature/MetricsFeature.php` | `PreDone`, `PrePoint`, `PreUnexpected` |

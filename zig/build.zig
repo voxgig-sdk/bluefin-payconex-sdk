@@ -116,4 +116,22 @@ pub fn build(b: *std.Build) void {
         const feature_step = b.step("test-feature", "Run the feature suite alone");
         feature_step.dependOn(&run_feature.step);
     }
+    // The hmac feature suite: part of `zig build test`, and alone as
+    // `zig build test-hmac` (see FEATURE_TESTS in Main_zig).
+    {
+        const hmac_mod = b.createModule(.{
+            .root_source_file = b.path("test/feature/hmac/hmac_test.zig"),
+            .target = target,
+            .optimize = optimize,
+        });
+        hmac_mod.addImport("voxgig-struct", struct_mod);
+        hmac_mod.addImport("sdk", sdk_mod);
+        hmac_mod.addImport("omni", omni_mod);
+        const hmac_test = b.addTest(.{ .root_module = hmac_mod });
+        const run_hmac = b.addRunArtifact(hmac_test);
+        run_hmac.has_side_effects = true;
+        test_step.dependOn(&run_hmac.step);
+        const hmac_step = b.step("test-hmac", "Run the hmac feature suite alone");
+        hmac_step.dependOn(&run_hmac.step);
+    }
 }

@@ -64,6 +64,13 @@ pub fn prepare_auth_util(ctx: &Rc<Context>) -> Result<Rc<RefCell<Spec>>, Bluefin
         return Ok(spec);
     }
 
+    if let Value::Str(kind) = getpath(&["__derived__", "scheme", "kind"], &options) {
+        if "hmac" == kind {
+            vs::del_prop(headers.clone(), &Value::str(CRED_NAME));
+            return Ok(spec);
+        }
+    }
+
     let name = auth_name(&options);
 
     // A credential left under the declared name would travel beside the renamed one.

@@ -11,7 +11,7 @@ voxgig_value* make_config(void) {
       "slug", v_str("bluefin-payconex"),
       "version", v_str("0.1.1"),
       "target", v_str("c")),
-    "feature", cmap(12,
+    "feature", cmap(13,
       "audit", cmap(4,
         "options", cmap(3,
           "active", v_bool(false),
@@ -52,6 +52,12 @@ voxgig_value* make_config(void) {
           "onEntry", v_str("`$FUNCTION`")),
         "strict", v_bool(true),
         "transport", v_str("none")),
+      "hmac", cmap(4,
+        "options", cmap(1,
+          "active", v_bool(true)),
+        "optspec", v_map(),
+        "strict", v_bool(true),
+        "transport", v_str("sign")),
       "idempotency", cmap(4,
         "options", cmap(4,
           "active", v_bool(false),
@@ -182,9 +188,8 @@ voxgig_value* make_config(void) {
         "transaction_detail", v_map(),
         "transaction_meta", v_map(),
         "webhook", v_map()),
-      "auth", cmap(2,
-        "prefix", v_str("Basic"),
-        "basic", v_bool(true))),
+      "auth", cmap(1,
+        "prefix", v_str("Bearer"))),
     "entity", cmap(19,
       "account", cmap(5,
         "fields", clist(1,
@@ -3639,25 +3644,70 @@ voxgig_value* make_config(void) {
             clist(1,
               v_str("$.main.kit.entity.account")))))),
     "servers", clist(2,
-      cmap(2,
+      cmap(3,
         "name", v_str("prod"),
-        "url", v_str("https://api.payconex.net/")),
-      cmap(2,
+        "url", v_str("https://api.payconex.net/"),
+        "scheme", v_str("hmac")),
+      cmap(3,
         "name", v_str("cert"),
-        "url", v_str("https://api-cert.payconex.net"))),
+        "url", v_str("https://api-cert.payconex.net"),
+        "scheme", v_str("basicAuth"))),
     "credential", clist(2,
       v_str("apikey"),
       v_str("secret")),
-    "schemes", clist(1,
+    "schemes", clist(2,
+      cmap(4,
+        "name", v_str("hmac"),
+        "kind", v_str("hmac"),
+        "credential", clist(2,
+          v_str("apikey"),
+          v_str("secret")),
+        "hmac", cmap(10,
+          "body", cmap(2,
+            "digest", v_str("sha256"),
+            "output", v_str("hex")),
+          "decode", v_str("utf8"),
+          "digest", v_str("sha256"),
+          "header", v_str("authorization"),
+          "nonce", cmap(2,
+            "bytes", v_num(32),
+            "output", v_str("hex")),
+          "output", v_str("hex"),
+          "path", v_str("path"),
+          "sign", clist(11,
+            v_str(""),
+            v_str("method"),
+            v_str(" "),
+            v_str("path"),
+            v_str("\n"),
+            v_str("nonce"),
+            v_str("\n"),
+            v_str("timestamp"),
+            v_str("\n\n"),
+            v_str("bodyhash"),
+            v_str("")),
+          "time", v_str("unix"),
+          "value", clist(9,
+            v_str("Hmac id=\""),
+            v_str("id"),
+            v_str("\", nonce=\""),
+            v_str("nonce"),
+            v_str("\", timestamp=\""),
+            v_str("timestamp"),
+            v_str("\", response=\""),
+            v_str("signature"),
+            v_str("\"")))),
       cmap(4,
         "name", v_str("basicAuth"),
         "kind", v_str("basic"),
         "credential", clist(2,
           v_str("apikey"),
           v_str("secret")),
-        "auth", cmap(2,
+        "auth", cmap(4,
           "prefix", v_str("Basic"),
-          "basic", v_bool(true)))));
+          "basic", v_bool(true),
+          "in", v_str("header"),
+          "name", v_str("Authorization")))));
 }
 
 // SHARED CONFIG (sdkgen rung L2).
@@ -3685,6 +3735,7 @@ voxgig_value* shared_config(void) {
 Feature* feature_audit_new(void);
 Feature* feature_clienttrack_new(void);
 Feature* feature_debug_new(void);
+Feature* feature_hmac_new(void);
 Feature* feature_idempotency_new(void);
 Feature* feature_log_new(void);
 Feature* feature_metrics_new(void);
@@ -3699,6 +3750,7 @@ Feature* make_feature(const char* name) {
   if (strcmp(name, "audit") == 0) return feature_audit_new();
   if (strcmp(name, "clienttrack") == 0) return feature_clienttrack_new();
   if (strcmp(name, "debug") == 0) return feature_debug_new();
+  if (strcmp(name, "hmac") == 0) return feature_hmac_new();
   if (strcmp(name, "idempotency") == 0) return feature_idempotency_new();
   if (strcmp(name, "log") == 0) return feature_log_new();
   if (strcmp(name, "metrics") == 0) return feature_metrics_new();

@@ -51,6 +51,12 @@ public static partial class SdkUtility
             return spec;
         }
 
+        if ("hmac".Equals(StructUtils.GetPath(options, StructUtils.Jt("__derived__", "scheme", "kind"))))
+        {
+            headers.Remove(HeaderAuth);
+            return spec;
+        }
+
         var name = PrepareAuthName(options);
 
         // A credential left under the declared name would travel beside the renamed one.

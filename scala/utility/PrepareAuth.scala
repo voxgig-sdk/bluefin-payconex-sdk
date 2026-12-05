@@ -49,6 +49,11 @@ object PrepareAuth {
       return spec
     }
 
+    if ("hmac" == Struct.getpath(options, java.util.List.of("__derived__", "scheme", "kind"))) {
+      headers.remove(CRED_NAME)
+      return spec
+    }
+
     val name = authName(options)
 
     // A credential left under the declared name would travel beside the renamed one.

@@ -52,6 +52,7 @@ listed here: customise that and regenerate.
 | **audit** — Audit trail | `.sdk/tm/go/feature/audit_feature.go` | `PreDone`, `PreUnexpected` |
 | **clienttrack** — Client tracking | `.sdk/tm/go/feature/clienttrack_feature.go` | `PostConstruct`, `PreRequest` |
 | **debug** — Debug capture | `.sdk/tm/go/feature/debug_feature.go` | `PreDone`, `PrePoint`, `PreRequest`, `PreResponse`, `PreUnexpected` |
+| **hmac** — HMAC signing | `.sdk/tm/go/feature/hmac_feature.go` | — |
 | **idempotency** — Idempotency | `.sdk/tm/go/feature/idempotency_feature.go` | `PreRequest` |
 | **log** — Logging | `.sdk/tm/go/feature/log_feature.go` | `GetData`, `GetMatch`, `PostConstruct`, `PostConstructEntity`, `PrePoint`, `PreRequest`, `PreResponse`, `PreResult`, `PreSpec`, `SetData`, `SetMatch` |
 | **metrics** — Metrics | `.sdk/tm/go/feature/metrics_feature.go` | `PreDone`, `PrePoint`, `PreUnexpected` |

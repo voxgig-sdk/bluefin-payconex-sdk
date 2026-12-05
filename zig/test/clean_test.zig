@@ -24,7 +24,7 @@ const AUTH = .{
     .suppressed = false,
     .where = "header",
     .name = "authorization",
-    .basic = true,
+    .basic = false,
 };
 
 const CANARY_APIKEY = "CANARY-APIKEY-k9x2m7q4p1";
