@@ -4,43 +4,35 @@ import {
   File,
   Folder,
   cmp,
-  isHttpBasicAuth,
-  resolveAuthIn,
-  resolveAuthName,
-  resolveAuthPrefix,
+  fact,
 } from '@voxgig/sdkgen'
 
 
 import {
   KIT,
-  getModelPath,
 } from '@voxgig/apidef'
 
 
 const PrepareAuth = cmp(async function PrepareAuth(props: any) {
   const { target } = props
   const { model } = props.ctx$
+  const authFact = fact(model.main[KIT], 'auth')
+  const schemes = fact(model.main[KIT], 'schemes')
 
   Folder({ name: 'utility' }, () => {
     File({ name: 'PrepareAuth.' + target.ext }, () => {
       Content(render({
         Name: model.const.Name,
-        active: authSwitchedOn(model),
-        where: resolveAuthIn(model),
-        name: resolveAuthName(model),
-        basic: isHttpBasicAuth(model),
-        prefix: resolveAuthPrefix(model),
+        active: !authFact.suppressed,
+        where: authFact.in,
+        name: authFact.name,
+        basic: authFact.basic || schemes.some((s: any) => 'basic' === s.kind),
+        signed: schemes.some((s: any) => 'hmac' === s.kind),
+        prefix: authFact.prefix,
       }))
     })
   })
 })
-
-
-function authSwitchedOn(model: any): boolean {
-  const auth = getModelPath(model, `main.${KIT}.config.auth`,
-    { only_active: false, required: false })
-  return !(null != auth && false === auth.active)
-}
 
 
 type AuthSpec = {
@@ -49,6 +41,7 @@ type AuthSpec = {
   where: string,
   name: string,
   basic: boolean,
+  signed: boolean,
   prefix: string,
 }
 
@@ -69,6 +62,10 @@ declare(strict_types=1);
 // calls prepare_auth unconditionally.
 class ${Name}PrepareAuth
 {
+    /**
+     * @param ${Name}Context $ctx
+     * @return array{0: ?${Name}Spec, 1: ?${Name}Error}
+     */
     public static function call(${Name}Context $ctx): array
     {
         $spec = $ctx->spec;
@@ -84,9 +81,13 @@ class ${Name}PrepareAuth
 
   const bag = bagVar(spec.where)
 
-  return head + `${'cookie' === spec.where ? "require_once __DIR__ . '/PrepareHeaders.php';\n\n" : ''}class ${Name}PrepareAuth
+  return head + `${'cookie' === spec.where ? "require_once __DIR__ . '/PrepareHeaders.php';\n\n" : ''}${'header' === spec.where ? "require_once __DIR__ . '/Param.php';\n\n" : ''}class ${Name}PrepareAuth
 {
 ${constants(spec)}${authName(spec)}${cookieHelper(spec)}
+    /**
+     * @param ${Name}Context $ctx
+     * @return array{0: ?${Name}Spec, 1: ?${Name}Error}
+     */
     public static function call(${Name}Context $ctx): array
     {
         $spec = $ctx->spec;
@@ -96,12 +97,12 @@ ${constants(spec)}${authName(spec)}${cookieHelper(spec)}
 
         $${bag} = &$spec->${bag};
         $options = $ctx->client->options_map();
-
+${ownHeader(spec)}
         // Public APIs that need no auth omit the options.auth block entirely.
         if (!isset($options['auth']) || $options['auth'] === null) {
 ${clear(spec.where, 'self::' + credConst(spec.where))}            return [$spec, null];
         }
-
+${signedBlock(spec)}
         $name = self::authName($options);
 
         // A credential left under the declared name would travel beside the renamed one.
@@ -113,6 +114,42 @@ ${basicBlock(spec)}${placeBlock(spec)}
         return [$spec, null];
     }
 }
+`
+}
+
+
+// A call passing the credential header as an argument its operation
+// declares sends that value, under the declared or the run-time name.
+function ownHeader(spec: AuthSpec): string {
+  if ('header' !== spec.where) {
+    return ''
+  }
+
+  return `
+        $named = [self::HEADER_AUTH, self::authName($options)];
+        $own = [];
+        foreach (${spec.Name}Param::callArgs($ctx, 'header') as [$_n, $wire, $val]) {
+            if (null !== $val && in_array(strtolower($wire), $named, true)) {
+                $own[] = $val;
+            }
+        }
+        if ([] !== $own) {
+            // A redirect to another origin drops what the registry knows.
+            foreach ($own as $val) {
+                ($ctx->utility->clean_add)($ctx, \\Voxgig\\Struct\\Struct::stringify($val));
+            }
+            return [$spec, null];
+        }
+`
+}
+
+
+// The hmac feature writes a signing scheme's credential on each attempt.
+function signedBlock(spec: AuthSpec): string {
+  return !spec.signed ? '' : `
+        if ('hmac' === \\Voxgig\\Struct\\Struct::getpath($options, '__derived__.scheme.kind')) {
+${clear(spec.where, 'self::' + credConst(spec.where))}            return [$spec, null];
+        }
 `
 }
 

@@ -85,6 +85,8 @@ class AuditFeature extends BaseFeature("audit", "0.0.1", true) {
     if (ctx.result != null) {
       raw.put("status", java.lang.Integer.valueOf(ctx.result.status))
     }
+    val action = Helpers.opAction(ctx)
+    if (action != null) raw.put("action", action)
     val record =
       if (ctx.utility == null || ctx.utility.clean == null) raw
       else {
@@ -100,7 +102,12 @@ class AuditFeature extends BaseFeature("audit", "0.0.1", true) {
 
     this.options.get("sink") match {
       case c: java.util.function.Consumer[_] =>
-        c.asInstanceOf[java.util.function.Consumer[JMap[String, Object]]].accept(record)
+        // A failing sink never changes the operation's outcome.
+        try {
+          c.asInstanceOf[java.util.function.Consumer[JMap[String, Object]]].accept(record)
+        } catch {
+          case _: Exception =>
+        }
       case _ =>
     }
   }

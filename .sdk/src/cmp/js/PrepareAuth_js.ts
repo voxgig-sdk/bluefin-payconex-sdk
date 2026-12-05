@@ -4,47 +4,58 @@ import {
   File,
   Folder,
   cmp,
-  isHttpBasicAuth,
-  resolveAuthIn,
-  resolveAuthName,
-  resolveAuthPrefix,
+  fact,
+  targetFeatures,
 } from '@voxgig/sdkgen'
 
 
 import {
   KIT,
-  getModelPath,
 } from '@voxgig/apidef'
 
 
 const PrepareAuth = cmp(async function PrepareAuth(props: any) {
   const { target } = props
   const { model } = props.ctx$
+  const authFact = fact(model.main[KIT], 'auth')
 
-  const active = isAuthActive_js(model)
-  const where = resolveAuthIn(model)
-  const resolvedName = resolveAuthName(model)
+  const active = !authFact.suppressed
+  const where = authFact.in
+  const resolvedName = authFact.name
   const name = 'header' === where ? resolvedName.toLowerCase() : resolvedName
-  const prefix = resolveAuthPrefix(model)
-  const basic = isHttpBasicAuth(model)
+  const prefix = authFact.prefix
+  // A scheme the caller may choose instead of the primary needs its branch too.
+  const schemes = fact(model.main[KIT], 'schemes')
+  const basic = authFact.basic || schemes.some((s: any) => 'basic' === s.kind)
+  const signed = schemes.some((s: any) => 'hmac' === s.kind)
+  const secrets = null != targetFeatures(model, target).secrets
 
   Folder({ name: 'utility' }, () => {
     File({ name: 'PrepareAuthUtility.' + target.ext }, () => {
-      Content(render({ active, where, name, prefix, basic }))
+      Content(render({ active, where, name, prefix, basic, signed, secrets }))
     })
   })
 })
 
 
 function render(spec: {
-  active: boolean, where: string, name: string, prefix: string, basic: boolean
+  active: boolean, where: string, name: string, prefix: string, basic: boolean,
+  signed: boolean, secrets: boolean,
 }): string {
 
   if (!spec.active) {
     return `
-// This API declares no authentication, so there is no credential to
-// place. The function stays in the pipeline because makeSpec calls it
+/** @typedef {InstanceType<typeof import('../types').Context>} Context */
+/** @typedef {InstanceType<typeof import('../types').Spec>} Spec */
+
+
+// This SDK is configured with authentication off, so there is no credential
+// to place. The function stays in the pipeline because makeSpec calls it
 // unconditionally.
+/**
+ * @param {Context} ctx
+ * @returns {Spec | Error}
+ */
 function prepareAuth(ctx) {
   const spec = ctx.spec
 
@@ -62,8 +73,13 @@ module.exports = {
   }
 
   const preamble = `
+/** @typedef {InstanceType<typeof import('../types').Context>} Context */
+/** @typedef {InstanceType<typeof import('../types').Spec>} Spec */
+
 const CRED_name = '${jsstr(spec.name)}'
-${'cookie' === spec.where ? `
+${'header' === spec.where ? `
+const { callArgs } = require('./ParamUtility')
+` : ''}${'cookie' === spec.where ? `
 const { cookieKeep } = require('./PrepareHeadersUtility')
 
 const COOKIE_header = 'cookie'
@@ -75,11 +91,19 @@ const NOTFOUND = '__NOTFOUND__'
 
 
 // The client's \`auth.name\` option, when set, replaces the name the API declares.
+/**
+ * @param {unknown} name
+ * @returns {string}
+ */
 function credName(name) {
   return 'string' === typeof name && '' !== name ? ${caseFold(spec.where, 'name')} : CRED_name
 }
 
 
+/**
+ * @param {Context} ctx
+ * @returns {Spec | Error}
+ */
 function prepareAuth(ctx) {
   const utility = ctx.utility
 
@@ -98,22 +122,20 @@ function prepareAuth(ctx) {
   const ${bag(spec.where)} = spec.${bag(spec.where)}
 ${cookieHelper(spec.where)}
   const options = client.options()
-
+${ownHeader(spec.where)}
   // Public APIs that need no auth omit the options.auth block entirely.
   if (null == options.auth) {
     ${clear(spec.where, 'CRED_name')}
     return spec
   }
-
+${signedBlock(spec.signed, spec.where)}
   const name = credName(options.auth.name)
 
   // A credential left under the declared name would travel beside the renamed one.
   if (CRED_name !== name) {
     ${clear(spec.where, 'CRED_name')}
   }
-
-  const apikey = getprop(options, OPTION_apikey, NOTFOUND)
-`
+${credential(spec.secrets)}`
 
   // HTTP Basic is header-only by definition: the scheme is
   // `Authorization: Basic base64(user:pass)`. It cannot be expressed as a
@@ -164,6 +186,47 @@ module.exports = {
 }
 
 
+// A signing scheme's credential is the signature the hmac feature writes on
+// each attempt, so nothing is placed here.
+function signedBlock(signed: boolean, where: string): string {
+  return !signed ? '' : `
+  if ('hmac' === options.__derived__?.scheme?.kind) {
+    ${clear(where, 'CRED_name')}
+    return spec
+  }
+`
+}
+
+
+function credential(secrets: boolean): string {
+  return secrets ? `
+  // The secrets feature holds what it resolved or bought; the options hold what the caller set.
+  const held = client._secrets?.credential()
+  const apikey = null == held || '' === held ? getprop(options, OPTION_apikey, NOTFOUND) : held
+` : `
+  const apikey = getprop(options, OPTION_apikey, NOTFOUND)
+`
+}
+
+
+function ownHeader(where: string): string {
+  if ('header' !== where) {
+    return ''
+  }
+
+  return `
+  const named = [CRED_name, credName(options.auth?.name)]
+  const own = callArgs(ctx, 'header')
+    .filter((arg) => null != arg.val && named.includes(arg.wire.toLowerCase()))
+  if (0 < own.length) {
+    // A redirect to another origin drops what the registry knows.
+    for (const arg of own) utility.cleanAdd(ctx, struct.stringify(arg.val))
+    return spec
+  }
+`
+}
+
+
 // The bag the credential lands in, per placement. Cookies ride the header
 // bag because a cookie IS a header.
 function bag(where: string): string {
@@ -199,6 +262,12 @@ function cookieHelper(where: string): string {
   }
 
   return `
+  /**
+   * @param {Record<string, any>} headers
+   * @param {string} name
+   * @param {any} value
+   * @returns {void}
+   */
   function cookieSet(headers, name, value) {
     const existing = getprop(headers, COOKIE_header, '')
     const kept = 'string' === typeof existing ? cookieKeep(existing, [name]) : []
@@ -243,8 +312,3 @@ export {
 }
 
 
-function isAuthActive_js(model: any): boolean {
-  const auth = getModelPath(model, `main.${KIT}.config.auth`,
-    { only_active: false, required: false })
-  return !(null != auth && false === auth.active)
-}

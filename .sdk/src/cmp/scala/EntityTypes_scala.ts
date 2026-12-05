@@ -19,7 +19,7 @@ import { scalaPackage } from './utility_scala'
 const LANG = 'scala'
 
 
-// Scala reserved words that cannot be a case-class parameter name.
+// Scala reserved words, which a case-class parameter takes backquoted.
 const SCALA_KEYWORDS = new Set<string>([
   'abstract', 'case', 'catch', 'class', 'def', 'do', 'else', 'enum', 'export',
   'extends', 'false', 'final', 'finally', 'for', 'forSome', 'given', 'if',
@@ -32,7 +32,13 @@ const SCALA_KEYWORDS = new Set<string>([
 
 // A bare `_` is the wildcard, backquoted or not.
 function scalaIdent(name: string): boolean {
-  return /^[A-Za-z_][A-Za-z0-9_]*$/.test(name) && !SCALA_KEYWORDS.has(name) && '_' !== name
+  return /^[A-Za-z_][A-Za-z0-9_]*$/.test(name) && '_' !== name
+}
+
+
+// A name ending in `_` lexes with the colon after it as one identifier.
+function scalaParam(name: string): string {
+  return SCALA_KEYWORDS.has(name) || name.endsWith('_') ? '`' + name + '`' : name
 }
 
 
@@ -67,10 +73,8 @@ function emitCaseClass(typeName: string, items: any[], log?: any): void {
     return
   }
 
-  // A name ending in `_` lexes with the colon after it as one identifier.
   const params = usable
-    .map((it: any) => `${it.name.endsWith('_') ? '`' + it.name + '`' : it.name}: ` +
-      canonToType(it.type, LANG))
+    .map((it: any) => `${scalaParam(it.name)}: ${canonToType(it.type, LANG)}`)
     .join(', ')
   Content(`  final case class ${typeName}(${params})
 
@@ -86,11 +90,10 @@ const EntityTypes = cmp(function EntityTypes(props: any) {
   const scalapackage = props.scalapackage || scalaPackage(model)
 
   const entity = getModelPath(model, `main.${KIT}.entity`, { only_active: false, required: false })
-  // Emit for EVERY entity that gets generated entity code: the consumer
-  // scaffold (create-sdkgen Root.ts) iterates entities WITHOUT an active
-  // filter, so inactive entities still get class files referencing these
-  // typed names. Filter on `name` (always present), NOT `active` — parity
-  // with the go emitter's fix.
+  // Every entity, active or not: a Root scaffolded before create-sdkgen
+  // filtered on `active` still generates class files for inactive entities,
+  // and a project keeps its Root until it re-scaffolds. Filter on `name`
+  // (always present), not `active`.
   const entityList = deriveEntityNames(entity)
   // Derive the PascalCase Name up-front — it is set LAZILY by names(), so an
   // entity not yet named (e.g. a fieldless placeholder) would otherwise read

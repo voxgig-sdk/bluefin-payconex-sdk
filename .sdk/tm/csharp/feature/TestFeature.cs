@@ -4,7 +4,11 @@
 // block layers deterministic network-behaviour simulation (latency,
 // first-N failures, connection errors, offline) over the mock.
 
+using System.Text;
+
 using Voxgig.Struct;
+
+using BluefinPayconexSdk.Util;
 
 using static BluefinPayconexSdk.Feature.FeatureOptions;
 
@@ -39,6 +43,11 @@ public class TestFeature : BaseFeature
             if (path.Count == 2 && val is Dictionary<string, object?> m && key != null)
             {
                 m["id"] = StructUtils.StrKey(key);
+                var idField = DeclaredIdField(ctx.Config, StructUtils.StrKey(path[0]));
+                if (idField != null)
+                {
+                    m[idField] = StructUtils.StrKey(key);
+                }
             }
             return val;
         });
@@ -95,7 +104,8 @@ public class TestFeature : BaseFeature
                     ["status"] = status,
                     ["statusText"] = "OK",
                     ["json"] = (Func<object?>)(() => payload),
-                    ["body"] = "not-used",
+                    // Bytes, not text: the mock offers no text.
+                    ["body"] = Encoding.UTF8.GetBytes("not-used"),
                 };
                 if (extra != null)
                 {
@@ -111,34 +121,9 @@ public class TestFeature : BaseFeature
             var entmap = Helpers.ToMapAny(StructUtils.GetProp(entity, op.Entity))
                 ?? new Dictionary<string, object?>();
 
-            // For single-entity ops (load, remove) with an empty explicit
-            // match, fall back to the id the entity client already knows from
-            // a prior create/load (in ctx.Match / ctx.Data). Mirrors the TS
-            // mock where param() resolves the id from that accumulated state.
-            Dictionary<string, object?> ResolveMatch(Dictionary<string, object?> explicitMatch)
-            {
-                if (explicitMatch.Count > 0)
-                {
-                    return explicitMatch;
-                }
-                foreach (var src in new object?[] { ctx2.Match, ctx2.Data })
-                {
-                    if (src == null)
-                    {
-                        continue;
-                    }
-                    var v = StructUtils.GetProp(src, "id");
-                    if (v != null && !Equals(v, "__UNDEFINED__"))
-                    {
-                        return new Dictionary<string, object?> { ["id"] = v };
-                    }
-                }
-                return new Dictionary<string, object?>();
-            }
-
             if (op.Name == "load")
             {
-                var args = BuildArgs(ctx2, op, ResolveMatch(ctx2.Reqmatch));
+                var args = BuildArgs(ctx2, op, ctx2.Reqmatch);
                 var found = StructUtils.Select(entmap, args);
                 var ent = StructUtils.GetElem(found, 0);
                 if (ent == null)
@@ -172,30 +157,7 @@ public class TestFeature : BaseFeature
             }
             else if (op.Name == "update" || op.Name == "patch")
             {
-                // Match the existing entity by id only (or its alias).
-                // Reqdata also contains the new field values, which would
-                // otherwise cause Select to filter out the entity we want to
-                // update. When reqdata has no id, fall back to the id the
-                // entity client carries from a prior create/load.
-                var updateMatch = new Dictionary<string, object?>();
-                if (ctx2.Reqdata != null)
-                {
-                    if (ctx2.Reqdata.TryGetValue("id", out var idv))
-                    {
-                        updateMatch["id"] = idv;
-                    }
-                    if (op.Alias != null &&
-                        StructUtils.GetProp(op.Alias, "id") is string aliasId &&
-                        ctx2.Reqdata.TryGetValue(aliasId, out var av))
-                    {
-                        updateMatch[aliasId] = av;
-                    }
-                }
-                if (updateMatch.Count == 0)
-                {
-                    updateMatch = ResolveMatch(new Dictionary<string, object?>());
-                }
-                var args = BuildArgs(ctx2, op, updateMatch);
+                var args = BuildArgs(ctx2, op, Record(ctx2.Reqdata));
                 var found = StructUtils.Select(entmap, args);
                 var ent = StructUtils.GetElem(found, 0);
                 if (ent == null)
@@ -216,7 +178,7 @@ public class TestFeature : BaseFeature
             }
             else if (op.Name == "remove")
             {
-                var args = BuildArgs(ctx2, op, ResolveMatch(ctx2.Reqmatch));
+                var args = BuildArgs(ctx2, op, ctx2.Reqmatch);
                 var found = StructUtils.Select(entmap, args);
                 var ent = StructUtils.GetElem(found, 0);
                 // Remove only the first matched entity. If nothing matches,
@@ -231,7 +193,7 @@ public class TestFeature : BaseFeature
             else if (op.Name == "create")
             {
                 _ = BuildArgs(ctx2, op, ctx2.Reqdata);
-                var id = ctx2.Utility!.Param(ctx2, "id");
+                var id = SdkUtility.ParamValue(ctx2, ctx2.Point, "id");
                 id ??= string.Format("{0:x4}{1:x4}{2:x4}{3:x4}",
                     Random.Shared.Next(0x10000), Random.Shared.Next(0x10000),
                     Random.Shared.Next(0x10000), Random.Shared.Next(0x10000));
@@ -240,6 +202,11 @@ public class TestFeature : BaseFeature
                 if (ent is Dictionary<string, object?> entm)
                 {
                     entm["id"] = id;
+                    var idField = DeclaredIdField(ctx2.Config, op.Entity);
+                    if (idField != null && StructUtils.GetProp(entm, idField) == null)
+                    {
+                        entm[idField] = id;
+                    }
                     if (id is string idStr)
                     {
                         entmap![idStr] = entm;
@@ -294,13 +261,12 @@ public class TestFeature : BaseFeature
             return fixedMs < 0 ? 0 : fixedMs;
         }
 
-        void SleepMs(int ms)
+        void SleepMs(Context ctx, Dictionary<string, object?> fetchdef, int ms)
         {
-            if (ms <= 0)
+            if (FWait(net, fetchdef, ms))
             {
-                return;
+                throw ctx.MakeError("request_aborted", "request aborted");
             }
-            FoptSleep(net)(ms);
         }
 
         return (ctx, url, fetchdef) =>
@@ -310,32 +276,40 @@ public class TestFeature : BaseFeature
 
             if (net.TryGetValue("offline", out var off) && off is bool netOffline && netOffline)
             {
-                SleepMs(PickLatency());
+                SleepMs(ctx, fetchdef, PickLatency());
                 throw ctx.MakeError("netsim_offline",
                     "Simulated network offline (URL was: \"" + url + "\")");
             }
             if (call <= FoptInt(net, "errorTimes", 0))
             {
-                SleepMs(PickLatency());
+                SleepMs(ctx, fetchdef, PickLatency());
                 throw ctx.MakeError("netsim_conn",
                     $"Simulated connection error (call {call})");
             }
             if (call <= FoptInt(net, "failTimes", 0))
             {
-                SleepMs(PickLatency());
+                SleepMs(ctx, fetchdef, PickLatency());
                 var status = FoptInt(net, "failStatus", 503);
                 return new Dictionary<string, object?>
                 {
                     ["status"] = status,
                     ["statusText"] = "Simulated Failure",
-                    ["body"] = "not-used",
+                    ["body"] = Encoding.UTF8.GetBytes("not-used"),
                     ["json"] = (Func<object?>)(() => null),
                     ["headers"] = new Dictionary<string, object?>(),
                 };
             }
-            SleepMs(PickLatency());
+            SleepMs(ctx, fetchdef, PickLatency());
             return inner(ctx, url, fetchdef);
         };
+    }
+
+    // The entity's declared identity field (`entity.id.field`), where it names
+    // one other than the `id` every record already carries.
+    private static string? DeclaredIdField(Dictionary<string, object?>? config, string? entityName)
+    {
+        var field = StructUtils.GetPath(config, StructUtils.Jt("entity", entityName ?? "", "id", "field"));
+        return field is string f && f != "" && f != "id" ? f : null;
     }
 
     // The record the mock keeps: the request data without `$body`, which only the
@@ -364,6 +338,12 @@ public class TestFeature : BaseFeature
         }
         var m = System.Text.RegularExpressions.Regex.Match(merge, "^`\\.([^.`$]+)`$");
         return m.Success ? m.Groups[1].Value : null;
+    }
+
+    private static bool Held(object? src, string key)
+    {
+        var v = src == null ? null : StructUtils.GetProp(src, key);
+        return v != null && !Equals(v, "__UNDEFINED__");
     }
 
     private static object BuildArgs(Context ctx, Operation op, Dictionary<string, object?>? args)
@@ -424,30 +404,60 @@ public class TestFeature : BaseFeature
         var qand = new List<object?>();
         var q = new Dictionary<string, object?> { ["`$AND`"] = qand };
 
-        if (args != null)
+        var entityName = ctx.Entity!.GetName();
+        var idfrom = StructUtils.GetPath(ctx.Config, StructUtils.Jt("entity", entityName, "id", "from"));
+
+        var names = args == null ? new List<string>() : new List<string>(StructUtils.KeysOf(args));
+
+        // With no id in the call, the entity's held id (or composite parts) stands in.
+        if (args == null || StructUtils.GetProp(args, "id") == null)
         {
-            foreach (var key in StructUtils.KeysOf(args))
+            var parts = StructUtils.GetPath(ctx.Config, StructUtils.Jt("entity", entityName, "id", "parts"))
+                as List<object?> ?? (opname == "list" ? new List<object?>() : new List<object?> { "id" });
+            foreach (var part in parts)
             {
-                var isId = key == "id";
-                var selected = StructUtils.Select(reqd, key);
-                var isReqd = !StructUtils.IsEmpty(selected);
-
-                if (isId || isReqd)
+                var pname = Convert.ToString(part) ?? "";
+                if (!names.Contains(pname) && (Held(ctx.Match, pname) || Held(ctx.Data, pname)))
                 {
-                    var v = ctx.Utility!.Param(ctx, key);
-                    var ka = StructUtils.GetProp(op.Alias, key);
-
-                    var qor = new List<object?>
-                    {
-                        new Dictionary<string, object?> { [key] = v },
-                    };
-                    if (ka is string kas)
-                    {
-                        qor.Add(new Dictionary<string, object?> { [kas] = v });
-                    }
-
-                    qand.Add(new Dictionary<string, object?> { ["`$OR`"] = qor });
+                    names.Add(pname);
                 }
+            }
+        }
+
+        foreach (var key in names)
+        {
+            var isId = key == "id";
+            var selected = StructUtils.Select(reqd, key);
+            var isReqd = !StructUtils.IsEmpty(selected);
+
+            if (isId || isReqd)
+            {
+                var v = SdkUtility.ParamValue(ctx, ctx.Point, key);
+                var ka = StructUtils.GetProp(op.Alias, key);
+
+                var qor = new List<object?>
+                {
+                    new Dictionary<string, object?> { [key] = v },
+                };
+                if (ka is string kas)
+                {
+                    qor.Add(new Dictionary<string, object?> { [kas] = v });
+                }
+
+                // An alternative, never a replacement: a seed keeping the
+                // parameter flat is still found.
+                if (StructUtils.GetProp(idfrom, key) is string kf && kf != key)
+                {
+                    object? nest = v;
+                    var segs = kf.Split('.');
+                    for (var i = segs.Length - 1; 0 <= i; i--)
+                    {
+                        nest = new Dictionary<string, object?> { [segs[i]] = nest };
+                    }
+                    qor.Add(nest);
+                }
+
+                qand.Add(new Dictionary<string, object?> { ["`$OR`"] = qor });
             }
         }
 

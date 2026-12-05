@@ -21,6 +21,8 @@ public class ProjectNameSDK
     private Dictionary<string, object?> _options;
     private readonly Utility _utility;
     public List<BaseFeature> Features = new();
+    // Signs a redirect hop the transport follows; set by a signing feature.
+    public Func<Context, string, Dictionary<string, object?>, Dictionary<string, object?>>? Signer;
     private readonly Context _rootctx;
 
     public ProjectNameSDK(Dictionary<string, object?>? options = null)
@@ -52,8 +54,8 @@ public class ProjectNameSDK
 
         // Add features in the resolved order (MakeOptions puts an explicit
         // list order first, else defaults to test-first). Ordering matters:
-        // the `test` feature installs the base mock transport and the transport
-        // features (retry/cache/netsim/proxy/ratelimit) wrap whatever is
+        // the `test` feature installs the base mock transport and the features
+        // whose model declares `transport: 'wrap'` wrap whatever is
         // current, so `test` must be added before them to sit at the base of
         // the chain.
         var featureOpts = global::ProjectNameSdk.Helpers.ToMapAny(global::Voxgig.Struct.StructUtils.GetProp(_options, "feature"))
@@ -61,32 +63,58 @@ public class ProjectNameSDK
         var featureOrder = global::Voxgig.Struct.StructUtils.GetPath(_options,
             global::Voxgig.Struct.StructUtils.Jt("__derived__", "featureorder")) as List<object?>
             ?? new List<object?>();
+        bool Active(string fname)
+        {
+            var fopts = global::ProjectNameSdk.Helpers.ToMapAny(global::Voxgig.Struct.StructUtils.GetProp(featureOpts, fname));
+            return fopts != null && fopts.TryGetValue("active", out var active) && active is bool ab && ab;
+        }
+        var extend = (global::Voxgig.Struct.StructUtils.GetProp(_options, "extend") as List<object?>)
+            ?.OfType<BaseFeature>().ToList() ?? new List<BaseFeature>();
+        var placed = new List<BaseFeature>();
         foreach (var fnameObj in featureOrder)
         {
             var fname = fnameObj as string ?? "";
-            var fopts = global::ProjectNameSdk.Helpers.ToMapAny(global::Voxgig.Struct.StructUtils.GetProp(featureOpts, fname));
-            if (fopts != null &&
-                fopts.TryGetValue("active", out var active) &&
-                active is bool ab && ab)
+            if (!Active(fname))
             {
-                _utility.FeatureAdd(_rootctx, global::ProjectNameSdk.SdkConfig.MakeFeature(fname));
+                continue;
             }
+            var gen = global::ProjectNameSdk.SdkConfig.MakeFeature(fname);
+            // An active name with no generated class is legal when an
+            // extend-supplied instance carries that name (station's adopt
+            // path): the instance takes the slot the order gives its name.
+            var carried = gen.GetName() == fname ? null : extend.FirstOrDefault(f => f.GetName() == fname);
+            if (carried != null)
+            {
+                placed.Add(carried);
+                _utility.FeatureAdd(_rootctx, carried);
+                continue;
+            }
+            _utility.FeatureAdd(_rootctx, gen);
         }
 
-        // Add extension features.
-        if (global::Voxgig.Struct.StructUtils.GetProp(_options, "extend") is List<object?> extList)
+        // An extend feature is active by its option, else by its own flag.
+        bool ExtActive(BaseFeature feat)
         {
-            foreach (var f in extList)
+            var fopts = global::ProjectNameSdk.Helpers.ToMapAny(global::Voxgig.Struct.StructUtils.GetProp(featureOpts, feat.GetName()));
+            return fopts != null && fopts.TryGetValue("active", out var fa) && fa is bool fab ? fab : feat.GetActive();
+        }
+        foreach (var feat in extend)
+        {
+            if (!placed.Any(p => ReferenceEquals(p, feat)) && ExtActive(feat))
             {
-                if (f is BaseFeature feat)
-                {
-                    _utility.FeatureAdd(_rootctx, feat);
-                }
+                _utility.FeatureAdd(_rootctx, feat);
             }
         }
 
-        // Initialize features.
-        foreach (var f in Features.ToList())
+        // A signer wraps the base transport wherever it sits in the order: it
+        // inits after the last base feature and before every wrapping one.
+        var cfgfeature = global::ProjectNameSdk.Helpers.ToMapAny(global::Voxgig.Struct.StructUtils.GetProp(config, "feature"));
+        object? Role(BaseFeature feat) => global::Voxgig.Struct.StructUtils.GetProp(
+            global::Voxgig.Struct.StructUtils.GetProp(cfgfeature, feat.GetName()), "transport");
+        var rest = Features.Where(f => !"sign".Equals(Role(f))).ToList();
+        var at = rest.FindLastIndex(f => "base".Equals(Role(f))) + 1;
+        var signers = Features.Where(f => "sign".Equals(Role(f))).ToList();
+        foreach (var f in rest.Take(at).Concat(signers).Concat(rest.Skip(at)).ToList())
         {
             _utility.FeatureInit(_rootctx, f);
         }
@@ -143,8 +171,8 @@ public class ProjectNameSDK
                 (allowMethod as string ?? "") + "\"");
         }
 
-        var pathParams = global::ProjectNameSdk.Helpers.ToMapAny(global::Voxgig.Struct.StructUtils.GetProp(fetchargs, "params"))
-            ?? new Dictionary<string, object?>();
+        var pathParams = global::ProjectNameSdk.Util.SdkUtility.DirectParams(ctx, path,
+            global::ProjectNameSdk.Helpers.ToMapAny(global::Voxgig.Struct.StructUtils.GetProp(fetchargs, "params")));
         var query = global::ProjectNameSdk.Helpers.ToMapAny(global::Voxgig.Struct.StructUtils.GetProp(fetchargs, "query"))
             ?? new Dictionary<string, object?>();
 
@@ -175,6 +203,23 @@ public class ProjectNameSDK
             {
                 ctx.Spec.Headers[kv.Key] = kv.Value;
             }
+        }
+
+        // A raw request has no point to declare its response type, so it asks
+        // for the JSON it reads: an API that negotiates on Accept otherwise
+        // answers in its own default format. A caller's own accept wins.
+        var hasAccept = false;
+        foreach (var key in ctx.Spec.Headers.Keys)
+        {
+            if (string.Equals(key, "accept", StringComparison.OrdinalIgnoreCase))
+            {
+                hasAccept = true;
+                break;
+            }
+        }
+        if (!hasAccept)
+        {
+            ctx.Spec.Headers["accept"] = "application/json";
         }
 
         utility.PrepareAuth(ctx);
@@ -312,6 +357,13 @@ public class ProjectNameSDK
                 ["headers"] = headers,
                 ["data"] = jsonData,
             };
+            // Bytes are not text: decoding them would invent characters.
+            var text = noBody ? "" : global::Voxgig.Struct.StructUtils.GetProp(fm, "body");
+            if (text is string && !global::ProjectNameSdk.Response.IsBinary(null,
+                global::ProjectNameSdk.Response.HeaderValue(headers, "content-type")))
+            {
+                direct["text"] = text;
+            }
             if (bodyErr != null)
             {
                 direct["err"] = CleanErr(ctx, bodyErr);
@@ -342,8 +394,8 @@ public class ProjectNameSDK
     // HTTP 200 as a top-level `errors` array, so status alone would report a
     // failed query as ok.
     //
-    // NOTE: like Direct, this bypasses the feature pipeline — no retry,
-    // ratelimit or paging features apply.
+    // NOTE: like Direct, this bypasses the feature pipeline: no feature
+    // hook runs on this path.
     public Dictionary<string, object?> Graphql(string query,
         Dictionary<string, object?>? variables = null,
         Dictionary<string, object?>? ctrl = null)

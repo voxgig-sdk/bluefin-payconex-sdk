@@ -1,8 +1,8 @@
 // Direct unit tests for the operation-pipeline utilities (C port of
 // tm/rust/tests/pipeline_test.rs). The generated entity tests exercise the
 // happy path; these drive the error and edge branches — missing spec/response/
-// result, 4xx handling, transport failures, feature-add ordering, auth header
-// shaping — that a normal success-path op never reaches. Contexts are built
+// result, 4xx handling, transport failures, feature-add ordering, auth
+// placement — that a normal success-path op never reaches. Contexts are built
 // directly (no mock server) and the utilities are called in isolation.
 
 #include "feature_harness.h" // fh_response + Fetcher helpers + ctest.h
@@ -305,6 +305,40 @@ static void test_make_request_records_fetchdef_to_ctrl_explain(void) {
   CHECK(!v_is_noval(getp(ctx->ctrl->explain, "fetchdef")), "make_request: explain.fetchdef recorded");
 }
 
+static voxgig_value* FX_SENT = NULL;
+static voxgig_value* fx_record(Fetcher* s, Context* c, const char* u, voxgig_value* fd, PNError** e) {
+  (void)s; (void)c; (void)u; *e = NULL;
+  FX_SENT = voxgig_retain(getp(fd, "body"));
+  return fh_response(200, v_undef(), v_undef());
+}
+
+static void test_done_cleaned_explain_keeps_the_body_size_never_a_sensitive_field(void) {
+  const char* field = "CANARY-PW-j4k8m2n6p0";
+  pl_client(v_undef());
+  util_with(fx_record);
+  Context* ctx = pl_ctx(cmap(1, "explain", v_map()));
+  ctx->spec = spec_new(cmap(6, "base", v_str("http://h"), "path", v_str("a"),
+                            "method", v_str("POST"), "headers", v_map(), "step", v_str("s"),
+                            "body", cmap(2, "password", v_str(field), "title", v_str("t"))));
+  PNError* err = NULL;
+  make_request_util(ctx, &err);
+  setp(ctx->ctrl->explain, "spec", spec_to_value(ctx->spec));
+  ctx->result->ok = true;
+  done_util(ctx, &err);
+  CHECK(voxgig_is_string(FX_SENT) && strstr(voxgig_as_string(FX_SENT), field),
+        "explain: the transport was handed the field");
+  char* text = voxgig_jsonify(ctx->ctrl->explain, NULL);
+  CHECK(text && strstr(text, "fetchdef") && !strstr(text, field),
+        "explain: a field under a sensitive name never leaves in the cleaned record");
+  free(text);
+  voxgig_value* fetchdef = getp(ctx->ctrl->explain, "fetchdef");
+  int64_t size = -1;
+  CHECK(get_i64(fetchdef, "bodySize", &size) && voxgig_is_string(FX_SENT) &&
+        size == (int64_t)voxgig_string_len(FX_SENT), "explain: the size of the body sent");
+  CHECK(v_is_noval(getp(fetchdef, "body")), "explain: no body in the cleaned fetch definition");
+  CHECK(v_eq(getp(fetchdef, "method"), v_str("POST")), "explain: the method kept");
+}
+
 // =============================================================================
 // done / make_error
 // =============================================================================
@@ -402,79 +436,178 @@ static void test_prepare_auth_guards_missing_spec(void) {
   CHECK_STR_EQ(err ? err->code : "", "auth_no_spec", "prepare_auth: no spec");
 }
 
-static void test_prepare_auth_apikey_with_prefix_space_joined(void) {
-  pl_client(cmap(2, "apikey", v_str("K"), "auth", cmap(2, "prefix", v_str("Bearer"), "basic", v_bool(false))));
+// Where this SDK's prepare_auth puts the credential. The API's own scheme
+// decides the container and the name, so the cases read them from a probe
+// run instead of assuming the authorization header. `pair` is the
+// `<scheme>=` lead-in of a cookie credential, which rides the header bag
+// under "cookie"; it is empty for a header or query credential.
+typedef struct {
+  bool found;
+  bool query;
+  char name[128];
+  char value[256];
+  char pair[128];
+} PlCred;
+
+// A cookie credential as prepare_auth writes it for the probe key: one
+// `<scheme>=K` pair and nothing else.
+static bool pl_cookie_pair(const char* text) {
+  const char* eq = strchr(text, '=');
+  return NULL != eq && eq != text && NULL == strchr(text, ';') && 0 == strcmp(eq + 1, "K");
+}
+
+// The options auth block every case passes. `basic: false` is explicit: an
+// HTTP Basic API's config carries `auth.basic: true`, whose branch needs a
+// secret as well and writes nothing without one, which the probe would read
+// as a public API.
+static voxgig_value* pl_auth(const char* prefix) {
+  return cmap(2, "prefix", v_str(prefix), "basic", v_bool(false));
+}
+
+static voxgig_value* pl_bag(Spec* spec, bool query) {
+  return query ? spec->query : spec->headers;
+}
+
+// Runs prepare_auth once over empty headers and query, and reports which it
+// wrote to, and under what name. Not found is a public API, a legitimate shape.
+static PlCred pl_auth_probe(voxgig_value* sdkopts) {
+  PlCred cred;
+  memset(&cred, 0, sizeof(cred));
+  pl_client(sdkopts);
   Context* ctx = pl_ctx(NULL);
   ctx->spec = auth_spec(v_undef());
   PNError* err = NULL;
   prepare_auth_util(ctx, &err);
-  CHECK_STR_EQ(get_str(ctx->spec->headers, "authorization"), "Bearer K",
-               "prepare_auth: prefix space-joined");
+  if (err) return cred;
+  for (int q = 0; q < 2; q++) {
+    voxgig_value* bag = pl_bag(ctx->spec, 1 == q);
+    if (!voxgig_is_map(bag) || 0 == voxgig_as_map(bag)->len) continue;
+    voxgig_map* m = voxgig_as_map(bag);
+    voxgig_value* v = m->entries[0].value;
+    cred.found = true;
+    cred.query = 1 == q;
+    snprintf(cred.name, sizeof(cred.name), "%s", m->entries[0].key);
+    snprintf(cred.value, sizeof(cred.value), "%s", voxgig_is_string(v) ? voxgig_as_string(v) : "");
+    if (!cred.query && 0 == strcmp(cred.name, "cookie") && pl_cookie_pair(cred.value)) {
+      snprintf(cred.pair, sizeof(cred.pair), "%.*s", (int)(strlen(cred.value) - 1), cred.value);
+    }
+    return cred;
+  }
+  return cred;
+}
+
+static PlCred pl_auth_credential(void) {
+  return pl_auth_probe(cmap(2, "apikey", v_str("K"), "auth", pl_auth("Bearer")));
+}
+
+// Every credential this SDK could place: both credentials and Basic switched
+// on, so whichever branch the API has, something lands unless it is public.
+static PlCred pl_auth_any_credential(void) {
+  return pl_auth_probe(cmap(3, "apikey", v_str("K"), "secret", v_str("S"),
+    "auth", cmap(2, "prefix", v_str("Bearer"), "basic", v_bool(true))));
+}
+
+// Runs prepare_auth over a fresh spec, seeding the credential's slot first
+// when seed is not NULL, and returns what is left there: NULL when nothing.
+static const char* pl_auth_placed(voxgig_value* sdkopts, const char* seed) {
+  PlCred cred = pl_auth_credential();
+  if (!cred.found) return NULL;
+  pl_client(sdkopts);
+  Context* ctx = pl_ctx(NULL);
+  ctx->spec = auth_spec(v_undef());
+  if (seed) {
+    // cred.pair keeps a cookie seed from reading as a stranger's cookie.
+    char seeded[256];
+    snprintf(seeded, sizeof(seeded), "%s%s", cred.pair, seed);
+    setp(pl_bag(ctx->spec, cred.query), cred.name, v_str(seeded));
+  }
+  PNError* err = NULL;
+  prepare_auth_util(ctx, &err);
+  CHECK(NULL == err, "prepare_auth: no error");
+  voxgig_value* left = getp(pl_bag(ctx->spec, cred.query), cred.name);
+  return v_is_noval(left) ? NULL : (voxgig_is_string(left) ? voxgig_as_string(left) : "");
+}
+
+// Without this the cases below cannot fail for an SDK whose credential the
+// probe misses: every one of them takes the public-API path instead.
+static void test_prepare_auth_probe_finds_the_credential_this_sdk_places(void) {
+  CHECK(pl_auth_credential().found == pl_auth_any_credential().found,
+        "prepare_auth: the probe missed a credential this SDK places");
+}
+
+static void test_prepare_auth_apikey_placed_where_this_api_puts_it(void) {
+  voxgig_value* sdkopts = cmap(2, "apikey", v_str("K"), "auth", pl_auth("Bearer"));
+  PlCred cred = pl_auth_credential();
+  if (!cred.found) {
+    CHECK(NULL == pl_auth_placed(sdkopts, NULL), "prepare_auth: a public api places nothing");
+    return;
+  }
+  if ('\0' != cred.pair[0]) {
+    // A cookie credential is a `<scheme>=<key>` pair, with no room for a prefix.
+    CHECK(pl_cookie_pair(cred.value), "prepare_auth: a cookie pair");
+    return;
+  }
+  // A header credential is prefix-joined; a query credential is the raw key.
+  CHECK_STR_EQ(cred.value, cred.query ? "K" : "Bearer K",
+               "prepare_auth: the apikey where this api puts it");
 }
 
 static void test_prepare_auth_raw_apikey_empty_prefix_as_is(void) {
-  pl_client(cmap(2, "apikey", v_str("K"), "auth", cmap(2, "prefix", v_str(""), "basic", v_bool(false))));
-  Context* ctx = pl_ctx(NULL);
-  ctx->spec = auth_spec(v_undef());
-  PNError* err = NULL;
-  prepare_auth_util(ctx, &err);
-  CHECK_STR_EQ(get_str(ctx->spec->headers, "authorization"), "K", "prepare_auth: raw apikey");
+  PlCred cred = pl_auth_credential();
+  const char* placed =
+    pl_auth_placed(cmap(2, "apikey", v_str("K"), "auth", pl_auth("")), NULL);
+  if (!cred.found) {
+    CHECK(NULL == placed, "prepare_auth: a public api places nothing");
+    return;
+  }
+  char want[160];
+  snprintf(want, sizeof(want), "%sK", cred.pair);
+  CHECK_STR_EQ(placed, want, "prepare_auth: raw apikey");
 }
 
-static void test_prepare_auth_empty_apikey_drops_header(void) {
-  pl_client(cmap(2, "apikey", v_str(""), "auth", cmap(2, "prefix", v_str("Bearer"), "basic", v_bool(false))));
-  Context* ctx = pl_ctx(NULL);
-  ctx->spec = auth_spec(cmap(1, "authorization", v_str("stale")));
-  PNError* err = NULL;
-  prepare_auth_util(ctx, &err);
-  CHECK(v_is_noval(getp(ctx->spec->headers, "authorization")),
-        "prepare_auth: empty apikey drops header");
+static void test_prepare_auth_empty_apikey_drops_credential(void) {
+  CHECK(NULL == pl_auth_placed(cmap(2, "apikey", v_str(""), "auth", pl_auth("Bearer")), "stale"),
+        "prepare_auth: empty apikey drops the credential");
 }
 
-static void test_prepare_auth_missing_apikey_drops_header(void) {
-  pl_client(cmap(1, "auth", cmap(2, "prefix", v_str("Bearer"), "basic", v_bool(false))));
-  voxgig_value* options = sdk_options_map(PL_CLIENT);
-  const char* k = get_str(options, "apikey");
+static void test_prepare_auth_missing_apikey_drops_credential(void) {
+  voxgig_value* sdkopts = cmap(1, "auth", pl_auth("Bearer"));
+  pl_client(sdkopts);
+  const char* k = get_str(sdk_options_map(PL_CLIENT), "apikey");
   if (k && k[0] != '\0') {
     fprintf(stderr, "skip: SDK options carry a configured apikey\n");
     return;
   }
-  Context* ctx = pl_ctx(NULL);
-  ctx->spec = auth_spec(cmap(1, "authorization", v_str("stale")));
-  PNError* err = NULL;
-  prepare_auth_util(ctx, &err);
-  CHECK(v_is_noval(getp(ctx->spec->headers, "authorization")),
-        "prepare_auth: missing apikey drops header");
+  CHECK(NULL == pl_auth_placed(sdkopts, "stale"),
+        "prepare_auth: missing apikey drops the credential");
 }
 
-static void test_prepare_auth_public_api_no_auth_block_drops_header(void) {
-  pl_client(cmap(1, "apikey", v_str("K")));
-  voxgig_value* options = sdk_options_map(PL_CLIENT);
-  if (!v_is_noval(getp(options, "auth"))) {
+static void test_prepare_auth_public_api_no_auth_block_drops_credential(void) {
+  voxgig_value* sdkopts = cmap(1, "apikey", v_str("K"));
+  pl_client(sdkopts);
+  if (!v_is_noval(getp(sdk_options_map(PL_CLIENT), "auth"))) {
     fprintf(stderr, "skip: options always carry an auth block in this SDK\n");
     return;
   }
-  Context* ctx = pl_ctx(NULL);
-  ctx->spec = auth_spec(cmap(1, "authorization", v_str("stale")));
-  PNError* err = NULL;
-  prepare_auth_util(ctx, &err);
-  CHECK(v_is_noval(getp(ctx->spec->headers, "authorization")),
-        "prepare_auth: public api drops header");
+  CHECK(NULL == pl_auth_placed(sdkopts, "stale"),
+        "prepare_auth: public api drops the credential");
 }
 
 // =============================================================================
 
 // ---- feature order (array form + test-first default) -----------------------
 
+// The config declares each feature named here: make_options refuses any other.
 static voxgig_value* make_opts_feature(voxgig_value* feature) {
   CtxSpec cs;
   memset(&cs, 0, sizeof(cs));
   cs.client = PL_CLIENT;
   cs.utility = PL_UTIL;
   cs.options = cmap(1, "feature", feature);
-  cs.config = cmap(1, "options", v_map());
+  cs.config = cmap(2, "options", v_map(), "feature", cmap(4,
+    "cache", v_map(), "metrics", v_map(), "retry", v_map(), "test", v_map()));
   Context* ctx = make_context_util(cs, NULL);
-  return make_options_util(ctx);
+  return make_options_util(ctx, NULL);
 }
 
 static void order_join(voxgig_value* opts, char* out, size_t n) {
@@ -527,6 +660,62 @@ static void test_feature_order_map_no_test_is_sorted(void) {
   CHECK_STR_EQ(buf, "cache,retry", "feature order: map no-test is sorted");
 }
 
+// =============================================================================
+// make_point: allow.op
+// =============================================================================
+
+static voxgig_value* AP_PLAIN;
+static voxgig_value* AP_AUDIO;
+
+static voxgig_value* ap_point(const char* allow, voxgig_value* reqmatch, PNError** err) {
+  pl_client(NULL);
+  Context* ctx = pl_ctx(v_map());
+  ctx->op = operation_new(cmap(4, "entity", v_str("episode"), "name", v_str("load"),
+                               "input", v_str("match"), "points", clist(2, AP_PLAIN, AP_AUDIO)));
+  ctx->options = cmap(1, "allow", cmap(1, "op", v_str(allow)));
+  ctx->reqmatch = reqmatch;
+  ctx->mtch = v_map();
+  *err = NULL;
+  return make_point_util(ctx, err);
+}
+
+static const char* ap_code(const char* allow, voxgig_value* reqmatch) {
+  PNError* err = NULL;
+  ap_point(allow, reqmatch, &err);
+  return err ? err->code : "";
+}
+
+static bool ap_is(const char* allow, voxgig_value* reqmatch, voxgig_value* want) {
+  PNError* err = NULL;
+  voxgig_value* got = ap_point(allow, reqmatch, &err);
+  return NULL == err && NULL != got && v_eq(got, want);
+}
+
+static void test_make_point_allow_entry_may_name_an_action(void) {
+  AP_PLAIN = cmap(3, "method", v_str("GET"), "parts", clist(2, v_str("episode"), v_str("{id}")),
+                  "select", cmap(1, "exist", clist(1, v_str("id"))));
+  AP_AUDIO = cmap(3, "method", v_str("GET"),
+                  "parts", clist(3, v_str("episode"), v_str("{id}"), v_str("audio")),
+                  "select", cmap(2, "exist", clist(1, v_str("id")), "$action", v_str("audio")));
+  voxgig_value* audio = cmap(2, "$action", v_str("audio"), "id", v_str("e1"));
+  voxgig_value* record = cmap(1, "id", v_str("e1"));
+
+  CHECK(ap_is("episode.load:audio", audio, AP_AUDIO), "allow episode.load:audio admits the action");
+  CHECK_STR_EQ(ap_code("episode.load:audio", record), "point_op_allow",
+               "allow episode.load:audio refuses the plain op");
+  CHECK(ap_is("Episode.Load:AUDIO", audio, AP_AUDIO), "allow matches any case");
+  CHECK_STR_EQ(ap_code("episode.load:video", audio), "point_op_allow",
+               "allow episode.load:video refuses audio");
+  CHECK(ap_is("episode.load", audio, AP_AUDIO), "allow episode.load admits its actions");
+  CHECK(ap_is("load", audio, AP_AUDIO), "allow load admits its actions");
+  CHECK(ap_is("load", record, AP_PLAIN), "allow load admits the plain op");
+  CHECK_STR_EQ(ap_code("list", record), "point_op_allow", "allow list refuses load");
+
+  PNError* err = NULL;
+  ap_point("episode.load:video", audio, &err);
+  CHECK(err && strstr(err->msg, "Operation \"load:audio\""), "allow refusal names load:audio");
+}
+
 int main(void) {
   RUN(test_make_response_guards_missing_spec_response_result);
   RUN(test_make_response_4xx_sets_result_err_and_copies_headers);
@@ -540,6 +729,7 @@ int main(void) {
   RUN(test_make_request_nil_transport_result_becomes_response_error);
   RUN(test_make_request_normal_transport_response_wrapped);
   RUN(test_make_request_records_fetchdef_to_ctrl_explain);
+  RUN(test_done_cleaned_explain_keeps_the_body_size_never_a_sensitive_field);
   RUN(test_done_returns_resdata_on_success);
   RUN(test_done_errors_when_not_ok);
   RUN(test_make_error_returns_resdata_when_throw_false);
@@ -550,11 +740,13 @@ int main(void) {
   RUN(test_feature_order_array_is_explicit);
   RUN(test_feature_order_map_no_test_is_sorted);
   RUN(test_prepare_auth_guards_missing_spec);
-  RUN(test_prepare_auth_apikey_with_prefix_space_joined);
+  RUN(test_prepare_auth_probe_finds_the_credential_this_sdk_places);
+  RUN(test_prepare_auth_apikey_placed_where_this_api_puts_it);
   RUN(test_prepare_auth_raw_apikey_empty_prefix_as_is);
-  RUN(test_prepare_auth_empty_apikey_drops_header);
-  RUN(test_prepare_auth_missing_apikey_drops_header);
-  RUN(test_prepare_auth_public_api_no_auth_block_drops_header);
+  RUN(test_prepare_auth_empty_apikey_drops_credential);
+  RUN(test_prepare_auth_missing_apikey_drops_credential);
+  RUN(test_prepare_auth_public_api_no_auth_block_drops_credential);
+  RUN(test_make_point_allow_entry_may_name_an_action);
 
   printf("pipeline: %d unit tests run\n", TESTS);
   TEST_SUMMARY("pipeline");

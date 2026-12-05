@@ -3,42 +3,63 @@ import {
   File,
   Folder,
   cmp,
-  isHttpBasicAuth,
-  resolveAuthIn,
-  resolveAuthName,
-  resolveAuthPrefix,
+  fact,
 } from '@voxgig/sdkgen'
 
 
 import {
   KIT,
-  getModelPath,
 } from '@voxgig/apidef'
 
 
 const PrepareAuth = cmp(async function PrepareAuth(props: any) {
   const { target } = props
   const { model } = props.ctx$
+  const authFact = fact(model.main[KIT], 'auth')
 
-  const active = authSwitchedOn(model)
-  const where = resolveAuthIn(model)
-  const name = resolveAuthName(model)
-  const prefix = resolveAuthPrefix(model)
-  const basic = isHttpBasicAuth(model)
+  const active = !authFact.suppressed
+  const where = authFact.in
+  const name = authFact.name
+  const prefix = authFact.prefix
+  // A scheme the caller may choose instead of the primary needs its branch too.
+  const schemes = fact(model.main[KIT], 'schemes')
+  const basic = authFact.basic || schemes.some((s: any) => 'basic' === s.kind)
+  const signed = schemes.some((s: any) => 'hmac' === s.kind)
 
   Folder({ name: 'utility' }, () => {
     File({ name: 'prepare_auth.' + target.ext }, () => {
-      Content(render({ active, where, name, prefix, basic }))
+      Content(HEADER)
+    })
+    File({ name: 'prepare_auth.cpp' }, () => {
+      Content(render({ active, where, name, prefix, basic, signed }))
     })
   })
 })
 
 
-function authSwitchedOn(model: any): boolean {
-  const auth = getModelPath(model, `main.${KIT}.config.auth`,
-    { only_active: false, required: false })
-  return !(null != auth && false === auth.active)
-}
+const NOTE = `// prepare_auth utility - WHERE THE CREDENTIAL GOES.
+//
+// GENERATED, not templated: header, query or cookie, and under what name,
+// is a fact about THIS API, and tm/ can only hold one answer.
+//
+// Do not hand-edit: change the model's security scheme (or
+// main.kit.config.auth) and regenerate.
+`
+
+
+const HEADER = NOTE + `
+#pragma once
+
+#include "../core/types.hpp"
+
+namespace sdk {
+namespace util {
+
+SpecPtr prepareAuth(CtxPtr ctx);
+
+}  // namespace util
+}  // namespace sdk
+`
 
 
 type AuthSpec = {
@@ -47,6 +68,7 @@ type AuthSpec = {
   name: string
   prefix: string
   basic: boolean
+  signed: boolean
 }
 
 
@@ -55,56 +77,45 @@ function render(spec: AuthSpec): string {
 
   // HTTP Basic is header-only by definition: the scheme is
   // `Authorization: Basic base64(user:pass)`. It cannot be expressed as a
-  // query parameter or a cookie, so the branch — and the base64 encoder it
-  // needs, which the cpp core does not otherwise ship — is emitted only
-  // where it can mean something.
+  // query parameter or a cookie, so the branch is emitted only where it can
+  // mean something.
   const withBasic = spec.basic && 'header' === spec.where
 
-  const head = `// prepare_auth utility — WHERE THE CREDENTIAL GOES.
-//
-// GENERATED, not templated: header, query or cookie, and under what name,
-// is a fact about THIS API, and tm/ can only hold one answer. Extracted
-// from utility/pipeline.hpp, which includes this header and still binds
-// \`u.prepareAuth = util::prepareAuth\` in register_all — the symbol, the
-// namespace and every call site are unchanged. See PrepareAuth_cpp.
-//
-// Do not hand-edit: change the model's security scheme (or
-// main.kit.config.auth) and regenerate.
+  const own = 'header' === spec.where && spec.active
+  const cookie = 'cookie' === spec.where && spec.active
 
-#ifndef SDK_UTILITY_PREPARE_AUTH_HPP
-#define SDK_UTILITY_PREPARE_AUTH_HPP
+  const head = NOTE + `
+#include "prepare_auth.hpp"
 
-${'header' === spec.where ? `#include <algorithm>
-` : ''}${withBasic ? `#include <cstddef>
+${own ? `#include <algorithm>
 ` : ''}#include <string>
-${'cookie' === spec.where ? `#include <vector>
+${cookie ? `#include <vector>
 ` : ''}
-#include "../core/types.hpp"
-${'cookie' === spec.where ? `#include "cookie.hpp"
-` : ''}
+${own ? `#include "clean.hpp"
+#include "param.hpp"
+` : ''}${cookie ? `#include "prepare_headers.hpp"
+` : ''}#include "../core/sdk.hpp"
+
 namespace sdk {
 namespace util {
-
 `
 
   const tail = `
-} // namespace util
-} // namespace sdk
-
-#endif // SDK_UTILITY_PREPARE_AUTH_HPP
+}  // namespace util
+}  // namespace sdk
 `
 
-  // AUTH SWITCHED OFF BY THE PROJECT (see authSwitchedOn for why only an
-  // EXPLICIT switch counts). The SDK gets a prepareAuth that is honest
+  // AUTH SUPPRESSED, as the auth fact says. The SDK gets a prepareAuth that is honest
   // about it rather than one that erases a header nobody set. The spec
   // guard stays, because makeSpec calls this unconditionally and the rest
   // of the pipeline relies on the SpecPtr coming back.
   if (!spec.active) {
-    return head + `// This SDK is configured with authentication off
-// (main.kit.config.auth.active: false), so there is no credential to place.
+    return head + `
+// This SDK is configured with authentication off, so there is no credential
+// to place.
 // The function stays in the pipeline because makeSpec calls it
 // unconditionally and uses the Spec it returns.
-inline SpecPtr prepareAuth(CtxPtr ctx) {
+SpecPtr prepareAuth(CtxPtr ctx) {
   SpecPtr spec = ctx->spec;
   if (!spec) throw ctx->makeError("auth_no_spec", "Expected context spec property to be defined.");
 
@@ -113,34 +124,10 @@ inline SpecPtr prepareAuth(CtxPtr ctx) {
 ` + tail
   }
 
-  const helpers = 'cookie' === spec.where ? cookieHelpers() : ''
+  const helpers = (own ? ownHelper() : '') + (cookie ? cookieHelper() : '')
 
-  const basicHelper = !withBasic ? '' : `
-// The cpp core ships no base64 (the vendored encoder under
-// feature/secrets/ is compiled only behind that feature's plugin groups and
-// is not linked into a plain SDK), so the one placement that needs it
-// carries its own.
-inline std::string authBase64(const std::string& in) {
-  static const char* ALPHABET =
-    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
-  std::string out;
-  out.reserve(((in.size() + 2) / 3) * 4);
-  for (size_t i = 0; i < in.size(); i += 3) {
-    unsigned int v = static_cast<unsigned char>(in[i]) << 16;
-    if (i + 1 < in.size()) v |= static_cast<unsigned int>(static_cast<unsigned char>(in[i + 1])) << 8;
-    if (i + 2 < in.size()) v |= static_cast<unsigned int>(static_cast<unsigned char>(in[i + 2]));
-    out += ALPHABET[(v >> 18) & 0x3f];
-    out += ALPHABET[(v >> 12) & 0x3f];
-    out += (i + 1 < in.size()) ? ALPHABET[(v >> 6) & 0x3f] : '=';
-    out += (i + 2 < in.size()) ? ALPHABET[v & 0x3f] : '=';
-  }
-  return out;
-}
-
-`
-
-  const preamble = `inline SpecPtr prepareAuth(CtxPtr ctx) {
+  const preamble = `SpecPtr prepareAuth(CtxPtr ctx) {
   SpecPtr spec = ctx->spec;
   if (!spec) throw ctx->makeError("auth_no_spec", "Expected context spec property to be defined.");
 
@@ -149,14 +136,27 @@ inline std::string authBase64(const std::string& in) {
 
   Value ${bag} = spec->${bag};
   Value options = ctx->client->optionsMap();
-
+${'header' !== spec.where ? '' : `
+  // A call passing the credential header as an argument its operation
+  // declares sends that value, under the declared or the run-time name.
+  std::string declared = as_str(Struct::getpath(options, {"auth", "name"}));
+  std::transform(declared.begin(), declared.end(), declared.begin(),
+    [](char c) { return ('A' <= c && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c; });
+  if (callCredential(ctx, CRED_NAME, declared.empty() ? CRED_NAME : declared)) return spec;
+`}
   // Public APIs that need no auth omit the options.auth block entirely, and
   // \`auth: null\` is the documented way to suppress a credential outright.
   if (is_nullish(getp(options, "auth"))) {
 ${clear(spec.where, 'CRED_NAME', 4)}
     return spec;
   }
-
+${!spec.signed ? '' : `
+  // A signing scheme places no credential: the hmac feature signs each attempt.
+  if ("hmac" == as_str(Struct::getpath(options, {"__derived__", "scheme", "kind"}))) {
+${clear(spec.where, 'CRED_NAME', 4)}
+    return spec;
+  }
+`}
   // The client's auth.name option, when set, replaces the name the API declares.
   std::string name = as_str(Struct::getpath(options, {"auth", "name"}));
   if (name.empty()) {
@@ -202,7 +202,7 @@ ${clear(spec.where, 'CRED_NAME', 4)}
 ${clear(spec.where, 'name', 6)}
     } else {
       std::string authPrefix = as_str(Struct::getpath(options, {"auth", "prefix"}));
-      std::string b64 = authBase64(
+      std::string b64 = cleanBase64(
         (apikey.is_string() ? apikey.as_string() : "") + ":" +
         (!noSecret && secret.is_string() ? secret.as_string() : ""));
       // The joined, encoded pair is a wire form neither credential's own
@@ -219,7 +219,10 @@ ${clear(spec.where, 'name', 6)}
   }
 `
 
-  return head + helpers + basicHelper + preamble + basicBlock + `
+  const privates = '' === helpers ? '' :
+    '\nnamespace {\n\n' + helpers + '}  // namespace\n'
+
+  return head + privates + '\n' + preamble + basicBlock + `
   if (skip) {
 ${clear(spec.where, 'name', 4)}
   } else {
@@ -232,36 +235,41 @@ ${place(spec.where)}
 }
 
 
-function cookieHelpers(): string {
-  return `// The cookie header minus the named pair, every other cookie untouched.
-inline std::string authCookieRest(const Value& headers, const std::string& cred) {
-  std::string kept;
-  for (const auto& cookie : cookieKeep(as_str(getp(headers, "cookie")), std::vector<std::string>{cred})) {
-    if (!kept.empty()) kept += "; ";
-    kept += cookie;
+function ownHelper(): string {
+  return `// Whether the call passes a value for a header argument its point declares
+// under either lower-cased name, registering each such value: a redirect to
+// another origin drops what the registry knows.
+bool callCredential(CtxPtr ctx, const std::string& a, const std::string& b) {
+  bool own = false;
+  for (const auto& arg : callArgs(ctx, "header")) {
+    if (is_nullish(arg.val)) continue;
+    std::string wire = arg.wire;
+    for (auto& c : wire) c = ('A' <= c && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c;
+    if (wire != a && wire != b) continue;
+    cleanAdd(ctx, Value(Struct::stringify(arg.val)));
+    own = true;
   }
-  return kept;
+  return own;
+}
+
+`
 }
 
 
-// Set (remove=false) or drop (remove=true) the named pair, leaving the rest in place.
-inline void authCookieApply(const Value& headers, const std::string& cred,
-                            const std::string& value, bool remove) {
-  std::string rest = authCookieRest(headers, cred);
-
-  if (remove) {
-    if (rest.empty()) {
-      map_remove(headers, "cookie");
-    } else {
-      map_put(headers, "cookie", Value(rest));
-    }
+function cookieHelper(): string {
+  return `// The cookie header without the named pair, then with it again when a value
+// is given; every other cookie is left in place.
+void cookieSet(const Value& headers, const std::string& name, const Value& value) {
+  std::vector<std::string> kept = cookieKeep(as_str(getp(headers, "cookie")), {name});
+  if (!is_nullish(value)) kept.push_back(name + "=" + as_str(value));
+  if (kept.empty()) {
+    map_remove(headers, "cookie");
     return;
   }
-
-  std::string pair = cred + "=" + value;
-  map_put(headers, "cookie", Value(rest.empty() ? pair : rest + "; " + pair));
+  std::string joined;
+  for (const auto& piece : kept) joined += (joined.empty() ? "" : "; ") + piece;
+  map_put(headers, "cookie", Value(joined));
 }
-
 
 `
 }
@@ -281,7 +289,7 @@ function clear(where: string, name: string, indent: number): string {
   const pad = ' '.repeat(indent)
 
   if ('cookie' === where) {
-    return `${pad}authCookieApply(headers, ${name}, "", true);`
+    return `${pad}cookieSet(headers, ${name}, Value::undef());`
   }
 
   return `${pad}map_remove(${bagName(where)}, ${name});`
@@ -294,8 +302,7 @@ function place(where: string): string {
   }
 
   if ('cookie' === where) {
-    return `    authCookieApply(headers, name,
-      apikey.is_string() ? apikey.as_string() : "", false);`
+    return `    cookieSet(headers, name, Value(apikey.is_string() ? apikey.as_string() : ""));`
   }
 
   return `    std::string authPrefix = as_str(Struct::getpath(options, {"auth", "prefix"}));

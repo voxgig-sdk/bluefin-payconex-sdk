@@ -11,7 +11,11 @@ main: kit: target: scala: {
   # Applicability (docs/design/feature-tags.md). A vendored sekreto port
   # lives in this target's feature container, so a feature that resolves
   # secrets through sekreto can apply here.
-  provides: { sekreto: true, schema: true }
+  # `sign`: it carries the hmac signer.
+  provides: { sekreto: true, schema: true, sign: true }
+  sign: digest: ['sha256', 'sha512']
+
+  codec: tier: 'encoded'
 
   superseded: []
 
@@ -29,6 +33,7 @@ main: kit: feature: &: target: scala: deps: &: {
 
 
 main: kit: target: scala: publish: {
+  recipe: false
   registry: {
     name: 'maven-central'
     url: 'https://central.sonatype.com'
@@ -40,3 +45,6 @@ main: kit: target: scala: publish: {
 main: kit: target: scala: feature: {
   trim: false
 }
+
+
+main: kit: target: scala: make: unix: ['clean']

@@ -3,16 +3,12 @@ import {
   Content,
   File,
   cmp,
-  isHttpBasicAuth,
-  resolveAuthIn,
-  resolveAuthName,
-  resolveAuthPrefix,
+  fact,
 } from '@voxgig/sdkgen'
 
 
 import {
   KIT,
-  getModelPath,
 } from '@voxgig/apidef'
 
 
@@ -24,30 +20,26 @@ import {
 const PrepareAuth = cmp(async function PrepareAuth(props: any) {
   const { target } = props
   const { model } = props.ctx$
+  const authFact = fact(model.main[KIT], 'auth')
 
-  const where = resolveAuthIn(model)
+  const where = authFact.in
 
-  const resolved = resolveAuthName(model)
+  const resolved = authFact.name
   const name = 'header' === where ? resolved.toLowerCase() : resolved
 
-  const prefix = resolveAuthPrefix(model)
+  const prefix = authFact.prefix
 
-  const basic = isHttpBasicAuth(model)
-  const active = authSwitchedOn(model)
+  const schemes = fact(model.main[KIT], 'schemes')
+  const basic = authFact.basic || schemes.some((s: any) => 'basic' === s.kind)
+  const signed = schemes.some((s: any) => 'hmac' === s.kind)
+  const active = !authFact.suppressed
 
   File({ name: 'sdk_prepare_auth.' + target.ext }, () => {
     Content(render({
-      project: model.const.Name, active, where, name, prefix, basic,
+      project: model.const.Name, active, where, name, prefix, basic, signed,
     }))
   })
 })
-
-
-function authSwitchedOn(model: any): boolean {
-  const auth = getModelPath(model, `main.${KIT}.config.auth`,
-    { only_active: false, required: false })
-  return !(null != auth && false === auth.active)
-}
 
 
 type AuthSpec = {
@@ -57,6 +49,7 @@ type AuthSpec = {
   name: string
   prefix: string
   basic: boolean
+  signed: boolean
 }
 
 
@@ -78,7 +71,7 @@ open Sdk_helpers
 (* THE PLACEMENT THIS SDK WAS GENERATED FOR, DECLARED rather than left
  * implicit in the code below.
  *
- *   cred_active  false only for main.kit.config.auth.active: false
+ *   cred_active  false when this SDK is configured with authentication off
  *   cred_where   header | query | cookie
  *   cred_name    the key used - ALREADY LOWER-CASED for a header, because
  *                every header key the runtime writes is; verbatim for a
@@ -95,14 +88,13 @@ let cred_where = "${ocamlString(spec.where)}"
 let cred_name = "${ocamlString(spec.name)}"
 `
 
-  // AUTH SWITCHED OFF BY THE PROJECT (see authSwitchedOn for why only an
-  // EXPLICIT switch counts). The SDK gets a prepare_auth that is honest
+  // AUTH SUPPRESSED, as the auth fact says. The SDK gets a prepare_auth that is honest
   // about it rather than one that deletes a header nobody set. Nothing is
   // read from options, so no constant is emitted either.
   if (!spec.active) {
     return head + `
-(* This SDK is configured with authentication off
- * (main.kit.config.auth.active: false), so there is no credential to place.
+(* This SDK is configured with authentication off, so there is no credential
+ * to place.
  * The function stays in the pipeline because make_spec calls it
  * unconditionally. *)
 let prepare_auth_util (ctx : ctx) : (spec option * sdk_error option) =
@@ -132,9 +124,33 @@ let option_apikey = "apikey"
 ${spec.basic ? `let option_secret = "secret"
 ` : ''}let not_found = "__NOTFOUND__"
 ${authName(true)}
+(* A call passing the credential header as an argument its operation
+ * declares sends that value, under the declared or the run-time name.
+ * A redirect to another origin drops what the registry knows. *)
+let own_header (ctx : ctx) (options : value) : bool =
+  let named = [cred_name; auth_name options] in
+  match getp (getp ctx.c_point "args") "header" with
+  | List r ->
+    let own = List.filter_map (fun ad ->
+        match getp ad "name" with
+        | Str name when name <> "" ->
+          let wire = match getp ad "orig" with Str o when o <> "" -> o | _ -> name in
+          let v = match getp ctx.c_reqmatch name with
+            | Noval | Null -> getp ctx.c_reqdata name
+            | v -> v
+          in
+          (match v with
+           | Noval | Null -> None
+           | v -> if List.mem (String.lowercase_ascii wire) named then Some v else None)
+        | _ -> None) !r in
+    List.iter (fun v -> (cu ctx).u_clean_add ctx (stringify v)) own;
+    own <> []
+  | _ -> false
+
 let prepare_auth_util (ctx : ctx) : (spec option * sdk_error option) =
   match ctx.c_spec with
   | None -> (None, Some (ctx_make_error ctx "auth_no_spec" "Expected context spec property to be defined."))
+  | Some spec when own_header ctx (client_options_map (cc ctx)) -> (Some spec, None)
   | Some spec ->
     let headers = spec.sp_headers in
     let options = client_options_map (cc ctx) in
@@ -142,7 +158,7 @@ let prepare_auth_util (ctx : ctx) : (spec option * sdk_error option) =
      (* \`auth: null\` is the documented suppression, and a public API that
       * needs no auth omits the block entirely. Both land here. *)
      | Noval | Null -> ignore (delprop headers (Str cred_name)); (Some spec, None)
-     | _ ->
+${signedArm(spec, 'ignore (delprop headers (Str cred_name))')}     | _ ->
        let name = auth_name options in
        (* A credential left under the declared name would travel beside the renamed one. *)
        if name <> cred_name then ignore (delprop headers (Str cred_name));
@@ -182,7 +198,7 @@ let prepare_auth_util (ctx : ctx) : (spec option * sdk_error option) =
      (* \`auth: null\` is the documented suppression, and a public API that
       * needs no auth omits the block entirely. Both land here. *)
      | Noval | Null -> ignore (delprop query (Str cred_name)); (Some spec, None)
-     | _ ->
+${signedArm(spec, 'ignore (delprop query (Str cred_name))')}     | _ ->
        let name = auth_name options in
        (* A credential left under the declared name would travel beside the renamed one. *)
        if name <> cred_name then ignore (delprop query (Str cred_name));
@@ -227,7 +243,7 @@ let prepare_auth_util (ctx : ctx) : (spec option * sdk_error option) =
      (* \`auth: null\` is the documented suppression, and a public API that
       * needs no auth omits the block entirely. Both land here. *)
      | Noval | Null -> cookie_set headers cred_name None; (Some spec, None)
-     | _ ->
+${signedArm(spec, 'cookie_set headers cred_name None')}     | _ ->
        let name = auth_name options in
        (* A credential left under the declared name would travel beside the renamed one. *)
        if name <> cred_name then cookie_set headers cred_name None;
@@ -259,6 +275,14 @@ let auth_name (options : value) : string =
 }
 
 
+// A signing scheme places no credential: the hmac feature signs each attempt.
+function signedArm(spec: AuthSpec, clear: string): string {
+  return !spec.signed ? '' : `     | _ when (match getpath_s options "__derived__.scheme.kind" with
+         | Str "hmac" -> true | _ -> false) -> ${clear}; (Some spec, None)
+`
+}
+
+
 const BASIC = `       if (match getpath_s options "auth.basic" with Bool b -> b | _ -> false) then begin
          (* True HTTP Basic Auth joins the two credentials, base64-encoded -
           * a single token in the header (the branch below) can never
@@ -286,8 +310,6 @@ const BASIC = `       if (match getpath_s options "auth.basic" with Bool b -> b 
        end
        else
 `
-
-
 
 
 export {

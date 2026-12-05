@@ -8,12 +8,14 @@ public final class Result {
   public var statusText: String = ""
   public var headers: VMap = VMap()
   public var body: Value = .noval
+  // The body verbatim, where the transport read it as text.
+  public var text: String? = nil
   public var err: Error? = nil
   public var resdata: Value = .noval
   public var resmatch: VMap? = nil
 
-  // Feature extensions: pagination signals (paging feature) and the
-  // incremental item iterator (streaming feature).
+  // Feature extensions, set only while their feature is active: pagination
+  // signals (paging) and the incremental item iterator (streaming).
   public var paging: VMap? = nil
   public var streaming: Bool = false
   public var stream: (() -> [Value])? = nil
@@ -31,6 +33,7 @@ public final class Result {
     if let hm = getprop(m, .string("headers")).asMap { headers = hm }
 
     body = getprop(m, .string("body"))
+    text = getprop(m, .string("text")).asString
 
     if let e = getprop(m, .string("err")).asNative as? Error { err = e }
 

@@ -2,6 +2,7 @@
 
 local json = require("dkjson")
 
+---@class BluefinPayconexError
 local BluefinPayconexError = {}
 BluefinPayconexError.__index = BluefinPayconexError
 
@@ -18,6 +19,7 @@ function BluefinPayconexError.new(code, msg, ctx)
   self.msg = msg or ""
   self.result = nil
   self.spec = nil
+  self.status = -1
   CONTEXT[self] = ctx
   return self
 end
@@ -30,6 +32,11 @@ end
 
 function BluefinPayconexError:error()
   return self.msg
+end
+
+
+function BluefinPayconexError:not_found()
+  return 404 == self.status
 end
 
 

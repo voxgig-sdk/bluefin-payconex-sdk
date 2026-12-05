@@ -18,6 +18,35 @@ public static partial class SdkUtility
         return m == "application/json" || m == "text/json" || m.EndsWith("+json");
     }
 
+    // Every response type a point declares, in model order.
+    internal static List<string> DeclaredMedia(object? point)
+    {
+        var res = StructUtils.GetProp(point, "response");
+        var types = new List<string>();
+        if (StructUtils.GetProp(res, "media") is string media && "" != media)
+        {
+            types.Add(media);
+        }
+        if (StructUtils.GetProp(res, "alternatives") is List<object?> alts)
+        {
+            foreach (var alt in alts)
+            {
+                if (StructUtils.GetProp(alt, "media") is string m && "" != m)
+                {
+                    types.Add(m);
+                }
+            }
+        }
+        return types;
+    }
+
+    // The declared type a call names with ctrl.accept, in its declared spelling.
+    internal static string? ChosenMedia(object? point, string accept)
+    {
+        var want = accept.Trim().ToLowerInvariant();
+        return DeclaredMedia(point).FirstOrDefault(media => want == media.ToLowerInvariant());
+    }
+
     // The declared JSON type alone, else every declared type in the model's
     // order; null when no success response declares a body.
     internal static string? AcceptOf(object? point)
@@ -107,12 +136,16 @@ public static partial class SdkUtility
         return headers;
     }
 
-    // Bytes, a Stream or a string, sent as they are. A Stream can be read
-    // once, so it is read here, before the first attempt, and a retry sends
-    // the same bytes again.
-    internal static object? RawBodyOf(Dictionary<string, object?>? reqdata)
+    // Bytes, a Stream, a source or a string, sent as they are. A Stream can be
+    // read once, so it is read here, before the first attempt, and a retry
+    // sends the same bytes again.
+    internal static object? RawBodyOf(Dictionary<string, object?>? sources)
     {
-        var body = reqdata != null && reqdata.TryGetValue(RawBody, out var found) ? found : null;
+        var body = sources != null && sources.TryGetValue(RawBody, out var found) ? found : null;
+        if (body is BinarySource source)
+        {
+            return source.Data;
+        }
         if (body is Stream stream)
         {
             using var buffer = new MemoryStream();

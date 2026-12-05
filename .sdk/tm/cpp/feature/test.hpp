@@ -6,10 +6,12 @@
 #ifndef SDK_FEATURE_TEST_HPP
 #define SDK_FEATURE_TEST_HPP
 
+#include <algorithm>
 #include <string>
 #include <vector>
 
 #include "../core/types.hpp"
+#include "../utility/param.hpp"
 #include "base.hpp"
 #include "options.hpp"
 
@@ -32,10 +34,13 @@ public:
 
     // Ensure entity ids are correct (2-deep maps get id = their key).
     if (entity.is_map()) {
-      Struct::walk(entity, [](const Value& key, const Value& val, const Value& parent,
-                              const std::vector<std::string>& path) -> Value {
+      Value config = ctx->config;
+      Struct::walk(entity, [config](const Value& key, const Value& val, const Value& parent,
+                                    const std::vector<std::string>& path) -> Value {
         if (path.size() == 2 && val.is_map() && key.is_string()) {
           map_put(val, "id", key);
+          std::string idField = declaredIdField(config, path[0]);
+          if (!idField.empty()) map_put(val, idField, key);
         }
         return val;
       });
@@ -57,6 +62,15 @@ public:
   }
 
 private:
+  // The entity's declared identity field (`entity.id.field`), where it names
+  // one other than the `id` every record already carries; empty otherwise.
+  static std::string declaredIdField(const Value& config, const std::string& entityName) {
+    Value field = Struct::getpath(config, {"entity", entityName, "id", "field"});
+    if (!field.is_string()) return "";
+    std::string f = field.as_string();
+    return "id" == f ? "" : f;
+  }
+
   // The key a list's response transform
   // ["`$EACH`", "body", {"`$MERGE`": "`.<key>`"}] reads each item's record
   // under; empty for any other transform.
@@ -122,7 +136,8 @@ private:
     map_put(out, "status", Value(status));
     map_put(out, "statusText", Value("OK"));
     map_put(out, "json", json_thunk(envelope(ctx, data)));
-    map_put(out, "body", Value("not-used"));
+    // Chunks, not text: the mock offers no text.
+    map_put(out, "body", vlist({ Value("not-used") }));
     if (extra.is_map()) {
       for (const auto& kv : *extra.as_map()) map_put(out, kv.first, kv.second);
     }
@@ -135,20 +150,10 @@ private:
     return out;
   }
 
-  Value resolveMatch(CtxPtr ctx, const Value& explicitMatch) {
-    if (explicitMatch.is_map() && !explicitMatch.as_map()->empty()) {
-      return explicitMatch;
-    }
-    for (const Value& src : {ctx->match, ctx->data}) {
-      if (!src.is_map()) continue;
-      Value v = getp(src, "id", Value(nullptr));
-      if (!v.is_null() && !(v.is_string() && v.as_string() == "__UNDEFINED__")) {
-        Value out = vmap();
-        map_put(out, "id", v);
-        return out;
-      }
-    }
-    return vmap();
+  static bool held(const Value& src, const std::string& key) {
+    if (!src.is_map()) return false;
+    Value v = getp(src, key, Value(nullptr));
+    return !is_nullish(v) && !(v.is_string() && v.as_string() == "__UNDEFINED__");
   }
 
   Value serve(CtxPtr ctx, const Value& entity) {
@@ -157,7 +162,7 @@ private:
     if (!entmap.is_map()) entmap = vmap();
 
     if (op->name == "load") {
-      Value args = buildArgs(ctx, op, resolveMatch(ctx, ctx->reqmatch));
+      Value args = buildArgs(ctx, op, ctx->reqmatch);
       std::vector<Value> found = Struct::select(entmap, args);
       Value ent = found.empty() ? Value::undef() : found[0];
       if (is_nullish(ent)) return respond(ctx, 404, Value(nullptr), extra1("statusText", Value("Not found")));
@@ -175,40 +180,22 @@ private:
       Value out = Struct::clone(outlist);
       return respond(ctx, 200, out, Value::undef());
     } else if (op->name == "update" || op->name == "patch") {
-      Value updateMatch = vmap();
-      if (ctx->reqdata.is_map()) {
-        if (map_contains(ctx->reqdata, "id")) {
-          map_put(updateMatch, "id", getp(ctx->reqdata, "id"));
-        }
-        if (op->alias.is_map()) {
-          Value aliasIdRaw = getp(op->alias, "id");
-          if (aliasIdRaw.is_string()) {
-            std::string aliasId = aliasIdRaw.as_string();
-            if (map_contains(ctx->reqdata, aliasId)) {
-              map_put(updateMatch, aliasId, getp(ctx->reqdata, aliasId));
-            }
-          }
-        }
-      }
-      if (!updateMatch.is_map() || updateMatch.as_map()->empty()) {
-        updateMatch = resolveMatch(ctx, vmap());
-      }
-      Value args = buildArgs(ctx, op, updateMatch);
+      // `$body` travels on the wire alone; the record is the rest.
+      Value rec = ctx->reqdata.is_map() ? Struct::clone(ctx->reqdata) : vmap();
+      Struct::delprop(rec, Value("$body"));
+      Value args = buildArgs(ctx, op, rec);
       std::vector<Value> found = Struct::select(entmap, args);
       Value ent = found.empty() ? Value::undef() : found[0];
       // update miss: 404, never another record
       if (is_nullish(ent)) return respond(ctx, 404, Value(nullptr), extra1("statusText", Value("Not found")));
       if (ent.is_map() && ctx->reqdata.is_map()) {
-        // `$body` travels on the wire alone; the record is the rest.
-        Value rec = Struct::clone(ctx->reqdata);
-        Struct::delprop(rec, Value("$body"));
         Struct::merge(vlist({ent, rec}));
       }
       Struct::delprop(ent, Value("$KEY"));
       Value out = Struct::clone(ent);
       return respond(ctx, 200, out, Value::undef());
     } else if (op->name == "remove") {
-      Value args = buildArgs(ctx, op, resolveMatch(ctx, ctx->reqmatch));
+      Value args = buildArgs(ctx, op, ctx->reqmatch);
       std::vector<Value> found = Struct::select(entmap, args);
       Value ent = found.empty() ? Value::undef() : found[0];
       if (ent.is_map()) {
@@ -218,7 +205,7 @@ private:
       return respond(ctx, 200, Value(nullptr), Value::undef());
     } else if (op->name == "create") {
       buildArgs(ctx, op, ctx->reqdata);
-      Value id = ctx->utility->param(ctx, Value("id"));
+      Value id = util::paramValue(ctx, ctx->point, "id");
       if (is_nullish(id)) {
         // deterministic-ish 16-hex-digit id
         static unsigned long long s = 0x2545F4914F6CDD1DULL;
@@ -234,6 +221,8 @@ private:
       if (ent.is_map()) {
         Struct::delprop(ent, Value("$body"));
         map_put(ent, "id", id);
+        std::string idField = declaredIdField(ctx->config, op->entity);
+        if (!idField.empty() && is_nullish(getp(ent, idField))) map_put(ent, idField, id);
         if (id.is_string()) map_put(entmap, id.as_string(), ent);
         Struct::delprop(ent, Value("$KEY"));
         Value out = Struct::clone(ent);
@@ -256,26 +245,26 @@ private:
       int call = netcalls;
 
       if (fopt::foptBool(net, "offline", false)) {
-        netSleep(net, pickLatency(net));
+        netSleep(ctx, fetchdef, net, pickLatency(net));
         throw ctx->makeError("netsim_offline",
             "Simulated network offline (URL was: \"" + url + "\")");
       }
       if (call <= fopt::foptInt(net, "errorTimes", 0)) {
-        netSleep(net, pickLatency(net));
+        netSleep(ctx, fetchdef, net, pickLatency(net));
         throw ctx->makeError("netsim_conn", "Simulated connection error (call " + std::to_string(call) + ")");
       }
       if (call <= fopt::foptInt(net, "failTimes", 0)) {
-        netSleep(net, pickLatency(net));
+        netSleep(ctx, fetchdef, net, pickLatency(net));
         int status = fopt::foptInt(net, "failStatus", 503);
         Value out = vmap();
         map_put(out, "status", Value(status));
         map_put(out, "statusText", Value("Simulated Failure"));
-        map_put(out, "body", Value("not-used"));
+        map_put(out, "body", vlist({ Value("not-used") }));
         map_put(out, "json", json_thunk(Value(nullptr)));
         map_put(out, "headers", vmap());
         return out;
       }
-      netSleep(net, pickLatency(net));
+      netSleep(ctx, fetchdef, net, pickLatency(net));
       return inner(ctx, url, fetchdef);
     };
   }
@@ -293,9 +282,10 @@ private:
     return fixed < 0 ? 0 : fixed;
   }
 
-  void netSleep(const Value& net, int ms) {
-    if (ms <= 0) return;
-    fopt::foptSleep(net)(ms);
+  void netSleep(CtxPtr ctx, const Value& fetchdef, const Value& net, int ms) {
+    if (fopt::fwait(net, fetchdef, ms)) {
+      throw ctx->makeError("request_aborted", "request aborted");
+    }
   }
 
   static bool pointTerminal(const Value& p) {
@@ -347,24 +337,61 @@ private:
     Value qand = vlist();
     Value q = vmap({{"`$AND`", qand}});
 
+    std::string entityName = ctx->entity == nullptr ? std::string("") : ctx->entity->getName();
+    Value idfrom = Struct::getpath(ctx->config, {"entity", entityName, "id", "from"});
+
+    std::vector<std::string> names;
     if (args.is_map()) {
-      for (const auto& key : Struct::keysof(args)) {
-        bool isId = (key == "id");
-        std::vector<Value> selected = Struct::select(reqd, Value(key));
-        Value selv = vlist();
-        for (auto& s : selected) selv.as_list()->push_back(s);
-        bool isReqd = !Struct::isempty(selv);
+      for (const auto& key : Struct::keysof(args)) names.push_back(key);
+    }
 
-        if (isId || isReqd) {
-          Value v = ctx->utility->param(ctx, Value(key));
-          Value ka = getp(op->alias, key);
-
-          Value qor = vlist({vmap({{key, v}})});
-          if (ka.is_string()) {
-            qor.as_list()->push_back(vmap({{ka.as_string(), v}}));
-          }
-          qand.as_list()->push_back(vmap({{"`$OR`", qor}}));
+    // With no id in the call, the entity's held id (or composite parts) stands in.
+    if (!held(args, "id")) {
+      Value parts = Struct::getpath(ctx->config, {"entity", entityName, "id", "parts"});
+      if (!parts.is_list()) parts = opname == "list" ? vlist() : vlist({Value("id")});
+      for (const auto& part : *parts.as_list()) {
+        if (!part.is_string()) continue;
+        std::string pname = part.as_string();
+        if (std::find(names.begin(), names.end(), pname) == names.end() &&
+            (held(ctx->match, pname) || held(ctx->data, pname))) {
+          names.push_back(pname);
         }
+      }
+    }
+
+    for (const auto& key : names) {
+      bool isId = (key == "id");
+      std::vector<Value> selected = Struct::select(reqd, Value(key));
+      Value selv = vlist();
+      for (auto& s : selected) selv.as_list()->push_back(s);
+      bool isReqd = !Struct::isempty(selv);
+
+      if (isId || isReqd) {
+        Value v = util::paramValue(ctx, ctx->point, key);
+        Value ka = getp(op->alias, key);
+
+        Value qor = vlist({vmap({{key, v}})});
+        if (ka.is_string()) {
+          qor.as_list()->push_back(vmap({{ka.as_string(), v}}));
+        }
+
+        // An alternative, never a replacement: a seed keeping the parameter
+        // flat is still found.
+        Value kf = getp(idfrom, key);
+        if (kf.is_string() && kf.as_string() != key) {
+          Value nest = v;
+          std::string path = kf.as_string();
+          size_t end = path.size();
+          while (true) {
+            size_t dot = path.rfind('.', end == 0 ? 0 : end - 1);
+            size_t start = (dot == std::string::npos || dot >= end) ? 0 : dot + 1;
+            nest = vmap({{path.substr(start, end - start), nest}});
+            if (start == 0) break;
+            end = start - 1;
+          }
+          qor.as_list()->push_back(nest);
+        }
+        qand.as_list()->push_back(vmap({{"`$OR`", qor}}));
       }
     }
 

@@ -1,5 +1,5 @@
-// VENDORED: @voxgig/sekreto sdk-20260925-1316-0 (zig/plugins/doppler.zig)
-// Source: https://github.com/voxgig/sekreto @ 163f537960de6813cc393b89843949ca3afa8cfc  [tag: sdk-20260925-1316-0]
+// VENDORED: @voxgig/sekreto sdk-20261204-2100-0 (zig/plugins/doppler.zig)
+// Source: https://github.com/voxgig/sekreto @ 82e890eeebd9c3f6f8bbe9926cf350d7be310f6f  [tag: sdk-20261204-2100-0]
 // License: MIT (c) voxgig - see repository LICENSE. Do not edit: resync from upstream.
 //! Doppler - a sekreto plugin. Needs HTTPS.
 
@@ -58,7 +58,7 @@ pub const DopplerProvider = struct {
         const bearer = try std.fmt.allocPrint(alloc, "Bearer {s}", .{self.token});
         const headers = [_]httpjson.Header{.{ .name = "authorization", .value = bearer }};
 
-        const res = switch (try httpjson.fetchjson(alloc, self.config.io, .GET, url.items, &headers, null)) {
+        const res = switch (try httpjson.fetchjson(alloc, self.config.io, .GET, url.items, &headers, null, self.config.refuse)) {
             .err => |message| return .{ .err = message },
             .ok => |got| got,
         };

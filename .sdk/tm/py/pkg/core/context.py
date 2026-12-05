@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 import random
+from typing import Any
 
 from projectname_sdk.utility.voxgig_struct import voxgig_struct as vs
 from projectname_sdk.core.control import BluefinPayconexControl
@@ -14,9 +15,38 @@ from projectname_sdk.core.helpers import get_ctx_prop, to_map
 
 
 class BluefinPayconexContext:
-    def __init__(self, ctxmap=None, basectx=None):
+    id: str
+    out: dict[str, Any]
+    unexpected_fired: bool
+    client: Any
+    utility: Any
+    ctrl: BluefinPayconexControl
+    meta: dict[str, Any]
+    config: dict[str, Any] | None
+    entopts: dict[str, Any] | None
+    options: dict[str, Any] | None
+    cleancfg: dict[str, Any] | None
+    entity: Any
+    shared: dict[str, Any] | None
+    opmap: dict[str, BluefinPayconexOperation]
+    data: dict[str, Any]
+    reqdata: dict[str, Any]
+    match: dict[str, Any]
+    reqmatch: dict[str, Any]
+    sources: dict[str, Any] | None
+    point: dict[str, Any] | None
+    spec: BluefinPayconexSpec | None
+    result: BluefinPayconexResult | None
+    response: BluefinPayconexResponse | None
+    op: BluefinPayconexOperation
+
+    def __init__(self, ctxmap: dict[str, Any] | None = None,
+                 basectx: BluefinPayconexContext | None = None) -> None:
         self.id = "C" + str(random.randint(10000000, 99999999))
         self.out = {}
+        # Set by make_error as it fires PreUnexpected, which fires once per
+        # operation.
+        self.unexpected_fired = False
 
         if ctxmap is None:
             ctxmap = {}
@@ -51,8 +81,14 @@ class BluefinPayconexContext:
                 self.ctrl.explain = ctrl_raw["explain"]
             if ctrl_raw.get("actor") is not None:
                 self.ctrl.actor = ctrl_raw["actor"]
+            if isinstance(ctrl_raw.get("accept"), str):
+                self.ctrl.accept = ctrl_raw["accept"]
             if isinstance(ctrl_raw.get("paging"), dict):
                 self.ctrl.paging = ctrl_raw["paging"]
+            if isinstance(ctrl_raw.get("transfer"), dict):
+                self.ctrl.transfer = ctrl_raw["transfer"]
+            if ctrl_raw.get("signal") is not None:
+                self.ctrl.signal = ctrl_raw["signal"]
         elif (basectx is not None and basectx.ctrl is not None
               and get_ctx_prop(ctxmap, "opname") is None):
             self.ctrl = basectx.ctrl
@@ -92,6 +128,10 @@ class BluefinPayconexContext:
         else:
             self.options = None
 
+        # The clean registry, beside the options rather than in them.
+        cc = get_ctx_prop(ctxmap, "cleancfg")
+        self.cleancfg = cc if cc is not None else getattr(basectx, "cleancfg", None)
+
         # Entity
         e = get_ctx_prop(ctxmap, "entity")
         if e is not None:
@@ -114,11 +154,9 @@ class BluefinPayconexContext:
         om = get_ctx_prop(ctxmap, "opmap")
         if isinstance(om, dict):
             self.opmap = om
-        elif basectx is not None:
+        elif basectx is not None and basectx.opmap is not None:
             self.opmap = basectx.opmap
         else:
-            self.opmap = None
-        if self.opmap is None:
             self.opmap = {}
 
         # Data
@@ -126,6 +164,10 @@ class BluefinPayconexContext:
         self.reqdata = to_map(get_ctx_prop(ctxmap, "reqdata")) or {}
         self.match = to_map(get_ctx_prop(ctxmap, "match")) or {}
         self.reqmatch = to_map(get_ctx_prop(ctxmap, "reqmatch")) or {}
+
+        # The values of the point's binary fields, lifted out of reqdata;
+        # None until the lift has run.
+        self.sources = None
 
         # Point
         pt = get_ctx_prop(ctxmap, "point")
@@ -167,7 +209,7 @@ class BluefinPayconexContext:
         opname = get_ctx_prop(ctxmap, "opname") or ""
         self.op = self.resolve_op(opname)
 
-    def resolve_op(self, opname):
+    def resolve_op(self, opname: str) -> BluefinPayconexOperation:
         # Cache key is `<entity>:<opname>` so two entities with the same op
         # (e.g. both have a "list") get distinct cached Operations. Keying
         # on opname alone caused the first-resolved entity's points to be
@@ -205,12 +247,12 @@ class BluefinPayconexContext:
         # Every request racing to build this Operation gets the one stored first.
         return self.opmap.setdefault(cache_key, op)
 
-    def make_error(self, code, msg):
+    def make_error(self, code: str, msg: str) -> BluefinPayconexError:
         return BluefinPayconexError(code, msg, self)
 
     # The serialised context leaves the pipeline (a logger, an error dump),
     # so it is cleaned; the live fields stay raw for the pipeline's own use.
-    def to_json(self):
+    def to_json(self) -> Any:
         record = {
             "id": self.id,
             "op": self.op,
@@ -222,5 +264,5 @@ class BluefinPayconexContext:
         clean = getattr(self.utility, "clean", None) if self.utility is not None else None
         return clean(self, record) if callable(clean) else record
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return self.__class__.__name__ + "(" + repr(self.to_json()) + ")"

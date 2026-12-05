@@ -3,16 +3,32 @@ declare(strict_types=1);
 
 // BluefinPayconex SDK utility: result_body
 
+require_once __DIR__ . '/Media.php';
+
 class BluefinPayconexResultBody
 {
     public const PREVIEW_LENGTH = 160;
 
+    /**
+     * @param BluefinPayconexContext $ctx
+     * @return ?BluefinPayconexResult
+     */
     public static function call(BluefinPayconexContext $ctx): ?BluefinPayconexResult
     {
         $response = $ctx->response;
         $result = $ctx->result;
-        if ($result && $response && $response->json_func && $response->body) {
+        $raw = is_array($ctx->utility?->codec) ? ($ctx->utility->codec['raw'] ?? null) : null;
+        if ($result && $response && is_callable($raw) &&
+            'raw' === \Voxgig\Struct\Struct::getpath($ctx->point, 'response.kind') &&
+            null === $result->err && null === $response->err && $result->status < 400) {
+            $raw($ctx);
+            return $result;
+        }
+        if ($result && $response && $response->json_func && null !== $response->body) {
             $result->body = ($response->json_func)();
+        }
+        if ($result && $response && is_string($response->body)) {
+            $result->text = $response->body;
         }
         if ($result && $response && $response->unreadable) {
             $sent = null !== $ctx->spec ? $ctx->spec->headers : null;
@@ -25,17 +41,27 @@ class BluefinPayconexResultBody
     // A body that is not JSON. An HTTP failure keeps its own error, with the
     // response described; otherwise the code tells a wrong content type from
     // malformed JSON.
+    /**
+     * @param BluefinPayconexContext $ctx
+     * @param int $status
+     * @param mixed $headers
+     * @param mixed $text
+     * @param mixed $sent
+     * @param mixed $failed
+     * @return mixed the error to raise
+     */
     public static function unreadable(BluefinPayconexContext $ctx, int $status, mixed $headers,
         mixed $text, mixed $sent, mixed $failed): mixed
     {
-        $type = self::header($headers, 'content-type');
-        $agent = (string)($ctx->utility->clean)($ctx, self::header($sent, 'user-agent'));
+        $type = BluefinPayconexMedia::headerValue($headers, 'content-type');
+        $agent = (string)($ctx->utility->clean)($ctx, BluefinPayconexMedia::headerValue($sent, 'user-agent'));
         if ('' === $agent) {
             $agent = 'transport default';
         }
         $detail = "HTTP {$status}, content-type " . ('' === $type ? 'none' : $type) .
             ", user-agent {$agent}";
-        if (null !== $text) {
+        // Only text is quoted: bytes are a file's, by the model or by their type.
+        if (null !== $text && !BluefinPayconexMedia::isBinaryResponse($ctx->point, $type)) {
             $detail .= ', body: ' . self::preview($ctx, $text);
         }
 
@@ -58,19 +84,6 @@ class BluefinPayconexResultBody
         }
         return $ctx->make_error('response_content_type',
             "response: expected JSON, got {$type} ({$detail})");
-    }
-
-    private static function header(mixed $headers, string $name): string
-    {
-        if (!is_array($headers)) {
-            return '';
-        }
-        foreach ($headers as $key => $val) {
-            if (strtolower((string)$key) === $name) {
-                return (string)$val;
-            }
-        }
-        return '';
     }
 
     // Cleaned whole: a secret the bound would split could leave its prefix.

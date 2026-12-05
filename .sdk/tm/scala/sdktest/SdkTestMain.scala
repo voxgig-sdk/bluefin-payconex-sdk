@@ -112,7 +112,12 @@ object SdkTestMain {
     var headers: JMap[String, Object] = null
     var body: Object = null
     var ctrl: JMap[String, Object] = null
+    var reqmatch: JMap[String, Object] = null
+    var reqdata: JMap[String, Object] = null
     def withOp(o: String): FhOpSpec = { op = o; this }
+    def withEntity(e: String): FhOpSpec = { entity = e; this }
+    def withReqmatch(m: JMap[String, Object]): FhOpSpec = { reqmatch = m; this }
+    def withReqdata(d: JMap[String, Object]): FhOpSpec = { reqdata = d; this }
     def withPath(p: String): FhOpSpec = { path = p; this }
     def withMethod(m: String): FhOpSpec = { method = m; this }
     def withHeaders(h: JMap[String, Object]): FhOpSpec = { headers = h; this }
@@ -128,6 +133,10 @@ object SdkTestMain {
     var result: Result = null
     var ctx: Context = null
   }
+
+  // Which request argument an operation reads, as the generated Context decides.
+  def fhOpInput(op: String): String =
+    if ("create" == op || "update" == op || "patch" == op) "data" else "match"
 
   def fhDefaultMethod(op: String): String = op match {
     case "create" => "POST"; case "update" | "patch" => "PATCH"; case "remove" => "DELETE"; case _ => "GET"
@@ -166,9 +175,11 @@ object SdkTestMain {
       val ctxmap = new LinkedHashMap[String, Object]()
       ctxmap.put("opname", opname)
       ctxmap.put("ctrl", ctrl)
+      ctxmap.put("reqmatch", if (o.reqmatch == null) new LinkedHashMap[String, Object]() else o.reqmatch)
+      ctxmap.put("reqdata", if (o.reqdata == null) new LinkedHashMap[String, Object]() else o.reqdata)
       val ctx = utility.makeContext(ctxmap, rootctx)
       val opdef = new LinkedHashMap[String, Object]()
-      opdef.put("entity", entity); opdef.put("name", opname)
+      opdef.put("entity", entity); opdef.put("name", opname); opdef.put("input", fhOpInput(opname))
       ctx.op = new Operation(opdef)
 
       utility.featureHook(ctx, "PostConstructEntity")
@@ -193,7 +204,11 @@ object SdkTestMain {
 
       val fetchdef = new LinkedHashMap[String, Object]()
       fetchdef.put("url", ctx.spec.url); fetchdef.put("method", ctx.spec.method); fetchdef.put("headers", ctx.spec.headers)
-      if (ctx.spec.body != null) fetchdef.put("body", ctx.spec.body)
+      // Serialised, as makeFetchDef serialises a structured body.
+      if (ctx.spec.body != null) fetchdef.put("body",
+        if (Struct.isnode(ctx.spec.body)) Struct.jsonify(ctx.spec.body) else ctx.spec.body)
+      if (ctx.ctrl.signal != null) fetchdef.put("signal", ctx.ctrl.signal)
+      ctx.out.put("fetchdef", fetchdef)
 
       var response: Object = null
       var fetchErr: RuntimeException = null
@@ -229,8 +244,12 @@ object SdkTestMain {
     }
   }
 
-  def fhMake(server: FetcherFn, features: FhFeature*): FhHarness = {
-    val client = BluefinPayconexSDK.testSDK()
+  def fhMake(server: FetcherFn, features: FhFeature*): FhHarness = fhMakeWith(null, server, features: _*)
+
+  // fhMakeWith is fhMake over a client built with the given SDK options, so a
+  // test can reach the SDK's real clean with a registered secret.
+  def fhMakeWith(sdkopts: JMap[String, Object], server: FetcherFn, features: FhFeature*): FhHarness = {
+    val client = BluefinPayconexSDK.testSDK(null, sdkopts)
     client.features = new ArrayList[Feature]()
 
     val utility = client.getUtility()
@@ -313,6 +332,34 @@ object SdkTestMain {
     { val clk = new FhClock(); val f = new NetsimFeature()
       val h = fhMake(null, fhF(f, om("latency" -> om("min" -> I(100), "max" -> I(300)), "seed" -> I(7), "sleep" -> f0(clk.sleepFn))))
       h.op(fhOp("load")); check("netsim.ranged", clk.t >= 100 && clk.t < 300, "expected latency in [100,300), got " + clk.t) }
+  }
+
+  // A signal done soon after the call starts ends each wait at once, and the
+  // call fails as request_aborted.
+  private def testCancel(): Unit = {
+    def cancelling(): JMap[String, Object] = {
+      val signal = new java.util.concurrent.CompletableFuture[Object]()
+      java.util.concurrent.CompletableFuture.delayedExecutor(50, java.util.concurrent.TimeUnit.MILLISECONDS)
+        .execute(() => signal.cancel(true))
+      om("signal" -> signal)
+    }
+    def aborted(name: String, h: FhHarness, within: Long): Unit = {
+      val started = System.nanoTime()
+      val r = h.op(fhOp("load").withCtrl(cancelling()))
+      val took = (System.nanoTime() - started) / 1000000L
+      eq(name + ".code", "request_aborted", fhErrCode(r.err))
+      check(name + ".prompt", took < within, "settled after " + took + " ms")
+    }
+    { val rec = new FhRecorder(); rec.reply = (n, fd) => fhResponse(503, null, null)
+      aborted("cancel.retry", fhMake((c, u, fd) => rec.fetch(c, u, fd), fhF(new RetryFeature(),
+        om("retries" -> I(3), "minDelay" -> I(20000), "maxDelay" -> I(20000), "jitter" -> B(false)))), 5000)
+      eqI("cancel.retry.calls", 1, rec.calls.size()) }
+    aborted("cancel.netsim", fhMake(null, fhF(new NetsimFeature(), om("latency" -> I(20000)))), 5000)
+    { val h = fhMake(null, fhF(new RatelimitFeature(), om("rate" -> java.lang.Double.valueOf(0.05), "burst" -> I(1))))
+      check("cancel.ratelimit.first", h.op(fhOp("load")).ok, "the first call has a token")
+      aborted("cancel.ratelimit", h, 5000) }
+    { val rec = new FhRecorder(); rec.reply = (n, fd) => { Thread.sleep(3000); fhResponse(200, null, null) }
+      aborted("cancel.timeout", fhMake((c, u, fd) => rec.fetch(c, u, fd), fhF(new TimeoutFeature(), om("ms" -> I(20000)))), 2000) }
   }
 
   private def testRetry(): Unit = {
@@ -406,6 +453,56 @@ object SdkTestMain {
     { val rec = new FhRecorder()
       val h = fhMake((c, u, fd) => rec.fetch(c, u, fd), fhF(new CacheFeature(), om("active" -> B(false))))
       h.op(fhOp("load").withPath("/x")); h.op(fhOp("load").withPath("/x")); eqI("cache.inactive", 2, rec.calls.size()) }
+    // A body that declares another type than JSON passes by, unread.
+    { val sent = new java.util.ArrayList[JMap[String, Object]]()
+      val rec = new FhRecorder()
+      rec.reply = (n, fd) => {
+        val res = fhResponse(200, null, om("content-type" -> "audio/wav"))
+        res.put("body", "RIFF".getBytes)
+        sent.add(res)
+        res
+      }
+      val f = new CacheFeature()
+      val h = fhMake((c, u, fd) => rec.fetch(c, u, fd), fhF(f, om("ttl" -> I(10000))))
+      val a = h.op(fhOp("load").withPath("/w/1/audio")); val b = h.op(fhOp("load").withPath("/w/1/audio"))
+      eqI("cache.notJson.calls", 2, rec.calls.size())
+      check("cache.notJson.first", a.ctx.response != null &&
+        (sent.get(0).get("body") eq a.ctx.response.body) &&
+        (sent.get(0).get("headers") eq a.ctx.response.headers),
+        "the cache handed on a copy it had read")
+      check("cache.notJson.second", b.ctx.response != null &&
+        (sent.get(1).get("body") eq b.ctx.response.body) &&
+        (sent.get(1).get("headers") eq b.ctx.response.headers),
+        "the cache handed on a copy it had read")
+      eqI("cache.notJson.bypass", 2, f.bypass) }
+    { val rec = new FhRecorder()
+      val h = fhMake((c, u, fd) => rec.fetch(c, u, fd), fhF(new CacheFeature(), om("ttl" -> I(10000))))
+      h.op(fhOp("load").withPath("/w/1").withHeaders(om("x-tenant" -> "tenant-a")))
+      h.op(fhOp("load").withPath("/w/1").withHeaders(om("X-Tenant" -> "tenant-b")))
+      eqI("cache.tenantHeader", 2, rec.calls.size())
+      h.op(fhOp("load").withPath("/w/1").withHeaders(om("x-tenant" -> "tenant-b")))
+      eqI("cache.sameHeaders", 2, rec.calls.size()) }
+    { val rec = new FhRecorder(); val f = new CacheFeature()
+      val h = fhMake((c, u, fd) => rec.fetch(c, u, fd), fhF(f, om("ttl" -> I(10000))))
+      val paths = Seq("/w/1", "/w", "/w/1/part", "/other/1", "/w/2")
+      paths.foreach(p => h.op(fhOp("load").withPath(p)))
+      h.op(fhOp("update").withMethod("PUT").withPath("/w/1"))
+      paths.foreach(p => h.op(fhOp("load").withPath(p)))
+      eqI("cache.writeDrops", 9, rec.calls.size()); eqI("cache.writeKeepsOther", 2, f.hit) }
+    for (control <- Seq("no-store", "private", "No-Cache", "max-age=60, private")) {
+      val rec = new FhRecorder()
+      rec.reply = (n, fd) => fhResponse(200, om("ok" -> B(true)), om("Cache-Control" -> control))
+      val h = fhMake((c, u, fd) => rec.fetch(c, u, fd), fhF(new CacheFeature(), om("ttl" -> I(10000))))
+      h.op(fhOp("load").withPath("/w")); h.op(fhOp("load").withPath("/w"))
+      eqI("cache.unstored " + control, 2, rec.calls.size())
+    }
+    { val clk = new FhClock(); val rec = new FhRecorder()
+      rec.reply = (n, fd) => fhResponse(200, om("ok" -> B(true)), om("cache-control" -> "max-age=1"))
+      val h = fhMake((c, u, fd) => rec.fetch(c, u, fd), fhF(new CacheFeature(), om("ttl" -> I(10000), "now" -> f0(clk.nowFn))))
+      h.op(fhOp("load").withPath("/w")); clk.advance(500); h.op(fhOp("load").withPath("/w"))
+      eqI("cache.insideMaxAge", 1, rec.calls.size())
+      clk.advance(600); h.op(fhOp("load").withPath("/w"))
+      eqI("cache.maxAge", 2, rec.calls.size()) }
   }
 
   private def testIdempotency(): Unit = {
@@ -446,6 +543,142 @@ object SdkTestMain {
       check("rbac.inactive", h.op(fhOp("load")).ok, "inactive rbac must not deny") }
   }
 
+  // A custom action is `$action` in the request argument, and its keys name
+  // it: `<entity>.<op>:<action>`, most specific first.
+  private def testActionKeys(): Unit = {
+    def audio(): JMap[String, Object] = om("$action" -> "audio", "id" -> "e1")
+    def record(): JMap[String, Object] = om("id" -> "e1")
+    def load(): FhOpSpec = fhOp("load").withEntity("episode")
+    { val rec = new FhRecorder(); val f = new RbacFeature()
+      val h = fhMake((c, u, fd) => rec.fetch(c, u, fd), fhF(f, om(
+        "rules" -> om("episode.load" -> "read", "episode.load:audio" -> "audio"), "permissions" -> jl("read"))))
+      val plain = h.op(load().withReqmatch(record()))
+      check("actionKeys.rbac.record", plain.ok, "expected the record granted: " + plain.err)
+      val r = h.op(load().withReqmatch(audio()))
+      eq("actionKeys.rbac.action", "rbac_denied", fhErrCode(r.err))
+      check("actionKeys.rbac.message", r.err != null && r.err.getMessage.contains("operation \"load:audio\""),
+        "expected the action named: " + r.err)
+      eqI("actionKeys.rbac.calls", 1, rec.calls.size())
+      eq("actionKeys.rbac.last", "audio", f.last.get("action")) }
+    { val h = fhMake(null, fhF(new RbacFeature(), om(
+        "rules" -> om("episode.load" -> "read", "episode.load:audio" -> "audio"), "permissions" -> jl("audio"))))
+      eq("actionKeys.rbac.granted.record", "rbac_denied", fhErrCode(h.op(load().withReqmatch(record())).err))
+      val r = h.op(load().withReqmatch(audio()))
+      check("actionKeys.rbac.granted.action", r.ok, "expected the action granted: " + r.err) }
+    { val h = fhMake(null, fhF(new RbacFeature(), om("rules" -> om("episode.load" -> "read"), "permissions" -> jl())))
+      eq("actionKeys.rbac.fallback", "rbac_denied", fhErrCode(h.op(load().withReqmatch(audio())).err)) }
+    { val h = fhMake(null, fhF(new RbacFeature(), om("rules" -> om("episode.create:upload" -> "write"), "permissions" -> jl())))
+      eq("actionKeys.rbac.reqdata", "rbac_denied",
+        fhErrCode(h.op(fhOp("create").withEntity("episode").withReqdata(om("$action" -> "upload"))).err))
+      val r = h.op(fhOp("create").withEntity("episode").withReqmatch(om("$action" -> "upload")))
+      check("actionKeys.rbac.reqmatchIgnored", r.ok, "expected reqmatch ignored on a data op: " + r.err) }
+    { val f = new MetricsFeature()
+      val h = fhMake(null, fhF(f, null))
+      h.op(load().withReqmatch(record())); h.op(load().withReqmatch(audio())); h.op(load().withReqmatch(audio()))
+      eqI("actionKeys.metrics.total", 3, f.total.count)
+      eqI("actionKeys.metrics.record", 1, f.ops.get("episode.load").count)
+      eqI("actionKeys.metrics.action", 2, f.ops.get("episode.load:audio").count) }
+    { val f = new AuditFeature()
+      val h = fhMake(null, fhF(f, null))
+      h.op(load().withReqmatch(record())); h.op(load().withReqmatch(audio()))
+      check("actionKeys.audit.plain", !f.records.get(0).containsKey("action"), "a plain record has no action")
+      eq("actionKeys.audit.plain.op", "load", f.records.get(0).get("op"))
+      eq("actionKeys.audit.action", "audio", f.records.get(1).get("action"))
+      eq("actionKeys.audit.action.op", "load", f.records.get(1).get("op")) }
+    { val sunk = new ArrayList[CostRecord](); val f = new CostFeature()
+      val sink: Consumer[CostRecord] = (r) => sunk.add(r)
+      val h = fhMake(null, fhF(f, om("rates" -> om("episode.load" -> I(1), "episode.load:audio" -> I(5)), "sink" -> sink)))
+      h.op(load().withReqmatch(record())); h.op(load().withReqmatch(audio()))
+      check("actionKeys.cost.total", 6.0 == f.total.amount, "total " + f.total.amount)
+      eqI("actionKeys.cost.record.calls", 1, f.ops.get("episode.load").calls)
+      check("actionKeys.cost.record.amount", 1.0 == f.ops.get("episode.load").amount, "amount " + f.ops.get("episode.load").amount)
+      eqI("actionKeys.cost.action.calls", 1, f.ops.get("episode.load:audio").calls)
+      check("actionKeys.cost.action.amount", 5.0 == f.ops.get("episode.load:audio").amount, "amount " + f.ops.get("episode.load:audio").amount)
+      check("actionKeys.cost.sink.plain", sunk.get(0).action == null, "a plain record has no action")
+      eq("actionKeys.cost.sink.action", "audio", sunk.get(1).action)
+      eq("actionKeys.cost.last", "audio", f.last.action) }
+    { val f = new CostFeature()
+      val h = fhMake(null, fhF(f, om("rates" -> om("episode.load" -> I(2), "*" -> I(9)))))
+      h.op(load().withReqmatch(audio()))
+      eqI("actionKeys.cost.fallback.calls", 1, f.ops.get("episode.load:audio").calls)
+      check("actionKeys.cost.fallback.amount", 2.0 == f.ops.get("episode.load:audio").amount, "amount " + f.ops.get("episode.load:audio").amount) }
+  }
+
+  // The caller's action can carry a registered secret; what a consumer reads
+  // is cleaned, while a rule or rate still names the raw action.
+  private def testActionKeysClean(): Unit = {
+    val secret = "SECRETACTION9"
+    def withSecret(): JMap[String, Object] = om("$action" -> secret, "id" -> "e1")
+    def audio(): JMap[String, Object] = om("$action" -> "audio", "id" -> "e1")
+    def load(): FhOpSpec = fhOp("load").withEntity("episode")
+    def noSecret(name: String, keys: java.util.Set[String]): Unit = {
+      val it = keys.iterator()
+      while (it.hasNext) { val k = it.next(); check(name, !k.contains(secret), "names the secret: " + k) }
+    }
+    { val f = new RbacFeature()
+      val h = fhMakeWith(om("apikey" -> secret), null, fhF(f, om(
+        "rules" -> om(("episode.load:" + secret) -> "audio"), "permissions" -> jl())))
+      eq("actionKeysClean.rbac.rule", "rbac_denied", fhErrCode(h.op(load().withReqmatch(withSecret())).err))
+      check("actionKeysClean.rbac.last", !String.valueOf(f.last.get("action")).contains(secret),
+        "the recorded action is the secret: " + f.last.get("action"))
+      eq("actionKeysClean.rbac.mask", "[redacted]", f.last.get("action")) }
+    { val f = new MetricsFeature()
+      val h = fhMakeWith(om("apikey" -> secret), null, fhF(f, null))
+      h.op(load().withReqmatch(withSecret())); h.op(load().withReqmatch(audio()))
+      noSecret("actionKeysClean.metrics.keys", f.ops.keySet())
+      check("actionKeysClean.metrics.mask", f.ops.get("episode.load:[redacted]") != null, "keys " + f.ops.keySet())
+      check("actionKeysClean.metrics.plain", f.ops.get("episode.load:audio") != null, "keys " + f.ops.keySet()) }
+    { val f = new CostFeature()
+      val h = fhMakeWith(om("apikey" -> secret), null, fhF(f, om(
+        "rates" -> om(("episode.load:" + secret) -> I(7), "episode.load" -> I(1)))))
+      h.op(load().withReqmatch(withSecret())); h.op(load().withReqmatch(audio()))
+      noSecret("actionKeysClean.cost.keys", f.ops.keySet())
+      val masked = f.ops.get("episode.load:[redacted]")
+      check("actionKeysClean.cost.rate", masked != null && 7.0 == masked.amount, "keys " + f.ops.keySet())
+      val plain = f.ops.get("episode.load:audio")
+      check("actionKeysClean.cost.plain", plain != null && 1.0 == plain.amount, "keys " + f.ops.keySet()) }
+    { val rbac = new RbacFeature(); val metrics = new MetricsFeature(); val cost = new CostFeature()
+      val h = fhMakeWith(om("clean" -> om("keys" -> "action")), null,
+        fhF(rbac, om("rules" -> om("episode.load:audio" -> "audio"), "permissions" -> jl("audio"))),
+        fhF(metrics, null),
+        fhF(cost, om("rates" -> om("episode.load:audio" -> I(5)))))
+      val r = h.op(load().withReqmatch(audio()))
+      check("actionKeysClean.sensitive.rule", r.ok, "expected the raw action's rule to grant: " + r.err)
+      eq("actionKeysClean.sensitive.rbac", "[redacted]", rbac.last.get("action"))
+      check("actionKeysClean.sensitive.metrics", metrics.ops.get("episode.load:[redacted]") != null, "keys " + metrics.ops.keySet())
+      val c = cost.ops.get("episode.load:[redacted]")
+      check("actionKeysClean.sensitive.cost", c != null && 5.0 == c.amount, "keys " + cost.ops.keySet()) }
+  }
+
+  private def testAllowAction(): Unit = {
+    val plain = om("method" -> "GET", "parts" -> jl("episode", "{id}"), "select" -> om("exist" -> jl("id")))
+    val audio = om("method" -> "GET", "parts" -> jl("episode", "{id}", "audio"),
+      "select" -> om("exist" -> jl("id"), "$action" -> "audio"))
+    def point(allow: String, reqmatch: JMap[String, Object]): Object = {
+      val client = BluefinPayconexSDK.testSDK()
+      val utility = client.getUtility()
+      val ctxmap = new LinkedHashMap[String, Object]()
+      ctxmap.put("opname", "load"); ctxmap.put("client", client); ctxmap.put("utility", utility)
+      val ctx = utility.makeContext(ctxmap, client.getRootCtx())
+      ctx.op = new Operation(om("name" -> "load", "entity" -> "episode", "input" -> "match", "points" -> jl(plain, audio)))
+      ctx.options = om("allow" -> om("op" -> allow))
+      ctx.reqmatch = reqmatch
+      ctx.matchData = new LinkedHashMap[String, Object]()
+      try utility.makePoint(ctx)
+      catch { case e: SdkError => e.code }
+    }
+    val action = om("$action" -> "audio", "id" -> "e1")
+    val record = om("id" -> "e1")
+    check("allowAction.action", audio eq point("episode.load:audio", action), "expected the audio point")
+    eq("allowAction.record", "point_op_allow", point("episode.load:audio", record))
+    check("allowAction.anyCase", audio eq point("Episode.Load:AUDIO", action), "expected the audio point")
+    eq("allowAction.other", "point_op_allow", point("episode.load:video", action))
+    check("allowAction.entityOp", audio eq point("episode.load", action), "expected the audio point")
+    check("allowAction.op", audio eq point("load", action), "expected the audio point")
+    check("allowAction.op.record", plain eq point("load", record), "expected the plain point")
+    eq("allowAction.list", "point_op_allow", point("list", record))
+  }
+
   private def testMetrics(): Unit = {
     { val f = new MetricsFeature()
       val h = fhMake(null, fhF(new NetsimFeature(), om("failTimes" -> I(1), "failStatus" -> I(500))), fhF(f, null))
@@ -458,6 +691,32 @@ object SdkTestMain {
     { val f = new MetricsFeature()
       val h = fhMake(null, fhF(f, om("active" -> B(false))))
       h.op(fhOp("load")); eqI("metrics.inactive", 0, f.total.count) }
+  }
+
+  // clean masks a value by the name of its field, and an operation or an actor
+  // is no field: a name holding a sensitive word reaches the sink in full.
+  private def testSensitiveNames(): Unit = {
+    { val seen = new ArrayList[JMap[String, Object]](); val f = new MetricsFeature()
+      val sink: Consumer[JMap[String, Object]] = (m) => seen.add(m)
+      val h = fhMake(null, fhF(f, om("sink" -> sink)))
+      h.op(fhOp("list").withEntity("api_key_scope")); h.op(fhOp("load").withEntity("token"))
+      eqI("sensitiveNames.metrics.calls", 2, seen.size())
+      val ops = seen.get(1).get("ops").asInstanceOf[JMap[String, Object]]
+      def count(m: Object): Object = if (m == null) null else m.asInstanceOf[JMap[String, Object]].get("count")
+      eq("sensitiveNames.metrics.apiKeyScope", I(1), count(ops.get("api_key_scope.list")))
+      eq("sensitiveNames.metrics.token", I(1), count(ops.get("token.load")))
+      eq("sensitiveNames.metrics.total", I(2), count(seen.get(1).get("total"))) }
+    { val sunk = new ArrayList[CostRecord](); val f = new CostFeature()
+      val sink: Consumer[CostRecord] = (r) => sunk.add(r)
+      val h = fhMake(null, fhF(f, om("unit" -> I(1), "sink" -> sink)))
+      h.op(fhOp("list").withEntity("api_key_scope").withCtrl(om("actor" -> "token-bot")))
+      eq("sensitiveNames.cost.entity", "api_key_scope", sunk.get(0).entity)
+      eq("sensitiveNames.cost.actor", "token-bot", sunk.get(0).actor)
+      val op = f.ops.get("api_key_scope.list")
+      check("sensitiveNames.cost.op", op != null && 1 == op.calls && 1.0 == op.amount, "ops " + f.ops.keySet())
+      val actor = f.actors.get("token-bot")
+      check("sensitiveNames.cost.actorBucket", actor != null && 1 == actor.calls && 1.0 == actor.amount,
+        "actors " + f.actors.keySet()) }
   }
 
   private def testTelemetry(): Unit = {
@@ -498,6 +757,43 @@ object SdkTestMain {
     { val f = new DebugFeature()
       val h = fhMake(null, fhF(f, om("active" -> B(false))))
       h.op(fhOp("load")); eqI("debug.inactive", 0, f.entries.size()) }
+    { val off = new DebugFeature()
+      fhMake(null, fhF(off, null)).op(fhOp("load"))
+      eq("debug.trace.off", B(false), B(off.entries.get(0).containsKey("trace")))
+      val f = new DebugFeature()
+      val h = fhMake(null, fhF(f, om("trace" -> B(true))))
+      val o = fhOp("create").withReqdata(om("name" -> "w1")).withQuery(om("q" -> "x"))
+        .withHeaders(om("authorization" -> "Bearer secret", "x-plain" -> "kept"))
+      o.body = om("name" -> "w1")
+      h.op(o)
+      val trace = Helpers.toMapAny(f.entries.get(0).get("trace"))
+      val context = Helpers.toMapAny(trace.get("context"))
+      val spec = Helpers.toMapAny(trace.get("spec"))
+      val fetchdef = Helpers.toMapAny(trace.get("fetchdef"))
+      eq("debug.trace.context.op", "create", context.get("op"))
+      eq("debug.trace.context.reqdata", jl("name"), context.get("reqdata"))
+      eq("debug.trace.spec.method", "POST", spec.get("method"))
+      eq("debug.trace.spec.query", om("q" -> "x"), spec.get("query"))
+      eq("debug.trace.spec.body", om("name" -> "w1"), spec.get("body"))
+      eq("debug.trace.spec.auth", "[redacted]", Helpers.toMapAny(spec.get("headers")).get("authorization"))
+      eq("debug.trace.fetchdef.method", "POST", fetchdef.get("method"))
+      eq("debug.trace.fetchdef.url", B(true), B(String.valueOf(fetchdef.get("url")).contains("q=x")))
+      eq("debug.trace.fetchdef.headers", "kept", Helpers.toMapAny(fetchdef.get("headers")).get("x-plain")) }
+    { val field = "CANARY-PW-j4k8m2n6p0"
+      val seen = new ArrayList[JMap[String, Object]](); val f = new DebugFeature()
+      val oe: Consumer[JMap[String, Object]] = (m) => seen.add(m)
+      val rec = new FhRecorder()
+      val h = fhMake((c, u, fd) => rec.fetch(c, u, fd), fhF(f, om("trace" -> B(true), "onEntry" -> oe)))
+      val o = fhOp("create").withReqdata(om("name" -> "w1", "password" -> field))
+      o.body = om("name" -> "w1", "password" -> field)
+      h.op(o)
+      val sent = rec.fetchdef(0).get("body") match { case s: String => s; case _ => "" }
+      check("debug.trace.body.sent", sent.contains(field), "expected the transport to be handed the field, got " + sent)
+      check("debug.trace.body.buffer", !String.valueOf(f.entries).contains(field), "the field left the buffer: " + f.entries)
+      check("debug.trace.body.onEntry", !String.valueOf(seen).contains(field), "the field left through onEntry: " + seen)
+      val fetchdef = Helpers.toMapAny(Helpers.toMapAny(f.entries.get(0).get("trace")).get("fetchdef"))
+      eq("debug.trace.body.size", I(sent.length), fetchdef.get("bodySize"))
+      check("debug.trace.body.absent", !fetchdef.containsKey("body"), "expected no body, got " + fetchdef) }
   }
 
   private def testAudit(): Unit = {
@@ -517,6 +813,28 @@ object SdkTestMain {
     { val f = new AuditFeature()
       val h = fhMake(null, fhF(f, om("active" -> B(false))))
       h.op(fhOp("load")); eqI("audit.inactive", 0, f.records.size()) }
+  }
+
+  private def testCorrelation(): Unit = {
+    { val telemetry = new TelemetryFeature(); val debug = new DebugFeature(); val audit = new AuditFeature()
+      val h = fhMake(null, fhF(telemetry, null), fhF(debug, null), fhF(audit, null))
+      h.op(fhOp("load")); h.op(fhOp("list"))
+      def ids(recs: JList[JMap[String, Object]]): JList[Object] = {
+        val out = new ArrayList[Object]()
+        val it = recs.iterator()
+        while (it.hasNext) out.add(it.next().get("correlationId"))
+        out
+      }
+      val calls = ids(audit.records)
+      eqI("correlation.calls", 2, calls.size())
+      val it = calls.iterator()
+      while (it.hasNext) {
+        val id = it.next()
+        check("correlation.id", id.isInstanceOf[String] && "" != id, "expected a context id, got " + calls)
+      }
+      check("correlation.distinct", 2 == calls.size() && !jeq(calls.get(0), calls.get(1)), "expected a different id per call, got " + calls)
+      eq("correlation.spans", calls, ids(telemetry.spans))
+      eq("correlation.debug", calls, ids(debug.entries)) }
   }
 
   private def testClienttrack(): Unit = {
@@ -559,6 +877,36 @@ object SdkTestMain {
     { val rec = new FhRecorder()
       val h = fhMake((c, u, fd) => rec.fetch(c, u, fd), fhF(new PagingFeature(), om("active" -> B(false))))
       h.op(fhOp("list").withPath("/w")); check("paging.inactive", !rec.url(0).contains("page="), "url=" + rec.url(0)) }
+
+    // The documented hasMore loop, one request per page.
+    def walk(name: String, reply: Int => JMap[String, Object], want: Seq[String],
+        options: JMap[String, Object] = null): JMap[String, Object] = {
+      val rec = new FhRecorder()
+      rec.reply = (n, fd) => reply(n.intValue)
+      val h = fhMake((c, u, fd) => rec.fetch(c, u, fd), fhF(new PagingFeature(), options))
+      val paging = om()
+      val ctrl = om("paging" -> paging)
+      h.op(fhOp("list").withPath("/w").withCtrl(ctrl))
+      while (B(true) == paging.get("hasMore") && rec.calls.size < 4) h.op(fhOp("list").withPath("/w").withCtrl(ctrl))
+      val urls = (0 until rec.calls.size).map(rec.url)
+      check(name, urls == want, "urls=" + urls.mkString(" | "))
+      eq(name + ".end", B(false), paging.get("hasMore"))
+      paging
+    }
+    walk("paging.bodyNextCursor", n => fhResponse(200, if (n <= 2) om("next" -> Seq("c3", "c6")(n - 1)) else om(), null),
+      Seq("http://api.test/w?page=1", "http://api.test/w?cursor=c3", "http://api.test/w?cursor=c6"))
+    walk("paging.bodyNextUrl", n => fhResponse(200,
+      if (n <= 2) om("next" -> Seq("http://api.test/v2/w?cursor=c%2F3&limit=3", "/v2/w?cursor=c6")(n - 1)) else om(), null),
+      Seq("http://api.test/w?page=1", "http://api.test/v2/w?cursor=c%2F3&limit=3", "http://api.test/v2/w?cursor=c6"))
+    walk("paging.linkNextUrl", n => fhResponse(200, jl(),
+      if (n <= 2) om("link" -> Seq("<http://api.test/w?after=b3>; rel=\"next\"", "</w?after=b6>; rel=\"next\"")(n - 1)) else null),
+      Seq("http://api.test/w?page=1", "http://api.test/w?after=b3", "http://api.test/w?after=b6"))
+    val foreign = walk("paging.foreignLink", n => fhResponse(200, jl(),
+      om("link" -> "<https://elsewhere.test/w?after=b3>; rel=\"next\"")),
+      Seq("http://api.test/w?page=1"))
+    eq("paging.foreignLink.kept", "https://elsewhere.test/w?after=b3", foreign.get("foreign"))
+    walk("paging.cursorMode", n => fhResponse(200, if (n == 1) om("next" -> "/c3") else om(), null),
+      Seq("http://api.test/w?page=1", "http://api.test/w?cursor=%2Fc3"), om("next" -> "cursor"))
   }
 
   private def testStreaming(): Unit = {
@@ -581,6 +929,17 @@ object SdkTestMain {
     { val f = new StreamingFeature()
       val h = fhMake(null, fhF(f, om("active" -> B(false))))
       val r = h.op(fhOp("list").withPath("/w")); check("streaming.inactive.nostream", !r.result.streaming, "inactive must not attach"); eqI("streaming.inactive.opened", 0, f.opened) }
+    { val rec = new FhRecorder(); val f = new StreamingFeature()
+      rec.reply = (n, fd) => fhResponse(503, jl(), null)
+      val h = fhMake((c, u, fd) => rec.fetch(c, u, fd), fhF(f, null))
+      val r = h.op(fhOp("list").withPath("/w"))
+      check("streaming.failed.nostream", !r.result.streaming && r.result.stream == null, "a failed result must keep no stream")
+      eqI("streaming.failed.opened", 0, f.opened) }
+    { val rec = new FhRecorder()
+      rec.reply = (n, fd) => fhResponse(200, jl(), null)
+      val h = fhMake((c, u, fd) => rec.fetch(c, u, fd), fhF(new StreamingFeature(), null))
+      val r = h.op(fhOp("list").withPath("/w"))
+      check("streaming.empty", r.result.stream != null && !r.result.stream.get().hasNext, "an empty list streams nothing") }
   }
 
   private def testProxy(): Unit = {
@@ -596,6 +955,16 @@ object SdkTestMain {
     { val rec = new FhRecorder()
       val h = fhMake((c, u, fd) => rec.fetch(c, u, fd), fhF(new ProxyFeature(), om("active" -> B(false), "url" -> "http://proxy:8080")))
       h.op(fhOp("load")); check("proxy.inactive", rec.fetchdef(0).get("proxy") == null, "inactive must not route") }
+  }
+
+  private def testMockOffersNoText(): Unit = {
+    val clients = Seq(
+      BluefinPayconexSDK.testSDK(),
+      BluefinPayconexSDK.testSDK(om("net" -> om("failTimes" -> I(1), "failStatus" -> I(503))), null))
+    clients.foreach { client =>
+      val res = client.direct(om("path" -> "/ping"))
+      check("netsim.mockOffersNoText", !res.containsKey("text"), "a test-mode result has no text: " + res)
+    }
   }
 
   private def testComposition(): Unit = {
@@ -636,6 +1005,54 @@ object SdkTestMain {
     eq("featureAdd.fallback", "a,z2,z3,b,z4", names())
   }
 
+  // ---- transformResponse ---------------------------------------------------
+
+  // A 204 has no body: struct's UNDEF is not null, so held as resdata an
+  // update would take it for data and replace the entity's.
+  private def testTransformResponseNoValue(): Unit = {
+    val client = BluefinPayconexSDK.testSDK()
+    val utility = client.getUtility()
+    val ctxmap = new LinkedHashMap[String, Object]()
+    ctxmap.put("opname", "update"); ctxmap.put("client", client); ctxmap.put("utility", utility)
+    val ctx = utility.makeContext(ctxmap, client.getRootCtx())
+    ctx.result = new Result(om("ok" -> java.lang.Boolean.TRUE, "status" -> Integer.valueOf(204)))
+    ctx.spec = new Spec(om("step" -> ""))
+    ctx.point = om("transform" -> om("res" -> "`body.data`"))
+    val out = utility.transformResponse(ctx)
+    check("transformResponse.noValue", out == null, "returned " + out)
+    check("transformResponse.noValue.resdata", ctx.result.resdata == null, "resdata " + ctx.result.resdata)
+  }
+
+  // ---- the explain record --------------------------------------------------
+
+  private def testExplainBodySize(): Unit = {
+    val field = "CANARY-PW-j4k8m2n6p0"
+    val client = BluefinPayconexSDK.testSDK()
+    val utility = client.getUtility()
+    var sent: Object = null
+    utility.fetcher = (_, _, fd) => { sent = fd.get("body"); fhResponse(200, null, null) }
+    val ctxmap = new LinkedHashMap[String, Object]()
+    ctxmap.put("opname", "load"); ctxmap.put("client", client); ctxmap.put("utility", utility)
+    ctxmap.put("ctrl", om("explain" -> om()))
+    val ctx = utility.makeContext(ctxmap, client.getRootCtx())
+    val spec = new Spec(om("base" -> "http://h", "path" -> "a", "method" -> "POST",
+      "headers" -> om(), "step" -> "s"))
+    spec.body = om("password" -> field, "title" -> "t")
+    ctx.spec = spec
+    utility.makeRequest(ctx)
+    val explain = ctx.ctrl.explain
+    explain.put("spec", spec)
+    ctx.result = new Result(om("ok" -> java.lang.Boolean.TRUE))
+    utility.done(ctx)
+    val body = sent match { case s: String => s; case _ => "" }
+    check("explain.body.sent", body.contains(field), "expected the transport to be handed the field, got " + sent)
+    check("explain.body.record", !String.valueOf(explain).contains(field), "the explain record carries the field: " + explain)
+    val fetchdef = Helpers.toMapAny(explain.get("fetchdef"))
+    eq("explain.body.size", I(body.length), fetchdef.get("bodySize"))
+    check("explain.body.absent", !fetchdef.containsKey("body"), "expected no body, got " + fetchdef)
+    eq("explain.body.method", "POST", fetchdef.get("method"))
+  }
+
   // ---- end-to-end entity CRUD through the mock transport -------------------
 
   private def testEntityCrud(): Unit = {
@@ -646,15 +1063,17 @@ object SdkTestMain {
     // target compiles. TODO: regenerate per real entity (make this a component).
   }
 
-  // ---- feature order (PR #2) -----------------------------------------------
+  // ---- feature order -------------------------------------------------------
 
   private def testFeatureOrder(): Unit = {
     val client = BluefinPayconexSDK.testSDK()
     val utility = client.getUtility()
 
+    // The config declares each feature named here: makeOptions refuses any other.
     def resolve(feature: Object): JMap[String, Object] = {
       val options = om("feature" -> feature)
-      val cfg = om("options" -> new LinkedHashMap[String, Object]())
+      val cfg = om("options" -> new LinkedHashMap[String, Object](),
+        "feature" -> om("cache" -> om(), "metrics" -> om(), "retry" -> om(), "test" -> om()))
       val ctxmap = new LinkedHashMap[String, Object]()
       ctxmap.put("client", client); ctxmap.put("utility", utility)
       ctxmap.put("options", options); ctxmap.put("config", cfg)
@@ -695,7 +1114,7 @@ object SdkTestMain {
       order(resolve(om("retry" -> om("active" -> B(true)), "cache" -> om("active" -> B(true))))))
   }
 
-  // ---- entity stream() through the mock transport (PR #4) ------------------
+  // ---- entity stream() through the mock transport --------------------------
 
   private def testEntityStream(): Unit = {
     // PARITY GAP: hardcoded `planet` streaming demo — same non-model-driven
@@ -706,16 +1125,325 @@ object SdkTestMain {
   // Small identity wrapper so IntConsumer/LongSupplier land in the map as-is.
   private def f0(o: Object): Object = o
 
+  // A Django route answers its slashless form with a relative Location. The
+  // transport follows each hop, and answers a "manual" fetch with the 3xx.
+  private def testRedirect(): Unit = {
+    val seen = java.util.Collections.synchronizedList(new ArrayList[String]())
+    val moved = Map("/redirect/r1" -> (301, "/redirect/r1/"), "/redirect/r1/" -> (308, "done"))
+    val server = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0)
+    server.createContext("/", (exchange: com.sun.net.httpserver.HttpExchange) => {
+      val path = exchange.getRequestURI.getRawPath
+      seen.add(path)
+      val hop = moved.get(path)
+      val body = if (path == "/redirect/r1/done") "{\"id\":\"r1\"}".getBytes("UTF-8") else Array[Byte]()
+      hop.foreach(h => exchange.getResponseHeaders.set("Location", h._2))
+      exchange.getResponseHeaders.set("Content-Type", "application/json")
+      exchange.sendResponseHeaders(hop.map(_._1).getOrElse(if (body.nonEmpty) 200 else 404),
+        if (body.nonEmpty) body.length.toLong else -1L)
+      exchange.getResponseBody.write(body)
+      exchange.close()
+    })
+    server.start()
+    val base = "http://127.0.0.1:" + server.getAddress.getPort
+    try {
+      val opts = new LinkedHashMap[String, Object]()
+      opts.put("base", base)
+      opts.put("auth", null)
+      val client = new BluefinPayconexSDK(opts)
+      val utility = client.getUtility()
+      val cm = new LinkedHashMap[String, Object]()
+      cm.put("opname", "load")
+      val ctx = utility.makeContext(cm, client.getRootCtx())
+      def fetch(redirect: String): JMap[String, Object] = {
+        val fetchdef = new LinkedHashMap[String, Object]()
+        fetchdef.put("method", "GET")
+        fetchdef.put("headers", new LinkedHashMap[String, Object]())
+        if (redirect != null) fetchdef.put("redirect", redirect)
+        utility.fetcher(ctx, base + "/redirect/r1", fetchdef).asInstanceOf[JMap[String, Object]]
+      }
+
+      val res = fetch(null)
+      eq("redirect.status", Integer.valueOf(200), res.get("status"))
+      eq("redirect.body", "{\"id\":\"r1\"}", res.get("body"))
+      eq("redirect.hops", "[/redirect/r1, /redirect/r1/, /redirect/r1/done]", seen.toString)
+      eq("redirect.manual", Integer.valueOf(301), fetch("manual").get("status"))
+    }
+    finally server.stop(0)
+  }
+
+  // A Location of a query alone keeps the path that answered.
+  private def testRedirectToAQuery(): Unit = {
+    val seen = java.util.Collections.synchronizedList(new ArrayList[String]())
+    val server = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0)
+    server.createContext("/", (exchange: com.sun.net.httpserver.HttpExchange) => {
+      val query = exchange.getRequestURI.getRawQuery
+      seen.add(exchange.getRequestURI.getRawPath + (if (query == null) "" else "?" + query))
+      if (query == null) {
+        exchange.getResponseHeaders.set("Location", "?step=2")
+        exchange.sendResponseHeaders(302, -1L)
+      } else {
+        val body = "{\"id\":\"q1\"}".getBytes("UTF-8")
+        exchange.getResponseHeaders.set("Content-Type", "application/json")
+        exchange.sendResponseHeaders(200, body.length.toLong)
+        exchange.getResponseBody.write(body)
+      }
+      exchange.close()
+    })
+    server.start()
+    val base = "http://127.0.0.1:" + server.getAddress.getPort
+    try {
+      val opts = new LinkedHashMap[String, Object]()
+      opts.put("base", base)
+      opts.put("auth", null)
+      val client = new BluefinPayconexSDK(opts)
+      val utility = client.getUtility()
+      val cm = new LinkedHashMap[String, Object]()
+      cm.put("opname", "load")
+      val ctx = utility.makeContext(cm, client.getRootCtx())
+      val fetchdef = new LinkedHashMap[String, Object]()
+      fetchdef.put("method", "GET")
+      fetchdef.put("headers", new LinkedHashMap[String, Object]())
+      val res = utility.fetcher(ctx, base + "/redirect/q1", fetchdef).asInstanceOf[JMap[String, Object]]
+      eq("redirect.query.status", Integer.valueOf(200), res.get("status"))
+      eq("redirect.query.hops", "[/redirect/q1, /redirect/q1?step=2]", seen.toString)
+    }
+    finally server.stop(0)
+  }
+
+  private val REDIRECT_SECRET = "REDIRECT-SECRET-q7w3e9r1"
+  private val REDIRECT_CREDENTIALS =
+    Seq("authorization", "cookie", "x-api-key", "private-token", "x-acme-auth")
+
+  // The API's origin, which redirects, and another origin, which records
+  // what reaches it: another port on the same host is another origin.
+  final class RedirectOrigins {
+    val arrived = java.util.Collections.synchronizedList(new ArrayList[JMap[String, Object]]())
+    val api = listen("api")
+    val other = listen("other")
+    val apibase = "http://127.0.0.1:" + api.getAddress.getPort
+    val otherbase = "http://127.0.0.1:" + other.getAddress.getPort
+
+    private def listen(where: String): com.sun.net.httpserver.HttpServer = {
+      val server = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0)
+      server.createContext("/", (exchange: com.sun.net.httpserver.HttpExchange) => {
+        val path = exchange.getRequestURI.getRawPath
+        val headers = new LinkedHashMap[String, Object]()
+        val hit = exchange.getRequestHeaders.entrySet().iterator()
+        while (hit.hasNext) {
+          val h = hit.next()
+          headers.put(h.getKey.toLowerCase(java.util.Locale.ROOT), String.join(", ", h.getValue))
+        }
+        val body = new String(exchange.getRequestBody.readAllBytes(), "UTF-8")
+        arrived.add(om("where" -> where, "method" -> exchange.getRequestMethod,
+          "path" -> path, "headers" -> headers, "body" -> body))
+        val hop: Option[(Int, String)] = path match {
+          case "/out" => Some((302, otherbase + "/landed"))
+          case "/out307" => Some((307, otherbase + "/landed"))
+          case "/in" => Some((302, "/landed"))
+          case "/in307" => Some((307, "/landed"))
+          case "/in303" => Some((303, "/landed"))
+          case "/round" => Some((302, "/round"))
+          case _ => None
+        }
+        val out = if (hop.isEmpty) "{\"id\":\"r1\"}".getBytes("UTF-8") else Array[Byte]()
+        hop.foreach(h => exchange.getResponseHeaders.set("Location", h._2))
+        exchange.getResponseHeaders.set("Content-Type", "application/json")
+        exchange.sendResponseHeaders(hop.map(_._1).getOrElse(200),
+          if (out.nonEmpty) out.length.toLong else -1L)
+        exchange.getResponseBody.write(out)
+        exchange.close()
+      })
+      server.start()
+      server
+    }
+
+    // Sent by a live client that holds the secret as its apikey, which is
+    // how a caller's reaches the registry.
+    def send(cleanactive: Boolean, method: String, path: String, body: String): JMap[String, Object] = {
+      val client = new BluefinPayconexSDK(om("base" -> apibase, "apikey" -> REDIRECT_SECRET, "auth" -> null,
+        "clean" -> om("active" -> B(cleanactive))))
+      val utility = client.getUtility()
+      val ctx = utility.makeContext(om("opname" -> "load"), client.getRootCtx())
+      val headers = om(
+        "authorization" -> ("Bearer " + REDIRECT_SECRET),
+        "cookie" -> ("sid=" + REDIRECT_SECRET),
+        "x-api-key" -> REDIRECT_SECRET,
+        "private-token" -> "pt-12345",
+        // Not a sensitive name: a credential by the value it holds.
+        "x-acme-auth" -> ("v1 " + REDIRECT_SECRET),
+        "x-tenant" -> "acme")
+      val fetchdef = om("method" -> method, "headers" -> headers)
+      if (body != null) {
+        headers.put("content-type", "audio/wav")
+        fetchdef.put("body", body)
+      }
+      arrived.clear()
+      utility.fetcher(ctx, apibase + path, fetchdef).asInstanceOf[JMap[String, Object]]
+    }
+
+    def seen(): String = {
+      val out = new ArrayList[String]()
+      val it = new ArrayList[JMap[String, Object]](arrived).iterator()
+      while (it.hasNext) {
+        val a = it.next()
+        out.add(String.valueOf(a.get("where")) + " " + a.get("method") + " " + a.get("path") +
+          (if ("" == a.get("body")) "" else " " + a.get("body")))
+      }
+      out.toString
+    }
+
+    // The names of the given headers the nth request carried.
+    def carried(nth: Int, names: Seq[String]): String = {
+      val headers = arrived.get(nth).get("headers").asInstanceOf[JMap[String, Object]]
+      names.filter(name => headers.get(name) != null).mkString(",")
+    }
+
+    def close(): Unit = {
+      api.stop(0)
+      other.stop(0)
+    }
+  }
+
+  private def testRedirectToAnotherOrigin(): Unit = {
+    for (cleanactive <- Seq(true, false)) {
+      val origins = new RedirectOrigins()
+      try {
+        val name = "redirect.cross." + cleanactive
+        val res = origins.send(cleanactive, "GET", "/out", null)
+        eq(name + ".status", I(200), res.get("status"))
+        eq(name + ".seen", "[api GET /out, other GET /landed]", origins.seen())
+        eq(name + ".api", REDIRECT_CREDENTIALS.mkString(","), origins.carried(0, REDIRECT_CREDENTIALS))
+        eq(name + ".other", "", origins.carried(1, REDIRECT_CREDENTIALS))
+        eq(name + ".tenant", "x-tenant", origins.carried(1, Seq("x-tenant")))
+        check(name + ".secret",
+          !String.valueOf(origins.arrived.get(1).get("headers")).contains(REDIRECT_SECRET),
+          "another origin was sent the secret")
+      }
+      finally origins.close()
+    }
+  }
+
+  private def testRedirectOnTheSameOrigin(): Unit = {
+    val origins = new RedirectOrigins()
+    try {
+      val res = origins.send(true, "GET", "/in", null)
+      eq("redirect.same.status", I(200), res.get("status"))
+      eq("redirect.same.seen", "[api GET /in, api GET /landed]", origins.seen())
+      val all = REDIRECT_CREDENTIALS :+ "x-tenant"
+      eq("redirect.same.kept", all.mkString(","), origins.carried(1, all))
+    }
+    finally origins.close()
+  }
+
+  private def testRedirectBody(): Unit = {
+    val origins = new RedirectOrigins()
+    try {
+      val res = origins.send(true, "PUT", "/out307", "BODY-" + REDIRECT_SECRET)
+      eq("redirect.body.status", I(307), res.get("status"))
+      eq("redirect.body.seen", "[api PUT /out307 BODY-" + REDIRECT_SECRET + "]", origins.seen())
+    }
+    finally origins.close()
+  }
+
+  private def testRedirectMethods(): Unit = {
+    val origins = new RedirectOrigins()
+    try {
+      for (path <- Seq("/in307", "/in")) {
+        val name = "redirect.methods.kept" + path
+        val kept = origins.send(true, "PUT", path, "BODY-1")
+        eq(name, I(200), kept.get("status"))
+        eq(name + ".seen", "[api PUT " + path + " BODY-1, api PUT /landed BODY-1]", origins.seen())
+        eq(name + ".type", "content-type", origins.carried(1, Seq("content-type")))
+      }
+
+      for ((method, path) <- Seq(("PUT", "/in303"), ("POST", "/in"))) {
+        val name = "redirect.methods." + method
+        val res = origins.send(true, method, path, "{\"a\":1}")
+        eq(name, I(200), res.get("status"))
+        eq(name + ".seen", "[api " + method + " " + path + " {\"a\":1}, api GET /landed]", origins.seen())
+        eq(name + ".headers", "x-api-key", origins.carried(1, Seq("content-type", "x-api-key")))
+      }
+
+      origins.send(true, "HEAD", "/in303", null)
+      eq("redirect.methods.HEAD.seen", "[api HEAD /in303, api GET /landed]", origins.seen())
+    }
+    finally origins.close()
+  }
+
+  // The first request, then each hop the limit allows.
+  private def testRedirectLimit(): Unit = {
+    val origins = new RedirectOrigins()
+    try {
+      val round = origins.send(true, "GET", "/round", null)
+      eq("redirect.limit.status", I(302), round.get("status"))
+      eqI("redirect.limit.requests", 6, origins.arrived.size())
+    }
+    finally origins.close()
+  }
+
+  // The entry the secrets exchange calls has no context to ask.
+  private def testRedirectWithoutAContext(): Unit = {
+    val origins = new RedirectOrigins()
+    try {
+      def post(path: String): JMap[String, Object] = {
+        origins.arrived.clear()
+        SCALAPACKAGE.utility.Fetcher.defaultHttpFetch(origins.apibase + path, om(
+          "method" -> "POST", "body" -> "{\"refresh\":\"r1\"}",
+          "headers" -> om("content-type" -> "application/json", "x-api-key" -> "k1", "x-tenant" -> "acme")))
+      }
+
+      eq("redirect.bare.body.status", I(307), post("/out307").get("status"))
+      eq("redirect.bare.body.seen", "[api POST /out307 {\"refresh\":\"r1\"}]", origins.seen())
+
+      eq("redirect.bare.cross.status", I(200), post("/out").get("status"))
+      eq("redirect.bare.cross.seen", "[api POST /out {\"refresh\":\"r1\"}, other GET /landed]", origins.seen())
+      eq("redirect.bare.cross.headers", "x-tenant",
+        origins.carried(1, Seq("x-api-key", "content-type", "x-tenant")))
+    }
+    finally origins.close()
+  }
+
+  // Nothing listens on port 9: a request the guard let through fails there.
+  // A JVM cannot set its own environment, so the probe runs in a child JVM.
+  private def testGetOnlyGuard(): Unit = {
+    val out =
+      if ("TRUE" == System.getenv("VOXGIG_GETONLY_GUARD")) SdkGetOnlyProbe.probe()
+      else {
+        val pb = new ProcessBuilder(ProcessHandle.current().info().command().orElse("java"),
+          "-cp", System.getProperty("java.class.path"), "SdkGetOnlyProbe")
+        pb.environment().put("VOXGIG_GETONLY_GUARD", "TRUE")
+        pb.redirectError(ProcessBuilder.Redirect.INHERIT)
+        val proc = pb.start()
+        val text = new String(proc.getInputStream.readAllBytes(), "UTF-8")
+        eqI("getonly.exit", 0, proc.waitFor())
+        text
+      }
+    check("getonly.refused",
+      out.startsWith("fetch_getonly_block [GET-ONLY GUARD] blocked POST /planet/p1\n"), out)
+    check("getonly.get", out.trim.endsWith("\nsent"), out)
+    check("getonly.query", !out.contains("GUARDKEY01"), out)
+  }
+
   def main(args: Array[String]): Unit = {
     val suites: Seq[(String, () => Unit)] = Seq(
-      "netsim" -> testNetsim, "retry" -> testRetry, "timeout" -> testTimeout,
+      "netsim" -> testNetsim, "retry" -> testRetry, "timeout" -> testTimeout, "cancel" -> testCancel,
       "ratelimit" -> testRatelimit, "cache" -> testCache, "idempotency" -> testIdempotency,
-      "rbac" -> testRbac, "metrics" -> testMetrics, "telemetry" -> testTelemetry,
-      "debug" -> testDebug, "audit" -> testAudit, "clienttrack" -> testClienttrack,
+      "rbac" -> testRbac, "actionKeys" -> testActionKeys, "actionKeysClean" -> testActionKeysClean, "allowAction" -> testAllowAction,
+      "metrics" -> testMetrics, "sensitiveNames" -> testSensitiveNames, "telemetry" -> testTelemetry,
+      "debug" -> testDebug, "audit" -> testAudit, "correlation" -> testCorrelation,
+      "clienttrack" -> testClienttrack,
       "paging" -> testPaging, "streaming" -> testStreaming, "proxy" -> testProxy,
+      "mockOffersNoText" -> testMockOffersNoText,
       "composition" -> testComposition, "featureAdd" -> testFeatureAdd,
       "featureOrder" -> testFeatureOrder, "entityCrud" -> testEntityCrud,
-      "entityStream" -> testEntityStream)
+      "entityStream" -> testEntityStream, "getOnlyGuard" -> testGetOnlyGuard,
+      "redirect" -> testRedirect, "redirectToAQuery" -> testRedirectToAQuery, "redirectToAnotherOrigin" -> testRedirectToAnotherOrigin,
+      "redirectOnTheSameOrigin" -> testRedirectOnTheSameOrigin,
+      "redirectBody" -> testRedirectBody, "redirectMethods" -> testRedirectMethods,
+      "redirectLimit" -> testRedirectLimit,
+      "redirectWithoutAContext" -> testRedirectWithoutAContext,
+      "transformResponseNoValue" -> testTransformResponseNoValue,
+      "explainBodySize" -> testExplainBodySize)
 
     suites.foreach { case (name, fn) =>
       try fn()
@@ -727,4 +1455,34 @@ object SdkTestMain {
     println("\nRUNTIME PASS " + npass + "  FAIL " + failures.size())
     if (failures.size() > 0) System.exit(1)
   }
+}
+
+
+// The GET-only guard test's child: a POST, then a GET, to a closed port.
+object SdkGetOnlyProbe {
+  def probe(): String = {
+    val opts = new LinkedHashMap[String, Object]()
+    opts.put("base", "http://127.0.0.1:9")
+    opts.put("auth", null)
+    val client = new BluefinPayconexSDK(opts)
+    val utility = client.getUtility()
+    val cm = new LinkedHashMap[String, Object]()
+    cm.put("opname", "create")
+    val ctx = utility.makeContext(cm, client.getRootCtx())
+    val url = "http://127.0.0.1:9/planet/p1?apikey=GUARDKEY01"
+    val out = new StringBuilder()
+    for (method <- Seq("POST", "GET")) {
+      val fetchdef = new LinkedHashMap[String, Object]()
+      fetchdef.put("method", method)
+      fetchdef.put("headers", new LinkedHashMap[String, Object]())
+      try { utility.fetcher(ctx, url, fetchdef); out.append("answered\n") }
+      catch {
+        case e: SdkError => out.append(e.code).append(' ').append(e.msg).append('\n')
+        case _: RuntimeException => out.append("sent\n")
+      }
+    }
+    out.toString
+  }
+
+  def main(args: Array[String]): Unit = print(probe())
 }

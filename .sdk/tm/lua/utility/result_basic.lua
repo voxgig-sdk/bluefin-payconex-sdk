@@ -1,5 +1,7 @@
 -- BluefinPayconex SDK utility: result_basic
 
+---@param ctx BluefinPayconexContext
+---@return BluefinPayconexResult?
 local function result_basic_util(ctx)
   local response = ctx.response
   local result = ctx.result

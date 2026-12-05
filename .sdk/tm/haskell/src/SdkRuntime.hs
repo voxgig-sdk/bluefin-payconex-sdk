@@ -11,7 +11,7 @@
 module SdkRuntime where
 
 import Control.Exception (throwIO, try)
-import Control.Monad (forM_, when)
+import Control.Monad (filterM, forM_, when)
 import Data.Bits ((.&.), (.|.), shiftL, shiftR)
 import Data.Char (chr, isAlphaNum, isHexDigit, isSpace, digitToInt, ord, toLower, toUpper)
 import Data.IORef
@@ -19,6 +19,7 @@ import Data.List (dropWhileEnd, intercalate, isInfixOf, isPrefixOf, isSuffixOf, 
 import qualified Data.Map.Strict as Map
 import Data.Maybe (isNothing)
 import Data.Ord (Down (..), comparing)
+import System.Environment (lookupEnv)
 import System.IO.Unsafe (unsafePerformIO)
 import Text.Printf (printf)
 import Text.Read (readMaybe)
@@ -31,6 +32,7 @@ import VoxgigStruct
   , escurl, escre, stringify, walk, join, jsonEncode )
 import SdkTypes
 import SdkHelpers
+import SdkSchema (optSpec)
 
 -- ------------------------------------------------------------------
 -- random ids (no external dep; LCG)
@@ -171,6 +173,7 @@ makeContextImpl cs basectx = do
   op0 <- newOperation =<< emptyMap
   scratch <- emptyMap
   out <- emptyMap
+  cleancfg <- maybe (pure VNoval) (readIORef . cCleancfg) basectx
 
   cOutR <- newIORef out
   cCtrlR <- newIORef ctrl
@@ -192,6 +195,7 @@ makeContextImpl cs basectx = do
   cEntityR <- newIORef entity
   cSharedR <- newIORef shared
   cScratchR <- newIORef scratch
+  cCleancfgR <- newIORef cleancfg
 
   let ctx = Context
         { cId = cid, cOut = cOutR, cCtrl = cCtrlR, cMeta = cMetaR
@@ -200,7 +204,7 @@ makeContextImpl cs basectx = do
         , cOpmap = opmapRef, cResponse = cResponseR, cResult = cResultR
         , cSpec = cSpecR, cData = cDataR, cReqdata = cReqdataR, cMatch = cMatchR
         , cReqmatch = cReqmatchR, cEntity = cEntityR, cShared = cSharedR
-        , cScratch = cScratchR }
+        , cScratch = cScratchR, cCleancfg = cCleancfgR }
 
   let opname = maybe "" id (csOpname cs)
   op <- resolveOp ctx opname
@@ -233,17 +237,10 @@ cleanMaxDepth = 32
 cleanCircular :: String
 cleanCircular = "[circular]"
 
--- The `clean` block of the option spec (main.kit.optspec.clean in the sdkgen
--- base model), held here because this pack's targets read no generated
--- Schema module. Numbers are strings, like every optspec value.
 cleanOptSpec :: IO Value
-cleanOptSpec = jo
-  [ ("active", VBool True)
-  , ("keys", VStr "key,secret,token,password,passwd,authorization,cookie,credential,signature")
-  , ("values", VStr "")
-  , ("mask", VStr "[redacted]")
-  , ("hint", VStr "0")
-  , ("min", VStr "4") ]
+cleanOptSpec = do
+  clean <- flip getp "clean" =<< optSpec
+  case clean of VMap _ -> pure clean; _ -> emptyMap
 
 normkey :: String -> String
 normkey = filter (\c -> c /= '-' && c /= '_') . lower
@@ -287,14 +284,13 @@ makeCleanConfig cleanopts = do
      , ("hint", vint (countOpt hintV 0))
      , ("min", vint (max 1 (countOpt minV 4))) ]
 
--- A context without options (makeError accepts a bare one) still masks by
+-- A context without a registry (makeError accepts a bare one) still masks by
 -- the schema defaults.
 cleanConfigOf :: Context -> IO Value
 cleanConfigOf ctx = do
-  options <- readIORef (cOptions ctx)
-  derived <- case options of VMap _ -> getpathS options "__derived__.clean"; _ -> pure VNoval
-  case derived of
-    VMap _ -> pure derived
+  held <- readIORef (cCleancfg ctx)
+  case held of
+    VMap _ -> pure held
     _ -> makeCleanConfig =<< cleanOptSpec
 
 data CleanRule = CleanRule
@@ -595,11 +591,16 @@ makeErrorUtil ctx merr = do
   -- debug) close/record error paths that never reach PreDone (e.g. a PrePoint
   -- rbac short-circuit). Fires after ctrl err is set so hooks can read the
   -- error; features guard against double-recording when PreDone already fired.
+  scratchSet ctx unexpectedFiredKey (VBool True)
   featureHookUtil ctx "PreUnexpected"
   thr <- getp ctrl "throw"
   case thr of
     VBool False -> getp result "resdata"
     _ -> throwIO (SdkException sdkErr)
+
+-- Set as makeError fires PreUnexpected, which fires once per operation.
+unexpectedFiredKey :: String
+unexpectedFiredKey = "__unexpected_fired__"
 
 doneUtil :: Context -> IO Value
 doneUtil ctx = do
@@ -757,6 +758,21 @@ isJsonMedia :: String -> Bool
 isJsonMedia t =
   let media = lowerS (trimWs (takeWhile (/= ';') t))
   in media == "application/json" || media == "text/json" || "+json" `isSuffixOf` media
+
+-- Text is no declared type, text/*, or a structured text format; any other
+-- type is bytes.
+isTextMedia :: String -> Bool
+isTextMedia t =
+  let media = lowerS (trimWs (takeWhile (/= ';') t))
+  in null media || "text/" `isPrefixOf` media
+       || any (`isInfixOf` media)
+            ["json", "xml", "html", "javascript", "ecmascript", "yaml", "urlencoded", "graphql"]
+
+-- A response whose body is bytes: by the model, or by the type it declares.
+isBinaryResponse :: Value -> String -> IO Bool
+isBinaryResponse point ctype = do
+  binary <- getpathS point "response.binary"
+  pure (isTrueV binary || not (isTextMedia ctype))
 
 -- The declared JSON type alone, else every declared type in model order; nothing without a body.
 acceptOf :: Value -> IO (Maybe String)
@@ -1055,26 +1071,63 @@ prepareAuthUtil ctx = do
   specV <- readIORef (cSpec ctx)
   case specV of
     VMap _ -> do
-      headers <- getp specV "headers"
       cl <- cc ctx
       options <- clientOptionsMap cl
+      inV <- getpathS options "auth.in"
+      nameV <- getpathS options "auth.name"
+      -- The credential travels where auth.in says (a header, the query or a
+      -- cookie), under auth.name; a header name travels lower-cased.
+      let place = case inV of
+            VStr s | lowerS s `elem` ["query", "cookie"] -> lowerS s
+            _ -> "header"
+          given = case nameV of VStr s | not (null s) -> s; _ -> "Authorization"
+          name = if "header" == place then lowerS given else given
       authv <- getp options "auth"
-      case authv of
-        VNoval -> do delp headers "authorization"; pure (specV, Nothing)
-        VNull -> do delp headers "authorization"; pure (specV, Nothing)
-        _ -> do
-          apikey <- getpropAlt (VStr "__NOTFOUND__") options (VStr "apikey")
-          let isNotFound = case apikey of VStr "__NOTFOUND__" -> True; _ -> False
-              apikeyStr = case apikey of VStr s -> s; _ -> ""
-          if isNotFound || isNoval apikey || apikeyStr == ""
-            then do delp headers "authorization"; pure (specV, Nothing)
-            else do
-              apV <- getpathS options "auth.prefix"
-              let authPrefix = case apV of VStr s -> s; _ -> ""
-                  authval = if authPrefix /= "" then authPrefix ++ " " ++ apikeyStr else apikeyStr
-              setp headers "authorization" (VStr authval)
-              pure (specV, Nothing)
+      apikey <- getpropAlt (VStr "__NOTFOUND__") options (VStr "apikey")
+      apV <- getpathS options "auth.prefix"
+      basicV <- getpathS options "auth.basic"
+      let apikeyStr = case apikey of VStr s | s /= "__NOTFOUND__" -> s; _ -> ""
+          authPrefix = case apV of VStr s -> s; _ -> ""
+          prefixed c = if authPrefix /= "" then authPrefix ++ " " ++ c else c
+          noAuth = case authv of VNoval -> True; VNull -> True; _ -> False
+      if noAuth || apikeyStr == ""
+        then clearCredential specV place name
+        -- True HTTP Basic joins the two credentials, base64-encoded; it is a
+        -- header scheme, and the password may be empty (RFC 7617).
+        else if "header" == place && isTrueV basicV
+          then do
+            secret <- getpropAlt (VStr "__NOTFOUND__") options (VStr "secret")
+            let pass = case secret of VStr s | s /= "__NOTFOUND__" -> s; _ -> ""
+                b64 = base64Encode (apikeyStr ++ ":" ++ pass)
+            -- The joined, encoded pair is a wire form neither credential's
+            -- own registration covers.
+            cleanAddUtil ctx (VStr b64)
+            placeCredential specV place name (prefixed b64)
+          else placeCredential specV place name
+                 (if "header" == place then prefixed apikeyStr else apikeyStr)
+      pure (specV, Nothing)
     _ -> do e <- mkErr "auth_no_spec" "Expected context spec property to be defined."; pure (VNoval, Just e)
+
+-- A cookie has no header of its own: the credential is one name=value piece
+-- of the cookie header, beside the caller's other cookies.
+placeCredential :: Value -> String -> String -> String -> IO ()
+placeCredential specV place name val = case place of
+  "query" -> do q <- getp specV "query"; setp q name (VStr val)
+  "cookie" -> do h <- getp specV "headers"; setCookie h name (Just val)
+  _ -> do h <- getp specV "headers"; setp h name (VStr val)
+
+clearCredential :: Value -> String -> String -> IO ()
+clearCredential specV place name = case place of
+  "query" -> do q <- getp specV "query"; case q of VMap _ -> delp q name; _ -> pure ()
+  "cookie" -> do h <- getp specV "headers"; setCookie h name Nothing
+  _ -> do h <- getp specV "headers"; delp h name
+
+setCookie :: Value -> String -> Maybe String -> IO ()
+setCookie headers name val = do
+  existing <- getp headers "cookie"
+  let kept = (case existing of VStr s -> cookieKeep s [name]; _ -> [])
+        ++ maybe [] (\v -> [name ++ "=" ++ v]) val
+  if null kept then delp headers "cookie" else setp headers "cookie" (VStr (intercalate "; " kept))
 
 -- ----- transforms / result helpers -----
 
@@ -1292,13 +1345,22 @@ makePointUtil ctx = do
           pure (VNoval, Just e)
         else do
           pts <- listItems (opPoints op)
+          (reqsel, sel) <- if opInput op == "data"
+            then (,) <$> readIORef (cReqdata ctx) <*> readIORef (cData ctx)
+            else (,) <$> readIORef (cReqmatch ctx) <*> readIORef (cMatch ctx)
+          reqAction <- getp reqsel "$action"
+          let pointAction pt = do
+                selectDef <- toMap <$> getp pt "select"
+                getp selectDef "$action"
+          -- A lone point still needs the call's action to agree with its own;
+          -- the selection below refuses a mismatch either way.
+          loneAgrees <- case pts of
+            [single] -> valEqScalar reqAction <$> pointAction single
+            _ -> pure False
           case pts of
             [] -> do e <- mkErr "point_no_points" ("Operation \"" ++ opName op ++ "\" has no endpoint definitions."); pure (VNoval, Just e)
-            [single] -> do writeIORef (cPoint ctx) single; pure (single, Nothing)
+            [single] | loneAgrees -> do writeIORef (cPoint ctx) single; pure (single, Nothing)
             _ -> do
-              (reqsel, sel) <- if opInput op == "data"
-                then (,) <$> readIORef (cReqdata ctx) <*> readIORef (cData ctx)
-                else (,) <$> readIORef (cReqmatch ctx) <*> readIORef (cMatch ctx)
               let isFound pt = do
                     selectDef <- toMap <$> getp pt "select"
                     existOk <- case selectDef of
@@ -1316,7 +1378,6 @@ makePointUtil ctx = do
                       _ -> pure True
                     if not existOk then pure False
                     else do
-                      reqAction <- getp reqsel "$action"
                       selectAction <- getp selectDef "$action"
                       pure (valEqScalar reqAction selectAction)
                   findMatch [] = pure Nothing
@@ -1362,8 +1423,10 @@ makePointUtil ctx = do
                             b <- betterOwn c best
                             go (if b then c else best) cs
               matched <- findMatch pts
-              reqAction <- getp reqsel "$action"
-              chosen <- maybe (ownPoint pts) pure matched
+              -- A call without an action falls back to a point without one, as
+              -- generation does.
+              plain <- filterM (\pt -> valEqScalar VNoval <$> pointAction pt) pts
+              chosen <- maybe (ownPoint plain) pure matched
               -- select.exist can list more than the params needed to pick a
               -- point, so nothing matched. A request naming an action gets
               -- here only because that action's own point failed its exist
@@ -1374,6 +1437,10 @@ makePointUtil ctx = do
               if isNothing matched && not (isNoval reqAction)
                 then do
                   e <- mkErr "point_action_invalid" ("Operation \"" ++ opName op ++ "\" action \"" ++ vstring reqAction ++ "\" is not valid.")
+                  pure (VNoval, Just e)
+                else if isNothing matched && null plain
+                then do
+                  e <- mkErr "point_action_required" ("Operation \"" ++ opName op ++ "\" has only action endpoints; pass $action to choose one.")
                   pure (VNoval, Just e)
                 else if not (isNoval reqAction) && not (isNoval chosen)
                 then do
@@ -1437,10 +1504,20 @@ makeSpecUtil ctx = do
           ctrl <- readIORef (cCtrl ctx)
           explain <- getp ctrl "explain"
           case explain of { VMap _ -> do { snap <- specToValue sp; setp explain "spec" snap }; _ -> pure () }
+          -- Whatever prepareAuth sets in the query, under whichever name, is
+          -- the credential; a key it leaves as it was is the caller's.
+          before <- do q <- getp sp "query"; ks <- keysof q; mapM (\k -> (,) k <$> getp q k) ks
           (sp2, merr) <- prepareAuthUtil ctx
           case merr of
             Just e -> pure (VNoval, Just e)
-            Nothing -> do writeIORef (cSpec ctx) sp2; pure (sp2, Nothing)
+            Nothing -> do
+              q2 <- getp sp2 "query"
+              ks2 <- case q2 of VMap _ -> keysof q2; _ -> pure []
+              authq <- filterM (\k -> do
+                v <- getp q2 k
+                pure (case lookup k before of Just old -> not (valEqScalar old v); Nothing -> True)) ks2
+              setp sp2 "authquery" =<< ja (map VStr authq)
+              writeIORef (cSpec ctx) sp2; pure (sp2, Nothing)
 
 makeUrlUtil :: Context -> UResult
 makeUrlUtil ctx = do
@@ -1472,10 +1549,16 @@ makeUrlUtil ctx = do
           else do
             query <- getp specV "query"
             qks <- keysof query
+            -- Sent with the request, never recorded as the entity's match.
+            aqV <- getp specV "authquery"
+            authq <- case aqV of { VList _ -> do { its <- listItems aqV; pure [x | VStr x <- its] }; _ -> pure [] }
             (url2, _) <- foldMS2 (url1, "?") qks $ \(u, qsep) k -> do
               v <- getp query k
               if isNoval v then pure (u, qsep)
-              else do ek <- escurlS k; ev <- escurlS (vstring v); setp resmatch k v; pure (u ++ qsep ++ ek ++ "=" ++ ev, "&")
+              else do
+                ek <- escurlS k; ev <- escurlS (vstring v)
+                when (k `notElem` authq) (setp resmatch k v)
+                pure (u ++ qsep ++ ek ++ "=" ++ ev, "&")
             setp resultV "resmatch" resmatch
             pure (VStr url2, Nothing)
       _ -> do e <- mkErr "url_no_result" "Expected context result property to be defined."; pure (VStr "", Just e)
@@ -1657,44 +1740,43 @@ fetcherUtil ctx fullurl fetchdef = do
         then do e <- mkErr "fetch_test_block" ("Request blocked as test feature is active (URL was: \"" ++ fullurl ++ "\")"); pure (VNoval, Just e)
         else do
           sysFetch <- getpathS options "system.fetch"
-          case sysFetch of
-            VFunc _ -> do
+          -- No transport of its own: the refusal comes before
+          -- fetch_no_transport; a supplied fetch is the caller's.
+          refused <- if isNullish sysFetch then getOnlyRefusal fullurl fetchdef else pure Nothing
+          case (refused, sysFetch) of
+            (Just e, _) -> pure (VNoval, Just e)
+            (_, VFunc _) -> do
               argsL <- ja [VStr fullurl, fetchdef]
               out <- callVfn sysFetch argsL
               errStr <- getStr out "__err__"
               case errStr of
                 Just msg -> do e <- mkErr "fetch_system" msg; pure (VNoval, Just e)
                 Nothing -> pure (out, Nothing)
-            VNoval -> do e <- mkErr "fetch_no_transport" "No live HTTP transport in this build; provide options.system.fetch."; pure (VNoval, Just e)
-            VNull -> do e <- mkErr "fetch_no_transport" "No live HTTP transport in this build; provide options.system.fetch."; pure (VNoval, Just e)
+            (_, VNoval) -> do e <- mkErr "fetch_no_transport" "No live HTTP transport in this build; provide options.system.fetch."; pure (VNoval, Just e)
+            (_, VNull) -> do e <- mkErr "fetch_no_transport" "No live HTTP transport in this build; provide options.system.fetch."; pure (VNoval, Just e)
             _ -> do e <- mkErr "fetch_invalid" "system.fetch is not a valid function"; pure (VNoval, Just e)
+
+-- A GET-only live run refuses any other method before it is sent. The error
+-- names the path alone: the query can carry a credential.
+getOnlyRefusal :: String -> Value -> IO (Maybe Value)
+getOnlyRefusal fullurl fetchdef = do
+  guard <- lookupEnv "VOXGIG_GETONLY_GUARD"
+  method <- upper <$> getStrD fetchdef "method" "GET"
+  if Just "TRUE" /= guard || "GET" == method then pure Nothing else do
+    let rest = case breakAfter "://" fullurl of
+          Just after -> dropWhile (`notElem` "/?#") after
+          Nothing -> fullurl
+        path = takeWhile (`notElem` "?#") rest
+    Just <$> mkErr "fetch_getonly_block"
+      ("[GET-ONLY GUARD] blocked " ++ method ++ " " ++ (if null path then "/" else path))
+  where
+    breakAfter pat str = go str
+      where go [] = Nothing
+            go xs@(_ : more) = if pat `isPrefixOf` xs then Just (drop (length pat) xs) else go more
 
 -- ------------------------------------------------------------------
 -- make_options
 -- ------------------------------------------------------------------
-
-optSpecValue :: IO Value
-optSpecValue = do
-  auth <- jo [("prefix", VStr ""), ("basic", VBool False)]
-  hdrs <- jo [("`$CHILD`", VStr "`$STRING`")]
-  -- OpenAPI server-variable defaults, carried by the generated config whenever
-  -- the spec's server URL is templated. Accepted here so validation does not
-  -- reject the SDK's own config; the {name} substitution into base is a
-  -- separate concern.
-  srv <- jo [("`$CHILD`", VStr "")]
-  allow <- jo [("method", VStr "GET,PUT,POST,PATCH,DELETE,OPTIONS"), ("op", VStr "create,update,patch,load,list,remove,command,direct,graphql")]
-  entChild <- do a <- emptyMap; jo [("`$OPEN`", VBool True), ("active", VBool False), ("alias", a)]
-  ent <- jo [("`$CHILD`", entChild)]
-  featChild <- jo [("`$OPEN`", VBool True), ("active", VBool False)]
-  feat <- jo [("`$CHILD`", featChild)]
-  utilm <- emptyMap
-  sysm <- emptyMap
-  testEnt <- jo [("`$OPEN`", VBool True)]
-  test <- jo [("active", VBool False), ("entity", testEnt)]
-  clean <- cleanOptSpec
-  jo [ ("apikey", VStr ""), ("base", VStr "http://localhost:8000"), ("prefix", VStr ""), ("suffix", VStr "")
-     , ("auth", auth), ("headers", hdrs), ("server", srv), ("allow", allow), ("entity", ent), ("feature", feat)
-     , ("utility", utilm), ("system", sysm), ("test", test), ("clean", clean) ]
 
 makeOptionsUtil :: Context -> IO Value
 makeOptionsUtil ctx = do
@@ -1753,11 +1835,20 @@ makeOptionsUtil ctx = do
       setp opts0 "feature" fmap'
       pure (Just order)
     _ -> pure Nothing
-  optspec <- optSpecValue
+  cfgfeature <- getp config "feature"
+  givenFeature <- getp opts0 "feature"
+  featureDefaults cfgfeature givenFeature >>= \fd -> case fd of
+    VMap _ -> setp opts0 "feature" fd
+    _ -> pure ()
+  optspec <- optSpec
   sysFetch <- getpathS opts0 "system.fetch"
   em <- emptyMap
   mlist <- ja [em, cfgopts, opts0]
   merged <- merge mlist
+  stray <- strayKeys merged cfgfeature
+  case stray of
+    Just m -> do r <- cleanRule cleancfg; throwIO (StructError (cleanStr r m))
+    Nothing -> pure ()
   attempt <- try (validate INone merged optspec) :: IO (Either StructError Value)
   validated <- case attempt of
     Right v -> pure v
@@ -1817,22 +1908,77 @@ makeOptionsUtil ctx = do
     case sys of
       VMap _ -> setp sys "fetch" sysFetch
       _ -> do s <- jo [("fetch", sysFetch)]; setp opts "system" s
-  derived <- jo [("clean", cleancfg)]
-  -- Resolve the feature add-order: an explicit list order (above) wins;
-  -- otherwise order the map test-first, then the remaining names sorted
-  -- (keysof returns sorted keys), so the result is deterministic.
-  featureOrder <- case explicitOrder of
-    Just ord -> pure ord
-    Nothing -> do
-      fmapV <- getp opts "feature"
-      names <- case fmapV of VMap _ -> keysof fmapV; _ -> pure []
-      pure $ if "test" `elem` names then "test" : filter (/= "test") names else names
+  -- Resolve the feature add-order: an explicit list order (above) wins, and
+  -- the names it leaves out follow it test-first, then sorted (keysof
+  -- returns sorted keys), so the result is deterministic.
+  fmapV <- getp opts "feature"
+  names <- case fmapV of VMap _ -> keysof fmapV; _ -> pure []
+  let explicit = maybe [] id explicitOrder
+      rest = filter (`notElem` explicit) names
+      featureOrder = explicit ++ (if "test" `elem` rest then "test" : filter (/= "test") rest else rest)
   orderList <- ja (map VStr featureOrder)
-  setp derived "featureorder" orderList
+  derived <- jo [("featureorder", orderList)]
   setp opts "__derived__" derived
+  -- Beside the options, not in them: the options are handed to callers.
+  writeIORef (cCleancfg ctx) cleancfg
   -- Again over the merged result: the config's own defaults can carry one.
   addSensitiveOptions cleancfg ["clean", "__derived__"] opts
   pure opts
+
+-- The model's options for a feature sit beneath the caller's, key by key: a
+-- key the caller sets replaces the default whole, so a list is never merged.
+-- VNoval when the caller named no feature and the model switches none on.
+featureDefaults :: Value -> Value -> IO Value
+featureDefaults cfgfeature feature = case feature of
+  VMap _ -> fill feature
+  VNoval -> do
+    out <- emptyMap
+    filled <- fill out
+    n <- keysof filled
+    pure (if null n then VNoval else filled)
+  _ -> pure feature
+  where
+    fill out = do
+      names <- case cfgfeature of VMap _ -> keysof cfgfeature; _ -> pure []
+      forM_ names $ \name -> do
+        dflt <- flip getpathS "options" =<< getp cfgfeature name
+        given <- getp out name
+        dflton <- case dflt of VMap _ -> isTrueV <$> getp dflt "active"; _ -> pure False
+        let usable = case (dflt, given) of
+              (VMap _, VNoval) -> dflton
+              (VMap _, VMap _) -> True
+              _ -> False
+        when usable $ do
+          merged <- clone dflt
+          case given of
+            VMap _ -> do ks <- keysof given; forM_ ks $ \k -> getp given k >>= setp merged k
+            _ -> pure ()
+          setp out name merged
+      pure out
+
+-- The struct port does not read the feature specs, so the keys a feature
+-- declares are checked here; a feature whose model says `strict: false`, and
+-- a name the SDK has no class for, stay open.
+strayKeys :: Value -> Value -> IO (Maybe String)
+strayKeys opts cfgfeature = do
+  feature <- getp opts "feature"
+  names <- case (feature, cfgfeature) of (VMap _, VMap _) -> keysof feature; _ -> pure []
+  found <- mapM (check feature) names
+  pure (case [m | Just m <- found] of (m : _) -> Just m; [] -> Nothing)
+  where
+    check feature name = do
+      fdef <- getp cfgfeature name
+      fopts <- getp feature name
+      strict <- case fdef of VMap _ -> getp fdef "strict"; _ -> pure VNoval
+      case (fdef, fopts, strict) of
+        (VMap _, _, VBool False) -> pure Nothing
+        (VMap _, VMap _, _) -> do
+          declared <- concat <$> mapM (\part -> do d <- getp fdef part; case d of VMap _ -> keysof d; _ -> pure []) ["options", "optspec"]
+          given <- keysof fopts
+          let stray = filter (`notElem` ("active" : declared)) given
+          pure (if null stray then Nothing
+                else Just ("Unexpected keys at field feature." ++ name ++ ": " ++ intercalate ", " stray))
+        _ -> pure Nothing
 
 -- ------------------------------------------------------------------
 -- struct api exposure (utility.struct)

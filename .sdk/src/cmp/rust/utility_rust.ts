@@ -24,6 +24,7 @@ const RUST_METHOD_RESERVED = new Set<string>([
   'clone', 'new', 'default', 'drop', 'from', 'into', 'to_string',
   'as_ref', 'as_mut', 'borrow', 'borrow_mut', 'deref', 'deref_mut',
   'eq', 'ne', 'cmp', 'partial_cmp', 'hash', 'fmt', 'next', 'iter',
+  'binary',
 ])
 
 
@@ -41,12 +42,6 @@ function rustVarName(name: string): string {
     snake = '_' + snake
   }
   return RUST_RESERVED.has(snake) ? snake + '_' : snake
-}
-
-
-function crateName(model: any): string {
-  const org = (model.origin || 'voxgig-sdk').replace(/-sdk$/, '')
-  return `${org}-${sdkName(model.name)}`.toLowerCase().replace(/[^a-z0-9-]/g, '-')
 }
 
 
@@ -140,7 +135,6 @@ function clean(o: any, dropDefaults?: boolean): any {
 }
 
 
-
 function rustRawString(s: string): string {
   let level = 0
   while (s.includes('"' + '#'.repeat(level))) {
@@ -167,7 +161,6 @@ export {
   rustRawString,
   clean,
   crateIdent,
-  crateName,
   formatRustValue,
   rustVarName,
 }

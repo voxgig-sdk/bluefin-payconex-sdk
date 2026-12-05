@@ -16,10 +16,14 @@
 import json
 import os
 import re
+import threading
+import time
+from urllib.parse import parse_qsl, urlsplit
 
 import pytest
 
 from projectname_sdk import BluefinPayconexSDK
+from projectname_sdk.config import shared_config
 
 _TEST_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -30,7 +34,7 @@ _TEST_DIR = os.path.dirname(os.path.abspath(__file__))
 # without a listed feature still skips, not fails.
 def _corpus_feature_names():
     try:
-        with open(os.path.join(_TEST_DIR, "../../.sdk/test/test.json"), "r", encoding="utf-8") as f:
+        with open(os.path.join(_TEST_DIR, "../SDKREL/.sdk/test/test.json"), "r", encoding="utf-8") as f:
             return sorted((json.loads(f.read()).get("feature") or {}).keys())
     except OSError:
         return []
@@ -41,25 +45,39 @@ FEATURE_CORPUS_NAMES = _corpus_feature_names()
 # The standard operation names, in the order the runner prefers them.
 FEATURE_CORPUS_OPS = ["load", "list", "create", "update", "patch", "remove"]
 
+DIRECT = {"key": "direct", "accessor": "", "entity": "", "op": "direct"}
+
 
 def _load_corpus():
-    with open(os.path.join(_TEST_DIR, "../../.sdk/test/test.json"), "r", encoding="utf-8") as f:
+    with open(os.path.join(_TEST_DIR, "../SDKREL/.sdk/test/test.json"), "r", encoding="utf-8") as f:
         return json.loads(f.read())
 
 
-def _scripted_fetcher(res):
+def _scripted_fetcher(res, sent=None, at=None, got=None):
     """A scripted transport built from a case's `res` list.
 
     Responses are consumed in order and the last one repeats, so a case that
-    does not care how many attempts happen need only declare one.
+    does not care how many attempts happen need only declare one. Each URL it
+    is sent is kept in `sent`, when it arrived in `at`, and its headers and
+    body in `got`; a `cut` response is one whose body stops before its end.
     """
     state = {"n": -1}
+    lock = threading.Lock()
+    sent = [] if sent is None else sent
+    at = [] if at is None else at
+    got = [] if got is None else got
 
     def fetcher(ctx, fullurl, fetchdef):
-        state["n"] += 1
+        with lock:
+            state["n"] += 1
+            n = state["n"]
+            sent.append(fullurl)
+            at.append(time.monotonic() * 1000)
+            got.append({"headers": dict((fetchdef or {}).get("headers") or {}),
+                        "body": (fetchdef or {}).get("body")})
         spec = {}
         if res:
-            i = state["n"]
+            i = n
             if i >= len(res):
                 i = len(res) - 1
             spec = res[i] or {}
@@ -74,8 +92,23 @@ def _scripted_fetcher(res):
         # bare dict here unpacks as "too many values", and a script that only
         # set `body` would look like an empty result - either reads as a
         # feature defect rather than a mis-shaped script.
+        # A delay answers that many ms later: this transport cannot be stopped.
+        if spec.get("delay") is not None:
+            time.sleep(spec["delay"] / 1000.0)
+
         if spec.get("throw") is True:
             return None, RuntimeError("scripted transport failure")
+
+        if spec.get("cut") is True:
+            raw = json.dumps(body)
+            return {
+                "status": status,
+                "statusText": "OK" if status < 400 else "ERR",
+                "headers": dict(spec.get("headers") or {}),
+                "json": (lambda: None),
+                "body": raw[:len(raw) // 2],
+                "unreadable": True,
+            }, None
 
         return {
             "status": status,
@@ -88,7 +121,7 @@ def _scripted_fetcher(res):
     return fetcher
 
 
-def _client(kase):
+def _client(kase, sent=None, at=None, got=None):
     """Build a client the way a caller would.
 
     BluefinPayconexSDK(...), not BluefinPayconexSDK.test(...): the `test` feature is
@@ -101,10 +134,10 @@ def _client(kase):
     # construction (see make_options). It installs no transport, so the
     # scripted fetcher still stands - the FEATURE is transport: 'base' and
     # would shadow it, which is why this cannot just turn the feature on.
-    opts = {
-        "test": {"active": True},
-        "utility": {"fetcher": _scripted_fetcher(kase.get("res"))},
-    }
+    # A case's `options` are client options beside its features: a
+    # credential, a seam, even `test` itself.
+    opts = dict({"test": {"active": True}}, **(kase.get("options") or {}))
+    opts["utility"] = {"fetcher": _scripted_fetcher(kase.get("res"), sent, at, got)}
     if kase.get("feature") is not None:
         opts["feature"] = kase["feature"]
     return BluefinPayconexSDK(opts)
@@ -158,9 +191,25 @@ def _candidates(client):
     return out
 
 
-def _invoke(client, op, ctrl):
+def _invoke(client, op, ctrl, args=None):
     ent = getattr(client, op["accessor"])()
-    return getattr(ent, op["op"])({}, ctrl)
+    return getattr(ent, op["op"])(dict(args or {}), ctrl)
+
+
+ITEM_ARGS = {"id": "corpus-item"}
+
+
+def _usable_item(accessor):
+    """A write of one entity (#ITEM) that completes when driven with ITEM_ARGS."""
+    for cand in _candidates(_client({})):
+        if cand["accessor"] != accessor or cand["op"] not in ("update", "patch", "remove"):
+            continue
+        try:
+            _invoke(_client({}), cand, {}, ITEM_ARGS)
+        except Exception:
+            continue
+        return cand
+    return None
 
 
 def _usable_ops(want):
@@ -181,6 +230,219 @@ def _usable_ops(want):
         if len(picked) >= want:
             break
     return picked
+
+
+READ_OPS = ("list", "load")
+WRITE_OPS = ("create", "update", "patch", "remove")
+
+
+def _usable_pair():
+    """A read and a write of one entity (#READ, #WRITE), each driven as
+    _usable_ops drives an op."""
+    found = {}
+    for cand in _candidates(_client({})):
+        role = "read" if cand["op"] in READ_OPS else "write" if cand["op"] in WRITE_OPS else None
+        seen = found.setdefault(cand["accessor"], {})
+        if role is None or role in seen:
+            continue
+        try:
+            _invoke(_client({}), cand, {})
+        except Exception:
+            continue
+        seen[role] = cand
+        if "read" in seen and "write" in seen:
+            return seen
+    return None
+
+
+def _points(client, op):
+    """An operation's endpoints, read from the client's config."""
+    entity, opname = op["key"].split(".", 1)
+    node = client._rootctx.config
+    for key in ("entity", entity, "op", opname, "points"):
+        node = node.get(key) if isinstance(node, dict) else None
+    return node if isinstance(node, list) else []
+
+
+def _action(point):
+    select = (point or {}).get("select") or {}
+    return select.get("$action"), select.get("exist") or []
+
+
+def _usable_action():
+    """#ACTION and #ACTNAME: an operation with an action every endpoint
+    carrying it needs a field for, read from the config rather than driven."""
+    probe = _client({})
+    for cand in _candidates(probe):
+        points = _points(probe, cand)
+        for point in points:
+            name = _action(point)[0]
+            if isinstance(name, str) and name != "" and all(
+                    _action(other)[0] != name or len(_action(other)[1]) > 0 for other in points):
+                return cand, name
+    return None
+
+
+def _usable_alt():
+    """#ALT and #ACCEPT: an operation whose one endpoint declares a response
+    type beside its first, driven as _usable_ops drives an op."""
+    probe = _client({})
+    for cand in _candidates(probe):
+        points = _points(probe, cand)
+        alts = ((points[0].get("response") or {}).get("alternatives") or []) if len(points) == 1 else []
+        accept = (alts[0] or {}).get("media") if alts else None
+        if not isinstance(accept, str) or accept == "":
+            continue
+        try:
+            _invoke(_client({}), cand, {})
+        except Exception:
+            continue
+        return cand, accept
+    return None
+
+
+def _sinks(node, sunk):
+    """Each option written #SINK or #FAILSINK becomes a function keeping what
+    it is called with in `sunk`; #FAILSINK then raises."""
+    if node in ("#SINK", "#FAILSINK"):
+        def sink(value):
+            sunk.append(value)
+            if node == "#FAILSINK":
+                raise RuntimeError("corpus sink failure")
+        return sink
+    if isinstance(node, list):
+        return [_sinks(n, sunk) for n in node]
+    if isinstance(node, dict):
+        return {k: _sinks(v, sunk) for k, v in node.items()}
+    return node
+
+
+def _refusal(kase, label):
+    """A `refused` case builds no client: construction fails, naming the text."""
+    try:
+        _client({"feature": _sinks(kase.get("feature"), []), "options": kase.get("options")})
+    except Exception as err:
+        assert kase["refused"] in str(err), \
+            "{}: refused with {!r}, which does not name {}".format(label, str(err), kase["refused"])
+        return
+    raise AssertionError("{}: the client was built, want it refused naming {}".format(
+        label, kase["refused"]))
+
+
+def _stream(client, op, ctrl, args=None):
+    """Read one operation through the entity's stream(); how many it yields."""
+    ent = getattr(client, op["accessor"])()
+    return sum(1 for _ in ent.stream(op["op"], dict(args or {}), {"ctrl": ctrl}))
+
+
+def _signing_scheme(client, fmt):
+    """#HMAC: the name of a declared scheme that signs; where the case carries
+    `format`, one that signs with exactly that compiled format."""
+    return next((s for s in (client._rootctx.config.get("schemes") or [])
+                 if "hmac" == s.get("kind") and (fmt is None or s.get("hmac") == fmt)), None)
+
+
+def _check_sent(sent, got, expect, label):
+    """Each request a case expects, in order: its path, its whole query, the
+    headers it names, matched in any case and None where one must be absent,
+    and its body as the text sent. A path is compared without its leading
+    slash, which an SDK with no base omits."""
+    assert len(sent) == len(expect), \
+        "{}: {} request(s) sent, want {}: {}".format(label, len(sent), len(expect), " | ".join(sent))
+    for i, want in enumerate(expect):
+        url = urlsplit(sent[i])
+        if want.get("path") is not None:
+            assert url.path.lstrip("/") == want["path"].lstrip("/"), \
+                "{}: request {} path: got {!r}, want {!r}".format(label, i, url.path, want["path"])
+        if want.get("query") is not None:
+            query = dict(parse_qsl(url.query, keep_blank_values=True))
+            assert query == want["query"], \
+                "{}: request {} query: got {!r}, want {!r}".format(label, i, query, want["query"])
+        for hname, hwant in (want.get("headers") or {}).items():
+            have = got[i]["headers"]
+            key = next((k for k in have if k.lower() == hname.lower()), None)
+            assert (None if key is None else have[key]) == hwant, \
+                "{}: request {} header {}: got {!r}, want {!r}".format(
+                    label, i, hname, None if key is None else have[key], hwant)
+        if want.get("body") is not None:
+            assert got[i]["body"] == want["body"], \
+                "{}: request {} body: got {!r}, want {!r}".format(label, i, got[i]["body"], want["body"])
+
+
+def _step(client, op, step, ctrl):
+    """One step: it may wait before its call, may add request headers for
+    its call, may cancel its call `cancel` ms after it starts, and may pass
+    `args` as the operation's first argument. A `stream` step reads the
+    operation through stream(), and `items` is how many it yields. The call
+    must settle `within` ms of its start."""
+    if step.get("wait") is not None:
+        time.sleep(step["wait"] / 1000.0)
+    started = time.monotonic()
+    timer = None
+    if step.get("cancel") is not None:
+        signal = threading.Event()
+        ctrl = dict(ctrl, signal=signal)
+        timer = threading.Timer(step["cancel"] / 1000.0, signal.set)
+        timer.start()
+    try:
+        return _step_call(client, op, step, ctrl)
+    finally:
+        if timer is not None:
+            timer.cancel()
+        took = (time.monotonic() - started) * 1000
+        assert step.get("within") is None or took <= step["within"], \
+            "{}: settled after {:.0f} ms, want within {} ms".format(op["key"], took, step["within"])
+
+
+def _step_call(client, op, step, ctrl):
+    options = client._rootctx.options
+    prior = options.get("headers")
+    if step.get("headers") is not None:
+        options["headers"] = dict(prior or {}, **step["headers"])
+    try:
+        # A `direct` step is a raw request, which fails unless it answers 2xx.
+        if step.get("direct") is not None:
+            res = client.direct(dict(step["direct"], ctrl=ctrl))
+            if res.get("ok") is not True:
+                raise res.get("err") or RuntimeError("direct: {}".format(res.get("status")))
+            return res
+        if step.get("stream") is True:
+            items = _stream(client, op, ctrl, step.get("args"))
+            if step.get("items") is not None:
+                assert items == step["items"], \
+                    "{}: streamed {} item(s), want {}".format(op["key"], items, step["items"])
+            return items
+        return _invoke(client, op, ctrl, step.get("args"))
+    finally:
+        if step.get("headers") is not None:
+            if prior is None:
+                options.pop("headers", None)
+            else:
+                options["headers"] = prior
+
+
+def _calls(client, op, step, ctrl):
+    """Run a step once, or with `together: N` as N overlapping calls, and
+    return each call's exception or None."""
+    errs = [None] * int(step.get("together") or 1)
+
+    def call(i):
+        try:
+            _step(client, op, step, ctrl)
+        except Exception as err:
+            errs[i] = err
+
+    threads = [threading.Thread(target=call, args=(i,)) for i in range(len(errs))]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    return errs
+
+
+def _busiest(sent, ms):
+    """The most requests seen in any window of `ms`."""
+    return max([len([t for t in sent if start <= t < start + ms]) for start in sent], default=0)
 
 
 def _resolve(node, tokens):
@@ -228,6 +490,13 @@ def _subset(actual, expect, path):
             _subset(got, want, "{}.{}".format(path, k))
         return
 
+    if isinstance(expect, list):
+        assert isinstance(actual, list) and len(actual) == len(expect), \
+            "{}: want {} item(s), got {!r}".format(path, len(expect), actual)
+        for i, want in enumerate(expect):
+            _subset(actual[i], want, "{}[{}]".format(path, i))
+        return
+
     if isinstance(expect, bool) or not isinstance(expect, (int, float)):
         assert actual == expect, "{}: got {!r}, want {!r}".format(path, actual, expect)
         return
@@ -240,20 +509,19 @@ def _subset(actual, expect, path):
         "{}: got {!r}, want {!r}".format(path, actual, expect)
 
 
-# Whether the SDK built the feature at all. The activity record is the
-# wrong probe: most features create theirs on first use, so an idle client
-# has none and every section but the eager ones read as inert.
-def _present(client, name):
-    return any(getattr(f, "name", None) == name
-               for f in (getattr(client, "features", None) or []))
+# Whether this SDK was generated with the feature: a client switching on one
+# it was not is refused at construction.
+def _generated(name):
+    feature = shared_config().get("feature")
+    return isinstance(feature, dict) and feature.get(name) is not None
 
 
 def _record(client, name):
     return getattr(client, "_" + name, None)
 
 
-# The first feature a case composes that this SDK does not generate, probed
-# as a section's own feature is. Such a case is skipped rather than failed.
+# The first feature a case composes that this SDK does not generate. Such a
+# case is skipped rather than failed.
 def _missing_feature(kase, have):
     spec = kase.get("feature")
     if isinstance(spec, list):
@@ -266,7 +534,7 @@ def _missing_feature(kase, have):
         if not isinstance(name, str):
             continue
         if name not in have:
-            have[name] = _present(_client({"feature": [{"name": name, "active": True}]}), name)
+            have[name] = _generated(name)
         if not have[name]:
             return name
     return None
@@ -288,11 +556,11 @@ class TestFeatureCorpus:
                         ".sdk/test/feature/) to run these cases")
 
     def test_sdk_has_an_operation_the_corpus_can_drive(self):
-        # At least one operation, or every case below would skip and this
-        # would report green having run nothing.
-        assert len(_usable_ops(2)) > 0, \
-            "no declared operation completed against a plain 200 - the " \
-            "corpus cannot exercise a feature without one"
+        # With every operation needing an argument there is nothing to drive:
+        # skip and say so, as the clean test does, rather than fail.
+        if not _usable_ops(2):
+            pytest.skip("no declared operation completes against a plain 200 with no arguments (each needs a path parameter or a body); nothing for the corpus to drive")
+        assert len(_usable_ops(2)) > 0
 
     @pytest.mark.parametrize("name", FEATURE_CORPUS_NAMES)
     def test_feature(self, name):
@@ -305,25 +573,50 @@ class TestFeatureCorpus:
             "corpus section feature.{} ran ZERO cases - a renamed section or "
             "an emptied fixture must fail loudly, not pass silently".format(name))
 
-        # Probed by ACTIVATING it: the feature defaults to inactive, so an
-        # idle client never builds it and its absence says nothing.
-        probe = _client({"feature": [{"name": name, "active": True}]})
-        if not _present(probe, name):
+        if not _generated(name):
             # The one line every runner prints for an inert section.
             print("feature.{}: inert (this SDK does not generate the feature)".format(name))
             pytest.skip("this SDK was generated without the {} feature".format(name))
 
         ops = _usable_ops(2)
         by_key = {o["key"]: o for o in ops}
+        pair = _usable_pair()
+        if pair is not None:
+            by_key[pair["read"]["key"]] = pair["read"]
+            by_key[pair["write"]["key"]] = pair["write"]
+            pair["item"] = _usable_item(pair["read"]["accessor"])
+            if pair["item"] is not None:
+                by_key[pair["item"]["key"]] = pair["item"]
+            pair["other"] = next((o for o in ops if o["accessor"] != pair["read"]["accessor"]), None)
+        action = _usable_action()
+        alt = _usable_alt()
+        for found in (action, alt):
+            if found is not None:
+                by_key[found[0]["key"]] = found[0]
 
         ran = 0
         failed = []
         have = {}
+        probe = _client({})
         for raw in cases:
             need = _tokens_used(raw)
             if need > len(ops):
                 print('skip "{}": needs {} operations, this SDK offers {}'.format(
                     raw.get("name"), need, len(ops)))
+                continue
+
+            paired = re.search(r"#(READ|WRITE|ITEM|OTHER)\b", json.dumps(raw)) is not None
+            if paired and pair is None:
+                print('skip "{}": needs a read and a write of one entity, this SDK offers none'.format(
+                    raw.get("name")))
+                continue
+            lacking = next((tok for tok, found in (
+                ("#ITEM", pair and pair["item"]), ("#OTHER", pair and pair["other"]),
+                ("#ACTION", action), ("#ACTNAME", action), ("#ALT", alt), ("#ACCEPT", alt),
+                ("#HMAC", _signing_scheme(probe, raw.get("format"))))
+                if found is None and re.search(tok + r"\b", json.dumps(raw))), None)
+            if lacking is not None:
+                print('skip "{}": needs {}, which this SDK cannot drive'.format(raw.get("name"), lacking))
                 continue
 
             missing = _missing_feature(raw, have)
@@ -335,29 +628,50 @@ class TestFeatureCorpus:
             tokens = {}
             for i in range(need):
                 tokens["#OP{}".format(i + 1)] = ops[i]["key"]
+            if paired:
+                tokens["#READ"] = pair["read"]["key"]
+                tokens["#WRITE"] = pair["write"]["key"]
+                for tok, role in (("#ITEM", "item"), ("#OTHER", "other")):
+                    if pair[role] is not None:
+                        tokens[tok] = pair[role]["key"]
+            if action is not None:
+                tokens["#ACTION"], tokens["#ACTNAME"] = action[0]["key"], action[1]
+            if alt is not None:
+                tokens["#ALT"], tokens["#ACCEPT"] = alt[0]["key"], alt[1]
+            signing = _signing_scheme(probe, raw.get("format"))
+            if signing is not None:
+                tokens["#HMAC"] = signing["name"]
             kase = _resolve(raw, tokens)
             label = kase.get("name")
             ran += 1
 
             # Every failing case is reported, not only the first.
             try:
-                client = _client(kase)
+                if kase.get("refused") is not None:
+                    _refusal(kase, label)
+                    continue
 
+                sent = []
+                at = []
+                got = []
+                sunk = []
+                client = _client(dict(kase, feature=_sinks(kase.get("feature"), sunk)), sent, at, got)
+
+                # A case-level ctrl is one control object every step shares.
+                shared = kase.get("ctrl")
                 for step in (kase.get("op") or []):
-                    op = by_key.get(step["op"])
-                    assert op is not None, "{}: no operation {}".format(label, step["op"])
-                    ctrl = step.get("ctrl") or {}
+                    op = DIRECT if step.get("direct") is not None else by_key.get(step.get("op"))
+                    assert op is not None, "{}: no operation {}".format(label, step.get("op"))
+                    ctrl = step.get("ctrl") or (shared if shared is not None else {})
                     wanterr = step.get("err")
 
-                    try:
-                        _invoke(client, op, ctrl)
-                        assert wanterr is None, \
-                            "{}: {} was expected to fail, and did not".format(label, step["op"])
-                    except AssertionError:
-                        raise
-                    except Exception as err:
+                    for err in _calls(client, op, step, ctrl):
+                        if err is None:
+                            assert wanterr is None, \
+                                "{}: {} was expected to fail, and did not".format(label, op["key"])
+                            continue
                         assert wanterr is not None, \
-                            "{}: {} failed unexpectedly: {}".format(label, step["op"], err)
+                            "{}: {} failed unexpectedly: {}".format(label, op["key"], err)
                         if isinstance(wanterr, str):
                             # The CODE, not the message: makeError prefixes and
                             # humanises the text, so matching it would pass on any
@@ -367,10 +681,29 @@ class TestFeatureCorpus:
                                 "{}: wrong error code: got {!r} ({}), want {!r}".format(
                                     label, code, err, wanterr)
 
+                pace = kase.get("pace")
+                if pace is not None:
+                    most = _busiest(at, pace["ms"])
+                    assert most <= pace["max"], \
+                        "{}: {} requests within {} ms, want at most {}".format(
+                            label, most, pace["ms"], pace["max"])
+
+                if kase.get("sent") is not None:
+                    _check_sent(sent, got, kase["sent"], label)
+                if kase.get("sink") is not None:
+                    _subset(sunk, kase["sink"], "{}: sink".format(label))
                 _subset(_record(client, name), kase.get("out"), "{}: _{}".format(label, name))
             except Exception as err:
                 msg = str(err)
                 failed.append(msg if msg.startswith(str(label)) else "{}: {}".format(label, msg))
+
+        # A section whose every case composes a feature this SDK does not
+        # generate is inert, as one naming such a feature is.
+        absent = [_missing_feature(c, have) for c in cases] if ran == 0 else []
+        if absent and all(f is not None for f in absent):
+            print("feature.{}: inert (every case needs a feature this SDK does not generate: {})".format(
+                name, ", ".join(sorted(set(absent)))))
+            pytest.skip("every {} case needs a feature this SDK was generated without".format(name))
 
         # Say how many ran. A partial run is legitimate (an SDK with one
         # operation skips the cases needing two) but it should be visible

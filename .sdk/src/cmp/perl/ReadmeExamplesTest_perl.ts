@@ -1,5 +1,5 @@
 
-import { cmp, each, File, Content } from '@voxgig/sdkgen'
+import { cmp, each, File, Content, fact } from '@voxgig/sdkgen'
 
 import {
   KIT,
@@ -10,6 +10,13 @@ import {
 
 const ReadmeExamplesTest = cmp(function ReadmeExamplesTest(props: any) {
   const { target, ctx$: { model } } = props
+  // The root README where the run writes one beside this target, and the
+  // target's own documents where it writes them.
+  const link = fact(target, 'link').readme
+  const own = fact(target, 'phase').readme
+  if ('' === link && !own) {
+    return
+  }
 
   const Name = model.const.Name
   const sdkClass = Name + 'SDK'
@@ -19,6 +26,13 @@ const ReadmeExamplesTest = cmp(function ReadmeExamplesTest(props: any) {
     .filter((e: any) => e && e.active !== false)
   const entityLines = entities
     .map((e: any) => `  '${nom(e, 'Name')}' => '${e.name}',`)
+    .join('\n')
+
+  // The declared identity field of each entity that names one other than
+  // `id`, by fixture key: the mock keys a record by it, so the seed does too.
+  const idFieldLines = entities
+    .filter((e: any) => 'string' === typeof e.id?.field && '' !== e.id.field && 'id' !== e.id.field)
+    .map((e: any) => `  '${e.name}' => '${String(e.id.field).replace(/[\\']/g, '\\$&')}',`)
     .join('\n')
 
   // Perl test files use the `.t` extension (run by `prove`), not target.ext
@@ -63,16 +77,21 @@ my $LIB = File::Spec->catdir($PKG_ROOT, 'lib');
 
 # The three documentation sources this gate covers.
 my %DOCS = (
-  'root README'    => File::Spec->catfile($PKG_ROOT, '..', 'README.md'),
-  'perl README'    => File::Spec->catfile($PKG_ROOT, 'README.md'),
+${'' === link ? '' : `  'root README'    => File::Spec->catfile($PKG_ROOT, ${link.split('/').map((seg: string) => "'" + seg + "'").join(', ')}),
+`}${own ? `  'perl README'    => File::Spec->catfile($PKG_ROOT, 'README.md'),
   'perl REFERENCE' => File::Spec->catfile($PKG_ROOT, 'REFERENCE.md'),
-);
+` : ''});
 
 my $SDK_CLASS = '${sdkClass}';
 
 # Entity accessor (\$client->Name) => fixture storage key (lowercase name).
 my %ENTITIES = (
 ${entityLines}
+);
+
+# Fixture key => the entity's declared identity field, where it is not "id".
+my %ID_FIELDS = (
+${idFieldLines}
 );
 
 # Documented SDK method names - used only to recognise the NARROW
@@ -82,6 +101,10 @@ my @METHODS = qw(options_map get_utility prepare direct data_get data_set match_
 # Perl-level errors that indicate a real bug in a documented example (as
 # opposed to an expected not-found / domain error, which is tolerated).
 my $FATAL = qr/Can't locate object method|Can't locate \\S+ in \\@INC|Undefined subroutine|Not a HASH reference|Not an ARRAY reference|Not a CODE reference|Not a SCALAR reference|Can't use string \\(.*?\\) as a? \\w+ ref|Can't use an undefined value as a? \\w+ reference|Can't call method .* on (?:an undefined value|unblessed reference)|Global symbol .* requires explicit package|Bareword .* not allowed|syntax error|Modification of a read-only value/;
+
+# The one error a snippet may leave uncaught: the not-found a test-mode call
+# gets for a record the mock does not hold.
+my $NOT_FOUND = qr/\\b404\\b|not found/i;
 
 my $FENCE = chr(96) x 3;
 
@@ -199,24 +222,25 @@ sub fixtures_literal {
   %refs = %ENTITIES unless %refs;
   my @pairs;
   for my $name (sort keys %refs) {
-    push @pairs, "'" . $refs{$name} . "' => { 'test01' => { 'id' => 'test01' } }";
+    my $storage = $refs{$name};
+    my $extra = exists $ID_FIELDS{$storage} ? ", '" . $ID_FIELDS{$storage} . "' => 'test01'" : '';
+    push @pairs, "'" . $storage . "' => { 'test01' => { 'id' => 'test01'" . $extra . " } }";
   }
   return "{ 'entity' => { " . join(', ', @pairs) . " } }";
 }
 
 
 # Rewrite a runnable block into an executable offline test-mode program: the
-# SDK lib is put on \@INC by absolute path; any real ->new/->test constructor
-# becomes ${sdkClass}->test(<fixtures>); a block that only uses \$client gets
-# such a constructor prepended. The constructor arg match is deliberately
-# shallow (no nested parens) - runnable op blocks never build a client inline
-# with a paren-bearing argument.
+# SDK lib is put on \@INC by absolute path; any real ->new/->test constructor,
+# its argument list matched to the parenthesis that balances it, becomes
+# ${sdkClass}->test(<fixtures>); a block that only uses \$client gets such a
+# constructor prepended.
 sub to_runner {
   my ($block) = @_;
   my $fixtures = fixtures_literal($block);
   my $body;
   if ($block =~ /\\Q$SDK_CLASS\\E->(?:new|test)\\b/) {
-    ($body = $block) =~ s/\\Q$SDK_CLASS\\E->(?:new|test)(?:\\s*\\([^()]*\\))?/$SDK_CLASS->test($fixtures)/g;
+    ($body = $block) =~ s/\\Q$SDK_CLASS\\E->(?:new|test)(?:\\s*(?<args>\\((?:[^()]++|(?&args))*\\)))?/$SDK_CLASS->test($fixtures)/g;
   }
   else {
     $body = "my \\\$client = $SDK_CLASS->test($fixtures);\\n" . $block;
@@ -260,7 +284,8 @@ ok(scalar(@BLOCKS) > 0, 'docs contain perl examples');
 
 
 # 2. RUN gate: every runnable perl block executes offline without a FATAL
-# perl-level error (even one an example's eval swallows and prints).
+# perl-level error (even one an example's eval swallows and prints), and dies
+# of nothing but a not-found.
 {
   my $ran = 0;
   my @failures;
@@ -269,7 +294,8 @@ ok(scalar(@BLOCKS) > 0, 'docs contain perl examples');
     $ran++;
     my $path = write_temp(to_runner($blk->{code}));
     my $out = qx{"$^X" -I"$LIB" "$path" 2>&1};
-    if ($out =~ $FATAL) {
+    my $uncaught = 0 != $? && $out !~ $NOT_FOUND;
+    if ($out =~ $FATAL || $uncaught) {
       push @failures, "$blk->{doc} #$blk->{n} (exit @{[ $? >> 8 ]}):\\n$out\\n$blk->{code}";
     }
   }

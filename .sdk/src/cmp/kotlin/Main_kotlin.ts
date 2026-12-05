@@ -6,7 +6,12 @@ import {
   File, Copy, Folder, Fragment,
   TEST_CONTROL_EXCLUDE,
   inactiveFeatureExcludes,
-  pluginExcludes
+  pluginExcludes,
+  codecExcludes,
+  TargetLicense,
+  TargetVersion,
+  LICENSE_EXCLUDE,
+  VERSION_EXCLUDE,
 } from '@voxgig/sdkgen'
 
 
@@ -30,6 +35,7 @@ import { EntityBase } from './EntityBase_kotlin'
 import { EntityTypes } from './EntityTypes_kotlin'
 import { SdkError } from './SdkError_kotlin'
 import { PrepareAuth } from './PrepareAuth_kotlin'
+import { CodecIndex } from './CodecIndex_kotlin'
 import { kotlinPackage } from './utility_kotlin'
 
 
@@ -47,13 +53,16 @@ const Main = cmp(async function Main(props: any) {
   Package({ target })
 
   Gitignore({})
+  TargetLicense({ target })
+  TargetVersion({ target })
 
   // Copy tm/kotlin files with replacements. KOTLINPACKAGE is the package root
   // token used throughout the templates (package/import statements).
   Copy({
     from: 'tm/' + target.name,
-    exclude: [/src\//, TEST_CONTROL_EXCLUDE,
-      ...inactiveFeatureExcludes(props.ctx$, target), ...pluginExcludes(model)],
+    exclude: [LICENSE_EXCLUDE, VERSION_EXCLUDE, /src\//, TEST_CONTROL_EXCLUDE,
+      ...inactiveFeatureExcludes(props.ctx$, target), ...pluginExcludes(model),
+      ...codecExcludes(model)],
     replace: {
       ...props.ctx$.stdrep,
       KOTLINPACKAGE: kotlinpackage,
@@ -65,6 +74,8 @@ const Main = cmp(async function Main(props: any) {
   EntityBase({ target })
 
   PrepareAuth({ target })
+
+  CodecIndex({ target })
 
   // Generate the client class and config in core/.
   Folder({ name: 'core' }, () => {

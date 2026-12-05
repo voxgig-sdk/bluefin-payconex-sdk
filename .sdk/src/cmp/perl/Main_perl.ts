@@ -6,8 +6,11 @@ import {
   File, Content, Copy, Folder, Fragment,
   inactiveFeatureExcludes,
   pluginExcludes,
+  codecExcludes,
   targetFeatures,
-  TEST_CONTROL_EXCLUDE
+  TEST_CONTROL_EXCLUDE,
+  TargetLicense,
+  LICENSE_EXCLUDE,
 } from '@voxgig/sdkgen'
 
 
@@ -28,6 +31,7 @@ import { Schema } from './Schema_perl'
 import { PrepareAuth } from './PrepareAuth_perl'
 import { Gitignore } from './Gitignore_perl'
 import { MainEntity } from './MainEntity_perl'
+import { CodecIndex } from './CodecIndex_perl'
 
 
 // Feature class name: 'retry' -> 'Retry' (matches feature/*_feature.pm).
@@ -54,12 +58,14 @@ const Main = cmp(async function Main(props: any) {
   Package({ target })
 
   Gitignore({})
+  TargetLicense({ target })
 
   // Copy tm/perl files with replacements
   Copy({
     from: 'tm/' + target.name,
-    exclude: [/src\//, TEST_CONTROL_EXCLUDE,
-      ...inactiveFeatureExcludes(props.ctx$, target), ...pluginExcludes(model)],
+    exclude: [LICENSE_EXCLUDE, /src\//, TEST_CONTROL_EXCLUDE,
+      ...inactiveFeatureExcludes(props.ctx$, target), ...pluginExcludes(model),
+      ...codecExcludes(model)],
     replace: {
       ...props.ctx$.stdrep,
     }
@@ -106,6 +112,17 @@ const Main = cmp(async function Main(props: any) {
             MainEntity(entprops)
           })
         })
+
+      // The station feature carries the perl station library in its own
+      // source rather than naming a dependency, so the feature is the gate.
+      if (null != (feature as any).station) {
+        Fragment({
+          from: Path.normalize(__dirname + '/../../../src/cmp/perl/fragment/MainStation.fragment.pm'),
+          replace: {
+            ...props.ctx$.stdrep,
+          }
+        })
+      }
     })
   })
 
@@ -115,6 +132,8 @@ const Main = cmp(async function Main(props: any) {
   })
 
   PrepareAuth({ target })
+
+  CodecIndex({ target })
 
   // Generate feature factory module
   File({ name: 'features.pm' }, () => {

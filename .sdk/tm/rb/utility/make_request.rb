@@ -2,6 +2,8 @@
 require_relative '../core/response'
 require_relative '../core/result'
 module BluefinPayconexUtilities
+  # @param ctx [BluefinPayconexContext]
+  # @return [Array(BluefinPayconexResponse, nil), Array(nil, BluefinPayconexError)]
   MakeRequest = ->(ctx) {
     return ctx.out["request"], nil if ctx.out["request"]
 
@@ -23,11 +25,23 @@ module BluefinPayconexUtilities
 
     ctx.ctrl.explain["fetchdef"] = fetchdef if ctx.ctrl.explain
 
+    # What the transport is handed, for the hooks after this step.
+    ctx.out["fetchdef"] = fetchdef
+
     spec.step = "prerequest"
     url = fetchdef["url"] || ""
-    fetched, fetch_err = utility.fetcher.call(ctx, url, fetchdef)
+    signal = ctx.ctrl&.signal
+    if BluefinPayconexControl.cancelled?(signal)
+      fetched, fetch_err = nil, true
+    else
+      fetched, fetch_err = utility.fetcher.call(ctx, url, fetchdef)
+    end
 
-    if fetch_err
+    # The transport runs to its end: a request whose signal cancelled
+    # meanwhile is cancelled, whatever the transport returned for it.
+    if BluefinPayconexControl.cancelled?(signal)
+      response.err = ctx.make_error("request_aborted", "request aborted")
+    elsif fetch_err
       response.err = fetch_err
     elsif fetched.nil?
       response = BluefinPayconexResponse.new({ "err" => ctx.make_error("request_no_response", "response: undefined") })

@@ -5,10 +5,8 @@ import {
   cmp,
   configDefinition,
   each,
-  isAuthActive,
-  resolveAuthIn,
-  resolveAuthName,
   targetFeatures,
+  templateSafe,
 } from '@voxgig/sdkgen'
 
 
@@ -74,8 +72,8 @@ const FeaturePlugins = cmp(async function FeaturePlugins(props: any) {
 
       Folder({ name: fname }, () => {
         // The build wiring (see above). Paths are SDK-root-relative, as the
-        // Makefile's own globs are. kinds.cpp itself is listed: nothing
-        // else in the tree is a .cpp the Makefile would otherwise compile.
+        // Makefile's own globs are. kinds.cpp itself is listed: the
+        // Makefile's own glob reaches utility/*.cpp alone.
         File({ name: 'kinds.mk' }, () => {
           Content(`# Generated beside kinds.cpp: what the \`${fname}\` feature needs from the
 # build, read by the Makefile through \`-include $(wildcard feature/*/kinds.mk)\`.
@@ -119,9 +117,9 @@ FEATURE_LIBS += -lssl -lcrypto
 // GENERATED beside kinds.mk, the build wiring tm/cpp/Makefile includes. Do
 // not hand-edit - change the model's plugin groups and regenerate.
 //
-// The one non-header translation unit this SDK generates: it includes the
-// header-only SDK (for the declarations feature/${fname}.hpp makes) and the
-// vendored kind headers, which core/config.hpp must never name.
+// A translation unit of libsdk.a: it includes the SDK (for the declarations
+// feature/${fname}.hpp makes) and the vendored kind headers, which
+// core/config.hpp must never name.
 
 #include "../../core/sdk.hpp"
 
@@ -257,19 +255,6 @@ const Config = cmp(async function Config(props: any) {
 
   const { def: configDef } = configDefinition(model, target.name)
 
-  const authIn = resolveAuthIn(model)
-  const authName = resolveAuthName(model)
-
-  if (isAuthActive(model) && null != configDef.options &&
-    null != configDef.options.auth) {
-    if ('header' !== authIn) {
-      configDef.options.auth.in = authIn
-    }
-    if ('Authorization' !== authName) {
-      configDef.options.auth.name = authName
-    }
-  }
-
   File({ name: 'config.' + target.ext }, () => {
 
     Content(`// Generated API configuration (mirrors Config_java / core/config.go).
@@ -298,7 +283,7 @@ namespace sdk {
 
 inline const char* config_json() {
   return
-${cppConfigLiterals(configDef)};
+${templateSafe('cpp', cppConfigLiterals(configDef))};
 }
 
 inline Value makeConfig() { return vs::parse_json(config_json()); }

@@ -4,6 +4,7 @@ import * as Path from 'node:path'
 import {
   cmp,
   File, Content, Fragment,
+  entitySlots,
 } from '@voxgig/sdkgen'
 
 import {
@@ -25,6 +26,10 @@ const Entity = cmp(function Entity(props: any) {
   const ops = ['load', 'list', 'create', 'update', 'patch', 'remove']
     .map((opname: string) => entityOp(opname, opnames.includes(opname), entity.name))
     .join('')
+
+  // The entity's binary slots, by name; '' is its own bytes, reached with no name.
+  const slots = entitySlots(entity)
+  const binary = 0 === slots.length ? '' : binaryAccessor(slots)
 
   File({ name: entityModule(entity.name) + '.' + target.ext }, () => {
 
@@ -56,9 +61,22 @@ exception Op_return of value
       }
     })
 
+    if (0 < slots.length) {
+      Content(`let binary_slots : (string * Handle_codec.slot_def) list = [
+${slots.map((slot: any) => `  ("${ocamlString(slot.name)}", { Handle_codec.sl_action = "${ocamlString(slot.action)}"; sl_read = ${optStr(slot.read)}; sl_write = ${optStr(slot.write)} });\n`).join('')}]
+
+`)
+    }
+
     Content(`
-let rec make (client : sdk_client) (entopts_in : value) : entity_obj =
-  let entopts = match to_map entopts_in with Map _ as m -> m | _ -> empty_map () in
+(* \`active\` is the one entity option; any other member of the accessor's
+ * argument starts the match, so an argument holding \`planet_id\` names the parent. *)
+let rec make (client : sdk_client) (entarg : value) : entity_obj =
+  let entopts = empty_map () in
+  let start = empty_map () in
+  (match to_map entarg with
+   | Map m -> List.iter (fun (k, v) -> setp (if "active" = k then entopts else start) k v) m.entries
+   | _ -> ());
   (match getp entopts "active" with Bool false -> () | _ -> setp entopts "active" (Bool true));
   let utility = client.cl_utility in
   let root =
@@ -69,7 +87,7 @@ let rec make (client : sdk_client) (entopts_in : value) : entity_obj =
     e_utility = utility;
     e_entopts = entopts;
     e_data = empty_map ();
-    e_match = empty_map ();
+    e_match = clone start;
     e_entctx = root;
     e_make = (fun () -> make client entopts);
     e_data_set = (fun _ -> ());
@@ -81,13 +99,15 @@ let rec make (client : sdk_client) (entopts_in : value) : entity_obj =
      * (which types as 'a) stands in. *)
     e_load = (fun _ _ -> failwith "op not installed");
     e_list = (fun _ _ -> failwith "op not installed");
-    e_create = (fun _ _ -> failwith "op not installed");
-    e_update = (fun _ _ -> failwith "op not installed");
-    e_patch = (fun _ _ -> failwith "op not installed");
+    e_create = (fun ?sources:_ _ _ -> failwith "op not installed");
+    e_update = (fun ?sources:_ _ _ -> failwith "op not installed");
+    e_patch = (fun ?sources:_ _ _ -> failwith "op not installed");
     e_remove = (fun _ _ -> failwith "op not installed");
     e_deleted = false;
     e_mark_deleted = (fun () -> ());
     e_stream = (fun _ _ _ -> Seq.empty);
+    e_binary = (fun slot -> raise (Sdk_error_exc (mk_error "binary_slot_unknown"
+      ("Entity \\"${ocamlString(entity.name)}\\" has no binary slot \\"" ^ Option.value slot ~default:"" ^ "\\"."))));
   } in
   let entctx = utility.u_make_context
       { (default_ctxspec ()) with cs_entity = Some ent; cs_entopts = Some entopts } (Some root) in
@@ -95,7 +115,7 @@ let rec make (client : sdk_client) (entopts_in : value) : entity_obj =
   utility.u_feature_hook entctx "PostConstructEntity";
   ent.e_data_set <- (fun args ->
       if not (is_nullish args) then begin
-        ent.e_data <- (match to_map (clone args) with Map _ as m -> m | _ -> empty_map ());
+        ent.e_data <- clone args;
         utility.u_feature_hook entctx "SetData"
       end);
   ent.e_data_get <- (fun () -> utility.u_feature_hook entctx "GetData"; clone ent.e_data);
@@ -112,9 +132,8 @@ let rec make (client : sdk_client) (entopts_in : value) : entity_obj =
    * the whole result). When the streaming feature is active the result carries
    * a stream closure and this yields from it (honouring chunkSize); otherwise
    * it falls back to the materialised items, so stream always yields.
-   * callopts parameterises the call: ctrl (per-call pipeline control), body (an
-   * enumerable/list payload attached to the request for outbound streaming),
-   * and signal (a 0-arity fn -> Bool; iteration stops when it returns true). *)
+   * callopts parameterises the call: ctrl (per-call pipeline control) and
+   * signal (a 0-arity fn -> Bool; iteration stops when it returns true). *)
   ent.e_stream <- (fun action args callopts ->
       let callopts = match to_map callopts with Map _ as m -> m | _ -> empty_map () in
       (* A copy: the caller's ctrl gains no key, and explain stays its own record. *)
@@ -131,13 +150,6 @@ let rec make (client : sdk_client) (entopts_in : value) : entity_obj =
             cs_match = Some ent.e_match; cs_data = Some ent.e_data;
             cs_reqmatch = Some reqmatch }
           (Some entctx) in
-      let body = getp callopts "body" in
-      (if not (is_nullish body) then begin
-         let reqdata = match to_map ctx.c_reqdata with Map _ as m -> m | _ -> empty_map () in
-         setp reqdata "body$" body;
-         ctx.c_reqdata <- reqdata;
-         scratch_set ctx "stream_out" body
-       end);
       ignore (run_op ctx (fun () -> ()));
       let signal = getp callopts "signal" in
       let aborted () = match signal with Func _ -> call_json signal = Bool true | _ -> false in
@@ -153,10 +165,31 @@ let rec make (client : sdk_client) (entopts_in : value) : entity_obj =
         | x :: rest -> if aborted () then Seq.Nil else Seq.Cons (x, seq_of rest) in
       seq_of raw);
   ignore run_op;
-${ops}  ent
-`)
+${ops}${0 === slots.length ? '' : '  ent.e_binary <- Handle_codec.make ent binary_slots;\n'}  ent
+${binary}`)
   })
 })
+
+
+function optStr(v: any): string {
+  return null == v ? 'None' : 'Some "' + ocamlString(String(v)) + '"'
+}
+
+
+// An entity's bytes never enter its data: they are reached by slot. The slot
+// is a string, with a constant per name; optional when the entity's own
+// bytes are a slot, and absent when they are the only one.
+function binaryAccessor(slots: any[]): string {
+  const named = slots.map((slot: any) => slot.name).filter((name: string) => '' !== name)
+  const consts = named.map((name: string) =>
+    `let slot_${ocamlVarName(name)} = "${ocamlString(name)}"\n`).join('')
+  const fn = 0 === named.length
+    ? `let binary (ent : entity_obj) : binary_handle = ent.e_binary None\n`
+    : named.length < slots.length
+      ? `let binary ?slot (ent : entity_obj) : binary_handle = ent.e_binary slot\n`
+      : `let binary (ent : entity_obj) (slot : string) : binary_handle = ent.e_binary (Some slot)\n`
+  return '\n' + consts + fn
+}
 
 
 export {

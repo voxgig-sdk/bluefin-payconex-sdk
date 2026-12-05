@@ -5,6 +5,10 @@ declare(strict_types=1);
 
 class BluefinPayconexResultBasic
 {
+    /**
+     * @param BluefinPayconexContext $ctx
+     * @return ?BluefinPayconexResult
+     */
     public static function call(BluefinPayconexContext $ctx): ?BluefinPayconexResult
     {
         $response = $ctx->response;

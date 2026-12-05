@@ -25,6 +25,19 @@ fn vnull() Value {
     return Value{ .null = {} };
 }
 
+// A live client over `opts`, given a plain base where they name none, so a
+// server variable of the API's own URL cannot refuse it, and auth null where
+// they name no apikey, so neither can the credential its scheme needs.
+pub fn live_client(opts: Value) *sdk.SDK {
+    const o: Value = if (opts == .object) opts else h.omap();
+    if (h.getp(o, "base") != .string) h.setp(o, "base", h.vstr("http://localhost:8080"));
+    if (h.getp(o, "apikey") != .string and h.getp(o, "auth") == .null) h.setp(o, "auth", vnull());
+    return switch (sdk.SDK.new(o)) {
+        .ok => |client| client,
+        .err => |e| std.debug.panic("{s}", .{e.msg}),
+    };
+}
+
 // ---- feature presence guard (mirrors rust fh_present) -------------------
 
 pub fn fh_has_feature(name: []const u8) bool {
@@ -35,7 +48,10 @@ pub fn fh_has_feature(name: []const u8) bool {
 
 pub fn fh_present(names: []const []const u8) bool {
     for (names) |name| {
-        if (!fh_has_feature(name)) return false;
+        if (!fh_has_feature(name)) {
+            std.debug.print("skip: feature not present in this SDK: {s}\n", .{name});
+            return false;
+        }
     }
     return true;
 }
@@ -298,6 +314,8 @@ pub const FhOpSpec = struct {
     headers: Value = .{ .null = {} },
     body: Value = .{ .null = {} },
     ctrl: Value = .{ .null = {} },
+    reqmatch: Value = .{ .null = {} },
+    reqdata: Value = .{ .null = {} },
 };
 
 pub const FhOpResult = struct {
@@ -310,6 +328,12 @@ pub const FhOpResult = struct {
 
 pub fn fh_err_code(err: ?*SdkError) []const u8 {
     return if (err) |e| e.code else "";
+}
+
+// Which request argument an operation reads, as the generated Context decides.
+fn fhOpInput(op: []const u8) []const u8 {
+    if (std.mem.eql(u8, op, "create") or std.mem.eql(u8, op, "update") or std.mem.eql(u8, op, "patch")) return "data";
+    return "match";
 }
 
 fn fhDefaultMethod(op: []const u8) []const u8 {
@@ -400,7 +424,10 @@ pub const FhHarness = struct {
         ctx.op = sdk.Operation.make(h.jo(&.{
             .{ "entity", h.vstr(entity) },
             .{ "name", h.vstr(opname) },
+            .{ "input", h.vstr(fhOpInput(opname)) },
         }));
+        ctx.reqmatch = if (o.reqmatch == .object) o.reqmatch else h.omap();
+        ctx.reqdata = if (o.reqdata == .object) o.reqdata else h.omap();
 
         self.utility.feature_hook(ctx, "PostConstructEntity");
 
@@ -448,7 +475,14 @@ pub const FhHarness = struct {
         h.setp(fetchdef, "url", h.vstr(url));
         h.setp(fetchdef, "method", h.vstr(spec.method));
         h.setp(fetchdef, "headers", spec.headers);
-        if (!h.is_noval(spec.body)) h.setp(fetchdef, "body", spec.body);
+        // Serialised, as make_fetch_def serialises a structured body.
+        if (spec.body == .object or spec.body == .array) {
+            h.setp(fetchdef, "body", h.vstr(h.jsonify_compact(spec.body)));
+        } else if (!h.is_noval(spec.body)) {
+            h.setp(fetchdef, "body", spec.body);
+        }
+        if (ctx.ctrl.signal == .function) h.setp(fetchdef, "signal", ctx.ctrl.signal);
+        ctx.out_set("fetchdef", .{ .val = fetchdef });
 
         var fetched_val: Value = h.vnull();
         var had_err = false;

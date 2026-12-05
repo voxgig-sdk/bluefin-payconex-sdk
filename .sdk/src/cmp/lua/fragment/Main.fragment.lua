@@ -6,6 +6,7 @@ local Utility = require("core.utility_type")
 local Spec = require("core.spec")
 local helpers = require("core.helpers")
 local unreadable_body = require("utility.unreadable_body")
+local media = require("utility.media")
 
 -- Load utility registration (populates Utility._registrar)
 require("utility.register")
@@ -51,6 +52,10 @@ ProjectNameSDK.__newindex = function(self, key, val)
     rawset(self, key, val)
   end
 end
+
+-- Builds the file sources a binary field or a raw body takes:
+-- `client.binary.bytes(data, { name = ..., type = ... })`.
+ProjectNameSDK.binary = require("utility.binary").binary
 
 -- The client's own record: what a serialiser or clean's snapshot sees in
 -- place of the client, so neither reaches the options through it.
@@ -107,29 +112,63 @@ function ProjectNameSDK.new(options)
 
   -- Add features in the resolved order (make_options puts an explicit list
   -- order first, else defaults to test-first). Ordering matters: the `test`
-  -- feature installs the base mock transport and the transport features
-  -- (retry/cache/netsim/proxy/ratelimit) wrap whatever is current, so `test`
+  -- feature installs the base mock transport and the features whose model
+  -- declares `transport: 'wrap'` wrap whatever is current, so `test`
   -- must be added before them to sit at the base of the chain.
   local feature_opts = helpers.to_map(vs.getprop(self.options, "feature"))
+  local function active(fname)
+    local fopts = feature_opts ~= nil and helpers.to_map(feature_opts[fname]) or nil
+    return fopts ~= nil and fopts["active"] == true
+  end
+  local extend = {}
+  local given = vs.getprop(self.options, "extend")
+  if type(given) == "table" then
+    for _, f in ipairs(given) do
+      if type(f) == "table" and type(f.get_name) == "function" then
+        table.insert(extend, f)
+      end
+    end
+  end
+  local placed = {}
   if feature_opts ~= nil then
     local featureorder = vs.getpath(self.options, "__derived__.featureorder")
     if type(featureorder) == "table" then
       for _, fname in ipairs(featureorder) do
-        local fopts = helpers.to_map(feature_opts[fname])
-        if fopts ~= nil and fopts["active"] == true then
-          utility.feature_add(self._rootctx, _make_feature(fname))
+        if active(fname) then
+          -- An active name with no generated class is legal when an
+          -- extend-supplied instance carries that name (station's adopt
+          -- path): the instance takes the slot the order gives its name.
+          local carried = nil
+          if features_factory[fname] == nil then
+            for _, f in ipairs(extend) do
+              if f:get_name() == fname then
+                carried = f
+                break
+              end
+            end
+          end
+          if carried ~= nil then
+            placed[carried] = true
+            utility.feature_add(self._rootctx, carried)
+          else
+            utility.feature_add(self._rootctx, _make_feature(fname))
+          end
         end
       end
     end
   end
 
-  -- Add extension features.
-  local extend = vs.getprop(self.options, "extend")
-  if type(extend) == "table" then
-    for _, f in ipairs(extend) do
-      if type(f) == "table" and type(f.get_name) == "function" then
-        utility.feature_add(self._rootctx, f)
-      end
+  -- An extend feature is active by its option, else by its own flag.
+  local function ext_active(f)
+    local fopts = feature_opts ~= nil and helpers.to_map(feature_opts[f:get_name()]) or nil
+    if fopts ~= nil and fopts["active"] ~= nil then
+      return fopts["active"] == true
+    end
+    return f.active == true
+  end
+  for _, f in ipairs(extend) do
+    if not placed[f] and ext_active(f) then
+      utility.feature_add(self._rootctx, f)
     end
   end
 
@@ -143,8 +182,24 @@ function ProjectNameSDK.new(options)
   -- self._rootctx.options, so the root context loses the key too.
   self.options["extend"] = nil
 
-  -- Initialize features.
+  -- A signer wraps the base transport wherever it sits in the order: it
+  -- inits after the last base feature and before every wrapping one.
+  local function role(f)
+    return vs.getpath(config, "feature." .. f.name .. ".transport")
+  end
+  local rest, signers, at = {}, {}, 0
   for _, f in ipairs(self.features) do
+    if role(f) == "sign" then
+      table.insert(signers, f)
+    else
+      table.insert(rest, f)
+      if role(f) == "base" then at = #rest end
+    end
+  end
+  for i, f in ipairs(signers) do
+    table.insert(rest, at + i, f)
+  end
+  for _, f in ipairs(rest) do
     utility.feature_init(self._rootctx, f)
   end
 
@@ -203,7 +258,7 @@ function ProjectNameSDK:prepare(fetchargs)
       '" not allowed by SDK option allow.method value: "' .. tostring(allow_method or "") .. '"')
   end
 
-  local params = helpers.to_map(vs.getprop(fetchargs, "params")) or {}
+  local params = helpers.direct_params(ctx, path, helpers.to_map(vs.getprop(fetchargs, "params")))
   local query = helpers.to_map(vs.getprop(fetchargs, "query")) or {}
 
   local headers = utility.prepare_headers(ctx)
@@ -234,6 +289,20 @@ function ProjectNameSDK:prepare(fetchargs)
     for k, v in pairs(uh) do
       ctx.spec.headers[k] = v
     end
+  end
+
+  -- A raw request has no point to declare its response type, so it asks
+  -- for the JSON it reads: an API that negotiates on Accept otherwise
+  -- answers in its own default format. A caller's own accept wins.
+  local has_accept = false
+  for k, _ in pairs(ctx.spec.headers) do
+    if string.lower(tostring(k)) == "accept" then
+      has_accept = true
+      break
+    end
+  end
+  if not has_accept then
+    ctx.spec.headers["accept"] = "application/json"
   end
 
   local _, err = utility.prepare_auth(ctx)
@@ -348,6 +417,12 @@ function ProjectNameSDK:_raw_request(fetchargs)
       headers = headers,
       data = json_data,
     }
+    -- Bytes are not text: decoding them would invent characters.
+    local text = no_body and "" or vs.getprop(fetched, "body")
+    if type(text) == "string" and
+        not media.is_binary_response(nil, media.header_value(headers, "content-type")) then
+      out.text = text
+    end
     if body_err ~= nil then
       out.err = utility.clean(ctx, body_err)
     end
@@ -370,8 +445,8 @@ end
 -- a top-level `errors` array, so status alone would report a failed query as
 -- ok.
 --
--- NOTE: like direct, this bypasses the feature pipeline — no retry, ratelimit
--- or paging features apply.
+-- NOTE: like direct, this bypasses the feature pipeline: no feature hook runs
+-- on this path.
 function ProjectNameSDK:graphql(query, variables, ctrl)
   if not self:_op_allowed("graphql") then
     return self:_op_denied("graphql"), nil

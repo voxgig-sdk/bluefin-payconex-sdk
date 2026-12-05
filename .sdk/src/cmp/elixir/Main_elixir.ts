@@ -5,9 +5,16 @@ import {
   cmp, each,
   File, Folder, Content, Copy, Fragment,
   inactiveFeatureExcludes,
+  codecExcludes,
   pluginExcludes,
   targetFeatures,
+  TargetLicense,
+  TargetVersion,
+  LICENSE_EXCLUDE,
+  VERSION_EXCLUDE,
 } from '@voxgig/sdkgen'
+
+import { elixirApp } from './app_elixir'
 
 
 import {
@@ -23,6 +30,7 @@ import { PrepareAuth } from './PrepareAuth_elixir'
 import { Gitignore } from './Gitignore_elixir'
 import { MainEntity } from './MainEntity_elixir'
 import { EntityTypes } from './EntityTypes_elixir'
+import { CodecIndex } from './CodecIndex_elixir'
 
 
 const HOOK_KEY =
@@ -49,13 +57,16 @@ const Main = cmp(async function Main(props: any) {
 
   Package({ target })
   Gitignore({})
+  TargetLicense({ target })
+  TargetVersion({ target })
 
   // Generate the documented typespec module (lib/<app>_types.ex).
   EntityTypes({ target })
 
   Copy({
     from: 'tm/' + target.name,
-    exclude: [/src\//, /lib\/projectname\//, ...inactiveFeatureExcludes(props.ctx$, target)],
+    exclude: [LICENSE_EXCLUDE, VERSION_EXCLUDE, /src\//, /lib\/projectname\//, ...inactiveFeatureExcludes(props.ctx$, target),
+      ...codecExcludes(model)],
     replace: {
       ...stdrep,
     }
@@ -64,10 +75,11 @@ const Main = cmp(async function Main(props: any) {
   Folder({ name: 'lib' }, () => {
     Copy({
       from: 'tm/' + target.name + '/lib/projectname',
-      to: model.const.name,
+      to: elixirApp(model, target),
       exclude: [
         ...inactiveFeatureExcludes(props.ctx$, target, 'tm/' + target.name + '/lib/projectname'),
         ...pluginExcludes(model),
+        ...codecExcludes(model),
       ],
       replace: {
         ...stdrep,
@@ -78,7 +90,7 @@ const Main = cmp(async function Main(props: any) {
   Folder({ name: 'lib' }, () => {
 
     // Main SDK module (entity factory fns injected at the slot).
-    File({ name: model.const.name + '.' + target.ext }, () => {
+    File({ name: elixirApp(model, target) + '.' + target.ext }, () => {
       Fragment(
         {
           from: ff + 'Main.fragment.ex',
@@ -135,6 +147,8 @@ end
     })
 
     PrepareAuth({ target })
+
+    CodecIndex({ target })
   })
 
   // Config module.

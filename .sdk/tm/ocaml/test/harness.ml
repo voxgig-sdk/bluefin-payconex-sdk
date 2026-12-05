@@ -55,6 +55,10 @@ let has_feature (name : string) : bool =
   | Map _ as fm -> not (is_nullish (getp fm name))
   | _ -> false
 
+let fh_present (name : string) : bool =
+  has_feature name
+  || (prerr_endline ("skip: feature not present in this SDK: " ^ name); false)
+
 (* ----- op result ----- *)
 type op_result = {
   or_ok : bool;
@@ -73,24 +77,24 @@ type harness = {
   h_rootctx : ctx;
 }
 
+(* `options`, when given, are client options from make_options, which every op
+   context reads; `cleancfg` is the clean registry it fills beside them. *)
 let make_client ?(server : server option) ?(mode = "test") ?(base = "http://api.test")
-    ?(headers : (string * value) list = []) (features : (string * value) list) : harness =
+    ?(headers : (string * value) list = []) ?(options = Noval) ?(cleancfg = Noval)
+    (features : (string * value) list) : harness =
   let hheaders = empty_map () in
   List.iter (fun (k, v) -> setp hheaders k v) headers;
   let srv = match server with Some s -> s | None -> default_server () in
   let utility = new_utility () in
   register utility;
   utility.u_fetcher <- srv;
-  utility.u_param <- (fun ctx name ->
-      let key = match name with Str s -> s | _ -> "" in
-      match ctx.c_spec with
-      | Some sp -> let v = getp sp.sp_params key in if not (is_noval v) then v else getp sp.sp_query key
-      | None -> Noval);
   let client = { cl_mode = mode; cl_features = [];
                  cl_options = jo [("base", Str base); ("headers", clone hheaders); ("feature", empty_map ())];
                  cl_utility = utility; cl_rootctx = None; cl_track = empty_map () } in
   let rootctx = make_context_impl { (default_ctxspec ()) with cs_client = Some client; cs_utility = Some utility } None in
   rootctx.c_op <- new_operation (jo [("name", Str "root"); ("entity", Str "_")]);
+  (match options with Map _ -> rootctx.c_options <- options | _ -> ());
+  (match cleancfg with Map _ -> rootctx.c_cleancfg <- cleancfg | _ -> ());
   client.cl_rootctx <- Some rootctx;
   List.iter (fun (name, opts) ->
       (* `netsim` is a test-only network simulator implemented in
@@ -116,6 +120,9 @@ let make_client ?(server : server option) ?(mode = "test") ?(base = "http://api.
 
 let feature (h : harness) (name : string) : feature option =
   List.find_opt (fun f -> f.f_name = name) h.h_client.cl_features
+
+(* Which request argument an operation reads, as the generated Context decides. *)
+let op_input op = match op with "create" | "update" | "patch" -> "data" | _ -> "match"
 
 let default_method op = match op with "create" -> "POST" | "update" | "patch" -> "PATCH" | "remove" -> "DELETE" | _ -> "GET"
 
@@ -149,14 +156,17 @@ let populate_result (ctx : ctx) (response : value) (fetch_err : sdk_error option
 
 let op (h : harness) ?(op = "load") ?(entity = "widget") ?(method_ : string option)
     ?(path : string option) ?(query : value option) ?(headers : (string * value) list option)
-    ?(body = Noval) ?(ctrl = Noval) () : op_result =
+    ?(body = Noval) ?(ctrl = Noval) ?(reqmatch = Noval) ?(reqdata = Noval) () : op_result =
   let opname = op in
   let meth = match method_ with Some m -> m | None -> default_method opname in
   let ctrl_map = match ctrl with Map _ as m -> m | _ -> empty_map () in
   let ctx = make_context_impl
       { (default_ctxspec ()) with cs_client = Some h.h_client; cs_utility = Some h.h_utility; cs_ctrl = Some ctrl_map }
       (Some h.h_rootctx) in
-  ctx.c_op <- new_operation (jo [("name", Str opname); ("entity", Str entity)]);
+  ctx.c_op <- new_operation (jo [("name", Str opname); ("entity", Str entity);
+                                 ("input", Str (op_input opname))]);
+  (match reqmatch with Map _ -> ctx.c_reqmatch <- reqmatch | _ -> ());
+  (match reqdata with Map _ -> ctx.c_reqdata <- reqdata | _ -> ());
   feature_hook_util ctx "PostConstructEntity";
   let finish_err (err : sdk_error) =
     ctx.c_ctrl.ctrl_err <- Some err;
@@ -186,8 +196,12 @@ let op (h : harness) ?(op = "load") ?(entity = "widget") ?(method_ : string opti
     (match Hashtbl.find_opt ctx.c_out "request" with
      | Some (OResponse _) -> ()
      | _ ->
+       (* Serialised, as make_fetch_def serialises a structured body. *)
+       let body = match spec.sp_body with (Map _ | List _) as b -> Str (jsonify b) | b -> b in
        let fetchdef = jo [("url", Str spec.sp_url); ("method", Str spec.sp_method);
-                          ("headers", spec.sp_headers); ("body", spec.sp_body)] in
+                          ("headers", spec.sp_headers); ("body", body)] in
+       (match ctx.c_ctrl.ctrl_signal with Func _ as s -> setp fetchdef "signal" s | _ -> ());
+       scratch_set ctx "fetchdef" fetchdef;
        let (f, e) = (cu ctx).u_fetcher ctx spec.sp_url fetchdef in
        response := f; fetch_err := e);
     let resp_val = !response in

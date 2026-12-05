@@ -56,11 +56,12 @@ public class PipelineTest {
     return utility.makeContext.apply(ctxmap, client.getRootCtx());
   }
 
-  // --- feature order (PR #2) ----------------------------------------------
+  // --- feature order ------------------------------------------------------
 
   // resolveOpts runs makeOptions over an options.feature value (map or list)
   // and returns the derived options so __derived__.featureorder can be
-  // asserted.
+  // asserted. The config declares each feature named here: makeOptions
+  // refuses any other.
   static Map<String, Object> resolveOpts(Object feature) {
     BluefinPayconexSDK client = plClient(null);
     Utility utility = client.getUtility();
@@ -68,6 +69,11 @@ public class PipelineTest {
     options.put("feature", feature);
     Map<String, Object> cfg = new LinkedHashMap<>();
     cfg.put("options", new LinkedHashMap<>());
+    Map<String, Object> generated = new LinkedHashMap<>();
+    for (String name : List.of("cache", "metrics", "retry", "test")) {
+      generated.put(name, new LinkedHashMap<>());
+    }
+    cfg.put("feature", generated);
     Map<String, Object> ctxmap = new LinkedHashMap<>();
     ctxmap.put("client", client);
     ctxmap.put("utility", utility);
@@ -397,6 +403,35 @@ public class PipelineTest {
     assertNotNull(ctx.ctrl.explain.get("fetchdef"), "expected explain.fetchdef recorded");
   }
 
+  @Test
+  public void done_cleanedExplainKeepsTheBodySizeNeverASensitiveField() {
+    String field = "CANARY-PW-j4k8m2n6p0";
+    BluefinPayconexSDK client = plClient(null);
+    Utility utility = client.getUtility();
+    Object[] sent = new Object[1];
+    utility.fetcher = (ctx, url, fetchdef) -> {
+      sent[0] = fetchdef.get("body");
+      return fhResponse(200, null, null);
+    };
+
+    Context ctx = plCtx(client, utility, fhMap("explain", new LinkedHashMap<>()));
+    ctx.spec = reqSpec();
+    ctx.spec.method = "POST";
+    ctx.spec.body = fhMap("password", field, "title", "t");
+    utility.makeRequest.apply(ctx);
+    ctx.ctrl.explain.put("spec", ctx.spec);
+    ctx.result.ok = true;
+    utility.done.apply(ctx);
+    assertTrue(sent[0] instanceof String && ((String) sent[0]).contains(field),
+        "the transport was not handed the field: " + sent[0]);
+    assertFalse(String.valueOf(ctx.ctrl.explain).contains(field),
+        "the explain record carries the field: " + ctx.ctrl.explain);
+    Map<?, ?> fetchdef = (Map<?, ?>) ctx.ctrl.explain.get("fetchdef");
+    assertFalse(fetchdef.containsKey("body"), "the explain record keeps the body");
+    assertEquals(((String) sent[0]).length(), fetchdef.get("bodySize"));
+    assertEquals("POST", fetchdef.get("method"));
+  }
+
   // --- done / makeError -------------------------------------------------------
 
   @Test
@@ -710,5 +745,49 @@ public class PipelineTest {
     }
     Object[] got = authPlaced(sdkopts, "stale");
     assertFalse((Boolean) got[1], "expected the credential dropped");
+  }
+
+  // --- makePoint: allow.op ---------------------------------------------------
+
+  static Object plPoint(String allow, Map<String, Object> reqmatch,
+      List<Object> points) {
+    BluefinPayconexSDK client = plClient(null);
+    Utility utility = client.getUtility();
+    Context ctx = plCtx(client, utility, null);
+    ctx.op = new JAVAPACKAGE.core.Operation(fhMap(
+        "name", "load", "entity", "episode", "input", "match", "points", points));
+    ctx.options = fhMap("allow", fhMap("op", allow));
+    ctx.reqmatch = reqmatch;
+    ctx.match = new LinkedHashMap<>();
+    try {
+      return utility.makePoint.apply(ctx);
+    }
+    catch (SdkError e) {
+      return e.code;
+    }
+  }
+
+  @Test
+  public void makePoint_allowListEntryMayNameAnAction() {
+    Map<String, Object> plain = fhMap("method", "GET",
+        "parts", List.of("episode", "{id}"),
+        "select", fhMap("exist", List.of("id")));
+    Map<String, Object> audio = fhMap("method", "GET",
+        "parts", List.of("episode", "{id}", "audio"),
+        "select", fhMap("exist", List.of("id"), "$action", "audio"));
+    List<Object> points = new ArrayList<>();
+    points.add(plain);
+    points.add(audio);
+    Map<String, Object> record = fhMap("id", "e1");
+    Map<String, Object> action = fhMap("$action", "audio", "id", "e1");
+
+    assertTrue(audio == plPoint("episode.load:audio", action, points));
+    assertEquals("point_op_allow", plPoint("episode.load:audio", record, points));
+    assertTrue(audio == plPoint("Episode.Load:AUDIO", action, points));
+    assertEquals("point_op_allow", plPoint("episode.load:video", action, points));
+    assertTrue(audio == plPoint("episode.load", action, points));
+    assertTrue(audio == plPoint("load", action, points));
+    assertTrue(plain == plPoint("load", record, points));
+    assertEquals("point_op_allow", plPoint("list", record, points));
   }
 }

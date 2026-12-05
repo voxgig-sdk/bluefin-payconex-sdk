@@ -4,26 +4,27 @@ import {
   File,
   Folder,
   cmp,
-  isHttpBasicAuth,
-  resolveAuthIn,
-  resolveAuthName,
+  fact,
 } from '@voxgig/sdkgen'
 
 
 import {
   KIT,
-  getModelPath,
 } from '@voxgig/apidef'
 
 
 const PrepareAuth = cmp(async function PrepareAuth(props: any) {
   const { target } = props
   const { model } = props.ctx$
+  const authFact = fact(model.main[KIT], 'auth')
 
-  const active = !authSwitchedOff(model)
-  const where = resolveAuthIn(model)
-  const name = resolveAuthName(model)
-  const basic = isHttpBasicAuth(model)
+  const active = !authFact.suppressed
+  const where = authFact.in
+  const name = authFact.name
+  // A scheme the caller may choose instead of the primary needs its branch too.
+  const schemes = fact(model.main[KIT], 'schemes')
+  const basic = authFact.basic || schemes.some((s: any) => 'basic' === s.kind)
+  const signed = schemes.some((s: any) => 'hmac' === s.kind)
 
   Folder({ name: 'utility' }, () => {
     File({ name: 'PrepareAuth.' + target.ext }, () => {
@@ -33,21 +34,15 @@ const PrepareAuth = cmp(async function PrepareAuth(props: any) {
         where,
         name,
         basic,
+        signed,
       }))
     })
   })
 })
 
 
-function authSwitchedOff(model: any): boolean {
-  const auth = getModelPath(model, `main.${KIT}.config.auth`,
-    { only_active: false, required: false })
-  return null != auth && false === auth.active
-}
-
-
 function render(spec: {
-  Name: string, active: boolean, where: string, name: string, basic: boolean
+  Name: string, active: boolean, where: string, name: string, basic: boolean, signed: boolean
 }): string {
   const Name = spec.Name
 
@@ -71,23 +66,21 @@ public static partial class SdkUtility
   }
 
   if ('query' === spec.where) {
-    return renderQuery(Name, csstr(spec.name))
+    return renderQuery(Name, csstr(spec.name), spec.signed)
   }
 
   if ('cookie' === spec.where) {
-    return renderCookie(Name, csstr(spec.name))
+    return renderCookie(Name, csstr(spec.name), spec.signed)
   }
 
-  return renderHeader(Name, csstr(String(spec.name).toLowerCase()), spec.basic)
+  return renderHeader(Name, csstr(String(spec.name).toLowerCase()), spec.basic, spec.signed)
 }
 
 
-function renderHeader(Name: string, cred: string, basic: boolean): string {
-  // HTTP Basic is header-only by definition: the scheme is
-  // `Authorization: Basic base64(user:pass)`. It cannot be expressed as a
-  // query parameter or a cookie, so the branch is emitted only here, and
-  // only when the model says this API actually uses it - a bearer SDK
-  // carries none of it.
+function renderHeader(Name: string, cred: string, basic: boolean, signed: boolean): string {
+  // HTTP Basic is header-only by definition (`Authorization: Basic
+  // base64(user:pass)`), so the branch is emitted only here, and only when
+  // the model says this API uses it.
   const basicConst = basic ? `
     private const string OptionSecret = "secret";` : ''
 
@@ -154,13 +147,32 @@ ${authName('HeaderAuth', true)}
         var headers = spec.Headers;
         var options = ctx.Client!.OptionsMap();
 
+        // A call passing the credential header as an argument its operation
+        // declares sends that value, under the declared or the run-time name.
+        var declared = PrepareAuthName(options);
+        var own = false;
+        foreach (var arg in CallArgs(ctx, "header"))
+        {
+            var wire = arg.Wire.ToLowerInvariant();
+            if (arg.Val != null && (wire == HeaderAuth.ToLowerInvariant() || wire == declared))
+            {
+                // A redirect to another origin drops what the registry knows.
+                ctx.Utility!.CleanAdd(ctx, StructUtils.Stringify(arg.Val));
+                own = true;
+            }
+        }
+        if (own)
+        {
+            return spec;
+        }
+
         // Public APIs that need no auth omit the options.auth block entirely.
         if (!options.TryGetValue("auth", out var auth) || auth == null)
         {
             headers.Remove(HeaderAuth);
             return spec;
         }
-
+${signedBlock(signed, 'headers.Remove(HeaderAuth);')}
         var name = PrepareAuthName(options);
 
         // A credential left under the declared name would travel beside the renamed one.
@@ -202,7 +214,20 @@ ${basicBlock}
 // QUERY. MakeSpec fills spec.Query before it calls PrepareAuth, and MakeUrl
 // reads spec.Query afterwards (via MakeFetchDef), url-escaping every key and
 // value - so the credential placed here reaches the wire as `?name=value`.
-function renderQuery(Name: string, cred: string): string {
+// A signing scheme's credential is the signature the hmac feature writes on
+// each attempt, so nothing is placed here.
+function signedBlock(signed: boolean, clear: string): string {
+  return !signed ? '' : `
+        if ("hmac".Equals(StructUtils.GetPath(options, StructUtils.Jt("__derived__", "scheme", "kind"))))
+        {
+            ${clear}
+            return spec;
+        }
+`
+}
+
+
+function renderQuery(Name: string, cred: string, signed: boolean): string {
   return `// ${Name} SDK utility: prepareAuth - carry the API credential in the
 // ${cred} query parameter, from the client options.
 
@@ -230,7 +255,7 @@ ${authName('QueryAuth', false)}
             query.Remove(QueryAuth);
             return spec;
         }
-
+${signedBlock(signed, 'query.Remove(QueryAuth);')}
         var name = PrepareAuthName(options);
 
         // A credential left under the declared name would travel beside the renamed one.
@@ -265,7 +290,7 @@ ${authName('QueryAuth', false)}
 }
 
 
-function renderCookie(Name: string, cred: string): string {
+function renderCookie(Name: string, cred: string, signed: boolean): string {
   return `// ${Name} SDK utility: prepareAuth - carry the API credential in the
 // ${cred} cookie, from the client options.
 
@@ -314,7 +339,7 @@ ${authName('CookieAuth', false)}
             PrepareAuthCookie(headers, CookieAuth, null);
             return spec;
         }
-
+${signedBlock(signed, 'PrepareAuthCookie(headers, CookieAuth, null);')}
         var name = PrepareAuthName(options);
 
         // A credential left under the declared name would travel beside the renamed one.

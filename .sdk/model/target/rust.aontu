@@ -12,7 +12,10 @@ main: kit: target: rust: {
   # Applicability (docs/design/feature-tags.md). A vendored sekreto port
   # lives in this target's feature container (tm/rust/feature/secrets/), so
   # a feature that resolves secrets through sekreto can apply here.
-  provides: { sekreto: true, schema: true }
+  provides: { sekreto: true, schema: true, sign: true }
+  sign: digest: ['sha256']
+
+  codec: tier: 'encoded'
 
   superseded: [
     'tests/struct_runner/mod.rs'
@@ -24,6 +27,13 @@ main: kit: target: rust: {
 
   deps: {
     'ureq': { active: true, version: '2', kind: prod }
+    'flate2': { active: true, version: '1', kind: prod }
+    'getrandom': { active: true, version: '0.2', kind: prod }
+    # The tls option's verifier; ureq's own rustls, with its features.
+    'rustls': {
+      active: true, version: '0.23', kind: prod
+      default: false, features: ['std', 'ring', 'tls12']
+    }
   }
 }
 
@@ -34,6 +44,7 @@ main: kit: feature: &: target: rust: deps: &: {
 
 
 main: kit: target: rust: publish: {
+  recipe: false
   registry: {
     name: 'crates.io'
     url: 'https://crates.io'
@@ -50,3 +61,6 @@ main: kit: target: rust: feature: {
   trim: true
   fullset: ['tests/feature_test.rs']
 }
+
+
+main: kit: target: rust: make: unix: ['publish']

@@ -20,6 +20,16 @@ public abstract class SdkClient {
   public String mode = "live";
   public List<Feature> features = new ArrayList<>();
 
+  // Builds the file sources a binary field or a raw body takes.
+  public final Binary binary = new Binary();
+
+  // Signs a redirect hop the transport follows; set by a signing feature.
+  public interface Signer {
+    Map<String, Object> sign(Context ctx, String url, Map<String, Object> fetchdef);
+  }
+
+  public Signer signer;
+
   protected Map<String, Object> options;
   protected Utility utility;
   protected Context rootctx;
@@ -53,47 +63,93 @@ public abstract class SdkClient {
 
     // Add features in the resolved order (makeOptions puts an explicit list
     // order first, else defaults to test-first). Ordering matters: the `test`
-    // feature installs the base mock transport and the transport features
-    // (retry/cache/netsim/proxy/ratelimit) wrap whatever is current, so `test`
+    // feature installs the base mock transport and the features whose model
+    // declares `transport: 'wrap'` wrap whatever is current, so `test`
     // must be added before them to sit at the base of the chain.
     Map<String, Object> featureOpts =
         Helpers.toMapAny(Struct.getprop(this.options, "feature"));
     if (featureOpts == null) {
       featureOpts = new java.util.LinkedHashMap<>();
     }
+    List<Feature> extend = new ArrayList<>();
+    Object extendRaw = Struct.getprop(this.options, "extend");
+    if (extendRaw instanceof List) {
+      for (Object f : (List<Object>) extendRaw) {
+        if (f instanceof Feature) {
+          extend.add((Feature) f);
+        }
+      }
+    }
+    List<Feature> placed = new ArrayList<>();
     Object featureOrderRaw =
         Struct.getpath(this.options, List.of("__derived__", "featureorder"));
     if (featureOrderRaw instanceof List) {
       for (Object fnameObj : (List<Object>) featureOrderRaw) {
         String fname = fnameObj instanceof String ? (String) fnameObj : null;
-        Map<String, Object> fopts =
-            Helpers.toMapAny(Struct.getprop(featureOpts, fname));
-        if (fname != null && fopts != null
-            && Boolean.TRUE.equals(fopts.get("active"))) {
-          Feature f = Config.makeFeature(fname);
-          if (f != null) {
-            this.utility.featureAdd.apply(this.rootctx, f);
+        if (fname == null || !featureActive(featureOpts, fname)) {
+          continue;
+        }
+        Feature f = Config.makeFeature(fname);
+        // An active name with no generated class is legal when an
+        // extend-supplied instance carries that name (station's adopt
+        // path): the instance takes the slot the order gives its name.
+        Feature carried = null;
+        if (f == null || !fname.equals(f.getName())) {
+          for (Feature ef : extend) {
+            if (fname.equals(ef.getName())) {
+              carried = ef;
+              break;
+            }
           }
         }
-      }
-    }
-
-    // Add extension features.
-    Object extend = Struct.getprop(this.options, "extend");
-    if (extend instanceof List) {
-      for (Object f : (List<Object>) extend) {
-        if (f instanceof Feature) {
-          this.utility.featureAdd.apply(this.rootctx, (Feature) f);
+        if (carried != null) {
+          placed.add(carried);
+          this.utility.featureAdd.apply(this.rootctx, carried);
+        }
+        else if (f != null) {
+          this.utility.featureAdd.apply(this.rootctx, f);
         }
       }
     }
 
-    // Initialize features.
-    for (Feature f : new ArrayList<>(this.features)) {
+    // An extend feature is active by its option, else by its own flag.
+    for (Feature f : extend) {
+      Map<String, Object> fopts = Helpers.toMapAny(Struct.getprop(featureOpts, f.getName()));
+      Object fa = fopts == null ? null : fopts.get("active");
+      boolean on = fa instanceof Boolean ? (Boolean) fa : f.getActive();
+      if (placed.stream().noneMatch(p -> p == f) && on) {
+        this.utility.featureAdd.apply(this.rootctx, f);
+      }
+    }
+
+    // A signer wraps the base transport wherever it sits in the order: it
+    // inits after the last base feature and before every wrapping one.
+    List<Feature> rest = new ArrayList<>();
+    List<Feature> signers = new ArrayList<>();
+    for (Feature f : this.features) {
+      ("sign".equals(transportRole(config, f)) ? signers : rest).add(f);
+    }
+    int at = 0;
+    for (int i = 0; i < rest.size(); i++) {
+      if ("base".equals(transportRole(config, rest.get(i)))) {
+        at = i + 1;
+      }
+    }
+    rest.addAll(at, signers);
+    for (Feature f : rest) {
       this.utility.featureInit.apply(this.rootctx, f);
     }
 
     this.utility.featureHook.apply(this.rootctx, "PostConstruct");
+  }
+
+  private static Object transportRole(Map<String, Object> config, Feature f) {
+    return Struct.getpath(config, List.of("feature", f.getName(), "transport"));
+  }
+
+  private static boolean featureActive(Map<String, Object> featureOpts, String fname) {
+    Map<String, Object> fopts = Helpers.toMapAny(Struct.getprop(featureOpts, fname));
+    return fopts != null && Boolean.TRUE.equals(fopts.get("active"));
   }
 
   public Map<String, Object> optionsMap() {
@@ -147,10 +203,8 @@ public abstract class SdkClient {
               + (allowMethod instanceof String ? allowMethod : "") + "\"");
     }
 
-    Map<String, Object> params = Helpers.toMapAny(Struct.getprop(fetchargs, "params"));
-    if (params == null) {
-      params = new LinkedHashMap<>();
-    }
+    Map<String, Object> params =
+        utility.directParams.apply(ctx, path, Helpers.toMapAny(Struct.getprop(fetchargs, "params")));
     Map<String, Object> query = Helpers.toMapAny(Struct.getprop(fetchargs, "query"));
     if (query == null) {
       query = new LinkedHashMap<>();
@@ -179,6 +233,13 @@ public abstract class SdkClient {
     Map<String, Object> uheaders = Helpers.toMapAny(Struct.getprop(fetchargs, "headers"));
     if (uheaders != null) {
       ctx.spec.headers.putAll(uheaders);
+    }
+
+    // A raw request has no point to declare its response type, so it asks
+    // for the JSON it reads: an API that negotiates on Accept otherwise
+    // answers in its own default format. A caller's own accept wins.
+    if (ctx.spec.headers.keySet().stream().noneMatch(k -> "accept".equalsIgnoreCase(k))) {
+      ctx.spec.headers.put("accept", "application/json");
     }
 
     utility.prepareAuth.apply(ctx);
@@ -226,8 +287,8 @@ public abstract class SdkClient {
    * 200 as a top-level {@code errors} array, so status alone would report a
    * failed query as ok.
    *
-   * <p>NOTE: like direct, this bypasses the feature pipeline — no retry,
-   * ratelimit or paging features apply.
+   * <p>NOTE: like direct, this bypasses the feature pipeline: no feature hook
+   * runs on this path.
    */
   public Map<String, Object> graphql(String query,
       Map<String, Object> variables, Map<String, Object> ctrl) {
@@ -364,6 +425,12 @@ public abstract class SdkClient {
       out.put("status", status);
       out.put("headers", headers);
       out.put("data", jsonData);
+      // Bytes are not text: decoding them would invent characters.
+      Object text = noBody ? "" : Struct.getprop(fm, "body");
+      if (text instanceof String
+          && !Response.isBinaryResponse(null, Response.headerValue(headers, "content-type"))) {
+        out.put("text", text);
+      }
       if (bodyErr != null) {
         out.put("err", utility.clean.apply(ctx, bodyErr));
       }

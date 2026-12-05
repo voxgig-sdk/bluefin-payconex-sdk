@@ -5,6 +5,10 @@ declare(strict_types=1);
 
 class BluefinPayconexMakeResponse
 {
+    /**
+     * @param BluefinPayconexContext $ctx
+     * @return array{0: ?BluefinPayconexResponse, 1: ?BluefinPayconexError}
+     */
     public static function call(BluefinPayconexContext $ctx): array
     {
         if (isset($ctx->out['response'])) {

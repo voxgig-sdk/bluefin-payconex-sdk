@@ -8,6 +8,7 @@ public class Utility
 {
     public Func<Context, object?, object?> Clean = null!;
     public Action<Context, object?> CleanAdd = null!;
+    public Func<Context, object?, object?, bool> CleanSecret = null!;
     public Func<Context, object?> Done = null!;
     public Func<Context, Exception?, object?> MakeError = null!;
     public Action<Context, Feature.BaseFeature> FeatureAdd = null!;
@@ -23,7 +24,7 @@ public class Utility
     public Func<Context, Dictionary<string, object?>?> MakePoint = null!;
     public Func<Context, Spec> MakeSpec = null!;
     public Func<Context, string> MakeUrl = null!;
-    public Func<Context, object?, object?> Param = null!;
+    public Func<Context, ParamDef, object?> Param = null!;
     public Func<Context, Spec> PrepareAuth = null!;
     public Func<Context, object?> PrepareBody = null!;
     public Func<Context, Dictionary<string, object?>> PrepareHeaders = null!;
@@ -39,6 +40,10 @@ public class Utility
     public Func<Context, object?> TransformRequest = null!;
     public Func<Context, object?> TransformResponse = null!;
     public Dictionary<string, object?> Custom = new();
+
+    // The body codecs this SDK was generated with; see utility/codec/CodecIndex.cs.
+    public Dictionary<string, object?> Codec = new();
+    public Func<Context, string>? MultipartBoundary;
 
     public Utility()
     {
@@ -57,6 +62,7 @@ public class Utility
         {
             Clean = src.Clean,
             CleanAdd = src.CleanAdd,
+            CleanSecret = src.CleanSecret,
             Done = src.Done,
             MakeError = src.MakeError,
             FeatureAdd = src.FeatureAdd,
@@ -88,6 +94,8 @@ public class Utility
             TransformRequest = src.TransformRequest,
             TransformResponse = src.TransformResponse,
             Custom = new Dictionary<string, object?>(src.Custom),
+            Codec = src.Codec,
+            MultipartBoundary = src.MultipartBoundary,
         };
         return u;
     }

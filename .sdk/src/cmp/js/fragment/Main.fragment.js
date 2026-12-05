@@ -3,9 +3,12 @@ const { inspect } = require('node:util')
 
 const { config } = require('./Config')
 const { Utility } = require('./utility/Utility')
-const { unreadableBody } = require('./utility/ResultBodyUtility')
+const { noBody, unreadableBody } = require('./utility/ResultBodyUtility')
+const { headerValue, isBinaryResponse } = require('./utility/MediaUtility')
 const { abortError } = require('./utility/MakeRequestUtility')
 const { allowed } = require('./utility/PrepareMethodUtility')
+const { directParams } = require('./utility/ParamUtility')
+const { BinarySource, binary } = require('./utility/BinaryUtility')
 const { ProjectNameEntityBase } = require('./ProjectNameEntityBase')
 
 
@@ -23,6 +26,9 @@ class ProjectNameSDK {
   _features
   _rootctx
   // #SecretsField
+
+  // Builds the file sources a binary field or a raw body takes.
+  binary = binary
 
   constructor(options) {
 
@@ -61,32 +67,45 @@ class ProjectNameSDK {
 
     // Add features in the resolved order (makeOptions puts an explicit
     // array order first, else defaults to test-first). Ordering matters:
-    // the `test` feature installs the base mock transport and the transport
-    // features (retry/cache/netsim/proxy/ratelimit) wrap whatever is current,
+    // the `test` feature installs the base mock transport and the features
+    // whose model declares `transport: 'wrap'` wrap whatever is current,
     // so `test` must be added before them to sit at the base of the chain.
     const extend = this._options.extend || []
 
     const featureorder = getpath(this._options, '__derived__.featureorder') || []
+    const placed = new Set()
     for (const fname of featureorder) {
       const fopts = this._options.feature[fname] || {}
       if (fopts.active) {
         // An active name with no generated class is legal when an
         // extend-supplied instance carries that name (station's adopt
-        // path): the instance is added below, positioned by its own
-        // __after__ entry, so skip it here rather than fail construction.
-        if (!this._rootctx.config.hasFeature(fname) &&
-          extend.some((f) => fname === f.name)) {
+        // path): the instance takes the slot the order gives its name.
+        const carried = this._rootctx.config.hasFeature(fname) ? undefined :
+          extend.find((f) => fname === f.name)
+        if (null != carried) {
+          placed.add(carried)
+          featureAdd(this._rootctx, carried)
           continue
         }
         featureAdd(this._rootctx, this._rootctx.config.makeFeature(fname))
       }
     }
 
+    // An extend feature is active by its option, else by its own flag.
     for (let f of extend) {
-      featureAdd(this._rootctx, f)
+      const fa = this._options.feature[f.name]?.active
+      if (!placed.has(f) && (true === fa || (null == fa && true === f.active))) {
+        featureAdd(this._rootctx, f)
+      }
     }
 
-    for (let f of this._features) {
+    // A signer wraps the base transport wherever it sits in the order: it
+    // inits after the last base feature and before every wrapping one.
+    const role = (f) => this._rootctx.config.feature[f.name]?.transport
+    const rest = this._features.filter((f) => 'sign' !== role(f))
+    const at = rest.map(role).lastIndexOf('base') + 1
+    const signers = this._features.filter((f) => 'sign' === role(f))
+    for (let f of [...rest.slice(0, at), ...signers, ...rest.slice(at)]) {
       featureInit(this._rootctx, f)
     }
 
@@ -141,7 +160,7 @@ class ProjectNameSDK {
       suffix: options.suffix,
       path: fetchargs.path || '',
       method,
-      params: fetchargs.params || {},
+      params: directParams(ctx, fetchargs.path, fetchargs.params),
       query: fetchargs.query || {},
       headers: prepareHeaders(ctx),
       body: fetchargs.body,
@@ -156,6 +175,13 @@ class ProjectNameSDK {
       for (let key in uheaders) {
         spec.headers[key] = uheaders[key]
       }
+    }
+
+    // A raw request has no point to declare its response type, so it asks
+    // for the JSON it reads: an API that negotiates on Accept otherwise
+    // answers in its own default format. A caller's own accept wins.
+    if (!Object.keys(spec.headers).some((key) => 'accept' === key.toLowerCase())) {
+      spec.headers.accept = 'application/json'
     }
 
     // #SecretsResolve
@@ -226,15 +252,12 @@ class ProjectNameSDK {
       // zero content-length must skip JSON parsing — fetched.json() would
       // throw `Unexpected end of JSON input` on an empty body.
       const headers = fetched.headers
-      const contentLength = headers && 'function' === typeof headers.get
-        ? headers.get('content-length')
-        : (headers || {})['content-length']
-      const noBody = 204 === status || 304 === status || '0' === String(contentLength)
+      const empty = noBody(status, headers)
 
       let json = undefined
+      let text = empty ? '' : undefined
       let err = undefined
-      if (!noBody) {
-        let text = undefined
+      if (!empty) {
         try {
           const raw = fetched
           if ('function' === typeof raw.text) {
@@ -249,19 +272,25 @@ class ProjectNameSDK {
           if ('SyntaxError' !== parseErr?.name) {
             throw parseErr
           }
+          text = text ?? parseErr.text
           err = unreadableBody(ctx, {
-            status, headers, text: text ?? parseErr.text, sent: fetchdef.headers,
+            status, headers, text, sent: fetchdef.headers,
             failed: 200 <= status && status < 300 ? undefined :
               ctx.error('request_status', 'request: ' + status + ': ' + fetched.statusText),
           })
         }
       }
 
+      // Bytes are not text: decoding them would invent characters.
+      const verbatim = 'string' === typeof text &&
+        !isBinaryResponse(undefined, headerValue(headers, 'content-type'))
+
       return {
         ok: null == err && status >= 200 && status < 300,
         status,
         headers: fetched.headers,
         data: json,
+        ...(verbatim ? { text } : {}),
         ...(null == err ? {} : { err: utility.clean(ctx, err) }),
       }
     }
@@ -282,8 +311,8 @@ class ProjectNameSDK {
   // HTTP 200 as a top-level `errors` array, so status alone would report a
   // failed query as ok.
   //
-  // NOTE: like `direct`, this bypasses the feature pipeline — no retry,
-  // ratelimit or paging features apply.
+  // NOTE: like `direct`, this bypasses the feature pipeline: no feature
+  // hook runs on this path.
   async graphql(query, variables, ctrl) {
     const options = this._options
 
@@ -314,7 +343,10 @@ class ProjectNameSDK {
       const err = new Error('ProjectNameSDK: graphql: ' +
         (first.message || 'graphql error'))
       err.graphql = errors
-      return { ok: false, status: res.status, headers: res.headers, err, data: res.data }
+      return {
+        ok: false, status: res.status, headers: res.headers, err, data: res.data,
+        ...(null == res.text ? {} : { text: res.text }),
+      }
     }
 
     return res
@@ -374,9 +406,11 @@ module.exports = {
   // #SecretsExport
 
   BaseFeature,
+  BinarySource,
   ProjectNameEntityBase,
 
   ProjectNameSDK,
   SDK,
+  binary,
 }
 

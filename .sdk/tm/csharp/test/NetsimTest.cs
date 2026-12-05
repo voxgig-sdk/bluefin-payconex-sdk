@@ -64,4 +64,26 @@ public class NetsimTest
         var client = BluefinPayconexSDK.TestSDK(null, null);
         Assert.NotNull(client);
     }
+
+    [Fact]
+    public void MockOffersNoText()
+    {
+        var clients = new[]
+        {
+            BluefinPayconexSDK.TestSDK(null, null),
+            BluefinPayconexSDK.TestSDK(new Dictionary<string, object?>
+            {
+                ["net"] = new Dictionary<string, object?>
+                {
+                    ["failTimes"] = 1,
+                    ["failStatus"] = 503,
+                },
+            }, null),
+        };
+        foreach (var client in clients)
+        {
+            var res = client.Direct(new Dictionary<string, object?> { ["path"] = "/ping" });
+            Assert.False(res.ContainsKey("text"), "a test-mode result has no text");
+        }
+    }
 }

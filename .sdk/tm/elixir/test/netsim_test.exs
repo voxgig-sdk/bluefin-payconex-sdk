@@ -55,4 +55,14 @@ defmodule BluefinPayconex.NetsimTest do
     sdk = BluefinPayconex.test()
     assert sdk != nil
   end
+
+  test "the mock offers no text" do
+    for sdk <- [
+          BluefinPayconex.test(),
+          BluefinPayconex.test(H.deep(%{"net" => %{"failTimes" => 1, "failStatus" => 503}}))
+        ] do
+      res = BluefinPayconex.direct(sdk, H.deep(%{"path" => "/ping"}))
+      assert S.getprop(res, "text") == nil
+    end
+  end
 end

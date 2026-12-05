@@ -33,7 +33,10 @@ type Entity interface {
 	Deleted() bool
 }
 
-type BluefinPayconexEntity interface {
+// BluefinPayconexEntityBase is the full CRUD contract every generated entity
+// implements. Named `...Base`, as in the other targets, because an entity
+// struct is `<Entity>Entity`.
+type BluefinPayconexEntityBase interface {
 	Entity
 	Load(reqmatch map[string]any, ctrl map[string]any) (any, error)
 	List(reqmatch map[string]any, ctrl map[string]any) (any, error)
@@ -52,3 +55,43 @@ type StreamItem struct {
 }
 
 type FetcherFunc func(ctx *Context, fullurl string, fetchdef map[string]any) (any, error)
+
+// BluefinPayconexEntity is the former name of BluefinPayconexEntityBase.
+//
+// Deprecated: use BluefinPayconexEntityBase.
+type BluefinPayconexEntity = BluefinPayconexEntityBase
+
+// ParamDef is one entry of a point's args.params, as the model declares it.
+type ParamDef struct {
+	Name    string
+	Orig    string
+	Type    string
+	Kind    string
+	Reqd    bool
+	Example any
+}
+
+func ToParamDef(v any) *ParamDef {
+	m := ToMapAny(v)
+	if m == nil {
+		return nil
+	}
+	pd := &ParamDef{Example: m["example"]}
+	pd.Name, _ = m["name"].(string)
+	pd.Orig, _ = m["orig"].(string)
+	pd.Type, _ = m["type"].(string)
+	pd.Kind, _ = m["kind"].(string)
+	pd.Reqd, _ = m["reqd"].(bool)
+	return pd
+}
+
+func ParamDefs(point map[string]any) []*ParamDef {
+	list, _ := ToMapAny(point["args"])["params"].([]any)
+	out := make([]*ParamDef, 0, len(list))
+	for _, entry := range list {
+		if pd := ToParamDef(entry); pd != nil {
+			out = append(out, pd)
+		}
+	}
+	return out
+}

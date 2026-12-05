@@ -2,17 +2,21 @@ package JAVAPACKAGE.feature;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.Consumer;
 
 import JAVAPACKAGE.core.Context;
 import JAVAPACKAGE.core.Helpers;
 import JAVAPACKAGE.core.SdkClient;
+import JAVAPACKAGE.utility.OpKey;
 
 // Statistics capture. Records per-operation counters and latency for every
-// call: totals plus a breakdown keyed by `<entity>.<op>`. Timing starts at
+// call: totals plus a breakdown keyed by `<entity>.<op>`, or
+// `<entity>.<op>:<action>` for a custom action. Timing starts at
 // endpoint resolution (PrePoint) and stops when the call returns (PreDone)
 // or fails (PreUnexpected); each operation is recorded exactly once (the
 // per-context start marker in ctx.out is consumed on record). The clock is
 // injectable (`now`) for deterministic tests.
+@SuppressWarnings({"unchecked"})
 public class MetricsFeature extends BaseFeature {
 
   private SdkClient client;
@@ -28,6 +32,16 @@ public class MetricsFeature extends BaseFeature {
     public int err = 0;
     public long totalMs = 0;
     public long maxMs = 0;
+
+    public Map<String, Object> record() {
+      Map<String, Object> out = new LinkedHashMap<>();
+      out.put("count", count);
+      out.put("ok", ok);
+      out.put("err", err);
+      out.put("totalMs", totalMs);
+      out.put("maxMs", maxMs);
+      return out;
+    }
   }
 
   private static final String METRICS_START_KEY = "metrics_start";
@@ -81,13 +95,7 @@ public class MetricsFeature extends BaseFeature {
       dur = 0;
     }
 
-    String entity = "_";
-    String opname = "_";
-    if (ctx.op != null) {
-      entity = ctx.op.entity;
-      opname = ctx.op.name;
-    }
-    String key = entity + "." + opname;
+    String key = OpKey.opFileKey(ctx);
 
     MetricsBucket op = this.ops.get(key);
     if (op == null) {
@@ -97,6 +105,36 @@ public class MetricsFeature extends BaseFeature {
 
     bump(this.total, ok, dur);
     bump(op, ok, dur);
+
+    if (this.options.get("sink") instanceof Consumer) {
+      Map<String, Object> counters = counters(ctx);
+      // A failing sink never changes the operation's outcome.
+      try {
+        ((Consumer<Map<String, Object>>) this.options.get("sink")).accept(counters);
+      } catch (RuntimeException e) {
+      }
+    }
+  }
+
+  // Each bucket is cleaned on its own, so a sensitive word in an operation
+  // name cannot mask the counters filed under it.
+  private Map<String, Object> counters(Context ctx) {
+    Map<String, Object> ops = new LinkedHashMap<>();
+    for (Map.Entry<String, MetricsBucket> e : this.ops.entrySet()) {
+      ops.put(e.getKey(), cleaned(ctx, e.getValue().record()));
+    }
+    Map<String, Object> counters = new LinkedHashMap<>();
+    counters.put("total", cleaned(ctx, this.total.record()));
+    counters.put("ops", ops);
+    return counters;
+  }
+
+  private static Map<String, Object> cleaned(Context ctx, Map<String, Object> bucket) {
+    if (ctx.utility == null || ctx.utility.clean == null) {
+      return bucket;
+    }
+    Map<String, Object> out = Helpers.toMapAny(ctx.utility.clean.apply(ctx, bucket));
+    return out == null ? bucket : out;
   }
 
   private void bump(MetricsBucket bucket, boolean ok, long dur) {

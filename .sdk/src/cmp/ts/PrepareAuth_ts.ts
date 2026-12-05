@@ -4,39 +4,47 @@ import {
   File,
   Folder,
   cmp,
-  isAuthSuppressed,
-  isHttpBasicAuth,
-  resolveAuthIn,
-  resolveAuthName,
-  resolveAuthPrefix,
+  fact,
+  targetFeatures,
 } from '@voxgig/sdkgen'
+
+import {
+  KIT,
+} from '@voxgig/apidef'
 
 
 const PrepareAuth = cmp(async function PrepareAuth(props: any) {
   const { target } = props
   const { model } = props.ctx$
+  const authFact = fact(model.main[KIT], 'auth')
 
-  const suppressed = isAuthSuppressed(model)
-  const where = resolveAuthIn(model)
-  const resolvedName = resolveAuthName(model)
+  const suppressed = authFact.suppressed
+  const where = authFact.in
+  const resolvedName = authFact.name
   const name = 'header' === where ? resolvedName.toLowerCase() : resolvedName
-  const prefix = resolveAuthPrefix(model)
-  const basic = isHttpBasicAuth(model)
+  const prefix = authFact.prefix
+  // A scheme the caller may choose instead of the primary needs its branch too.
+  const schemes = fact(model.main[KIT], 'schemes')
+  const basic = authFact.basic || schemes.some((s: any) => 'basic' === s.kind)
+  const signed = schemes.some((s: any) => 'hmac' === s.kind)
+  const secrets = null != targetFeatures(model, target).secrets
 
   Folder({ name: 'utility' }, () => {
     File({ name: 'PrepareAuthUtility.' + target.ext }, () => {
-      Content(render({ suppressed, where, name, prefix, basic }))
+      Content(render({ suppressed, where, name, prefix, basic, signed, secrets }))
     })
   })
 })
 
 
 function render(spec: {
-  suppressed: boolean, where: string, name: string, prefix: string, basic: boolean
+  suppressed: boolean, where: string, name: string, prefix: string, basic: boolean,
+  signed: boolean, secrets: boolean,
 }): string {
   const head = `
 import { Context, Spec } from '../types'
 ` + ('cookie' === spec.where && !spec.suppressed ? `import { cookieKeep } from './PrepareHeadersUtility'
+` : '') + ('header' === spec.where && !spec.suppressed ? `import { callArgs } from './ParamUtility'
 ` : '') + `
 `
 
@@ -98,13 +106,13 @@ function prepareAuth(ctx: Context): Spec | Error {
   const ${target(spec.where)} = spec.${target(spec.where)}
 ${cookieHelper(spec.where)}
   const options = client.options()
-
+${ownHeader(spec.where)}
   // Public APIs that need no auth omit the options.auth block entirely.
   if (null == options.auth) {
     ${clear(spec.where, 'CRED_name')}
     return spec
   }
-
+${signedBlock(spec.signed, spec.where)}
   const prefix = options.auth.prefix
   const name = credName(options.auth.name)
 
@@ -112,9 +120,7 @@ ${cookieHelper(spec.where)}
   if (CRED_name !== name) {
     ${clear(spec.where, 'CRED_name')}
   }
-
-  const apikey = getprop(options, OPTION_apikey, NOTFOUND)
-`
+${credential(spec.secrets)}`
 
   // HTTP Basic is header-only by definition: the scheme is
   // `Authorization: Basic base64(user:pass)`. It cannot be expressed as a
@@ -161,6 +167,47 @@ ${place(spec.where, 'name')}
 export {
   prepareAuth
 }
+`
+}
+
+
+// A signing scheme's credential is the signature the hmac feature writes on
+// each attempt, so nothing is placed here.
+function signedBlock(signed: boolean, where: string): string {
+  return !signed ? '' : `
+  if ('hmac' === options.__derived__?.scheme?.kind) {
+    ${clear(where, 'CRED_name')}
+    return spec
+  }
+`
+}
+
+
+function credential(secrets: boolean): string {
+  return secrets ? `
+  // The secrets feature holds what it resolved or bought; the options hold what the caller set.
+  const held = client._secrets?.credential()
+  const apikey = null == held || '' === held ? getprop(options, OPTION_apikey, NOTFOUND) : held
+` : `
+  const apikey = getprop(options, OPTION_apikey, NOTFOUND)
+`
+}
+
+
+function ownHeader(where: string): string {
+  if ('header' !== where) {
+    return ''
+  }
+
+  return `
+  const named = [CRED_name, credName(options.auth?.name)]
+  const own = callArgs(ctx, 'header')
+    .filter((arg) => null != arg.val && named.includes(arg.wire.toLowerCase()))
+  if (0 < own.length) {
+    // A redirect to another origin drops what the registry knows.
+    for (const arg of own) utility.cleanAdd(ctx, struct.stringify(arg.val))
+    return spec
+  }
 `
 }
 

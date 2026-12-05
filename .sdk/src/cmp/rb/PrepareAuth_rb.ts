@@ -4,44 +4,49 @@ import {
   File,
   Folder,
   cmp,
-  isHttpBasicAuth,
-  resolveAuthIn,
-  resolveAuthName,
+  fact,
+  targetFeatures,
 } from '@voxgig/sdkgen'
 
 
 import {
   KIT,
-  getModelPath,
 } from '@voxgig/apidef'
 
 
 const PrepareAuth = cmp(async function PrepareAuth(props: any) {
   const { target } = props
   const { model } = props.ctx$
+  const authFact = fact(model.main[KIT], 'auth')
 
-  const active = authSwitchedOn(model)
-  const where = resolveAuthIn(model)
-  const name = resolveAuthName(model)
-  const basic = isHttpBasicAuth(model)
+  const active = !authFact.suppressed
+  const where = authFact.in
+  const name = authFact.name
+  const schemes = fact(model.main[KIT], 'schemes')
+  const basic = authFact.basic || schemes.some((s: any) => 'basic' === s.kind)
+  const signed = schemes.some((s: any) => 'hmac' === s.kind)
+  const secrets = null != targetFeatures(model, target).secrets
 
   Folder({ name: 'utility' }, () => {
     File({ name: 'prepare_auth.' + target.ext }, () => {
-      Content(render({ Name: model.const.Name, active, where, name, basic }))
+      Content(render({ Name: model.const.Name, active, where, name, basic, signed, secrets }))
     })
   })
 })
 
 
 function render(spec: {
-  Name: string, active: boolean, where: string, name: string, basic: boolean
+  Name: string, active: boolean, where: string, name: string, basic: boolean,
+  signed: boolean, secrets: boolean,
 }): string {
   const head = `# ${spec.Name} SDK utility: prepare_auth
 require_relative 'struct/voxgig_struct'
-${'cookie' === spec.where ? "require_relative 'prepare_headers'\n" : ''}module ${spec.Name}Utilities
+${'cookie' === spec.where ? "require_relative 'prepare_headers'\n" : ''}${'header' === spec.where && spec.active ? "require_relative 'param'\n" : ''}module ${spec.Name}Utilities
 `
 
-  const guard = `  PrepareAuth = ->(ctx) {
+  const guard = `  # @param ctx [${spec.Name}Context]
+  # @return [Array(${spec.Name}Spec, nil), Array(nil, ${spec.Name}Error)]
+  PrepareAuth = ->(ctx) {
     spec = ctx.spec
     return nil, ctx.make_error("auth_no_spec", "Expected context spec property to be defined.") unless spec
 `
@@ -49,9 +54,9 @@ ${'cookie' === spec.where ? "require_relative 'prepare_headers'\n" : ''}module $
   // NO AUTH AT ALL. A public API's SDK gets a prepare_auth that is honest
   // about it rather than one that deletes a header nobody set.
   if (!spec.active) {
-    return head + `  # This API declares no authentication, so there is no credential to
-  # place. The utility stays in the pipeline because make_spec calls it
-  # unconditionally, and register.rb binds it unconditionally.
+    return head + `  # This SDK is configured with authentication off, so there is no
+  # credential to place. The utility stays in the pipeline because make_spec
+  # calls it unconditionally, and register.rb binds it unconditionally.
 ${guard}
     return spec, nil
   }
@@ -113,22 +118,34 @@ end
 
   const preamble = guard + `
 ` + bag + `    options = ctx.client.options_map
-` + setCookie + `
+` + setCookie + (query || cookie ? '' : `
+    # A call passing the credential header as an argument its operation
+    # declares sends that value, under the declared or the run-time name.
+    own_name = ${spec.Name}Struct.getpath(options, "auth.name")
+    named = [HEADER_AUTH]
+    named << own_name.downcase if own_name.is_a?(String)
+    own = ${spec.Name}Utilities.call_args(ctx, "header")
+      .select { |a| !a[2].nil? && named.include?(a[1].downcase) }
+    unless own.empty?
+      # A redirect to another origin drops what the registry knows.
+      own.each { |a| ctx.utility.clean_add.call(ctx, ${spec.Name}Struct.stringify(a[2])) }
+      return spec, nil
+    end
+`) + `
     # Public APIs that need no auth omit the options.auth block entirely.
     if options["auth"].nil?
       ${clear(CRED)}
       return spec, nil
     end
-
+${signedBlock(spec, clear(CRED))}
     # The client's auth.name option, when set, replaces the name the API declares.
-    auth_name = VoxgigStruct.getpath(options, "auth.name")
+    auth_name = ${spec.Name}Struct.getpath(options, "auth.name")
     name = auth_name.is_a?(String) && !auth_name.empty? ? auth_name${query || cookie ? '' : '.downcase'} : ${CRED}
 
     # A credential left under the declared name would travel beside the renamed one.
     ${clear(CRED)} unless name == ${CRED}
 
-    apikey = VoxgigStruct.getprop(options, OPTION_APIKEY, NOT_FOUND)
-`
+${credential(spec.Name, spec.secrets)}`
 
   const basicBlock = !basicHere ? '' : `
     # True HTTP Basic Auth joins the two credentials, base64-encoded - a single
@@ -136,15 +153,15 @@ end
     # an API that actually checks \`Authorization: Basic base64(user:pass)\`.
     # The password may be empty (RFC 7617): Lob, for one, documents the key as
     # the user with a blank password (\`curl -u key:\`).
-    if VoxgigStruct.getpath(options, "auth.basic") == true
-      secret = VoxgigStruct.getprop(options, OPTION_SECRET, NOT_FOUND)
+    if ${spec.Name}Struct.getpath(options, "auth.basic") == true
+      secret = ${spec.Name}Struct.getprop(options, OPTION_SECRET, NOT_FOUND)
       no_apikey = apikey.nil? || !apikey.is_a?(String) || apikey == NOT_FOUND || apikey == ""
       no_secret = secret.nil? || !secret.is_a?(String) || secret == NOT_FOUND || secret == ""
 
       if no_apikey
         headers.delete(name)
       else
-        auth_prefix = VoxgigStruct.getpath(options, "auth.prefix") || ""
+        auth_prefix = ${spec.Name}Struct.getpath(options, "auth.prefix") || ""
         # \`pack("m0")\` rather than \`Base64.strict_encode64\`: base64 left
         # Ruby's default gems in 3.4, and pack is core.
         b64 = ["#{apikey}:#{no_secret ? "" : secret}"].pack("m0")
@@ -159,7 +176,7 @@ end
     end
 `
 
-  return head + consts + preamble + basicBlock + place(spec.where, clear('name')) + `
+  return head + consts + preamble + basicBlock + place(spec.where, clear('name'), spec.Name) + `
     return spec, nil
   }
 end
@@ -167,9 +184,32 @@ end
 }
 
 
+
+// The hmac feature writes a signing scheme's credential on each attempt.
+function signedBlock(spec: { Name: string, signed: boolean }, clear: string): string {
+  return !spec.signed ? '' : `
+    if ${spec.Name}Struct.getpath(options, "__derived__.scheme.kind") == "hmac"
+      ${clear}
+      return spec, nil
+    end
+`
+}
+
+function credential(Name: string, secrets: boolean): string {
+  return secrets ? `    # The secrets feature holds what it resolved or bought; the options hold what the caller set.
+    features = ctx.client.respond_to?(:features) ? Array(ctx.client.features) : []
+    secrets = features.find { |f| f.respond_to?(:credential) && f.get_name == "secrets" }
+    held = secrets&.credential
+    apikey = held.is_a?(String) && !held.empty? ? held :
+      ${Name}Struct.getprop(options, OPTION_APIKEY, NOT_FOUND)
+` : `    apikey = ${Name}Struct.getprop(options, OPTION_APIKEY, NOT_FOUND)
+`
+}
+
+
 // The one thing that actually differs between placements: where the
 // credential is written, and whether the prefix travels with it.
-function place(where: string, clear: string): string {
+function place(where: string, clear: string, Name: string): string {
   if ('query' === where) {
     return `
     if apikey.nil? || (apikey.is_a?(String) && (apikey == NOT_FOUND || apikey == ""))
@@ -201,20 +241,13 @@ function place(where: string, clear: string): string {
     if apikey.nil? || (apikey.is_a?(String) && (apikey == NOT_FOUND || apikey == ""))
       ${clear}
     else
-      auth_prefix = VoxgigStruct.getpath(options, "auth.prefix") || ""
+      auth_prefix = ${Name}Struct.getpath(options, "auth.prefix") || ""
       apikey_val = apikey.is_a?(String) ? apikey : ""
       # Empty prefix (raw apiKey credential) must not add a leading space.
       headers[name] =
         auth_prefix.empty? ? apikey_val : "#{auth_prefix} #{apikey_val}"
     end
 `
-}
-
-
-function authSwitchedOn(model: any): boolean {
-  const auth = getModelPath(model, `main.${KIT}.config.auth`,
-    { only_active: false, required: false })
-  return !(null != auth && false === auth.active)
 }
 
 

@@ -5,6 +5,10 @@ declare(strict_types=1);
 
 class BluefinPayconexPreparePath
 {
+    /**
+     * @param BluefinPayconexContext $ctx
+     * @return string
+     */
     public static function call(BluefinPayconexContext $ctx): string
     {
         $point = $ctx->point;

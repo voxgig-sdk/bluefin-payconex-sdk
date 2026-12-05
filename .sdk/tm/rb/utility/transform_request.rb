@@ -5,6 +5,8 @@ require_relative 'param'
 module BluefinPayconexUtilities
   # `$action` selects the point (see MakePoint); it is never an API field, so
   # the body is a copy without it. The caller's hash is left untouched.
+  # @param reqdata [Object]
+  # @return [Object]
   def self.strip_action(reqdata)
     omit_keys(reqdata, ["$action"])
   end
@@ -12,34 +14,122 @@ module BluefinPayconexUtilities
   # A header, cookie or query argument travels where PrepareHeaders or
   # PrepareQuery sends it, so the body is built from the request data without
   # it, unless the point marks it as a field the body keeps.
+  # @param ctx [BluefinPayconexContext]
+  # @return [Array<String>]
   def self.routed_arg_names(ctx)
     (call_args(ctx, "header") + call_args(ctx, "cookie") + call_args(ctx, "query")).map(&:first)
       .reject { |name| field_arg?(ctx, name) }
   end
 
+  # @param ctx [BluefinPayconexContext]
+  # @param name [String]
+  # @return [Boolean]
   def self.field_arg?(ctx, name)
     ["header", "cookie", "query"].any? do |kind|
-      defs = ctx.point ? VoxgigStruct.getpath(ctx.point, "args.#{kind}") : nil
+      defs = ctx.point ? BluefinPayconexStruct.getpath(ctx.point, "args.#{kind}") : nil
       defs.is_a?(Array) && defs.any? do |ad|
-        VoxgigStruct.getprop(ad, "name") == name && true == VoxgigStruct.getprop(ad, "field")
+        BluefinPayconexStruct.getprop(ad, "name") == name && true == BluefinPayconexStruct.getprop(ad, "field")
       end
     end
   end
 
+  # @param reqdata [Object]
+  # @param names [Array<String>]
+  # @return [Object]
   def self.omit_keys(reqdata, names)
     return reqdata unless reqdata.is_a?(Hash) && names.any? { |n| reqdata.key?(n) }
     reqdata.reject { |k, _| names.include?(k) }
   end
 
+  FIELD_REF = /\A`reqdata\.([A-Za-z_][A-Za-z0-9_]*)`\z/
+
+  # The [original, canonical] name pairs of a request transform that maps each
+  # top-level body field to one request data field; nil for any other shape.
+  # @param reqform [Object]
+  # @return [Array<Array(String, String)>, nil]
+  def self.body_fields(reqform)
+    return nil unless reqform.is_a?(Hash) && !reqform.empty?
+    reqform.map do |key, val|
+      ref = val.is_a?(String) ? FIELD_REF.match(val) : nil
+      return nil if ref.nil?
+      [key.to_s, ref[1]]
+    end
+  end
+
+  # The request data with each field given only under its original name copied
+  # to its canonical name, which the transform reads.
+  # @param data [Object]
+  # @param fields [Array<Array(String, String)>, nil]
+  # @return [Object]
+  def self.canonical_data(data, fields)
+    return data unless fields && data.is_a?(Hash)
+    out = data
+    fields.each do |orig, canon|
+      next unless orig != canon && data[canon].nil? && !data[orig].nil?
+      out = data.dup if out.equal?(data)
+      out[canon] = data[orig]
+    end
+    out
+  end
+
+  # The request data read the way the transform reads it, as a copy holding
+  # each field of a flat transform under its canonical name only.
+  # @param point [Hash, nil]
+  # @param data [Object]
+  # @return [Object]
+  def self.canonical_request(point, data)
+    fields = point ? body_fields(BluefinPayconexStruct.getpath(point, "transform.req")) : nil
+    return data unless fields && data.is_a?(Hash)
+    out = canonical_data(data, fields).dup
+    canons = fields.map(&:last)
+    fields.each { |orig, _| out.delete(orig) unless canons.include?(orig) }
+    out
+  end
+
+  # A field the point neither sends nor routes keeps the name the caller gave.
+  # @param ctx [BluefinPayconexContext]
+  # @param data [Object]
+  # @param body [Object]
+  # @param fields [Array<Array(String, String)>, nil]
+  # @return [Object]
+  def self.pass_through(ctx, data, body, fields)
+    kind = ctx.point ? BluefinPayconexStruct.getpath(ctx.point, "body.kind") : nil
+    return body unless fields && data.is_a?(Hash) && body.is_a?(Hash) && !["form", "multipart"].include?(kind)
+    known = point_names(ctx.point) + fields.flatten
+    data.each do |key, val|
+      next if body.key?(key) || known.include?(key) || key.to_s.start_with?("$")
+      body[key] = val
+    end
+    body
+  end
+
+  # Every name, in either spelling, of a point's arguments and its id alias.
+  # @param point [Hash, nil]
+  # @return [Array<String>]
+  def self.point_names(point)
+    return [] unless point
+    names = ["params", "header", "cookie", "query"].flat_map do |kind|
+      defs = BluefinPayconexStruct.getpath(point, "args.#{kind}")
+      defs.is_a?(Array) ? defs.flat_map { |ad| [BluefinPayconexStruct.getprop(ad, "name"), BluefinPayconexStruct.getprop(ad, "orig")] } : []
+    end
+    alias_map = BluefinPayconexStruct.getprop(point, "alias")
+    names += alias_map.flat_map { |k, v| [k, v] } if alias_map.is_a?(Hash)
+    names.select { |n| n.is_a?(String) }
+  end
+
+  # @param ctx [BluefinPayconexContext]
+  # @return [Object]
   TransformRequest = ->(ctx) {
     spec = ctx.spec
     point = ctx.point
     spec.step = "reqform" if spec
     data = BluefinPayconexUtilities.omit_keys(ctx.reqdata, BluefinPayconexUtilities.routed_arg_names(ctx))
-    transform = BluefinPayconexHelpers.to_map(VoxgigStruct.getprop(point, "transform"))
+    transform = BluefinPayconexHelpers.to_map(BluefinPayconexStruct.getprop(point, "transform"))
     return BluefinPayconexUtilities.strip_action(data) unless transform
-    reqform = VoxgigStruct.getprop(transform, "req")
+    reqform = BluefinPayconexStruct.getprop(transform, "req")
     return BluefinPayconexUtilities.strip_action(data) unless reqform
-    BluefinPayconexUtilities.strip_action(VoxgigStruct.transform({ "reqdata" => data }, reqform))
+    fields = BluefinPayconexUtilities.body_fields(reqform)
+    body = BluefinPayconexStruct.transform({ "reqdata" => BluefinPayconexUtilities.canonical_data(data, fields) }, reqform)
+    BluefinPayconexUtilities.strip_action(BluefinPayconexUtilities.pass_through(ctx, data, body, fields))
   }
 end

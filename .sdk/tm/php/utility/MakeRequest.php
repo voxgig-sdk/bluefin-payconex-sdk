@@ -8,6 +8,10 @@ require_once __DIR__ . '/../core/Result.php';
 
 class BluefinPayconexMakeRequest
 {
+    /**
+     * @param BluefinPayconexContext $ctx
+     * @return array{0: mixed, 1: ?BluefinPayconexError}
+     */
     public static function call(BluefinPayconexContext $ctx): array
     {
         if (isset($ctx->out['request'])) {
@@ -36,11 +40,23 @@ class BluefinPayconexMakeRequest
             $ctx->ctrl->explain['fetchdef'] = $fetchdef;
         }
 
+        // What the transport is handed, for the hooks after this step.
+        $ctx->out['fetchdef'] = $fetchdef;
+
         $spec->step = 'prerequest';
         $url = $fetchdef['url'] ?? '';
-        [$fetched, $fetch_err] = ($utility->fetcher)($ctx, $url, $fetchdef);
+        $signal = $ctx->ctrl->signal;
+        if (BluefinPayconexControl::cancelled($signal)) {
+            [$fetched, $fetch_err] = [null, true];
+        } else {
+            [$fetched, $fetch_err] = ($utility->fetcher)($ctx, $url, $fetchdef);
+        }
 
-        if ($fetch_err) {
+        // The transport runs to its end: a request whose signal cancelled
+        // meanwhile is cancelled, whatever the transport returned for it.
+        if (BluefinPayconexControl::cancelled($signal)) {
+            $response->err = $ctx->make_error('request_aborted', 'request aborted');
+        } elseif ($fetch_err) {
             $response->err = $fetch_err;
         } elseif ($fetched === null) {
             $response = new BluefinPayconexResponse(['err' => $ctx->make_error('request_no_response', 'response: undefined')]);

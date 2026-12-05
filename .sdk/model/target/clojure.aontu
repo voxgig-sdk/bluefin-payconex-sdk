@@ -9,7 +9,11 @@ main: kit: target: clojure: {
   package: '@voxgig/sdkgen'
   srcfeature: false
 
-  provides: { sekreto: true, schema: true }
+  codec: tier: 'encoded'
+
+  # `sign`: it carries the hmac signer.
+  provides: { sekreto: true, schema: true, sign: true }
+  sign: digest: ['sha256', 'sha512']
 
   deps: &: {
     kind: *'prod' | string
@@ -30,6 +34,7 @@ main: kit: feature: &: target: clojure: deps: &: {
 
 
 main: kit: target: clojure: publish: {
+  recipe: false
   registry: {
     name: 'clojars'
     url: 'https://clojars.org'
@@ -45,3 +50,6 @@ main: kit: target: clojure: publish: {
 main: kit: target: clojure: feature: {
   trim: false
 }
+
+
+main: kit: target: clojure: make: unix: ['clean']

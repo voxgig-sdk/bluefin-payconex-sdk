@@ -3,6 +3,123 @@ require_relative 'struct/voxgig_struct'
 require_relative '../schema'
 require_relative 'clean'
 module BluefinPayconexUtilities
+  # The model's options for a feature sit beneath the caller's, key by key: a
+  # key the caller sets replaces the default whole, so a list is never merged.
+  # @param cfgfeature [Hash, nil]
+  # @param feature [Hash, nil]
+  # @return [Hash, nil]
+  def self.feature_defaults(cfgfeature, feature)
+    return nil unless feature.nil? || feature.is_a?(Hash)
+    out = (feature || {}).dup
+    (cfgfeature.is_a?(Hash) ? cfgfeature : {}).each do |name, fdef|
+      dflt = fdef.is_a?(Hash) ? fdef["options"] : nil
+      given = out[name]
+      next unless dflt.is_a?(Hash)
+      next if given.nil? && dflt["active"] != true
+      next unless given.nil? || given.is_a?(Hash)
+      out[name] = BluefinPayconexStruct.clone(dflt).merge(given || {})
+    end
+    out
+  end
+
+  # The caller's scheme, else the named server's, else the default server's
+  # where the caller gave no base, else the primary.
+  # @param ctx [BluefinPayconexContext]
+  # @param cleanctx [BluefinPayconexContext, #cleancfg]
+  # @param config [Hash]
+  # @param given [Hash]
+  # @param sdkname [String]
+  # @return [Hash, nil]
+  def self.auth_scheme(ctx, cleanctx, config, given, sdkname)
+    schemes = config["schemes"].is_a?(Array) ? config["schemes"].select { |s| s.is_a?(Hash) } : []
+    return nil if (given.key?("auth") && given["auth"].nil?) || schemes.empty?
+
+    servers = config["servers"].is_a?(Array) ? config["servers"].select { |s| s.is_a?(Hash) } : []
+    server = if given["server"].is_a?(String)
+      servers.find { |s| given["server"] == s["name"] }
+    elsif !given["base"].is_a?(String) || given["base"].empty?
+      servers[0]
+    end
+    asked = BluefinPayconexStruct.getpath(given, "auth.scheme")
+    name = asked.is_a?(String) && !asked.empty? ? asked : (server || {})["scheme"]
+    return schemes[0] if name.nil? || name == ""
+
+    # A declared name, else a kind exactly one scheme has.
+    kinded = schemes.select { |s| name == s["kind"] }
+    found = schemes.find { |s| name == s["name"] } || (kinded.length == 1 ? kinded[0] : nil)
+    names = schemes.map { |s| s["name"] }.reject { |n| n == "" }
+    if found.nil? && 1 < kinded.length
+      raise CleanSupport.clean(cleanctx, ctx.make_error("scheme_ambiguous",
+        "#{sdkname}: the API declares #{kinded.length} '#{name}' schemes: name one of " +
+        kinded.map { |s| s["name"] }.join(", "))), cause: nil
+    end
+    if found.nil?
+      raise CleanSupport.clean(cleanctx, ctx.make_error("scheme_unknown",
+        "#{sdkname}: no auth scheme is named '#{name}': the API declares " +
+        (names.empty? ? "none" : names.join(", ")))), cause: nil
+    end
+
+    # prepare_auth places a credential where the primary scheme does, and nowhere else.
+    where = ->(auth) { (auth.is_a?(Hash) && auth["in"].is_a?(String) && !auth["in"].empty?) ? auth["in"] : "header" }
+    cfgauth = BluefinPayconexStruct.getpath(config, "options.auth")
+    if found["kind"] != "hmac" && where.(found["auth"]) != where.(cfgauth)
+      raise CleanSupport.clean(cleanctx, ctx.make_error("scheme_placement",
+        "#{sdkname}: the auth scheme '#{name}' sends its credential in the " \
+        "#{where.(found["auth"])}, and this client places one in the #{where.(cfgauth)}")), cause: nil
+    end
+
+    found
+  end
+
+  # The spec less the optional entries the options leave out, one per set:
+  # validating their alternatives is the bulk of a client's construction.
+  GIVEN_OPTSPEC = {}
+  GIVEN_OPTSPEC_LOCK = Mutex.new
+
+  def self.given_optspec(optspec, opts)
+    top = unused_optional(optspec, opts)
+    named = unused_optional(BluefinPayconexStruct.getprop(optspec, "feature"),
+                            BluefinPayconexStruct.getprop(opts, "feature"))
+    return optspec if top.empty? && named.empty?
+
+    GIVEN_OPTSPEC_LOCK.synchronize do
+      GIVEN_OPTSPEC[[top, named]] ||= begin
+        spec = BluefinPayconexStruct.clone(optspec)
+        top.each { |name| BluefinPayconexStruct.delprop(spec, name) }
+        feature = BluefinPayconexStruct.getprop(spec, "feature")
+        named.each { |name| BluefinPayconexStruct.delprop(feature, name) }
+        spec.freeze
+      end
+    end
+  end
+
+  # An absent value gives no keys. A map spec left with no named key validates
+  # as open, unless its `$CHILD` names every given key anyway.
+  def self.unused_optional(spec, given)
+    given = {} if given.nil?
+    return [] unless BluefinPayconexStruct.ismap(spec) && BluefinPayconexStruct.ismap(given)
+
+    names = BluefinPayconexStruct.keysof(given)
+    keys = BluefinPayconexStruct.keysof(spec)
+    drop = keys.select do |key|
+      !key.include?("$") && !names.include?(key) &&
+        optional_entry?(BluefinPayconexStruct.getprop(spec, key))
+    end
+    named = keys.any? { |key| !key.include?("$") && !drop.include?(key) }
+    named || BluefinPayconexStruct.haskey(spec, "`$CHILD`") ? drop : []
+  end
+
+  # [`$NOF`, {min: 1}, ..., `$NIL`]: an absent value passes it and stays absent.
+  def self.optional_entry?(spec)
+    count = BluefinPayconexStruct.getelem(spec, 1)
+    least = BluefinPayconexStruct.getprop(count, "min")
+    BluefinPayconexStruct.islist(spec) && BluefinPayconexStruct.getelem(spec, 0) == "`$NOF`" &&
+      BluefinPayconexStruct.getelem(spec, -1) == "`$NIL`" && BluefinPayconexStruct.ismap(count) &&
+      BluefinPayconexStruct.keysof(count).length == 1 && least.is_a?(Numeric) && least == 1
+  end
+
+  # @param ctx [BluefinPayconexContext]
+  # @return [Hash]
   MakeOptions = ->(ctx) {
     options = ctx.options || {}
     options = {} unless options.is_a?(Hash)
@@ -22,7 +139,7 @@ module BluefinPayconexUtilities
     # Option keys are camelCase, as ts spells them; members here are
     # snake_case. Converting rather than listing keeps the mapping to one
     # rule, so a utility added later is overridable without touching this.
-    custom_utils = VoxgigStruct.getprop(options, "utility")
+    custom_utils = BluefinPayconexStruct.getprop(options, "utility")
     if custom_utils.is_a?(Hash) && ctx.utility
       utility = ctx.utility
       custom_utils.each do |k, v|
@@ -55,7 +172,7 @@ module BluefinPayconexUtilities
     # suppression.
     authsuppressed = options.is_a?(Hash) && options.key?('auth') && options['auth'].nil?
 
-    opts = VoxgigStruct.clone(options)
+    opts = BluefinPayconexStruct.clone(options)
     opts = {} unless opts.is_a?(Hash)
 
     opts.delete('auth') if authsuppressed
@@ -65,13 +182,13 @@ module BluefinPayconexUtilities
 
     # The secret registry exists BEFORE validation, fed from the raw input, so
     # the constructor's own rejection of a mistyped credential is clean too.
-    cfgclean = cfgopts["clean"].is_a?(Hash) ? VoxgigStruct.clone(cfgopts["clean"]) : nil
-    cleancfg = CleanSupport.make_config(VoxgigStruct.merge(
+    cfgclean = cfgopts["clean"].is_a?(Hash) ? BluefinPayconexStruct.clone(cfgopts["clean"]) : nil
+    cleancfg = CleanSupport.make_config(BluefinPayconexStruct.merge(
       [{}, BluefinPayconexSchema::OPTSPEC["clean"], cfgclean, opts["clean"]].select { |c| c.is_a?(Hash) }))
-    cleanctx = { "options" => { "__derived__" => { "clean" => cleancfg } } }
+    cleanctx = { "cleancfg" => cleancfg }
     CleanSupport.add_options(cleanctx, opts.reject { |k, _| k == "clean" })
     [cfgopts, opts].each do |block|
-      CleanSupport.splitvalues(VoxgigStruct.getpath(block, "clean.values")).each do |raw|
+      CleanSupport.splitvalues(BluefinPayconexStruct.getpath(block, "clean.values")).each do |raw|
         CleanSupport.add(cleanctx, raw)
       end
     end
@@ -96,6 +213,17 @@ module BluefinPayconexUtilities
       opts["feature"] = fmap
     end
 
+    fdefaults = BluefinPayconexUtilities.feature_defaults(config["feature"], opts["feature"])
+    opts["feature"] = fdefaults unless fdefaults.nil?
+
+    sdkname = BluefinPayconexStruct.getpath(config, "main.name")
+    sdkname = "SDK" unless sdkname.is_a?(String) && !sdkname.empty?
+    given = options.is_a?(Hash) ? options : {}
+
+    # The chosen scheme's auth options sit beneath the caller's, as the primary's do.
+    scheme = BluefinPayconexUtilities.auth_scheme(ctx, cleanctx, config, given, sdkname)
+    cfgopts = { **cfgopts, "auth" => scheme["auth"] } if scheme.is_a?(Hash) && scheme["auth"].is_a?(Hash)
+
     # THE OPTION SPEC IS GENERATED, NOT WRITTEN HERE.
     #
     # `BluefinPayconexSchema::OPTSPEC` is built from the model:
@@ -111,15 +239,15 @@ module BluefinPayconexUtilities
     # RESULT, never to the spec.
     optspec = BluefinPayconexSchema::OPTSPEC
 
-    sys_fetch = VoxgigStruct.getpath(opts, "system.fetch")
+    sys_fetch = BluefinPayconexStruct.getpath(opts, "system.fetch")
 
     # Clone the config side before merging: `config` is a process-wide
     # singleton (see Config.shared_config), and merge would otherwise use its
     # nested hashes as merge TARGETS — one instance's options (server,
     # headers, ...) would contaminate every instance constructed after it.
-    merged = VoxgigStruct.merge([{}, VoxgigStruct.clone(cfgopts), opts])
+    merged = BluefinPayconexStruct.merge([{}, BluefinPayconexStruct.clone(cfgopts), opts])
     begin
-      validated = VoxgigStruct.validate(merged, optspec)
+      validated = BluefinPayconexStruct.validate(merged, BluefinPayconexUtilities.given_optspec(optspec, merged))
     rescue StandardError => e
       # Not a cause: the raw error would print beneath the cleaned one.
       raise CleanSupport.clean(cleanctx, e), cause: nil
@@ -135,13 +263,27 @@ module BluefinPayconexUtilities
     # resolves to "" is a construction ERROR in live mode — the URL cannot
     # work — but in test mode substitutes the deterministic value
     # "test-<name>" so offline tests need no configuration.
+    testmode = BluefinPayconexStruct.getpath(opts, "test.active") == true ||
+      BluefinPayconexStruct.getpath(opts, "feature.test.active") == true
+    # A server named by the caller gives the base URL, unless the caller gave
+    # one, and its own variables' defaults.
+    server = opts["server"]
+    if given["server"].is_a?(String)
+      servers = config["servers"].is_a?(Array) ? config["servers"].select { |s| s.is_a?(Hash) } : []
+      named = servers.find { |s| given["server"] == s["name"] }
+      if named.nil?
+        names = servers.map { |s| s["name"].to_s }
+        raise CleanSupport.clean(cleanctx, ctx.make_error("server_unknown",
+          "#{sdkname}: no server is named '#{given["server"]}': the API declares " +
+          (names.empty? ? "none" : names.join(", ")))), cause: nil
+      end
+      opts["base"] = named["url"] unless given["base"].is_a?(String) && !given["base"].empty?
+      server = named["variables"]
+    end
+
     base = opts["base"]
     if base.is_a?(String) && base.include?("{")
-      testmode = VoxgigStruct.getpath(opts, "test.active") == true ||
-        VoxgigStruct.getpath(opts, "feature.test.active") == true
-      server = opts["server"].is_a?(Hash) ? opts["server"] : {}
-      sdkname = VoxgigStruct.getpath(config, "main.name")
-      sdkname = "SDK" unless sdkname.is_a?(String) && !sdkname.empty?
+      server = {} unless server.is_a?(Hash)
       opts["base"] = base.gsub(/\{([A-Za-z0-9_]+)\}/) do
         name = Regexp.last_match(1)
         val = server[name]
@@ -161,43 +303,90 @@ module BluefinPayconexUtilities
       end
     end
 
+    # An active feature is one this SDK generates, or one an extend instance
+    # carries (station's adopt path): the constructor can add no other.
+    generated = config["feature"].is_a?(Hash) ? config["feature"].keys.map(&:to_s).sort : []
+    extended = (opts["extend"].is_a?(Array) ? opts["extend"] : [])
+      .select { |f| f.respond_to?(:get_name) }.map(&:get_name)
+    fmap = opts["feature"].is_a?(Hash) ? opts["feature"] : {}
+    unknown = fmap.keys.map(&:to_s).sort.find do |fname|
+      fopts = fmap[fname]
+      fopts.is_a?(Hash) && fopts["active"] == true &&
+        !generated.include?(fname) && !extended.include?(fname)
+    end
+    unless unknown.nil?
+      raise CleanSupport.clean(cleanctx, ctx.make_error("feature_unknown",
+        "#{sdkname}: no feature is named '#{unknown}': the SDK generates " +
+        (generated.empty? ? "none" : generated.join(", ")))), cause: nil
+    end
+
+    # Refused without the credential the scheme needs, unless auth is off,
+    # the client is in test mode, or the secrets feature supplies it later.
+    credential = config["credential"].is_a?(Array) ? config["credential"] : []
+    credential = scheme["credential"] if scheme.is_a?(Hash) && scheme["credential"].is_a?(Array)
+    missing = credential.reject { |name| opts[name].is_a?(String) && !opts[name].empty? }
+    if !missing.empty? && !authsuppressed && !testmode &&
+        BluefinPayconexStruct.getpath(opts, "feature.secrets.active") != true
+      raise CleanSupport.clean(cleanctx, ctx.make_error("auth_required",
+        "#{sdkname}: the API requires a credential: set the #{missing.join(" and ")} " \
+        "option#{1 < missing.length ? "s" : ""}, or, for a client that calls only endpoints " \
+        "needing no credential, pass \"auth\" => nil")), cause: nil
+    end
+
+    if !scheme.nil? && !authsuppressed
+      opts["auth"]["scheme"] = scheme["name"] if opts["auth"].is_a?(Hash)
+      if scheme["kind"] == "hmac" && !testmode &&
+          BluefinPayconexStruct.getpath(opts, "feature.hmac.active") != true
+        which = generated.include?("hmac") ? "is not active: set feature.hmac.active, or" :
+          "is not in this SDK:"
+        raise CleanSupport.clean(cleanctx, ctx.make_error("hmac_inactive",
+          "#{sdkname}: the auth scheme '#{scheme["name"]}' signs every request, and the hmac " \
+          "feature that signs #{which} choose another scheme with auth.scheme")), cause: nil
+      end
+    end
+
     if sys_fetch
       opts["system"] = {} unless opts["system"].is_a?(Hash)
       opts["system"]["fetch"] = sys_fetch
     end
 
-    # Resolve the feature add-order: an explicit array order (above) wins;
-    # otherwise order the map test-first, then the remaining names sorted, so
-    # the outcome is deterministic and `test` is always the base transport.
-    if featureorder.empty?
+    # Resolve the feature add-order: an explicit array order (above) wins, and
+    # the names it leaves out follow it test-first, then sorted, so the outcome
+    # is deterministic and `test` is the base transport of a map.
+    begin
       fmap = opts["feature"]
-      names = fmap.is_a?(Hash) ? fmap.keys.select { |k| k.is_a?(String) }.sort : []
+      names = fmap.is_a?(Hash) ?
+        fmap.keys.select { |k| k.is_a?(String) && !featureorder.include?(k) }.sort : []
       if names.include?("test")
-        featureorder = ["test"] + names.reject { |n| n == "test" }
+        rest = ["test"] + names.reject { |n| n == "test" }
       else
-        featureorder = names
+        rest = names
       end
       # Station special case, mirroring test's: its transport wrap must
-      # sit immediately outside the base transport (inside retry/cache/
-      # netsim), so map-form activation hoists it to just after test -
-      # or first, when no test entry exists. Without this the sorted
-      # default would init station last and wrap OUTSIDE the recording
-      # features, turning its wire-truth events into fiction.
-      si = featureorder.index("station")
+      # sit immediately outside the base transport (inside every other
+      # transport wrap), so map-form activation hoists it to just after
+      # test - or first, when no test entry exists. Without this the
+      # sorted default would init station last and wrap OUTSIDE the
+      # recording features, turning its wire-truth events into fiction.
+      si = rest.index("station")
       unless si.nil?
-        featureorder.delete_at(si)
-        ti = featureorder.index("test")
-        featureorder.insert(ti.nil? ? 0 : ti + 1, "station")
+        rest.delete_at(si)
+        ti = rest.index("test")
+        rest.insert(ti.nil? ? 0 : ti + 1, "station")
       end
+      featureorder += rest
     end
 
     # Again over the merged result: the config's own defaults can carry one.
     CleanSupport.add_options(cleanctx, opts.reject { |k, _| k == "clean" })
 
     opts["__derived__"] = {
-      "clean" => cleancfg,
-      "featureorder" => featureorder,
+      "featureorder" => featureorder, "testmode" => testmode,
+      "scheme" => scheme.nil? || authsuppressed ? nil : BluefinPayconexStruct.clone(scheme),
     }
+
+    # Beside the options, not in them: options_map hands them to callers.
+    ctx.cleancfg = cleancfg
 
     opts
   }

@@ -32,15 +32,26 @@ class ProjectNameEntityBase<D = any> {
   _deleted: boolean
 
 
-  constructor(client: ProjectNameSDK, entopts: any) {
-    entopts = entopts || {}
+  // `active` is the one entity option; any other member of the accessor's
+  // argument starts the match, so `client.Moon({ planet_id })` names the parent.
+  constructor(client: ProjectNameSDK, entarg: any) {
+    const entopts: any = {}
+    const match: any = {}
+    for (const [key, val] of Object.entries(entarg || {})) {
+      if ('active' === key) {
+        entopts[key] = val
+      }
+      else {
+        match[key] = val
+      }
+    }
     entopts.active = false !== entopts.active
 
     this._client = client
     this._entopts = entopts
     this._utility = client.utility()
     this._data = {}
-    this._match = {}
+    this._match = this._utility.struct.clone(match)
     this._deleted = false
 
     const makeContext = this._utility.makeContext
@@ -54,9 +65,9 @@ class ProjectNameEntityBase<D = any> {
     featureHook(this._entctx, 'PostConstructEntity')
   }
 
-  // True once `remove` has succeeded on this instance. `remove` resolves to
-  // the entity like every other operation, so this is how a caller tells a
-  // removed record from a live one.
+  // True once a remove has marked this instance deleted. A remove resolves
+  // to the entity like every other operation, so this is how a caller tells
+  // a removed record from a live one.
   markDeleted(this: any): void {
     this._deleted = true
   }
@@ -131,15 +142,15 @@ class ProjectNameEntityBase<D = any> {
       ...(args || {}),
     }, this._entctx)
 
-    // Outbound: expose the caller's async-iterable payload so the request
-    // builder / transport can stream it as the request body.
-    if (null != callopts.body) {
-      ;(ctx as any).reqdata = { ...((ctx as any).reqdata || {}), body$: callopts.body }
-      ;(ctx as any).stream_out = callopts.body
-    }
+    let predone = false
 
     try {
       const failed = await this._streamSteps(ctx)
+      if (null == failed) {
+        predone = true
+        const fres = featureHook(ctx, 'PreDone')
+        if (fres instanceof Promise) { await fres }
+      }
       const result: any = ctx.result
 
       // Inbound: prefer the streaming feature's incremental iterator; else
@@ -165,8 +176,10 @@ class ProjectNameEntityBase<D = any> {
     catch (err: any) {
       // What a hook throws here must not escape the cleaning below.
       try {
-        const fres = featureHook(ctx, 'PreUnexpected')
-        if (fres instanceof Promise) { await fres }
+        if (!ctx.unexpectedFired) {
+          const fres = featureHook(ctx, 'PreUnexpected')
+          if (fres instanceof Promise) { await fres }
+        }
       }
       catch (hookerr: any) {
         err = hookerr
@@ -176,10 +189,15 @@ class ProjectNameEntityBase<D = any> {
       const e = this._unexpected(ctx, err)
       if (e && true !== signal?.aborted) { throw e }
     }
+    finally {
+      if (!predone) {
+        await this._lateDone(ctx)
+      }
+    }
   }
 
 
-  // The steps an operation runs, with their hooks; the first that fails
+  // The steps before PreDone, with their hooks; the first that fails
   // hands back its error.
   async _streamSteps(this: any, ctx: Context): Promise<Error | undefined> {
     const {
@@ -202,8 +220,20 @@ class ProjectNameEntityBase<D = any> {
 
     fres = featureHook(ctx, 'PreResult'); if (fres instanceof Promise) { await fres }
     ctx.out.result = await makeResult(ctx); if (ctx.out.result instanceof Error) { return ctx.out.result }
+  }
 
-    fres = featureHook(ctx, 'PreDone'); if (fres instanceof Promise) { await fres }
+
+  // PreDone on an exit that left before it. What the hook throws leaves
+  // cleaned, in place of the error already on its way out.
+  async _lateDone(this: any, ctx: Context) {
+    try {
+      const fres = this._utility.featureHook(ctx, 'PreDone')
+      if (fres instanceof Promise) { await fres }
+    }
+    catch (err: any) {
+      const e = this._unexpected(ctx, err)
+      if (e) { throw e }
+    }
   }
 
 

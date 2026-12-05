@@ -5,13 +5,17 @@
 -- port of tm/ts/src/utility/CleanUtility.ts.
 
 local json = require("dkjson")
+local media = require("utility.media")
 
 local MAXDEPTH = 32
 local CIRCULAR = "[circular]"
 
+-- The key of what stands in for a body of bytes; its value is the kind.
+local BINARY = "binary$"
+
 -- The schema's own default, for a context that reaches clean before any
 -- options exist (the raw template tree has no generated schema to read).
-local DEFAULT_KEYS = "key,secret,token,password,passwd,authorization,cookie,credential,signature"
+local DEFAULT_KEYS = "key,secret,token,refresh,password,passwd,authorization,cookie,credential,signature"
 
 local B64_ALPHABET =
   "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
@@ -124,6 +128,8 @@ local function count(val, dflt)
 end
 
 
+---@param cleanopts table?
+---@return table
 local function make_clean_config(cleanopts)
   local opts = type(cleanopts) == "table" and cleanopts or {}
   return {
@@ -137,16 +143,13 @@ local function make_clean_config(cleanopts)
 end
 
 
--- A context without options (make_error accepts a bare one) still masks by
--- the schema defaults.
+-- A context without a registry (make_error accepts a bare one) still masks
+-- by the schema defaults.
 local function clean_config(ctx)
-  if type(ctx) == "table" and type(ctx.options) == "table" then
-    local derived = ctx.options["__derived__"]
-    if type(derived) == "table" and type(derived.clean) == "table"
-      and type(derived.clean.values) == "table"
-    then
-      return derived.clean
-    end
+  if type(ctx) == "table" and type(ctx.cleancfg) == "table"
+    and type(ctx.cleancfg.values) == "table"
+  then
+    return ctx.cleancfg
   end
 
   local ok, schema = pcall(require, "schema")
@@ -180,6 +183,8 @@ local function forms(value)
 end
 
 
+---@param ctx BluefinPayconexContext?
+---@param value any
 local function clean_add_util(ctx, value)
   local cfg = clean_config(ctx)
   if type(value) ~= "string" or #value < cfg.min then
@@ -287,10 +292,84 @@ local function clean_name(cfg, out, key)
 end
 
 
+-- The request body of a point the model marks binary, and a response body
+-- that is bytes, each with its type. A response read as text does not say
+-- how many bytes it was, so it is not sized. A string shorter than the
+-- registry accepts is not told from ordinary text.
+local function binary_bodies(ctx, cfg)
+  local bodies = {}
+  if type(ctx) ~= "table" then
+    return bodies
+  end
+
+  local function add(ctype, sized, ...)
+    local live = {}
+    for i = 1, select("#", ...) do
+      local v = (select(i, ...))
+      if v ~= nil and (type(v) ~= "string" or cfg.min <= #v) then
+        live[#live + 1] = v
+      end
+    end
+    if 0 < #live then
+      bodies[#bodies + 1] = { live = live, type = ctype, sized = sized }
+    end
+  end
+
+  local body = type(ctx.point) == "table" and ctx.point.body or nil
+  local spec_body = type(ctx.spec) == "table" and ctx.spec.body or nil
+  if type(body) == "table" and body.kind == "raw" and body.binary == true then
+    local raw = type(ctx.sources) == "table" and ctx.sources[media.RAW_BODY] or nil
+    if raw == nil and type(ctx.reqdata) == "table" then
+      raw = ctx.reqdata[media.RAW_BODY]
+    end
+    add(type(body.media) == "string" and body.media or nil, true, spec_body,
+      type(raw) == "string" and raw or nil, type(raw) == "table" and raw.data or nil)
+  end
+
+  -- An encoded multipart body, and a form body that carries a file: a string
+  -- either way, told from text by the point's kind alone.
+  local files = false
+  if type(body) == "table" and type(body.fields) == "table" then
+    for _, field in ipairs(body.fields) do
+      files = files or (type(field) == "table" and field.binary == true)
+    end
+  end
+  if type(body) == "table" and (body.kind == "multipart" or (body.kind == "form" and files)) then
+    local ctype = media.header_value(type(ctx.spec) == "table" and ctx.spec.headers or nil,
+      "content-type")
+    add(ctype ~= "" and ctype or nil, true, spec_body)
+  end
+
+  local response = ctx.response
+  if type(response) == "table" then
+    local ctype = media.header_value(response.headers, "content-type")
+    if media.is_binary_response(ctx.point, ctype) then
+      local text = type(ctx.result) == "table" and ctx.result.text or nil
+      add(ctype ~= "" and ctype or nil, false, response.body, text)
+    end
+  end
+
+  return bodies
+end
+
+
+-- Bytes are described, never copied (ADR-006): the kind, and the size and
+-- media type where they are known. A string is the only carrier here, and
+-- it is bytes only as a live body.
+local function describe_binary(val, bins)
+  for _, bin in ipairs(bins) do
+    if contains(bin.live, val) then
+      return { [BINARY] = "bytes", size = bin.sized and #val or nil, type = bin.type }
+    end
+  end
+  return nil
+end
+
+
 -- A masked plain-data copy: an object's own record (to_record) honoured,
 -- functions dropped, cycles cut, and nothing shared with the live value,
 -- whose spec must stay raw.
-local function snapshot(cfg, val, key, depth, seen)
+local function snapshot(cfg, bin, val, key, depth, seen)
   local t = type(val)
 
   if val == nil then
@@ -301,7 +380,7 @@ local function snapshot(cfg, val, key, depth, seen)
     if sensitive_key(cfg, key) then
       return mask_value(cfg, val)
     end
-    return clean_string(cfg, val)
+    return describe_binary(val, bin) or clean_string(cfg, val)
   end
 
   if t == "function" or t == "thread" or t == "userdata" then
@@ -329,7 +408,7 @@ local function snapshot(cfg, val, key, depth, seen)
   if mt ~= nil and type(mt.to_record) == "function" then
     local record = mt.to_record(val)
     if type(record) == "table" and record ~= val then
-      local out = snapshot(cfg, record, key, depth + 1, seen)
+      local out = snapshot(cfg, bin, record, key, depth + 1, seen)
       seen[val] = nil
       return out
     end
@@ -337,7 +416,7 @@ local function snapshot(cfg, val, key, depth, seen)
 
   local out = {}
   for _, k in ipairs(sorted_keys(val)) do
-    local cv = snapshot(cfg, val[k], k, depth + 1, seen)
+    local cv = snapshot(cfg, bin, val[k], k, depth + 1, seen)
     if cv ~= nil then
       out[clean_name(cfg, out, k)] = cv
     end
@@ -349,6 +428,9 @@ end
 
 
 -- An SDK error is cleaned in place, since it is about to be returned.
+---@param ctx BluefinPayconexContext?
+---@param val any
+---@return any
 local function clean_util(ctx, val)
   local cfg = clean_config(ctx)
 
@@ -360,6 +442,8 @@ local function clean_util(ctx, val)
     return clean_string(cfg, val)
   end
 
+  local bin = binary_bodies(ctx, cfg)
+
   if type(val) == "table" and val.is_sdk_error == true then
     for _, k in ipairs(sorted_keys(val)) do
       local v = val[k]
@@ -370,7 +454,7 @@ local function clean_util(ctx, val)
           v = clean_string(cfg, v)
         end
       elseif type(v) == "table" then
-        v = snapshot(cfg, v, k, 1, {})
+        v = snapshot(cfg, bin, v, k, 1, {})
       end
       local name = clean_name(cfg, {}, k)
       if name ~= k then
@@ -382,10 +466,13 @@ local function clean_util(ctx, val)
     return val
   end
 
-  return snapshot(cfg, val, nil, 0, {})
+  return snapshot(cfg, bin, val, nil, 0, {})
 end
 
 
+---@param ctx BluefinPayconexContext?
+---@param key any
+---@return boolean
 local function clean_key_util(ctx, key)
   return sensitive_key(clean_config(ctx), key)
 end
@@ -394,6 +481,11 @@ end
 -- Every scalar under a sensitive name, at any depth and of any shape: a
 -- credential mistyped as a table or a number is still a credential, and
 -- the validation error that rejects it quotes it.
+---@param ctx BluefinPayconexContext?
+---@param val any
+---@param under string?
+---@param depth integer?
+---@param seen table?
 local function clean_add_sensitive_util(ctx, val, under, depth, seen)
   depth = depth or 0
   seen = seen or {}
@@ -421,11 +513,35 @@ local function clean_add_sensitive_util(ctx, val, under, depth, seen)
 end
 
 
+-- Whether a named value is a secret: by its name, or by a registered value
+-- it holds. Answered with clean off too: a redirect asks, not a diagnostic.
+---@param ctx BluefinPayconexContext?
+---@param key any
+---@param value any
+---@return boolean
+local function clean_secret_util(ctx, key, value)
+  local cfg = clean_config(ctx)
+  if sensitive_key(cfg, key) then
+    return true
+  end
+  if type(value) == "string" then
+    for _, v in ipairs(cfg.values) do
+      if string.find(value, v, 1, true) ~= nil then
+        return true
+      end
+    end
+  end
+  return false
+end
+
+
 return {
+  base64 = base64,
   clean = clean_util,
   clean_add = clean_add_util,
   clean_add_sensitive = clean_add_sensitive_util,
   clean_key = clean_key_util,
+  clean_secret = clean_secret_util,
   make_clean_config = make_clean_config,
   splitvalues = splitvalues,
 }

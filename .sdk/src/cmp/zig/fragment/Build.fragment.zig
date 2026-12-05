@@ -52,6 +52,8 @@ pub fn build(b: *std.Build) void {
     // #FeatureModules
 
     const test_step = b.step("test", "Run all tests");
+    const test_filters = b.option([]const []const u8, "test-filter",
+        "Run only the tests whose name contains this text") orelse &.{};
 
     // Every test file: gets the struct, sdk and omni modules.
     const test_files = [_][]const u8{
@@ -63,6 +65,7 @@ pub fn build(b: *std.Build) void {
         "test/primary_utility_test.zig",
         "test/gotcha_test.zig",
         "test/omnismoke_test.zig",
+        "test/server_variable_test.zig",
     };
 
     for (test_files) |tf| {
@@ -75,7 +78,7 @@ pub fn build(b: *std.Build) void {
         test_mod.addImport("sdk", sdk_mod);
         test_mod.addImport("omni", omni_mod);
 
-        const t = b.addTest(.{ .root_module = test_mod });
+        const t = b.addTest(.{ .root_module = test_mod, .filters = test_filters });
         const run_t = b.addRunArtifact(t);
         run_t.has_side_effects = true;
         test_step.dependOn(&run_t.step);
@@ -98,5 +101,22 @@ pub fn build(b: *std.Build) void {
         const clean_step = b.step("test-clean", "Run the canary sweep alone");
         clean_step.dependOn(&run_clean.step);
     }
+    // The feature suite alone, as `zig build test-feature`.
+    {
+        const feature_mod = b.createModule(.{
+            .root_source_file = b.path("test/feature_test.zig"),
+            .target = target,
+            .optimize = optimize,
+        });
+        feature_mod.addImport("voxgig-struct", struct_mod);
+        feature_mod.addImport("sdk", sdk_mod);
+        feature_mod.addImport("omni", omni_mod);
+        const feature_test = b.addTest(.{ .root_module = feature_mod });
+        const run_feature = b.addRunArtifact(feature_test);
+        run_feature.has_side_effects = true;
+        const feature_step = b.step("test-feature", "Run the feature suite alone");
+        feature_step.dependOn(&run_feature.step);
+    }
     // #FeatureTestSteps
+    // #CodecTestStep
 }

@@ -99,7 +99,7 @@ module BluefinPayconexFeatureHarness
     end
 
     def options_map
-      out = VoxgigStruct.clone(@options)
+      out = BluefinPayconexStruct.clone(@options)
       out.is_a?(Hash) ? out : {}
     end
   end
@@ -155,6 +155,18 @@ module BluefinPayconexFeatureHarness
       @utility.feature_hook.call(@rootctx, "PostConstruct")
     end
 
+    # Registers a secret value with the SDK's own clean configuration, as
+    # make_options registers a credential.
+    def register_secret(value)
+      @utility.clean_add.call(@rootctx, value) if clean_config
+    end
+
+    # The SDK's own clean configuration, installed as make_options does.
+    def clean_config
+      @rootctx.cleancfg ||=
+        BluefinPayconexUtilities::CleanSupport.make_config(BluefinPayconexSchema::OPTSPEC["clean"])
+    end
+
     def feature(name)
       @client.features.find { |f| f.get_name == name }
     end
@@ -166,13 +178,15 @@ module BluefinPayconexFeatureHarness
     # Run one operation through the mini pipeline (mirrors the generated
     # entity op fragment: hook, short-circuit, make*, hook, ...).
     def op(opname: "load", entity: "widget", method: nil, path: nil, query: nil,
-           headers: nil, body: nil, ctrl: nil)
+           headers: nil, body: nil, ctrl: nil, reqmatch: nil, reqdata: nil)
       method ||= BluefinPayconexFeatureHarness.default_method(opname)
 
       ctx = @utility.make_context.call({
         "opname" => opname,
         "entity" => FakeEntity.new(entity),
         "ctrl" => ctrl || {},
+        "reqmatch" => reqmatch || {},
+        "reqdata" => reqdata || {},
       }, @rootctx)
 
       fire(ctx, "PostConstructEntity")
@@ -197,12 +211,15 @@ module BluefinPayconexFeatureHarness
         url = build_url(ctx.spec)
         ctx.spec.url = url
 
+        body = ctx.spec.body
         fetchdef = {
           "url" => url,
           "method" => ctx.spec.method,
           "headers" => ctx.spec.headers,
-          "body" => ctx.spec.body,
+          # Serialised, as make_fetch_def serialises a structured body.
+          "body" => body.is_a?(Hash) || body.is_a?(Array) ? JSON.generate(body) : body,
         }
+        ctx.out["fetchdef"] = fetchdef
         fetched, fetch_err = @utility.fetcher.call(ctx, url, fetchdef)
 
         ctx.response = fetched.is_a?(Hash) ? BluefinPayconexResponse.new(fetched) : nil
@@ -234,7 +251,7 @@ module BluefinPayconexFeatureHarness
       q = spec.query || {}
       keys = q.keys.select { |k| !q[k].nil? }.sort
       qs = keys.map { |k|
-        "#{VoxgigStruct.escurl(k.to_s)}=#{VoxgigStruct.escurl(q[k].to_s)}"
+        "#{BluefinPayconexStruct.escurl(k.to_s)}=#{BluefinPayconexStruct.escurl(q[k].to_s)}"
       }.join("&")
       "#{spec.base}#{spec.path}#{qs.empty? ? '' : '?' + qs}"
     end
@@ -412,7 +429,7 @@ class FeatureTest < Minitest::Test
     skip_unless_feature("retry")
     clock = H::Clock.new
     server, calls = H.recording_server { |n, _fd|
-      n < 3 ? [nil, BluefinPayconexError.new("boom", "boom")] : [H.make_response(200, { "ok" => true }), nil]
+      n < 3 ? [nil, BluefinPayconexError.new("boom", code: "boom")] : [H.make_response(200, { "ok" => true }), nil]
     }
     h = harness([fspec("retry",
       "retries" => 2, "minDelay" => 1, "jitter" => false, "sleep" => clock.sleeper)],
@@ -425,7 +442,7 @@ class FeatureTest < Minitest::Test
   def test_retry_exhausted_transport_error_surfaces
     skip_unless_feature("retry")
     clock = H::Clock.new
-    server, calls = H.recording_server { |_n, _fd| [nil, BluefinPayconexError.new("boom", "boom")] }
+    server, calls = H.recording_server { |_n, _fd| [nil, BluefinPayconexError.new("boom", code: "boom")] }
     h = harness([fspec("retry",
       "retries" => 2, "minDelay" => 1, "jitter" => false, "sleep" => clock.sleeper)],
       server: server)
@@ -569,6 +586,26 @@ class FeatureTest < Minitest::Test
     assert_equal 2, h.track(:@_cache)["bypass"]
   end
 
+  def test_cache_a_body_that_declares_another_type_than_json_passes_by_unread
+    skip_unless_feature("cache")
+    sent = []
+    server, calls = H.recording_server do |n, _fd|
+      res = H.make_response(200, nil, { "content-type" => "audio/wav" })
+      res["body"] = +"RIFF#{n}"
+      sent << res
+      [res, nil]
+    end
+    h = harness([fspec("cache")], server: server)
+    a = h.op(path: "/w/1/audio")["ctx"].response
+    b = h.op(path: "/w/1/audio")["ctx"].response
+    assert_equal 2, calls.length, "the body was stored"
+    assert_same sent[0]["body"], a.body, "the cache handed on a copy it had read"
+    assert_same sent[0]["json"], a.json_func
+    assert_same sent[1]["body"], b.body
+    assert_same sent[1]["json"], b.json_func
+    assert_equal 2, h.track(:@_cache)["bypass"]
+  end
+
   def test_cache_refetches_after_the_ttl
     skip_unless_feature("cache")
     clock = H::Clock.new
@@ -588,6 +625,58 @@ class FeatureTest < Minitest::Test
     h.op(path: "/b") # evicts /a
     h.op(path: "/a") # miss again
     assert_equal 3, calls.length
+  end
+
+  def test_cache_keys_on_the_request_headers
+    skip_unless_feature("cache")
+    server, calls = H.recording_server
+    h = harness([fspec("cache", "ttl" => 10000)], server: server)
+    h.op(path: "/w/1", headers: { "x-tenant" => "tenant-a" })
+    h.op(path: "/w/1", headers: { "X-Tenant" => "tenant-b" })
+    assert_equal 2, calls.length
+    h.op(path: "/w/1", headers: { "x-tenant" => "tenant-b" })
+    assert_equal 2, calls.length
+  end
+
+  def test_cache_a_write_drops_its_collection
+    skip_unless_feature("cache")
+    server, calls = H.recording_server
+    h = harness([fspec("cache", "ttl" => 10000)], server: server)
+    paths = ["/w/1", "/w", "/w/1/part", "/other/1", "/w/2"]
+    paths.each { |p| h.op(path: p) }
+    h.op(opname: "update", method: "PUT", path: "/w/1")
+    paths.each { |p| h.op(path: p) }
+    assert_equal 9, calls.length
+    assert_equal 2, h.track(:@_cache)["hit"]
+  end
+
+  def test_cache_control_prevents_storing
+    skip_unless_feature("cache")
+    ["no-store", "private", "No-Cache", "max-age=60, private"].each do |control|
+      server, calls = H.recording_server do |_n, _fd|
+        [H.make_response(200, { "ok" => true }, { "Cache-Control" => control }), nil]
+      end
+      h = harness([fspec("cache", "ttl" => 10000)], server: server)
+      h.op(path: "/w")
+      h.op(path: "/w")
+      assert_equal 2, calls.length, control
+    end
+  end
+
+  def test_cache_max_age_caps_the_ttl
+    skip_unless_feature("cache")
+    clock = H::Clock.new
+    server, calls = H.recording_server do |_n, _fd|
+      [H.make_response(200, { "ok" => true }, { "cache-control" => "max-age=1" }), nil]
+    end
+    h = harness([fspec("cache", "ttl" => 10000, "now" => clock.now)], server: server)
+    h.op(path: "/w")
+    clock.advance(500)
+    h.op(path: "/w")
+    assert_equal 1, calls.length
+    clock.advance(600)
+    h.op(path: "/w")
+    assert_equal 2, calls.length
   end
 
   def test_cache_inactive_does_not_wrap
@@ -711,6 +800,35 @@ class FeatureTest < Minitest::Test
   end
 
 
+  # === sensitive names ===
+  # clean masks a value by the name of its field, and an operation or an actor
+  # is no field: a name holding a sensitive word reaches the sink in full.
+
+  def test_sensitive_names_metrics_the_sink_gets_the_counters_of_each_such_operation
+    skip_unless_feature("metrics")
+    seen = []
+    h = harness([fspec("metrics", "sink" => ->(m) { seen << m })])
+    h.op(entity: "api_key_scope", opname: "list")
+    h.op(entity: "token")
+    assert_equal 2, seen.length
+    assert_equal 1, seen[1]["ops"]["api_key_scope.list"]["count"]
+    assert_equal 1, seen[1]["ops"]["token.load"]["count"]
+    assert_equal 2, seen[1]["total"]["count"]
+  end
+
+  def test_sensitive_names_cost_the_sink_gets_each_such_actor_and_operation
+    skip_unless_feature("cost")
+    sink = []
+    h = harness([fspec("cost", "unit" => 1, "sink" => ->(r) { sink << r })])
+    h.op(entity: "api_key_scope", opname: "list", ctrl: { "actor" => "token-bot" })
+    assert_equal "api_key_scope", sink[0]["entity"]
+    assert_equal "token-bot", sink[0]["actor"]
+    cost = h.track(:@_cost)
+    assert_equal({ "calls" => 1, "amount" => 1 }, cost["ops"]["api_key_scope.list"])
+    assert_equal({ "calls" => 1, "amount" => 1 }, cost["actors"]["token-bot"])
+  end
+
+
   # === telemetry ===
 
   def test_telemetry_opens_spans_and_propagates_trace_headers
@@ -757,7 +875,7 @@ class FeatureTest < Minitest::Test
   def test_debug_captures_a_redacted_trace_and_honours_on_entry_and_max
     skip_unless_feature("debug")
     seen = []
-    h = harness([fspec("debug", "max" => 1, "on_entry" => ->(e) { seen << e })])
+    h = harness([fspec("debug", "max" => 1, "onEntry" => ->(e) { seen << e })])
     h.op(headers: { "authorization" => "Bearer secret" })
     h.op(opname: "list")
     entries = h.track(:@_debug)["entries"]
@@ -788,6 +906,47 @@ class FeatureTest < Minitest::Test
     entry = h.track(:@_debug)["entries"][0]
     assert_equal "[redacted]", entry["headers"]["x-secret"]
     assert_equal "show", entry["headers"]["x-ok"]
+  end
+
+  def test_debug_trace_off_by_default_and_on_records_context_spec_fetchdef
+    skip_unless_feature("debug")
+    off = harness([fspec("debug")])
+    off.op
+    refute off.track(:@_debug)["entries"][0].key?("trace")
+
+    h = harness([fspec("debug", "trace" => true)])
+    h.op(opname: "create", reqdata: { "name" => "w1" }, query: { "q" => "x" },
+         body: { "name" => "w1" },
+         headers: { "authorization" => "Bearer secret", "x-plain" => "kept" })
+    trace = h.track(:@_debug)["entries"][0]["trace"]
+    assert_equal "create", trace["context"]["op"]
+    assert_equal ["name"], trace["context"]["reqdata"]
+    assert_equal "POST", trace["spec"]["method"]
+    assert_equal({ "q" => "x" }, trace["spec"]["query"])
+    assert_equal({ "name" => "w1" }, trace["spec"]["body"])
+    assert_equal "[redacted]", trace["spec"]["headers"]["authorization"]
+    assert_equal "POST", trace["fetchdef"]["method"]
+    assert_includes trace["fetchdef"]["url"], "q=x"
+    assert_equal "kept", trace["fetchdef"]["headers"]["x-plain"]
+  end
+
+  def test_debug_trace_keeps_the_body_size_never_a_sensitive_field
+    skip_unless_feature("debug")
+    field = "CANARY-PW-j4k8m2n6p0"
+    seen = []
+    server, calls = H.recording_server
+    h = harness([fspec("debug", "trace" => true, "onEntry" => ->(e) { seen << e })], server: server)
+    data = { "name" => "w1", "password" => field }
+    h.op(opname: "create", reqdata: data, body: data)
+    sent = calls[0]["fetchdef"]["body"]
+    assert_kind_of String, sent
+    assert_includes sent, field
+    [h.track(:@_debug)["entries"], *seen].each do |out|
+      refute_includes JSON.generate(out), field
+    end
+    fetchdef = h.track(:@_debug)["entries"][0]["trace"]["fetchdef"]
+    assert_equal sent.length, fetchdef["bodySize"]
+    refute fetchdef.key?("body")
   end
 
 
@@ -830,6 +989,202 @@ class FeatureTest < Minitest::Test
     recs = h.track(:@_audit)["records"]
     assert_equal 2, recs.length
     assert_equal [2, 3], recs.map { |r| r["seq"] }
+  end
+
+
+  # === action keys ===
+  # A custom action is "$action" in the request argument, and its keys name
+  # it: "<entity>.<op>:<action>", most specific first.
+
+  AUDIO = { "$action" => "audio", "id" => "e1" }.freeze
+  RECORD = { "id" => "e1" }.freeze
+  ACTION_RULES = { "episode.load" => "read", "episode.load:audio" => "audio" }.freeze
+
+  def test_action_keys_rbac_the_record_is_granted_and_the_action_refused
+    skip_unless_feature("rbac")
+    server, calls = H.recording_server
+    h = harness([fspec("rbac", "rules" => ACTION_RULES, "permissions" => ["read"])], server: server)
+    assert_equal true, h.op(entity: "episode", reqmatch: RECORD)["ok"]
+    res = h.op(entity: "episode", reqmatch: AUDIO)
+    assert_equal "rbac_denied", res["error"].code
+    assert_includes res["error"].message, "operation \"load:audio\""
+    assert_equal 1, calls.length
+    assert_equal "audio", h.track(:@_rbac)["last"]["action"]
+  end
+
+  def test_action_keys_rbac_the_action_is_granted_and_the_record_refused
+    skip_unless_feature("rbac")
+    h = harness([fspec("rbac", "rules" => ACTION_RULES, "permissions" => ["audio"])])
+    assert_equal "rbac_denied", h.op(entity: "episode", reqmatch: RECORD)["error"].code
+    refute h.track(:@_rbac)["last"].key?("action")
+    assert_equal true, h.op(entity: "episode", reqmatch: AUDIO)["ok"]
+  end
+
+  def test_action_keys_rbac_with_no_action_rule_an_action_falls_back_to_its_operation
+    skip_unless_feature("rbac")
+    h = harness([fspec("rbac", "rules" => { "episode.load" => "read" }, "permissions" => [])])
+    assert_equal "rbac_denied", h.op(entity: "episode", reqmatch: AUDIO)["error"].code
+  end
+
+  def test_action_keys_rbac_a_data_op_reads_its_action_from_reqdata
+    skip_unless_feature("rbac")
+    h = harness([fspec("rbac", "rules" => { "episode.create:upload" => "write" }, "permissions" => [])])
+    upload = { "$action" => "upload" }
+    assert_equal "rbac_denied", h.op(opname: "create", entity: "episode", reqdata: upload)["error"].code
+    assert_equal true, h.op(opname: "create", entity: "episode", reqmatch: upload)["ok"]
+  end
+
+  def test_action_keys_metrics_an_action_is_counted_apart_from_its_operation
+    skip_unless_feature("metrics")
+    h = harness([fspec("metrics")])
+    h.op(entity: "episode", reqmatch: RECORD)
+    h.op(entity: "episode", reqmatch: AUDIO)
+    h.op(entity: "episode", reqmatch: AUDIO)
+    m = h.track(:@_metrics)
+    assert_equal 3, m["total"]["count"]
+    assert_equal 1, m["ops"]["episode.load"]["count"]
+    assert_equal 2, m["ops"]["episode.load:audio"]["count"]
+  end
+
+  def test_action_keys_audit_a_record_names_its_action_and_a_plain_one_has_none
+    skip_unless_feature("audit")
+    h = harness([fspec("audit")])
+    h.op(entity: "episode", reqmatch: RECORD)
+    h.op(entity: "episode", reqmatch: AUDIO)
+    recs = h.track(:@_audit)["records"]
+    refute recs[0].key?("action")
+    assert_equal "load", recs[0]["op"]
+    assert_equal "audio", recs[1]["action"]
+    assert_equal "load", recs[1]["op"]
+  end
+
+  def test_action_keys_cost_an_action_is_priced_and_attributed_apart_from_its_operation
+    skip_unless_feature("cost")
+    sink = []
+    h = harness([fspec("cost",
+      "rates" => { "episode.load" => 1, "episode.load:audio" => 5 },
+      "sink" => ->(r) { sink << r })])
+    h.op(entity: "episode", reqmatch: RECORD)
+    h.op(entity: "episode", reqmatch: AUDIO)
+    cost = h.track(:@_cost)
+    assert_equal 6, cost["total"]["amount"]
+    assert_equal({ "calls" => 1, "amount" => 1 }, cost["ops"]["episode.load"])
+    assert_equal({ "calls" => 1, "amount" => 5 }, cost["ops"]["episode.load:audio"])
+    refute sink[0].key?("action")
+    assert_equal "audio", sink[1]["action"]
+    assert_equal "audio", cost["last"]["action"]
+  end
+
+  def test_action_keys_cost_an_action_with_no_rate_of_its_own_takes_its_operations
+    skip_unless_feature("cost")
+    h = harness([fspec("cost", "rates" => { "episode.load" => 2, "*" => 9 })])
+    h.op(entity: "episode", reqmatch: AUDIO)
+    assert_equal({ "calls" => 1, "amount" => 2 }, h.track(:@_cost)["ops"]["episode.load:audio"])
+  end
+
+  # An action is the caller's own string, so what a consumer reads of it is
+  # cleaned; the rule or rate it names still matches the raw action.
+  SECRET_ACTION = "CANARY-ACTION-k9x2m7q4p1"
+  SECRET_REQ = { "$action" => SECRET_ACTION, "id" => "e1" }.freeze
+
+  def test_action_keys_rbac_a_secret_action_is_cleaned_in_its_record
+    skip_unless_feature("rbac")
+    h = harness([fspec("rbac", "rules" => { "episode.load:#{SECRET_ACTION}" => "never" }, "permissions" => [])])
+    h.register_secret(SECRET_ACTION)
+    assert_equal "rbac_denied", h.op(entity: "episode", reqmatch: SECRET_REQ)["error"].code
+    last = h.track(:@_rbac)["last"]
+    assert_equal "[redacted]", last["action"]
+    refute_includes JSON.generate(last), SECRET_ACTION
+  end
+
+  def test_action_keys_metrics_a_secret_action_is_cleaned_in_its_bucket_name
+    skip_unless_feature("metrics")
+    h = harness([fspec("metrics")])
+    h.register_secret(SECRET_ACTION)
+    h.op(entity: "episode", reqmatch: SECRET_REQ)
+    h.op(entity: "episode", reqmatch: AUDIO)
+    ops = h.track(:@_metrics)["ops"]
+    assert(ops.keys.none? { |k| k.include?(SECRET_ACTION) }, ops.keys.inspect)
+    assert_equal 1, ops["episode.load:[redacted]"]["count"]
+    assert_equal 1, ops["episode.load:audio"]["count"]
+  end
+
+  def test_action_keys_cost_a_secret_action_is_cleaned_in_its_bucket_name
+    skip_unless_feature("cost")
+    h = harness([fspec("cost", "rates" => { "episode.load:#{SECRET_ACTION}" => 5, "episode.load" => 1 })])
+    h.register_secret(SECRET_ACTION)
+    h.op(entity: "episode", reqmatch: SECRET_REQ)
+    h.op(entity: "episode", reqmatch: AUDIO)
+    cost = h.track(:@_cost)
+    assert(cost["ops"].keys.none? { |k| k.include?(SECRET_ACTION) }, cost["ops"].keys.inspect)
+    assert_equal({ "calls" => 1, "amount" => 5 }, cost["ops"]["episode.load:[redacted]"])
+    assert_equal({ "calls" => 1, "amount" => 1 }, cost["ops"]["episode.load:audio"])
+  end
+
+  def test_action_keys_a_sensitive_action_key_masks_the_action
+    skip_unless_feature("rbac")
+    skip_unless_feature("metrics")
+    skip_unless_feature("cost")
+    h = harness([
+      fspec("rbac", "rules" => { "episode.load:audio" => "read" }, "permissions" => ["read"]),
+      fspec("metrics"),
+      fspec("cost", "rates" => { "episode.load:audio" => 3 }),
+    ])
+    h.clean_config["keys"] << "action"
+    assert_equal true, h.op(entity: "episode", reqmatch: AUDIO)["ok"]
+    assert_equal "[redacted]", h.track(:@_rbac)["last"]["action"]
+    assert_equal ["episode.load:[redacted]"], h.track(:@_metrics)["ops"].keys
+    assert_equal({ "episode.load:[redacted]" => { "calls" => 1, "amount" => 3 } }, h.track(:@_cost)["ops"])
+  end
+
+  def test_action_keys_a_secret_action_stays_raw_with_clean_off
+    skip_unless_feature("metrics")
+    h = harness([fspec("metrics")])
+    h.register_secret(SECRET_ACTION)
+    h.clean_config["active"] = false
+    h.op(entity: "episode", reqmatch: SECRET_REQ)
+    assert_equal 1, h.track(:@_metrics)["ops"]["episode.load:#{SECRET_ACTION}"]["count"]
+  end
+
+
+  # === per-call state ===
+
+  def test_no_feature_keeps_a_context_past_its_call
+    skip_unless_feature("netsim")
+    names = %w[audit debug telemetry metrics cost].select { |n| H.has_feature?(n) }
+    skip "no feature here keeps per-call state" if names.empty?
+    h = harness([fspec("netsim", "failEvery" => 2, "failStatus" => 500)] +
+      names.map { |n| fspec(n) })
+    20.times { |i| h.op(path: "/w/#{i}") }
+    names.each do |n|
+      f = h.feature(n)
+      f.instance_variables.each do |iv|
+        table = f.instance_variable_get(iv)
+        next unless table.is_a?(Hash)
+        held = table.keys.count { |k| k.is_a?(BluefinPayconexContext) }
+        assert_equal 0, held, "#{n} #{iv} still holds #{held} context(s) after 20 calls"
+      end
+    end
+    assert_equal 20, h.track(:@_audit)["records"].length if names.include?("audit")
+  end
+
+
+  # === one call, one id ===
+
+  def test_telemetry_debug_and_audit_carry_one_calls_context_id
+    skip_unless_feature("telemetry")
+    skip_unless_feature("debug")
+    skip_unless_feature("audit")
+    h = harness([fspec("telemetry"), fspec("debug"), fspec("audit")])
+    h.op
+    h.op(opname: "list")
+    ids = ->(recs) { recs.map { |r| r["correlationId"] } }
+    calls = ids.call(h.track(:@_audit)["records"])
+    assert_equal 2, calls.length
+    assert calls.all? { |id| id.is_a?(String) && !id.empty? }, calls.inspect
+    refute_equal calls[0], calls[1]
+    assert_equal calls, ids.call(h.track(:@_telemetry)["spans"])
+    assert_equal calls, ids.call(h.track(:@_debug)["entries"])
   end
 
 

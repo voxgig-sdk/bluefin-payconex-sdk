@@ -30,10 +30,12 @@ require_relative 'result_body'
 require_relative 'result_headers'
 require_relative 'transform_request'
 require_relative 'transform_response'
+require_relative 'codec/index'
 
 BluefinPayconexUtility.registrar = ->(u) {
   u.clean = BluefinPayconexUtilities::Clean
   u.clean_add = BluefinPayconexUtilities::CleanAdd
+  u.clean_secret = BluefinPayconexUtilities::CleanSecret
   u.clean_explain = BluefinPayconexUtilities::CleanExplain
   u.done = BluefinPayconexUtilities::Done
   u.make_error = BluefinPayconexUtilities::MakeError
@@ -65,4 +67,7 @@ BluefinPayconexUtility.registrar = ->(u) {
   u.result_headers = BluefinPayconexUtilities::ResultHeaders
   u.transform_request = BluefinPayconexUtilities::TransformRequest
   u.transform_response = BluefinPayconexUtilities::TransformResponse
+  # The body codecs this SDK was generated with; see codec/index.
+  u.codec = BluefinPayconexUtilities::CODEC
+  u.multipart_boundary = BluefinPayconexUtilities::CODEC["multipart_boundary"]
 }

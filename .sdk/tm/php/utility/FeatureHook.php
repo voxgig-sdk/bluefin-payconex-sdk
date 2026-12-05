@@ -5,6 +5,11 @@ declare(strict_types=1);
 
 class BluefinPayconexFeatureHook
 {
+    /**
+     * @param BluefinPayconexContext $ctx
+     * @param string $name
+     * @return void
+     */
     public static function call(BluefinPayconexContext $ctx, string $name): void
     {
         if (!$ctx->client) {

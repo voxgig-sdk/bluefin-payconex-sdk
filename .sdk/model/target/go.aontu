@@ -1,7 +1,7 @@
 
 main: kit: target: go: {
 
-  title: Golang
+  title: Go
   ext: go
   comment: line: "//"
   module: name: 'bluefin-payconex'
@@ -9,10 +9,14 @@ main: kit: target: go: {
   package: '@voxgig/sdkgen'
   srcfeature: false
 
+  codec: tier: 'encoded'
+
   # Applicability (docs/design/feature-tags.md). A vendored sekreto port
   # lives in this target's feature container (tm/go/feature/secrets/), so
-  # a feature that resolves secrets through sekreto can apply here.
-  provides: { sekreto: true, schema: true }
+  # a feature that resolves secrets through sekreto can apply here; `sign`:
+  # it carries the hmac signer.
+  provides: { sekreto: true, schema: true, sign: true }
+  sign: digest: ['sha256', 'sha512']
 
   superseded: [
     'test/runner_test.go'
@@ -42,3 +46,6 @@ main: kit: target: go: feature: {
   trim: true
   fullset: ['test/feature_test.go']
 }
+
+
+main: kit: target: go: make: unix: ['publish']

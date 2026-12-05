@@ -4,5 +4,50 @@
 
 @"./base-guide.aontu"
 
+# An entity's name is its key in the guide, so a rename declares the routes
+# under the new key and switches the heuristic's entity off.
 
+# The payment-iframe routes: the heuristic's `i_frame`, named `iframe`.
+guide: entity: i_frame: active: false
+guide: entity: iframe: {
+  path: "/api/v4/accounts/{accountId}/payment-iframe": {
+    rename: param: "accountId": "account_id"
+    op: create: method: POST
+    op: list: method: GET
+  }
+  path: "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}": {
+    rename: param: "accountId": "account_id"
+    rename: param: "iframeId": "iframe_id"
+    op: load: method: GET
+    op: patch: method: PATCH
+    op: remove: method: DELETE
+  }
+}
 
+# Both iframe-instance routes in one entity, `iframe_instance`, where the
+# heuristic gives `i_frame_instance` the create and `instance` the load.
+guide: entity: i_frame_instance: active: false
+guide: entity: instance: active: false
+guide: entity: iframe_instance: {
+  path: "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init": {
+    rename: param: "accountId": "account_id"
+    rename: param: "iframeId": "payment_iframe_id"
+    op: create: method: POST
+  }
+  path: "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}": {
+    rename: param: "accountId": "account_id"
+    rename: param: "iframeId": "payment_iframe_id"
+    rename: param: "iframeInstanceId": "id"
+    op: load: method: GET
+  }
+}
+
+# The definition declares one server; the API answers at both.
+guide: server: prod: {
+  url: 'https://api.payconex.net/'
+  description: 'Production'
+}
+guide: server: cert: {
+  url: 'https://api-cert.payconex.net'
+  description: 'Certification (testing)'
+}

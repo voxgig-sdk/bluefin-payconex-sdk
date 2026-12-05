@@ -39,6 +39,16 @@ public class NetsimTest {
   }
 
   @Test
+  public void mockOffersNoText() {
+    for (BluefinPayconexSDK client : new BluefinPayconexSDK[] {
+        BluefinPayconexSDK.testSDK(),
+        BluefinPayconexSDK.testSDK(fhMap("net", fhMap("failTimes", 1, "failStatus", 503)), null)}) {
+      Map<String, Object> res = client.direct(fhMap("path", "/ping"));
+      assertTrue(!res.containsKey("text"), "a test-mode result has no text: " + res);
+    }
+  }
+
+  @Test
   public void latencySimulationDelaysRequest() {
     int delay = 60;
     BluefinPayconexSDK client = BluefinPayconexSDK.testSDK(fhMap(

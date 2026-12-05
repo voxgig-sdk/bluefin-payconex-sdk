@@ -1,8 +1,10 @@
 # BluefinPayconex SDK utility registration
 
+from __future__ import annotations
+
 from projectname_sdk.core.utility_type import BluefinPayconexUtility
 
-from projectname_sdk.utility.clean import clean_util, clean_add_util
+from projectname_sdk.utility.clean import clean_util, clean_add_util, clean_secret_util
 from projectname_sdk.utility.done import done_util, clean_explain_util
 from projectname_sdk.utility.make_error import make_error_util
 from projectname_sdk.utility.feature_add import feature_add_util
@@ -32,11 +34,13 @@ from projectname_sdk.utility.result_body import result_body_util
 from projectname_sdk.utility.result_headers import result_headers_util
 from projectname_sdk.utility.transform_request import transform_request_util
 from projectname_sdk.utility.transform_response import transform_response_util
+from projectname_sdk.utility.codec import CODEC
 
 
-def register_all(u):
+def register_all(u: BluefinPayconexUtility) -> None:
     u.clean = clean_util
     u.clean_add = clean_add_util
+    u.clean_secret = clean_secret_util
     u.clean_explain = clean_explain_util
     u.done = done_util
     u.make_error = make_error_util
@@ -68,6 +72,8 @@ def register_all(u):
     u.result_headers = result_headers_util
     u.transform_request = transform_request_util
     u.transform_response = transform_response_util
+    u.codec = CODEC
+    u.multipart_boundary = CODEC.get("multipart_boundary")
 
 
 BluefinPayconexUtility._registrar = register_all

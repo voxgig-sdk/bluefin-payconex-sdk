@@ -33,6 +33,8 @@ sub new {
     status_text => $status_text,
     headers     => (Voxgig::Struct::ismap($h) ? $h : {}),
     body        => BluefinPayconexHelpers::gp($resmap, 'body'),
+    # The body verbatim, where the transport read it as text.
+    text        => BluefinPayconexHelpers::gp($resmap, 'text'),
     err         => BluefinPayconexHelpers::gp($resmap, 'err'),
     resdata     => BluefinPayconexHelpers::gp($resmap, 'resdata'),
     resmatch    => (Voxgig::Struct::ismap($rm) ? $rm : undef),

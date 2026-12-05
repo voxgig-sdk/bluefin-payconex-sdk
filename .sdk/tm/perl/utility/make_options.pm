@@ -4,6 +4,7 @@ use strict;
 use warnings;
 
 use File::Basename ();
+use Scalar::Util ();
 use Cwd ();
 
 my $__dir;
@@ -18,6 +19,122 @@ package BluefinPayconexUtilities;
 
 our %REGISTRY;
 
+# The model's options for a feature sit beneath the caller's, key by key: a
+# key the caller sets replaces the default whole, so a list is never merged.
+sub feature_defaults {
+  my ($cfgfeature, $feature) = @_;
+  return undef if defined $feature && !Voxgig::Struct::ismap($feature);
+  my %out = %{ $feature || {} };
+  my $cfg = Voxgig::Struct::ismap($cfgfeature) ? $cfgfeature : {};
+  for my $name (keys %$cfg) {
+    my $dflt = Voxgig::Struct::ismap($cfg->{$name}) ? $cfg->{$name}{options} : undef;
+    my $given = $out{$name};
+    next unless Voxgig::Struct::ismap($dflt);
+    next if !defined $given && !BluefinPayconexHelpers::is_true($dflt->{active});
+    next if defined $given && !Voxgig::Struct::ismap($given);
+    $out{$name} = { %{ Voxgig::Struct::clone($dflt) }, %{ $given || {} } };
+  }
+  return \%out;
+}
+
+# The caller's scheme, else the named server's, else the default server's
+# where the caller gave no base, else the primary.
+sub auth_scheme {
+  my ($ctx, $cleanctx, $config, $given, $authsuppressed, $sdkname) = @_;
+  my $str = sub { defined $_[0] && !ref $_[0] && '' ne $_[0] };
+  my @schemes = grep { Voxgig::Struct::ismap($_) }
+    @{ Voxgig::Struct::islist($config->{schemes}) ? $config->{schemes} : [] };
+  return undef if $authsuppressed || !@schemes;
+
+  my @servers = grep { Voxgig::Struct::ismap($_) }
+    @{ Voxgig::Struct::islist($config->{servers}) ? $config->{servers} : [] };
+  my $server;
+  if (defined $given->{server} && !ref $given->{server}) {
+    ($server) = grep { defined $_->{name} && $given->{server} eq $_->{name} } @servers;
+  }
+  elsif (!$str->($given->{base})) {
+    $server = $servers[0];
+  }
+  my $asked = BluefinPayconexHelpers::gpath($given, 'auth.scheme');
+  my $name = $str->($asked) ? $asked : ($server ? $server->{scheme} : undef);
+  return $schemes[0] unless $str->($name);
+
+  # A declared name, else a kind exactly one scheme has.
+  my ($found) = grep { defined $_->{name} && $name eq $_->{name} } @schemes;
+  my @kinded = grep { defined $_->{kind} && $name eq $_->{kind} } @schemes;
+  $found = $kinded[0] if !defined $found && 1 == @kinded;
+  if (!defined $found && 1 < @kinded) {
+    die BluefinPayconexCleanSupport::clean($cleanctx, BluefinPayconexError->new('scheme_ambiguous',
+      "$sdkname: the API declares " . scalar(@kinded) . " '$name' schemes: name one of "
+      . join(', ', map { $_->{name} // '' } @kinded), $ctx));
+  }
+  if (!defined $found) {
+    my @names = grep { '' ne $_ } map { $_->{name} // '' } @schemes;
+    die BluefinPayconexCleanSupport::clean($cleanctx, BluefinPayconexError->new('scheme_unknown',
+      "$sdkname: no auth scheme is named '$name': the API declares "
+      . (@names ? join(', ', @names) : 'none'), $ctx));
+  }
+
+  # prepare_auth places a credential where the primary scheme does, and nowhere else.
+  my $where = sub {
+    my ($auth) = @_;
+    my $in = Voxgig::Struct::ismap($auth) ? $auth->{in} : undef;
+    $str->($in) ? $in : 'header';
+  };
+  my $cfgauth = BluefinPayconexHelpers::gpath($config, 'options.auth');
+  if ('hmac' ne ($found->{kind} // '') && $where->($found->{auth}) ne $where->($cfgauth)) {
+    die BluefinPayconexCleanSupport::clean($cleanctx, BluefinPayconexError->new('scheme_placement',
+      "$sdkname: the auth scheme '$name' sends its credential in the "
+      . $where->($found->{auth}) . ', and this client places one in the ' . $where->($cfgauth),
+      $ctx));
+  }
+
+  return $found;
+}
+
+# The spec less the optional entries the options leave out, one per set:
+# validating their alternatives is the bulk of a client's construction.
+my %GIVEN_OPTSPEC;
+
+sub given_optspec {
+  my ($optspec, $opts) = @_;
+  my @top = unused_optional($optspec, $opts);
+  my @named = unused_optional($optspec->{feature}, $opts->{feature});
+  return $optspec unless @top || @named;
+  return $GIVEN_OPTSPEC{ join("\0", @top, '', @named) } //= do {
+    my $spec = Voxgig::Struct::clone($optspec);
+    delete $spec->{$_} for @top;
+    delete $spec->{feature}{$_} for @named;
+    $spec;
+  };
+}
+
+# An absent value gives no keys. A map spec left with no named key validates
+# as open, unless its `$CHILD` names every given key anyway.
+sub unused_optional {
+  my ($spec, $given) = @_;
+  $given //= {};
+  return () unless Voxgig::Struct::ismap($spec) && Voxgig::Struct::ismap($given);
+  my @keys = @{ Voxgig::Struct::keysof($spec) };
+  my @drop = grep { !/\$/ && !exists $given->{$_} && optional_entry($spec->{$_}) } @keys;
+  my %drop = map { $_ => 1 } @drop;
+  my $named = grep { !/\$/ && !$drop{$_} } @keys;
+  return ($named || Voxgig::Struct::haskey($spec, '`$CHILD`')) ? @drop : ();
+}
+
+# [`$NOF`, {min => 1}, ..., `$NIL`]: an absent value passes it and stays absent.
+sub optional_entry {
+  my ($spec) = @_;
+  return 0 unless Voxgig::Struct::islist($spec) && 2 < @$spec;
+  my ($first, $count, $last) = ($spec->[0], $spec->[1], $spec->[-1]);
+  return 0 unless !ref $first && '`$NOF`' eq $first && !ref $last && '`$NIL`' eq $last;
+  return 0 unless Voxgig::Struct::ismap($count)
+    && 1 == @{ Voxgig::Struct::keysof($count) };
+  my $min = $count->{min};
+  return defined $min && !ref $min && '1' eq $min ? 1 : 0;
+}
+
+# (BluefinPayconexContext $ctx) -> HashRef
 $REGISTRY{make_options} = sub {
   my ($ctx) = @_;
   my $options = $ctx->{options} || {};
@@ -102,7 +219,7 @@ $REGISTRY{make_options} = sub {
       (Voxgig::Struct::clone(BluefinPayconexSchema::optspec()->{clean}),
         Voxgig::Struct::clone($cfgopts->{clean}), $opts->{clean}),
   ]));
-  my $cleanctx = { 'options' => { '__derived__' => { 'clean' => $cleancfg } } };
+  my $cleanctx = { 'cleancfg' => $cleancfg };
   my %rawscan = %$opts;
   delete $rawscan{clean};
   BluefinPayconexCleanSupport::add_options($cleanctx, \%rawscan);
@@ -133,6 +250,19 @@ $REGISTRY{make_options} = sub {
     }
     $opts->{feature} = \%fmap;
   }
+
+  my $fdefaults = BluefinPayconexUtilities::feature_defaults($config->{feature}, $opts->{feature});
+  $opts->{feature} = $fdefaults if defined $fdefaults;
+
+  my $sdkname = BluefinPayconexHelpers::gpath($config, 'main.name');
+  $sdkname = 'SDK' unless defined $sdkname && !ref $sdkname && '' ne $sdkname;
+  my $given = ref($options) eq 'HASH' ? $options : {};
+
+  # The chosen scheme's auth options sit beneath the caller's, as the primary's do.
+  my $scheme = BluefinPayconexUtilities::auth_scheme($ctx, $cleanctx, $config, $given,
+    $authsuppressed, $sdkname);
+  $cfgopts = { %$cfgopts, auth => $scheme->{auth} }
+    if defined $scheme && Voxgig::Struct::ismap($scheme->{auth});
 
   # THE OPTION SPEC IS GENERATED, NOT WRITTEN HERE.
   #
@@ -166,7 +296,9 @@ $REGISTRY{make_options} = sub {
   # TARGETS, so without this one client's options (headers, server, ...) are
   # written into the shared config and inherited by every client after it.
   my $merged = Voxgig::Struct::merge([{}, Voxgig::Struct::clone($cfgopts), $opts]);
-  my $validated = eval { Voxgig::Struct::validate($merged, $optspec) };
+  my $validated = eval {
+    Voxgig::Struct::validate($merged, given_optspec($optspec, $merged))
+  };
   if (my $verr = $@) {
     die BluefinPayconexCleanSupport::clean($cleanctx, $verr);
   }
@@ -188,13 +320,31 @@ $REGISTRY{make_options} = sub {
   # A templated base URL takes each {name} from options.server. An empty value
   # cannot make a working URL, so it fails construction, except in test mode,
   # where it becomes test-<name>.
+  my $testmode = BluefinPayconexHelpers::is_true(BluefinPayconexHelpers::gpath($opts, 'test.active'))
+    || BluefinPayconexHelpers::is_true(BluefinPayconexHelpers::gpath($opts, 'feature.test.active'));
+
+  # A server named by the caller gives the base URL, unless the caller gave
+  # one, and its own variables' defaults.
+  my $server = $opts->{server};
+  if (defined $given->{server} && !ref $given->{server}) {
+    my @declared = grep { Voxgig::Struct::ismap($_) }
+      @{ Voxgig::Struct::islist($config->{servers}) ? $config->{servers} : [] };
+    my ($named) = grep { defined $_->{name} && $given->{server} eq $_->{name} } @declared;
+    if (!defined $named) {
+      my @names = map { defined $_->{name} ? $_->{name} : '' } @declared;
+      die BluefinPayconexCleanSupport::clean($cleanctx, BluefinPayconexError->new('server_unknown',
+        "$sdkname: no server is named '$given->{server}': the API declares "
+        . (@names ? join(', ', @names) : 'none'), $ctx));
+    }
+    my $givenbase = $given->{base};
+    $opts->{base} = $named->{url}
+      unless defined $givenbase && !ref $givenbase && '' ne $givenbase;
+    $server = $named->{variables};
+  }
+
   my $base = $opts->{base};
   if (defined $base && !ref $base && 0 <= index($base, '{')) {
-    my $testmode = BluefinPayconexHelpers::is_true(BluefinPayconexHelpers::gpath($opts, 'test.active'))
-      || BluefinPayconexHelpers::is_true(BluefinPayconexHelpers::gpath($opts, 'feature.test.active'));
-    my $server = BluefinPayconexHelpers::to_map($opts->{server}) || {};
-    my $sdkname = BluefinPayconexHelpers::gpath($config, 'main.name');
-    $sdkname = 'SDK' unless defined $sdkname && !ref $sdkname && '' ne $sdkname;
+    $server = BluefinPayconexHelpers::to_map($server) || {};
     my $fill = sub {
       my ($name) = @_;
       my $val = $server->{$name};
@@ -208,35 +358,85 @@ $REGISTRY{make_options} = sub {
     $opts->{base} = $resolved;
   }
 
-  # Resolve the feature add-order: an explicit array order (above) wins;
-  # otherwise order the map test-first, then the remaining names sorted, so
-  # the outcome is deterministic and `test` is always the base transport.
-  if (!@featureorder) {
+  # An active feature is one this SDK generates, or one an extend instance
+  # carries (station's adopt path): the constructor can add no other.
+  my @generated = sort keys %{ Voxgig::Struct::ismap($config->{feature}) ? $config->{feature} : {} };
+  my %known = map { $_ => 1 } @generated,
+    map { $_->get_name } grep { Scalar::Util::blessed($_) && $_->can('get_name') }
+    @{ Voxgig::Struct::islist($opts->{extend}) ? $opts->{extend} : [] };
+  my $fmap = BluefinPayconexHelpers::to_map($opts->{feature}) || {};
+  my ($unknown) = grep {
+    my $fopts = BluefinPayconexHelpers::to_map($fmap->{$_});
+    !$known{$_} && $fopts && BluefinPayconexHelpers::is_true($fopts->{active})
+  } sort keys %$fmap;
+  if (defined $unknown) {
+    die BluefinPayconexCleanSupport::clean($cleanctx, BluefinPayconexError->new('feature_unknown',
+      "$sdkname: no feature is named '$unknown': the SDK generates "
+      . (@generated ? join(', ', @generated) : 'none'), $ctx));
+  }
+
+  # Refused without the credential the scheme needs, unless auth is off, the
+  # client is in test mode, or the secrets feature supplies it later.
+  my $credential = defined $scheme && Voxgig::Struct::islist($scheme->{credential})
+    ? $scheme->{credential} : $config->{credential};
+  my @missing = grep {
+    my $val = $opts->{$_};
+    !(defined $val && !ref $val && '' ne $val)
+  } @{ Voxgig::Struct::islist($credential) ? $credential : [] };
+  if (@missing && !$authsuppressed && !$testmode
+    && !BluefinPayconexHelpers::is_true(BluefinPayconexHelpers::gpath($opts, 'feature.secrets.active'))) {
+    die BluefinPayconexCleanSupport::clean($cleanctx, BluefinPayconexError->new('auth_required',
+      "$sdkname: the API requires a credential: set the " . join(' and ', @missing)
+      . ' option' . (1 < @missing ? 's' : '') . ', or, for a client that calls only endpoints'
+      . ' needing no credential, pass auth => undef', $ctx));
+  }
+
+  if (defined $scheme) {
+    $opts->{auth}{scheme} = $scheme->{name} if Voxgig::Struct::ismap($opts->{auth});
+    if ('hmac' eq ($scheme->{kind} // '') && !$testmode
+      && !BluefinPayconexHelpers::is_true(BluefinPayconexHelpers::gpath($opts, 'feature.hmac.active'))) {
+      my $which = (grep { 'hmac' eq $_ } @generated)
+        ? 'is not active: set feature.hmac.active, or' : 'is not in this SDK:';
+      die BluefinPayconexCleanSupport::clean($cleanctx, BluefinPayconexError->new('hmac_inactive',
+        "$sdkname: the auth scheme '" . ($scheme->{name} // '') . "' signs every request, and"
+        . " the hmac feature that signs $which choose another scheme with auth.scheme", $ctx));
+    }
+  }
+
+  # Resolve the feature add-order: an explicit array order (above) wins, and
+  # the names it leaves out follow it test-first, then sorted, so the outcome
+  # is deterministic and `test` is the base transport of a map.
+  {
     my $fmap = BluefinPayconexHelpers::to_map(
       BluefinPayconexHelpers::gp($opts, 'feature')) || {};
-    my @names = sort keys %$fmap;
-    @featureorder = (grep { 'test' eq $_ } @names)
+    my %given = map { $_ => 1 } @featureorder;
+    my @names = sort grep { !$given{$_} } keys %$fmap;
+    my @rest = (grep { 'test' eq $_ } @names)
       ? ('test', grep { 'test' ne $_ } @names)
       : @names;
 
     # Station special case, mirroring test's: its transport wrap must
-    # sit immediately outside the base transport (inside retry/cache/
-    # netsim), so map-form activation hoists it to just after test -
-    # or first, when no test entry exists. Without this the sorted
-    # default would init station last and wrap OUTSIDE the recording
-    # features, turning its wire-truth events into fiction.
-    my ($si) = grep { 'station' eq $featureorder[$_] } 0 .. $#featureorder;
+    # sit immediately outside the base transport (inside every other
+    # transport wrap), so map-form activation hoists it to just after
+    # test - or first, when no test entry exists. Without this the
+    # sorted default would init station last and wrap OUTSIDE the
+    # recording features, turning its wire-truth events into fiction.
+    my ($si) = grep { 'station' eq $rest[$_] } 0 .. $#rest;
     if (defined $si) {
-      splice @featureorder, $si, 1;
-      my ($ti) = grep { 'test' eq $featureorder[$_] } 0 .. $#featureorder;
-      splice @featureorder, (defined $ti ? $ti + 1 : 0), 0, 'station';
+      splice @rest, $si, 1;
+      my ($ti) = grep { 'test' eq $rest[$_] } 0 .. $#rest;
+      splice @rest, (defined $ti ? $ti + 1 : 0), 0, 'station';
     }
+    push @featureorder, @rest;
   }
 
   $opts->{__derived__} = {
-    'clean' => $cleancfg,
-    'featureorder' => \@featureorder,
+    'featureorder' => \@featureorder, 'testmode' => ($testmode ? 1 : 0),
+    'scheme' => defined $scheme ? Voxgig::Struct::clone($scheme) : undef,
   };
+
+  # Beside the options, not in them: options_map hands them to callers.
+  $ctx->{cleancfg} = $cleancfg;
 
   # Again over the merged result: the config's own defaults can carry one.
   # The extend instances are live objects, not option data.

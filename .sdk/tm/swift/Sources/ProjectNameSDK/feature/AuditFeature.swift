@@ -85,6 +85,9 @@ public final class AuditFeature: BaseFeature {
     if let result = ctx.result {
       raw.entries["status"] = .int(Int64(result.status))
     }
+    if let action = opAction(ctx) {
+      raw.entries["action"] = .string(action)
+    }
     let record = fclean(ctx, raw)
 
     records.append(record)
@@ -93,8 +96,9 @@ public final class AuditFeature: BaseFeature {
       records.removeFirst()
     }
 
-    if let sink = gp(options, "sink").asNative as? (VMap) -> Void {
-      sink(record)
+    // A sink may throw; its failure never changes the operation's outcome.
+    if let sink = gp(options, "sink").asNative as? (VMap) throws -> Void {
+      try? sink(record)
     }
   }
 }

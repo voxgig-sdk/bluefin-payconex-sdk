@@ -1,12 +1,13 @@
 package SCALAPACKAGE.utility
 
-import SCALAPACKAGE.core.Utility
+import SCALAPACKAGE.core.{CtxFn, Utility}
 
 // Wires the utility implementations onto a Utility instance.
 object Register {
   def registerAll(u: Utility): Unit = {
     u.clean = (ctx, v) => Clean.clean(ctx, v)
     u.cleanAdd = (ctx, v) => Clean.cleanAdd(ctx, v)
+    u.cleanSecret = (ctx, key, v) => Clean.cleanSecret(ctx, key, v)
     u.done = (ctx) => Done.done(ctx)
     u.makeError = (ctx, err) => MakeError.makeError(ctx, err)
     u.featureAdd = (ctx, f) => FeatureAdd.featureAdd(ctx, f)
@@ -37,5 +38,10 @@ object Register {
     u.resultHeaders = (ctx) => ResultHeaders.resultHeaders(ctx)
     u.transformRequest = (ctx) => TransformRequest.transformRequest(ctx)
     u.transformResponse = (ctx) => TransformResponse.transformResponse(ctx)
+    u.codec = CodecIndex.codecs()
+    u.multipartBoundary = u.codec.get("multipartBoundary") match {
+      case f: Function1[_, _] => f.asInstanceOf[CtxFn[String]]
+      case _ => null
+    }
   }
 }

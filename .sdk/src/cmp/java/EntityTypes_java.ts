@@ -16,7 +16,8 @@ import {
 import { javaPackage } from './utility_java'
 
 
-// Java keywords + reserved literals that cannot be a record component name.
+// Java keywords and reserved literals, which a record component takes with a
+// trailing underscore: Java has no escaped form.
 const JAVA_KEYWORDS = new Set<string>([
   'abstract', 'assert', 'boolean', 'break', 'byte', 'case', 'catch', 'char',
   'class', 'const', 'continue', 'default', 'do', 'double', 'else', 'enum',
@@ -30,7 +31,12 @@ const JAVA_KEYWORDS = new Set<string>([
 
 
 function javaIdent(name: string): boolean {
-  return /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(name) && !JAVA_KEYWORDS.has(name)
+  return /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(name)
+}
+
+
+function javaComponent(name: string): string {
+  return JAVA_KEYWORDS.has(name) ? name + '_' : name
 }
 
 
@@ -54,10 +60,10 @@ function emitRecord(typeName: string, items: any[], log?: any): void {
       }
       return false
     }
-    if (seen.has(it.name)) {
+    if (seen.has(javaComponent(it.name))) {
       return false
     }
-    seen.add(it.name)
+    seen.add(javaComponent(it.name))
     return true
   })
 
@@ -69,7 +75,7 @@ function emitRecord(typeName: string, items: any[], log?: any): void {
   }
 
   const params = usable
-    .map((it: any) => `${canonToType(it.type, LANG)} ${it.name}`)
+    .map((it: any) => `${canonToType(it.type, LANG)} ${javaComponent(it.name)}`)
     .join(', ')
   Content(`  public record ${typeName}(${params}) {}
 
@@ -85,11 +91,10 @@ const EntityTypes = cmp(function EntityTypes(props: any) {
   const javapackage = props.javapackage || javaPackage(model)
 
   const entity = getModelPath(model, `main.${KIT}.entity`, { only_active: false, required: false })
-  // Emit for EVERY entity that gets generated entity code: the consumer
-  // scaffold (create-sdkgen Root.ts) iterates entities WITHOUT an active
-  // filter, so inactive entities still get class files referencing these
-  // typed names. Filter on `name` (always present), NOT `active` — parity
-  // with the go emitter's fix.
+  // Every entity, active or not: a Root scaffolded before create-sdkgen
+  // filtered on `active` still generates class files for inactive entities,
+  // and a project keeps its Root until it re-scaffolds. Filter on `name`
+  // (always present), not `active`.
   const entityList = deriveEntityNames(entity)
   // Derive the PascalCase Name up-front — it is set LAZILY by names(), so an
   // entity not yet named (e.g. a fieldless placeholder) would otherwise read

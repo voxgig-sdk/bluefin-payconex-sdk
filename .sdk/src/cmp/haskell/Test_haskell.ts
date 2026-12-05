@@ -91,7 +91,7 @@ ${parents('list').length ? `    entmap <- getp existing "${e.name}"
     rec0 <- keysof entmap >>= \\ids -> case ids of { (i : _) -> getp entmap i; [] -> emptyMap }
 ` + fill('em1', 'rec0', 'list', '    ') : ''}    lst <- eList ent em1 em2
     -- \`list\` resolves to one ENTITY per record; the record is reached
-    -- through eDataGet. See AGENTS.md "Entity operations return ENTITIES".
+    -- through eDataGet.
     ok <- mapM (\\en -> ismap <$> eDataGet en) lst
     pure (all id ok)
 `
@@ -196,10 +196,11 @@ ${fill('rm', 'cd', 'remove', '    ')}    -- \`remove\` resolves to the entity, m
 ${directFn} :: Counters -> IO ()
 ${directFn} c = runTest c "${e.name}.direct" $ do
   calls <- newIORef (0 :: Int)
+  body <- jsonifyCompact =<< jo [("id", VStr "direct01")]
   let mock = VFunc (\\_ _ _ _ -> do
         modifyIORef calls (+ 1)
         d <- jo [("id", VStr "direct01")]
-        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d)])
+        jo [("status", VNum 200), ("statusText", VStr "OK"), ("json", jsonThunk d), ("body", VStr body)])
   sys <- jo [("fetch", mock)]
   opts <- jo [("base", VStr "http://localhost:8080"), ("system", sys)]
   sdk <- C.newSdk opts
@@ -209,8 +210,10 @@ ${directFn} c = runTest c "${e.name}.direct" $ do
   st <- getp res "status"
   dat <- getp res "data"
   did <- getp dat "id"
+  text <- getp res "text"
   n <- readIORef calls
-  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01" && n == 1)
+  pure (isTrueV ok && toInt st == 200 && vstring did == "direct01"
+    && (case text of VStr t -> t == body; _ -> False) && n == 1)
 `
 
         if (hasList) {

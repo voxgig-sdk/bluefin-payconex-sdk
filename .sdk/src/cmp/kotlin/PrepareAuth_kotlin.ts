@@ -4,12 +4,12 @@ import {
   File,
   Folder,
   cmp,
-  isAuthSuppressed,
-  isHttpBasicAuth,
-  resolveAuthIn,
-  resolveAuthName,
-  resolveAuthPrefix,
+  fact,
 } from '@voxgig/sdkgen'
+
+import {
+  KIT,
+} from '@voxgig/apidef'
 
 
 import { kotlinPackage } from './utility_kotlin'
@@ -18,26 +18,30 @@ import { kotlinPackage } from './utility_kotlin'
 const PrepareAuth = cmp(async function PrepareAuth(props: any) {
   const { target } = props
   const { model } = props.ctx$
+  const authFact = fact(model.main[KIT], 'auth')
 
   const kotlinpackage = kotlinPackage(model)
 
-  const where = resolveAuthIn(model)
+  const where = authFact.in
 
-  const resolved = resolveAuthName(model)
+  const resolved = authFact.name
   const name = 'header' === where ? resolved.toLowerCase() : resolved
 
-  const basic = isHttpBasicAuth(model)
+  const schemes = fact(model.main[KIT], 'schemes')
+  const basic = authFact.basic || schemes.some((s: any) => 'basic' === s.kind)
+  const signed = schemes.some((s: any) => 'hmac' === s.kind)
 
-  const prefix = resolveAuthPrefix(model)
+  const prefix = authFact.prefix
 
   Folder({ name: 'utility' }, () => {
     File({ name: 'PrepareAuth.' + target.ext }, () => {
       Content(render({
         kotlinpackage,
-        suppressed: isAuthSuppressed(model),
+        suppressed: authFact.suppressed,
         where,
         name,
         basic,
+        signed,
         prefix,
       }))
     })
@@ -51,6 +55,7 @@ type AuthSpec = {
   where: string
   name: string
   basic: boolean
+  signed: boolean
   prefix: string
 }
 
@@ -60,9 +65,9 @@ function render(spec: AuthSpec): string {
     return head(spec) + `import ${spec.kotlinpackage}.core.Context
 import ${spec.kotlinpackage}.core.Spec
 
-// This SDK is built with \`config.auth.active: false\`, so there is no
-// credential to place. The function stays in the pipeline because Register
-// binds it unconditionally and MakeSpecUrl calls it on every request, and a
+// This SDK is built with authentication off, so there is no credential
+// to place. The function stays in the pipeline because Register
+// binds it unconditionally and MakeSpec calls it on every request, and a
 // missing spec is still the same error it always was.
 fun prepareAuth(ctx: Context): Spec {
   return ctx.spec
@@ -120,12 +125,23 @@ fun prepareAuth(ctx: Context): Spec {
   val headers = spec.headers
   val options = ctx.client!!.optionsMap()
 
+  // A call passing the credential header as an argument its operation
+  // declares sends that value, under the declared or the run-time name.
+  val declared = prepareAuthName(options)
+  val own = callArgs(ctx, "header").filter { it.v != null &&
+      it.wire.lowercase().let { w -> w == HEADER_AUTH.lowercase() || w == declared } }
+  if (own.isNotEmpty()) {
+    // A redirect to another origin drops what the registry knows.
+    own.forEach { ctx.utility!!.cleanAdd(ctx, Struct.stringify(it.v)) }
+    return spec
+  }
+
   // Public APIs that need no auth omit the options.auth block entirely.
   if (options["auth"] == null) {
     headers.remove(HEADER_AUTH)
     return spec
   }
-
+` + signedBlock(spec.signed, 'headers.remove(HEADER_AUTH)') + `
   val name = prepareAuthName(options)
 
   // A credential left under the declared name would travel beside the renamed one.
@@ -223,7 +239,7 @@ fun prepareAuth(ctx: Context): Spec {
     query.remove(QUERY_AUTH)
     return spec
   }
-
+` + signedBlock(spec.signed, 'query.remove(QUERY_AUTH)') + `
   val name = prepareAuthName(options)
 
   // A credential left under the declared name would travel beside the renamed one.
@@ -301,7 +317,7 @@ fun prepareAuth(ctx: Context): Spec {
     applyCookie(headers, COOKIE_AUTH, null)
     return spec
   }
-
+` + signedBlock(spec.signed, 'applyCookie(headers, COOKIE_AUTH, null)') + `
   val name = prepareAuthName(options)
 
   // A credential left under the declared name would travel beside the renamed one.
@@ -323,6 +339,18 @@ fun prepareAuth(ctx: Context): Spec {
 
   return spec
 }
+`
+}
+
+
+// A signing scheme's credential is the signature the hmac feature writes on
+// each attempt, so nothing is placed here.
+function signedBlock(signed: boolean, clear: string): string {
+  return !signed ? '' : `
+  if ("hmac" == Struct.getpath(options, listOf("__derived__", "scheme", "kind"))) {
+    ${clear}
+    return spec
+  }
 `
 }
 

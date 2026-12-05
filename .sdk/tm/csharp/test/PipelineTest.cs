@@ -2,7 +2,7 @@
 // entity tests exercise the happy path; these drive the error and edge
 // branches (missing spec/response/result, 4xx handling, transport
 // failures, feature add semantics incl. __before__/__after__/__replace__
-// ordering, auth header shaping) that a normal success-path op never
+// ordering, auth placement) that a normal success-path op never
 // reaches. All utilities are reached through the client utility, so this
 // suite is API-agnostic. C# twin of tm/go/test/pipeline_test.go. Reuses
 // the Fh* helpers from FeatureTest.cs (same namespace).
@@ -86,14 +86,82 @@ public class PipelineTest
         }
     }
 
-    // --- feature order (PR #2) ----------------------------------------------
+    // --- makePoint allow list ----------------------------------------------
+
+    [Fact]
+    public void AllowListEntryMayNameAnAction()
+    {
+        var (client, utility) = PlClient(null);
+        var plain = new Dictionary<string, object?>
+        {
+            ["method"] = "GET",
+            ["parts"] = new List<object?> { "episode", "{id}" },
+            ["select"] = new Dictionary<string, object?> { ["exist"] = new List<object?> { "id" } },
+        };
+        var audio = new Dictionary<string, object?>
+        {
+            ["method"] = "GET",
+            ["parts"] = new List<object?> { "episode", "{id}", "audio" },
+            ["select"] = new Dictionary<string, object?>
+            {
+                ["exist"] = new List<object?> { "id" },
+                ["$action"] = "audio",
+            },
+        };
+
+        object? Point(string allow, Dictionary<string, object?> reqmatch)
+        {
+            var ctx = PlCtx(client, utility, null);
+            ctx.Op = new Operation(new Dictionary<string, object?>
+            {
+                ["name"] = "load",
+                ["entity"] = "episode",
+                ["input"] = "match",
+                ["points"] = new List<object?> { plain, audio },
+            });
+            ctx.Options = new Dictionary<string, object?>
+            {
+                ["allow"] = new Dictionary<string, object?> { ["op"] = allow },
+            };
+            ctx.Reqmatch = reqmatch;
+            ctx.Match = new Dictionary<string, object?>();
+            try
+            {
+                return utility.MakePoint(ctx);
+            }
+            catch (BluefinPayconexError err)
+            {
+                return err.Code;
+            }
+        }
+
+        Dictionary<string, object?> Audio() => new() { ["$action"] = "audio", ["id"] = "e1" };
+        Dictionary<string, object?> Record() => new() { ["id"] = "e1" };
+
+        Assert.Same(audio, Point("episode.load:audio", Audio()));
+        Assert.Equal("point_op_allow", Point("episode.load:audio", Record()));
+        Assert.Same(audio, Point("Episode.Load:AUDIO", Audio()));
+        Assert.Equal("point_op_allow", Point("episode.load:video", Audio()));
+        Assert.Same(audio, Point("episode.load", Audio()));
+        Assert.Same(audio, Point("load", Audio()));
+        Assert.Same(plain, Point("load", Record()));
+        Assert.Equal("point_op_allow", Point("list", Record()));
+    }
+
+    // --- feature order ------------------------------------------------------
 
     // ResolveOpts runs makeOptions over an options.feature value (map or list)
     // and returns the derived options so __derived__.featureorder can be
-    // asserted.
+    // asserted. The config declares each feature named here: makeOptions
+    // refuses any other.
     private static Dictionary<string, object?> ResolveOpts(object? feature)
     {
         var (client, utility) = PlClient(null);
+        var generated = new Dictionary<string, object?>();
+        foreach (var name in new[] { "cache", "metrics", "retry", "test" })
+        {
+            generated[name] = new Dictionary<string, object?>();
+        }
         var ctx = utility.MakeContext(new Dictionary<string, object?>
         {
             ["client"] = client,
@@ -102,6 +170,7 @@ public class PipelineTest
             ["config"] = new Dictionary<string, object?>
             {
                 ["options"] = new Dictionary<string, object?>(),
+                ["feature"] = generated,
             },
         }, client.GetRootCtx());
         return utility.MakeOptions(ctx);
@@ -419,6 +488,39 @@ public class PipelineTest
             "expected explain.fetchdef recorded");
     }
 
+    [Fact]
+    public void DoneCleanedExplainKeepsTheBodySizeNeverASensitiveField()
+    {
+        const string field = "CANARY-PW-j4k8m2n6p0";
+        object? sent = null;
+        var (client, _) = PlClient(null);
+        var utility = UtilWith(client, (_, _, fd) =>
+        {
+            sent = fd.TryGetValue("body", out var b) ? b : null;
+            return Fh.Response(200, null, null);
+        });
+        var ctx = PlCtx(client, utility, new Dictionary<string, object?>
+        {
+            ["explain"] = new Dictionary<string, object?>(),
+        });
+        var spec = ReqSpec();
+        spec.Method = "POST";
+        spec.Body = new Dictionary<string, object?> { ["password"] = field, ["title"] = "t" };
+        ctx.Spec = spec;
+        utility.MakeRequest(ctx);
+        var explain = ctx.Ctrl.Explain!;
+        explain["spec"] = spec;
+        ctx.Result = new Result(new Dictionary<string, object?> { ["ok"] = true });
+        utility.Done(ctx);
+        var body = Assert.IsType<string>(sent);
+        Assert.Contains(field, body);
+        Assert.DoesNotContain(field, StructUtils.Jsonify(explain));
+        var fetchdef = (Dictionary<string, object?>)explain["fetchdef"]!;
+        Assert.Equal(body.Length, fetchdef["bodySize"]);
+        Assert.False(fetchdef.ContainsKey("body"), "expected no body in the fetch definition");
+        Assert.Equal("POST", fetchdef["method"]);
+    }
+
     // --- Done / MakeError -------------------------------------------------------
 
     [Fact]
@@ -556,6 +658,7 @@ public class PipelineTest
     [Fact]
     public void PrepareAuthApikeyWithPrefixSpaceJoined()
     {
+        var cred = AuthCredential.Discover();
         var (client, utility) = PlClient(new Dictionary<string, object?>
         {
             ["apikey"] = "K",
@@ -564,12 +667,13 @@ public class PipelineTest
         var ctx = PlCtx(client, utility, null);
         ctx.Spec = AuthSpec(null);
         utility.PrepareAuth(ctx);
-        Assert.Equal("Bearer K", ctx.Spec!.Headers["authorization"]);
+        Assert.Equal(AuthCredential.Expected(cred, "Bearer", "K"), AuthCredential.Actual(ctx.Spec!, cred));
     }
 
     [Fact]
     public void PrepareAuthRawApikeyEmptyPrefixAsIs()
     {
+        var cred = AuthCredential.Discover();
         var (client, utility) = PlClient(new Dictionary<string, object?>
         {
             ["apikey"] = "K",
@@ -578,53 +682,49 @@ public class PipelineTest
         var ctx = PlCtx(client, utility, null);
         ctx.Spec = AuthSpec(null);
         utility.PrepareAuth(ctx);
-        Assert.Equal("K", ctx.Spec!.Headers["authorization"]);
+        Assert.Equal(AuthCredential.Expected(cred, "", "K"), AuthCredential.Actual(ctx.Spec!, cred));
     }
 
     [Fact]
     public void PrepareAuthEmptyApikeyDropsHeader()
     {
+        var cred = AuthCredential.Discover();
         var (client, utility) = PlClient(new Dictionary<string, object?>
         {
             ["apikey"] = "",
             ["auth"] = new Dictionary<string, object?> { ["prefix"] = "Bearer", ["basic"] = false },
         });
         var ctx = PlCtx(client, utility, null);
-        ctx.Spec = AuthSpec(new Dictionary<string, object?>
-        {
-            ["authorization"] = "stale",
-        });
+        ctx.Spec = AuthCredential.Seed(cred);
         utility.PrepareAuth(ctx);
-        Assert.False(ctx.Spec!.Headers.ContainsKey("authorization"),
-            "expected authorization dropped");
+        Assert.False(AuthCredential.Contains(ctx.Spec!, cred),
+            "expected credential dropped");
     }
 
     [Fact]
     public void PrepareAuthMissingApikeyDropsHeader()
     {
+        var cred = AuthCredential.Discover();
         var (client, utility) = PlClient(new Dictionary<string, object?>
         {
+            ["apikey"] = "",
             ["auth"] = new Dictionary<string, object?> { ["prefix"] = "Bearer", ["basic"] = false },
         });
-        var options = client.OptionsMap();
-        if (options.TryGetValue("apikey", out var apikey) &&
-            apikey is string s && s != "")
-        {
-            return; // SDK options carry a configured apikey; case not reproducible.
-        }
+        // Removed after the constructor has validated the options, so the
+        // case runs whatever the SDK's own configuration supplies.
+        client.GetRootCtx().Options!.Remove("apikey");
+        Assert.False(client.OptionsMap().ContainsKey("apikey"));
         var ctx = PlCtx(client, utility, null);
-        ctx.Spec = AuthSpec(new Dictionary<string, object?>
-        {
-            ["authorization"] = "stale",
-        });
+        ctx.Spec = AuthCredential.Seed(cred);
         utility.PrepareAuth(ctx);
-        Assert.False(ctx.Spec!.Headers.ContainsKey("authorization"),
-            "expected authorization dropped");
+        Assert.False(AuthCredential.Contains(ctx.Spec!, cred),
+            "expected credential dropped");
     }
 
     [Fact]
     public void PrepareAuthPublicApiNoAuthBlockDropsHeader()
     {
+        var cred = AuthCredential.Discover();
         var (client, utility) = PlClient(new Dictionary<string, object?>
         {
             ["apikey"] = "K",
@@ -637,12 +737,9 @@ public class PipelineTest
             return;
         }
         var ctx = PlCtx(client, utility, null);
-        ctx.Spec = AuthSpec(new Dictionary<string, object?>
-        {
-            ["authorization"] = "stale",
-        });
+        ctx.Spec = AuthCredential.Seed(cred);
         utility.PrepareAuth(ctx);
-        Assert.False(ctx.Spec!.Headers.ContainsKey("authorization"),
-            "expected authorization dropped");
+        Assert.False(AuthCredential.Contains(ctx.Spec!, cred),
+            "expected credential dropped");
     }
 }

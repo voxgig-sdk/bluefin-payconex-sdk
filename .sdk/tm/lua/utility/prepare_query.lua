@@ -12,6 +12,8 @@ local function contains_param(params, s)
   return false
 end
 
+---@param ctx BluefinPayconexContext
+---@return table<string, any>
 local function prepare_query_util(ctx)
   local point = ctx.point
   local reqmatch = ctx.reqmatch or {}
@@ -36,7 +38,9 @@ local function prepare_query_util(ctx)
       end
     end
     -- A header or cookie parameter travels in the headers, which prepare_headers
-    -- fills, unless a query parameter shares its name: then both are sent.
+    -- fills, and a field the point's body declares travels in the body, which
+    -- prepare_body fills, unless a query parameter shares its name: then both
+    -- are sent.
     local declared = {}
     local ql = vs.getpath(point, "args.query")
     if type(ql) == "table" then
@@ -56,6 +60,14 @@ local function prepare_query_util(ctx)
           if type(name) == "string" and not declared[name] then
             table.insert(params, name)
           end
+        end
+      end
+    end
+    local fields = vs.getprop(point, "fields")
+    if type(fields) == "table" then
+      for _, name in ipairs(fields) do
+        if type(name) == "string" and not declared[name] then
+          table.insert(params, name)
         end
       end
     end
@@ -90,10 +102,17 @@ local function prepare_query_util(ctx)
     end
   end
 
-  -- A create or update passes its query arguments in its data.
+  -- A create or update passes its query arguments in its data, and the
+  -- client's params option gives one the call does not.
   for _, arg in ipairs(helpers.call_args(ctx, "query")) do
-    if arg.val ~= nil and not contains_param(params, arg.name) then
-      out[arg.wire] = arg.val
+    if not contains_param(params, arg.name) then
+      local val = arg.val
+      if val == nil and out[arg.wire] == nil then
+        val = helpers.param_default(ctx, arg.name, arg.wire)
+      end
+      if val ~= nil then
+        out[arg.wire] = val
+      end
     end
   end
 

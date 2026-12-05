@@ -8,7 +8,10 @@ main: kit: target: csharp: {
   package: '@voxgig/sdkgen'
   srcfeature: false
 
-  provides: { sekreto: true, schema: true }
+  # `sign`: it carries the hmac signer.
+  provides: { sekreto: true, schema: true, sign: true }
+  sign: digest: ['sha256', 'sha512']
+  codec: tier: 'encoded'
 
   # Files earlier toolchains generated that this target has RETIRED
   # (vendor-tag rollout): the struct corpus engine. Runner.cs (class
@@ -33,6 +36,7 @@ main: kit: feature: &: target: csharp: deps: &: {
 
 
 main: kit: target: csharp: publish: {
+  recipe: false
   registry: {
     name: 'nuget'
     url: 'https://www.nuget.org'
@@ -45,3 +49,6 @@ main: kit: target: csharp: feature: {
   trim: true
   fullset: ['test/FeatureTest.cs']
 }
+
+
+main: kit: target: csharp: make: unix: ['publish']

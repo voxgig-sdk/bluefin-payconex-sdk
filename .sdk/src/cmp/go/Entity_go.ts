@@ -4,7 +4,7 @@ import * as Path from 'node:path'
 import {
   cmp, each, camelify, names,
   File, Content, Folder, Fragment, Line, FeatureHook, Slot,
-  entityClassName, entityCollection, goModule
+  entityClassName, entityConstructorName, entityCollection, entitySlots, goModule
 } from '@voxgig/sdkgen'
 
 import {
@@ -26,6 +26,7 @@ const Entity = cmp(function Entity(props: any) {
   // clash with another entity's data-type name. The DATA type stays `<Name>`.
   const entityColl = entityCollection(model)
   const cls = entityClassName(entity, entityColl)
+  const ctor = entityConstructorName(entity, entityColl)
 
   const entrep = {
     ...stdrep,
@@ -35,6 +36,21 @@ const Entity = cmp(function Entity(props: any) {
 
   const ff = Path.normalize(__dirname + '/../../../src/cmp/go/fragment/')
 
+  // The entity's binary slots, by name; '' is its own bytes, reached with no name.
+  const slots = entitySlots(entity)
+  const named = slots.map((slot: any) => slot.name).filter((name: string) => '' !== name)
+  const slotsVar = 'binarySlots' + cls
+  const slotTable = slots.map((slot: any) =>
+    `\t${JSON.stringify(slot.name)}: {Action: ${JSON.stringify(slot.action)}` +
+    (null == slot.read ? '' : `, Read: ${JSON.stringify(slot.read)}`) +
+    (null == slot.write ? '' : `, Write: ${JSON.stringify(slot.write)}`) + '},').join('\n')
+  const slotConsts = named.map((name: string) =>
+    `\t${cls}Binary${camelify(name)} = ${JSON.stringify(name)}`).join('\n')
+  const slotParam = 0 === named.length ? '' : named.length < slots.length ? 'slot ...string' :
+    'slot string'
+  const slotArg = 0 === named.length ? '""' : named.length < slots.length ?
+    'append(slot, "")[0]' : 'slot'
+
   Folder({ name: 'entity' }, () => {
 
     File({ name: entity.name + '_entity.' + target.ext }, () => {
@@ -43,7 +59,7 @@ const Entity = cmp(function Entity(props: any) {
 
       // For each CRUD op: if the spec defines it, splice in the real
       // implementation. Otherwise emit a stub that satisfies the static
-      // ProjectNameEntity interface (so the package compiles) but errors
+      // ProjectNameEntityBase interface (so the package compiles) but errors
       // at runtime if the caller invokes an unsupported op.
       const opfrags =
         (['load', 'list', 'create', 'update', 'patch', 'remove']
@@ -58,7 +74,7 @@ const Entity = cmp(function Entity(props: any) {
 `)
               } :
               ({ indent }: any) => {
-                EntityOperation({ ff, opname, indent, entity, entrep, gomodule, cls })
+                EntityOperation({ ff, opname, indent, entity, entrep, gomodule, cls, ctor })
               }, a), {}))
 
       Fragment({
@@ -72,7 +88,26 @@ const Entity = cmp(function Entity(props: any) {
           entityname: entity.name,
 
           EntyClass: cls,
-          NewEntyClass: 'New' + cls,
+          NewEntyClass: ctor,
+
+          '#BinaryImport': ({ indent }: any) => 0 === slots.length ? undefined :
+            Content({ indent }, `"${gomodule}/utility/codec"
+`),
+
+          '#BinarySlot': ({ indent }: any) => 0 === slots.length ? undefined :
+            Content({ indent }, `var ${slotsVar} = map[string]codec.BinarySlot{
+${slotTable}
+}
+${0 === named.length ? '' : `
+const (
+${slotConsts}
+)
+`}
+// Binary reaches the entity's bytes by slot: they never enter its data.
+func (e *${cls}) Binary(${slotParam}) *codec.BinaryHandle {
+	return codec.NewBinaryHandle(e, ${slotsVar}, ${slotArg})
+}
+`),
 
           '#Entity-Hook': ({ name, indent }: any) =>
             Content({ indent }, `utility.FeatureHook(ctx, "${name}")`),

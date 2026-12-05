@@ -10,8 +10,11 @@
 # operation (emit-once).
 
 require_relative 'base_feature'
+require_relative '../utility/op_key'
 
 class BluefinPayconexAuditFeature < BluefinPayconexBaseFeature
+  AUDIT_SEEN_KEY = "audit_seen"
+
   def initialize
     super
     @version = "0.0.1"
@@ -21,7 +24,6 @@ class BluefinPayconexAuditFeature < BluefinPayconexBaseFeature
     @client = nil
     @options = {}
     @seq = 0
-    @seen = {}
   end
 
   def init(ctx, options)
@@ -29,7 +31,6 @@ class BluefinPayconexAuditFeature < BluefinPayconexBaseFeature
     @options = options.is_a?(Hash) ? options : {}
     @active = @options["active"] == true
     @seq = 0
-    @seen = {}
 
     return unless @active
 
@@ -53,12 +54,13 @@ class BluefinPayconexAuditFeature < BluefinPayconexBaseFeature
 
   def _emit(ctx, outcome)
     # One record per operation (PreDone + a following PreUnexpected on a
-    # non-2xx must not double-log).
-    return if @seen.key?(ctx)
-    @seen[ctx] = true
+    # non-2xx must not double-log). The marker lives on the context, so it
+    # goes when the call does.
+    return if ctx.out[AUDIT_SEEN_KEY] == true
+    ctx.out[AUDIT_SEEN_KEY] = true
     @seq += 1
 
-    record = ctx.utility.clean.call(ctx, {
+    entry = {
       "seq" => @seq,
       "ts" => _now,
       "actor" => _actor(ctx),
@@ -67,7 +69,10 @@ class BluefinPayconexAuditFeature < BluefinPayconexBaseFeature
       "outcome" => outcome,
       "status" => ctx.result ? ctx.result.status : nil,
       "correlationId" => ctx.id,
-    })
+    }
+    action = BluefinPayconexUtilities.op_action(ctx)
+    entry["action"] = action unless action.nil?
+    record = ctx.utility.clean.call(ctx, entry)
 
     track = @client.instance_variable_get(:@_audit)
     if track.nil?
