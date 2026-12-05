@@ -55,11 +55,6 @@ $REGISTRY{prepare_auth} = sub {
     return ($spec, undef);
   }
 
-  if ('hmac' eq (BluefinPayconexHelpers::gpath($options, '__derived__.scheme.kind') // '')) {
-    delete $headers->{$CRED_NAME};
-    return ($spec, undef);
-  }
-
   my $name = $auth_name->($options);
 
   # A credential left under the declared name would travel beside the renamed one.

@@ -56,12 +56,6 @@ let make_config () : value =
           ("onEntry", (Str "`$FUNCTION`")) ]));
         ("strict", (Bool true));
         ("transport", (Str "none")) ]));
-      ("hmac", (jo [
-        ("options", (jo [
-          ("active", (Bool true)) ]));
-        ("optspec", (empty_map ()));
-        ("strict", (Bool true));
-        ("transport", (Str "sign")) ]));
       ("idempotency", (jo [
         ("options", (jo [
           ("active", (Bool false));
@@ -171,7 +165,8 @@ let make_config () : value =
     ("options", (jo [
       ("base", (Str "https://api.payconex.net/"));
       ("auth", (jo [
-        ("prefix", (Str "Bearer")) ]));
+        ("prefix", (Str "Basic"));
+        ("basic", (Bool true)) ]));
       ("headers", (jo [
         ("content-type", (Str "application/json")) ]));
       ("entity", (jo [
@@ -3650,57 +3645,14 @@ let make_config () : value =
     ("servers", (ja [
       (jo [
         ("name", (Str "prod"));
-        ("url", (Str "https://api.payconex.net/"));
-        ("scheme", (Str "hmac")) ]);
+        ("url", (Str "https://api.payconex.net/")) ]);
       (jo [
         ("name", (Str "cert"));
-        ("url", (Str "https://api-cert.payconex.net"));
-        ("scheme", (Str "basicAuth")) ]) ]));
+        ("url", (Str "https://api-cert.payconex.net")) ]) ]));
     ("credential", (ja [
       (Str "apikey");
       (Str "secret") ]));
     ("schemes", (ja [
-      (jo [
-        ("name", (Str "hmac"));
-        ("kind", (Str "hmac"));
-        ("credential", (ja [
-          (Str "apikey");
-          (Str "secret") ]));
-        ("hmac", (jo [
-          ("body", (jo [
-            ("digest", (Str "sha256"));
-            ("output", (Str "hex")) ]));
-          ("decode", (Str "utf8"));
-          ("digest", (Str "sha256"));
-          ("header", (Str "authorization"));
-          ("nonce", (jo [
-            ("bytes", (Num (32.)));
-            ("output", (Str "hex")) ]));
-          ("output", (Str "hex"));
-          ("path", (Str "path"));
-          ("sign", (ja [
-            (Str "");
-            (Str "method");
-            (Str " ");
-            (Str "path");
-            (Str "\n");
-            (Str "nonce");
-            (Str "\n");
-            (Str "timestamp");
-            (Str "\n\n");
-            (Str "bodyhash");
-            (Str "") ]));
-          ("time", (Str "unix"));
-          ("value", (ja [
-            (Str "Hmac id=\"");
-            (Str "id");
-            (Str "\", nonce=\"");
-            (Str "nonce");
-            (Str "\", timestamp=\"");
-            (Str "timestamp");
-            (Str "\", response=\"");
-            (Str "signature");
-            (Str "\"") ])) ])) ]);
       (jo [
         ("name", (Str "basicAuth"));
         ("kind", (Str "basic"));
@@ -3709,9 +3661,7 @@ let make_config () : value =
           (Str "secret") ]));
         ("auth", (jo [
           ("prefix", (Str "Basic"));
-          ("basic", (Bool true));
-          ("in", (Str "header"));
-          ("name", (Str "Authorization")) ])) ]) ])) ])
+          ("basic", (Bool true)) ])) ]) ])) ])
 
 (* The plugin definitions the model selected, per feature: none - no
  * plugin-bearing feature is active in this SDK. *)
@@ -3731,5 +3681,4 @@ let make_feature (name : string) : feature =
   | "telemetry" -> telemetry_feature ()
   | "test" -> test_feature ()
   | "timeout" -> timeout_feature ()
-  | "hmac" -> Hmac_feature.make ()
   | _ -> base_feature ()

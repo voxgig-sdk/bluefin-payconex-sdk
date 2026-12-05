@@ -52,7 +52,6 @@ listed here: customise that and regenerate.
 | **audit** — Audit trail | `.sdk/tm/csharp/feature/AuditFeature.cs` | `PreDone`, `PreUnexpected` |
 | **clienttrack** — Client tracking | `.sdk/tm/csharp/feature/ClienttrackFeature.cs` | `PostConstruct`, `PreRequest` |
 | **debug** — Debug capture | `.sdk/tm/csharp/feature/DebugFeature.cs` | `PreDone`, `PrePoint`, `PreRequest`, `PreResponse`, `PreUnexpected` |
-| **hmac** — HMAC signing | `.sdk/tm/csharp/feature/HmacFeature.cs` | — |
 | **idempotency** — Idempotency | `.sdk/tm/csharp/feature/IdempotencyFeature.cs` | `PreRequest` |
 | **log** — Logging | `.sdk/tm/csharp/feature/LogFeature.cs` | `GetData`, `GetMatch`, `PostConstruct`, `PostConstructEntity`, `PrePoint`, `PreRequest`, `PreResponse`, `PreResult`, `PreSpec`, `SetData`, `SetMatch` |
 | **metrics** — Metrics | `.sdk/tm/csharp/feature/MetricsFeature.cs` | `PreDone`, `PrePoint`, `PreUnexpected` |

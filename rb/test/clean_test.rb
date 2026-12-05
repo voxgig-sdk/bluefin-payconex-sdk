@@ -19,7 +19,7 @@ class BluefinPayconexCleanTest < Minitest::Test
     "suppressed" => false,
     "where" => "header",
     "name" => "authorization",
-    "basic" => false,
+    "basic" => true,
   }.freeze
 
   CANARY = {

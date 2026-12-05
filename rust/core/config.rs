@@ -65,14 +65,6 @@ pub fn make_config() -> Value {
                 ("strict".to_string(), Value::Bool(true)),
                 ("transport".to_string(), Value::str("none")),
             ])),
-            ("hmac".to_string(), Value::map_of([
-                ("options".to_string(), Value::map_of([
-                    ("active".to_string(), Value::Bool(true)),
-                ])),
-                ("optspec".to_string(), Value::empty_map()),
-                ("strict".to_string(), Value::Bool(true)),
-                ("transport".to_string(), Value::str("sign")),
-            ])),
             ("idempotency".to_string(), Value::map_of([
                 ("options".to_string(), Value::map_of([
                     ("active".to_string(), Value::Bool(false)),
@@ -213,7 +205,8 @@ pub fn make_config() -> Value {
         ("options".to_string(), Value::map_of([
             ("base".to_string(), Value::str("https://api.payconex.net/")),
             ("auth".to_string(), Value::map_of([
-                ("prefix".to_string(), Value::str("Bearer")),
+                ("prefix".to_string(), Value::str("Basic")),
+                ("basic".to_string(), Value::Bool(true)),
             ])),
             ("headers".to_string(), Value::map_of([
                 ("content-type".to_string(), Value::str("application/json")),
@@ -4909,12 +4902,10 @@ pub fn make_config() -> Value {
             Value::map_of([
                 ("name".to_string(), Value::str("prod")),
                 ("url".to_string(), Value::str("https://api.payconex.net/")),
-                ("scheme".to_string(), Value::str("hmac")),
             ]),
             Value::map_of([
                 ("name".to_string(), Value::str("cert")),
                 ("url".to_string(), Value::str("https://api-cert.payconex.net")),
-                ("scheme".to_string(), Value::str("basicAuth")),
             ]),
         ])),
         ("credential".to_string(), Value::list(vec![
@@ -4922,54 +4913,6 @@ pub fn make_config() -> Value {
             Value::str("secret"),
         ])),
         ("schemes".to_string(), Value::list(vec![
-            Value::map_of([
-                ("name".to_string(), Value::str("hmac")),
-                ("kind".to_string(), Value::str("hmac")),
-                ("credential".to_string(), Value::list(vec![
-                    Value::str("apikey"),
-                    Value::str("secret"),
-                ])),
-                ("hmac".to_string(), Value::map_of([
-                    ("body".to_string(), Value::map_of([
-                        ("digest".to_string(), Value::str("sha256")),
-                        ("output".to_string(), Value::str("hex")),
-                    ])),
-                    ("decode".to_string(), Value::str("utf8")),
-                    ("digest".to_string(), Value::str("sha256")),
-                    ("header".to_string(), Value::str("authorization")),
-                    ("nonce".to_string(), Value::map_of([
-                        ("bytes".to_string(), Value::Num(32f64)),
-                        ("output".to_string(), Value::str("hex")),
-                    ])),
-                    ("output".to_string(), Value::str("hex")),
-                    ("path".to_string(), Value::str("path")),
-                    ("sign".to_string(), Value::list(vec![
-                        Value::str(""),
-                        Value::str("method"),
-                        Value::str(" "),
-                        Value::str("path"),
-                        Value::str("\n"),
-                        Value::str("nonce"),
-                        Value::str("\n"),
-                        Value::str("timestamp"),
-                        Value::str("\n\n"),
-                        Value::str("bodyhash"),
-                        Value::str(""),
-                    ])),
-                    ("time".to_string(), Value::str("unix")),
-                    ("value".to_string(), Value::list(vec![
-                        Value::str("Hmac id=\""),
-                        Value::str("id"),
-                        Value::str("\", nonce=\""),
-                        Value::str("nonce"),
-                        Value::str("\", timestamp=\""),
-                        Value::str("timestamp"),
-                        Value::str("\", response=\""),
-                        Value::str("signature"),
-                        Value::str("\""),
-                    ])),
-                ])),
-            ]),
             Value::map_of([
                 ("name".to_string(), Value::str("basicAuth")),
                 ("kind".to_string(), Value::str("basic")),
@@ -4980,8 +4923,6 @@ pub fn make_config() -> Value {
                 ("auth".to_string(), Value::map_of([
                     ("prefix".to_string(), Value::str("Basic")),
                     ("basic".to_string(), Value::Bool(true)),
-                    ("in".to_string(), Value::str("header")),
-                    ("name".to_string(), Value::str("Authorization")),
                 ])),
             ]),
         ])),
@@ -5015,7 +4956,6 @@ pub fn make_feature(name: &str) -> FeatureRef {
         "audit" => Rc::new(RefCell::new(crate::feature::audit::AuditFeature::new())),
         "clienttrack" => Rc::new(RefCell::new(crate::feature::clienttrack::ClienttrackFeature::new())),
         "debug" => Rc::new(RefCell::new(crate::feature::debug::DebugFeature::new())),
-        "hmac" => Rc::new(RefCell::new(crate::feature::hmac::HmacFeature::new())),
         "idempotency" => Rc::new(RefCell::new(crate::feature::idempotency::IdempotencyFeature::new())),
         "log" => Rc::new(RefCell::new(crate::feature::log::LogFeature::new())),
         "metrics" => Rc::new(RefCell::new(crate::feature::metrics::MetricsFeature::new())),

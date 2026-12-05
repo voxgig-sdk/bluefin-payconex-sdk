@@ -78,16 +78,6 @@ public static class SdkConfig
                     ["strict"] = true,
                     ["transport"] = "none",
                 },
-                ["hmac"] = new Dictionary<string, object?>
-                {
-                    ["options"] = new Dictionary<string, object?>
-                    {
-                        ["active"] = true,
-                    },
-                    ["optspec"] = new Dictionary<string, object?>(),
-                    ["strict"] = true,
-                    ["transport"] = "sign",
-                },
                 ["idempotency"] = new Dictionary<string, object?>
                 {
                     ["options"] = new Dictionary<string, object?>
@@ -260,7 +250,8 @@ public static class SdkConfig
                 ["base"] = "https://api.payconex.net/",
                 ["auth"] = new Dictionary<string, object?>
                 {
-                    ["prefix"] = "Bearer",
+                    ["prefix"] = "Basic",
+                    ["basic"] = true,
                 },
                 ["headers"] = new Dictionary<string, object?>
                 {
@@ -6172,13 +6163,11 @@ public static class SdkConfig
                 {
                     ["name"] = "prod",
                     ["url"] = "https://api.payconex.net/",
-                    ["scheme"] = "hmac",
                 },
                 new Dictionary<string, object?>
                 {
                     ["name"] = "cert",
                     ["url"] = "https://api-cert.payconex.net",
-                    ["scheme"] = "basicAuth",
                 },
             },
             ["credential"] = new List<object?>
@@ -6188,61 +6177,6 @@ public static class SdkConfig
             },
             ["schemes"] = new List<object?>
             {
-                new Dictionary<string, object?>
-                {
-                    ["name"] = "hmac",
-                    ["kind"] = "hmac",
-                    ["credential"] = new List<object?>
-                    {
-                        "apikey",
-                        "secret",
-                    },
-                    ["hmac"] = new Dictionary<string, object?>
-                    {
-                        ["body"] = new Dictionary<string, object?>
-                        {
-                            ["digest"] = "sha256",
-                            ["output"] = "hex",
-                        },
-                        ["decode"] = "utf8",
-                        ["digest"] = "sha256",
-                        ["header"] = "authorization",
-                        ["nonce"] = new Dictionary<string, object?>
-                        {
-                            ["bytes"] = 32,
-                            ["output"] = "hex",
-                        },
-                        ["output"] = "hex",
-                        ["path"] = "path",
-                        ["sign"] = new List<object?>
-                        {
-                            "",
-                            "method",
-                            " ",
-                            "path",
-                            "\n",
-                            "nonce",
-                            "\n",
-                            "timestamp",
-                            "\n\n",
-                            "bodyhash",
-                            "",
-                        },
-                        ["time"] = "unix",
-                        ["value"] = new List<object?>
-                        {
-                            "Hmac id=\"",
-                            "id",
-                            "\", nonce=\"",
-                            "nonce",
-                            "\", timestamp=\"",
-                            "timestamp",
-                            "\", response=\"",
-                            "signature",
-                            "\"",
-                        },
-                    },
-                },
                 new Dictionary<string, object?>
                 {
                     ["name"] = "basicAuth",
@@ -6256,8 +6190,6 @@ public static class SdkConfig
                     {
                         ["prefix"] = "Basic",
                         ["basic"] = true,
-                        ["in"] = "header",
-                        ["name"] = "Authorization",
                     },
                 },
             },
@@ -6295,8 +6227,6 @@ public static class SdkConfig
                 return new Feature.ClienttrackFeature();
             case "debug":
                 return new Feature.DebugFeature();
-            case "hmac":
-                return new Feature.HmacFeature();
             case "idempotency":
                 return new Feature.IdempotencyFeature();
             case "log":

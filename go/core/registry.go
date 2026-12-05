@@ -10,8 +10,6 @@ var NewClienttrackFeatureFunc func() Feature
 
 var NewDebugFeatureFunc func() Feature
 
-var NewHmacFeatureFunc func() Feature
-
 var NewIdempotencyFeatureFunc func() Feature
 
 var NewLogFeatureFunc func() Feature

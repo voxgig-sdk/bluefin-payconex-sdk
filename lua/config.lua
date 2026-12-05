@@ -62,14 +62,6 @@ local function make_config()
         ["strict"] = true,
         ["transport"] = "none",
       },
-      ["hmac"] = {
-        ["options"] = {
-          ["active"] = true,
-        },
-        ["optspec"] = {},
-        ["strict"] = true,
-        ["transport"] = "sign",
-      },
       ["idempotency"] = {
         ["options"] = {
           ["active"] = false,
@@ -210,7 +202,8 @@ local function make_config()
     options = {
       base = "https://api.payconex.net/",
       auth = {
-        prefix = "Bearer",
+        prefix = "Basic",
+        basic = true,
       },
       headers = {
         ["content-type"] = "application/json",
@@ -4906,12 +4899,10 @@ local function make_config()
       {
         ["name"] = "prod",
         ["url"] = "https://api.payconex.net/",
-        ["scheme"] = "hmac",
       },
       {
         ["name"] = "cert",
         ["url"] = "https://api-cert.payconex.net",
-        ["scheme"] = "basicAuth",
       },
     },
     credential = {
@@ -4919,54 +4910,6 @@ local function make_config()
       "secret",
     },
     schemes = {
-      {
-        ["name"] = "hmac",
-        ["kind"] = "hmac",
-        ["credential"] = {
-          "apikey",
-          "secret",
-        },
-        ["hmac"] = {
-          ["body"] = {
-            ["digest"] = "sha256",
-            ["output"] = "hex",
-          },
-          ["decode"] = "utf8",
-          ["digest"] = "sha256",
-          ["header"] = "authorization",
-          ["nonce"] = {
-            ["bytes"] = 32,
-            ["output"] = "hex",
-          },
-          ["output"] = "hex",
-          ["path"] = "path",
-          ["sign"] = {
-            "",
-            "method",
-            " ",
-            "path",
-            "\n",
-            "nonce",
-            "\n",
-            "timestamp",
-            "\n\n",
-            "bodyhash",
-            "",
-          },
-          ["time"] = "unix",
-          ["value"] = {
-            "Hmac id=\"",
-            "id",
-            "\", nonce=\"",
-            "nonce",
-            "\", timestamp=\"",
-            "timestamp",
-            "\", response=\"",
-            "signature",
-            "\"",
-          },
-        },
-      },
       {
         ["name"] = "basicAuth",
         ["kind"] = "basic",
@@ -4977,8 +4920,6 @@ local function make_config()
         ["auth"] = {
           ["prefix"] = "Basic",
           ["basic"] = true,
-          ["in"] = "header",
-          ["name"] = "Authorization",
         },
       },
     },

@@ -4,7 +4,6 @@ exports.FEATURE_PLUGINS = exports.config = void 0;
 const AuditFeature_1 = require("./feature/audit/AuditFeature");
 const ClienttrackFeature_1 = require("./feature/clienttrack/ClienttrackFeature");
 const DebugFeature_1 = require("./feature/debug/DebugFeature");
-const HmacFeature_1 = require("./feature/hmac/HmacFeature");
 const IdempotencyFeature_1 = require("./feature/idempotency/IdempotencyFeature");
 const LogFeature_1 = require("./feature/log/LogFeature");
 const MetricsFeature_1 = require("./feature/metrics/MetricsFeature");
@@ -18,7 +17,6 @@ const FEATURE_CLASS = {
     audit: AuditFeature_1.AuditFeature,
     clienttrack: ClienttrackFeature_1.ClienttrackFeature,
     debug: DebugFeature_1.DebugFeature,
-    hmac: HmacFeature_1.HmacFeature,
     idempotency: IdempotencyFeature_1.IdempotencyFeature,
     log: LogFeature_1.LogFeature,
     metrics: MetricsFeature_1.MetricsFeature,
@@ -99,14 +97,6 @@ class Config {
             },
             "strict": true,
             "transport": "none"
-        },
-        hmac: {
-            "options": {
-                "active": true
-            },
-            "optspec": {},
-            "strict": true,
-            "transport": "sign"
         },
         idempotency: {
             "options": {
@@ -248,7 +238,8 @@ class Config {
     options = {
         base: "https://api.payconex.net/",
         auth: {
-            prefix: 'Bearer',
+            prefix: 'Basic',
+            basic: true,
         },
         headers: {
             "content-type": "application/json"
@@ -4943,65 +4934,15 @@ class Config {
     servers = [
         {
             "name": "prod",
-            "url": "https://api.payconex.net/",
-            "scheme": "hmac"
+            "url": "https://api.payconex.net/"
         },
         {
             "name": "cert",
-            "url": "https://api-cert.payconex.net",
-            "scheme": "basicAuth"
+            "url": "https://api-cert.payconex.net"
         }
     ];
     credential = ["apikey", "secret"];
     schemes = [
-        {
-            "name": "hmac",
-            "kind": "hmac",
-            "credential": [
-                "apikey",
-                "secret"
-            ],
-            "hmac": {
-                "body": {
-                    "digest": "sha256",
-                    "output": "hex"
-                },
-                "decode": "utf8",
-                "digest": "sha256",
-                "header": "authorization",
-                "nonce": {
-                    "bytes": 32,
-                    "output": "hex"
-                },
-                "output": "hex",
-                "path": "path",
-                "sign": [
-                    "",
-                    "method",
-                    " ",
-                    "path",
-                    "\n",
-                    "nonce",
-                    "\n",
-                    "timestamp",
-                    "\n\n",
-                    "bodyhash",
-                    ""
-                ],
-                "time": "unix",
-                "value": [
-                    "Hmac id=\"",
-                    "id",
-                    "\", nonce=\"",
-                    "nonce",
-                    "\", timestamp=\"",
-                    "timestamp",
-                    "\", response=\"",
-                    "signature",
-                    "\""
-                ]
-            }
-        },
         {
             "name": "basicAuth",
             "kind": "basic",
@@ -5011,9 +4952,7 @@ class Config {
             ],
             "auth": {
                 "prefix": "Basic",
-                "basic": true,
-                "in": "header",
-                "name": "Authorization"
+                "basic": true
             }
         }
     ];

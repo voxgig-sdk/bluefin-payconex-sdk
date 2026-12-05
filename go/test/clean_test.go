@@ -26,7 +26,7 @@ var cleanAuth = struct {
 	where      string
 	name       string
 	basic      bool
-}{false, "header", "authorization", false}
+}{false, "header", "authorization", true}
 
 var cleanCanary = map[string]string{
 	"apikey": "CANARY-APIKEY-k9x2m7q4p1",

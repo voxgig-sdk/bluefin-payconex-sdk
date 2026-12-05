@@ -1515,12 +1515,11 @@ A credential's default is never printed.
 | `allow.method` | string | `'GET,PUT,POST,PATCH,DELETE,OPTIONS'` | The HTTP methods the client may send, comma-separated. |
 | `allow.op` | string | `'create,update,patch,load,list,remove,command,direct,graphql'` | The operations the client may call, comma-separated, each an operation key such as `load` or `<entity>.<op>`. |
 | `apikey` | string | none | The API key the client authenticates with. |
-| `auth` | map | `{basic: false, in: '', name: '', prefix: 'Bearer', scheme: ''}` | How the client sends its credential, set key by key in the `auth.*` rows. Null sends no credential, so a client that calls only endpoints needing none is created without one. |
-| `auth.basic` | boolean | `false` | Whether the API key is sent as an HTTP Basic credential. |
+| `auth` | map | `{basic: true, in: '', name: '', prefix: 'Basic', scheme: ''}` | How the client sends its credential, set key by key in the `auth.*` rows. Null sends no credential, so a client that calls only endpoints needing none is created without one. |
+| `auth.basic` | boolean | `true` | Whether the API key is sent as an HTTP Basic credential. |
 | `auth.in` | string | `''` | Where the credential is sent: `header`, `query` or `cookie`. Empty is the header. |
 | `auth.name` | string | `''` | The header, query parameter or cookie that carries the credential. Empty is the name the API declares. |
-| `auth.prefix` | string | `'Bearer'` | The scheme word sent before the credential, such as `Bearer`. Empty sends the credential alone. |
-| `auth.scheme` | string | `''` | The security scheme the client authenticates with, by the name the API declares or by a kind only one scheme has: basic, key or hmac. Empty is the scheme of the server the client uses, else the API's own. |
+| `auth.prefix` | string | `'Basic'` | The scheme word sent before the credential, such as `Bearer`. Empty sends the credential alone. |
 | `base` | string | `'https://api.payconex.net/'` | The base URL every request path is joined to. |
 | `clean.active` | boolean | `true` | Whether the client masks credentials in everything it emits. |
 | `clean.hint` | string | `'0'` | How many trailing characters of a masked value stay visible. |
@@ -1539,8 +1538,6 @@ A credential's default is never printed.
 | `server` | string \| map \| nil | none | The name of a declared server, or values for the variables in the base URL keyed by variable name. A non-empty `base` wins. |
 | `suffix` | string | `''` | A path added after every request path. |
 | `system.fetch` | any | none | A transport function the client sends every request through, in place of its own. |
-| `system.nonce` | string \| nil | none | The nonce a signed request carries. Read in test mode only, to pin a signature. |
-| `system.now` | number \| nil | none | The time a signed request is stamped with, in seconds since the epoch. Read in test mode only, to pin a signature. |
 | `test.active` | boolean | `false` | Whether the client is in test mode. |
 | `test.entity` | map | none | Test-mode settings, keyed by entity name. |
 | `tls.ca` | string | `''` | A PEM certificate authority, trusted in place of the system's. |
@@ -1557,7 +1554,6 @@ A credential's default is never printed.
 | `audit` | 0.0.1 | Audit trail |
 | `clienttrack` | 0.0.1 | Client tracking |
 | `debug` | 0.0.1 | Debug capture |
-| `hmac` | 0.0.1 | HMAC signing |
 | `idempotency` | 0.0.1 | Idempotency |
 | `log` | 0.0.1 | Logging |
 | `metrics` | 0.0.1 | Metrics |
@@ -1577,7 +1573,6 @@ sdk = BluefinPayconex.new(BluefinPayconex.Helpers.deep(%{
     "audit" => %{"active" => true},
     "clienttrack" => %{"active" => true},
     "debug" => %{"active" => true},
-    "hmac" => %{"active" => true},
     "idempotency" => %{"active" => true},
     "log" => %{"active" => true},
     "metrics" => %{"active" => true},
@@ -1594,7 +1589,8 @@ sdk = BluefinPayconex.new(BluefinPayconex.Helpers.deep(%{
 
 ### Configuring features
 
-`hmac` is active by default; every other feature is inactive until switched on.
+Each feature is inactive until switched on, and an SDK with no feature
+configured does no feature work at all.
 Every option below keeps its default unless you name it.
 
 The array form of `feature` is significant: several features wrap the
@@ -1708,28 +1704,6 @@ its default unless you name it.
 - Attaches to pipeline hooks, not the transport, so activation order does
   not change what it observes.
 - Inactive by default: leaving it out costs nothing at runtime.
-
-#### `hmac`
-
-HMAC signing.
-
-**Configuration**
-
-| Option | Default |
-|---|---|
-| `active` | `true` |
-
-**Usage**
-
-Set `feature.hmac.active` to true in the client options, and override any option above in the same entry. Every option keeps
-its default unless you name it.
-
-**Considerations**
-
-- Signs each attempt next to the base transport, inside every wrapping feature,
-  wherever it sits in the activation order: a retry is signed afresh, and a
-  response served without reaching the transport is never signed.
-- Active by default: set `feature.hmac.active` to false to switch it off.
 
 #### `idempotency`
 

@@ -6,7 +6,6 @@ defmodule BluefinPayconex.Features do
       "audit" -> BluefinPayconex.Feature.Audit.new()
       "clienttrack" -> BluefinPayconex.Feature.Clienttrack.new()
       "debug" -> BluefinPayconex.Feature.Debug.new()
-      "hmac" -> BluefinPayconex.Feature.Hmac.new()
       "idempotency" -> BluefinPayconex.Feature.Idempotency.new()
       "log" -> BluefinPayconex.Feature.Log.new()
       "metrics" -> BluefinPayconex.Feature.Metrics.new()

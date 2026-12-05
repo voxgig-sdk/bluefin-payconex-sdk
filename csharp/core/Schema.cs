@@ -364,28 +364,6 @@ public static class SdkSchema
                     },
                     "`$NIL`",
                 },
-                ["hmac"] = new List<object?>
-                {
-                    "`$NOF`",
-                    new Dictionary<string, object?>
-                    {
-                        ["min"] = 1,
-                    },
-                    new Dictionary<string, object?>
-                    {
-                        ["active"] = new List<object?>
-                        {
-                            "`$NOF`",
-                            new Dictionary<string, object?>
-                            {
-                                ["min"] = 1,
-                            },
-                            "`$BOOLEAN`",
-                            "`$NIL`",
-                        },
-                    },
-                    "`$NIL`",
-                },
                 ["idempotency"] = new List<object?>
                 {
                     "`$NOF`",

@@ -47,7 +47,6 @@ edited.
 - [`audit`](./src/feature/audit/AGENTS.md) — Audit trail
 - [`clienttrack`](./src/feature/clienttrack/AGENTS.md) — Client tracking
 - [`debug`](./src/feature/debug/AGENTS.md) — Debug capture
-- [`hmac`](./src/feature/hmac/AGENTS.md) — HMAC signing
 - [`idempotency`](./src/feature/idempotency/AGENTS.md) — Idempotency
 - [`log`](./src/feature/log/AGENTS.md) — Logging
 - [`metrics`](./src/feature/metrics/AGENTS.md) — Metrics

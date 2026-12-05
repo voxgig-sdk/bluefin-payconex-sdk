@@ -28,7 +28,7 @@ import Testutil
 -- The haskell runtime carries the credential in the Authorization header
 -- whatever the model's placement says (its prepareAuth is header-only, and
 -- the option spec has no Basic `secret`), so that is the slot asserted.
--- Placement: header (authorization), basic: false.
+-- Placement: header (authorization), basic: true.
 authSuppressed :: Bool
 authSuppressed = False
 

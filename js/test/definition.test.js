@@ -30,7 +30,15 @@ const PLAN = [
     ],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 201,
     "sample": {
       "id": "css_d4c2c2cd09924d71abad464ac3004a17",
@@ -92,7 +100,15 @@ const PLAN = [
     ],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 201,
     "sample": {
       "id": "x",
@@ -138,7 +154,15 @@ const PLAN = [
     ],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 201,
     "sample": {
       "id": "css_d4c2c2cd09924d71abad464ac3004a17",
@@ -204,7 +228,15 @@ const PLAN = [
     ],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 200,
     "sample": {
       "id": "css_d4c2c2cd09924d71abad464ac3004a17",
@@ -272,7 +304,15 @@ const PLAN = [
     ],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 200,
     "sample": {
       "id": "css_d4c2c2cd09924d71abad464ac3004a17",
@@ -326,7 +366,15 @@ const PLAN = [
     ],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 200,
     "sample": {
       "id": "css_d4c2c2cd09924d71abad464ac3004a17",
@@ -380,7 +428,15 @@ const PLAN = [
     ],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 200,
     "sample": {
       "id": "css_d4c2c2cd09924d71abad464ac3004a17",
@@ -431,7 +487,15 @@ const PLAN = [
     ],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 200,
     "sample": [
       {
@@ -473,7 +537,15 @@ const PLAN = [
     ],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 201,
     "sample": {
       "id": "api_a8528675043b354b8ed06528c6c82fa2",
@@ -534,7 +606,15 @@ const PLAN = [
         "wire": "query"
       }
     ],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 200,
     "sample": [
       {
@@ -581,7 +661,15 @@ const PLAN = [
     ],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 200,
     "sample": {
       "id": "api_a8528675043b354b8ed06528c6c82fa2",
@@ -623,7 +711,15 @@ const PLAN = [
     "cookies": [],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 204,
     "sample": null,
     "idField": "id"
@@ -654,7 +750,15 @@ const PLAN = [
     ],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 200,
     "sample": {
       "id": "api_a8528675043b354b8ed06528c6c82fa2",
@@ -688,7 +792,15 @@ const PLAN = [
     ],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 200,
     "sample": [
       {
@@ -722,7 +834,15 @@ const PLAN = [
     ],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 200,
     "sample": {
       "domains": [
@@ -756,7 +876,15 @@ const PLAN = [
     ],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 200,
     "sample": {
       "domains": [
@@ -827,7 +955,15 @@ const PLAN = [
     ],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 201,
     "sample": {
       "id": "ddesc_e98d063fdc384f22998a2161ffb99292",
@@ -880,7 +1016,15 @@ const PLAN = [
         "wire": "query"
       }
     ],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 200,
     "sample": [
       {
@@ -919,7 +1063,15 @@ const PLAN = [
     ],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 200,
     "sample": {
       "id": "ddesc_e98d063fdc384f22998a2161ffb99292",
@@ -953,7 +1105,15 @@ const PLAN = [
     "cookies": [],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 204,
     "sample": null,
     "idField": "id"
@@ -984,7 +1144,15 @@ const PLAN = [
     ],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 200,
     "sample": {
       "id": "ddesc_e98d063fdc384f22998a2161ffb99292",
@@ -1016,7 +1184,15 @@ const PLAN = [
     ],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 201,
     "sample": {
       "id": "x",
@@ -1077,7 +1253,15 @@ const PLAN = [
     ],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 200,
     "sample": [
       {
@@ -1145,7 +1329,15 @@ const PLAN = [
     ],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 201,
     "sample": {
       "id": "x",
@@ -1208,7 +1400,15 @@ const PLAN = [
     "cookies": [],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 204,
     "sample": null,
     "idField": "id"
@@ -1239,7 +1439,15 @@ const PLAN = [
     ],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 201,
     "sample": {
       "id": "x",
@@ -1305,7 +1513,15 @@ const PLAN = [
     ],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 201,
     "sample": {
       "id": "x",
@@ -1345,7 +1561,15 @@ const PLAN = [
     ],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 201,
     "sample": {
       "id": "x",
@@ -1402,7 +1626,15 @@ const PLAN = [
     ],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 200,
     "sample": {
       "threeDSecureId": "tds_facb050d8567583cfaa36f3351cf43b7",
@@ -1465,7 +1697,15 @@ const PLAN = [
     "cookies": [],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 204,
     "sample": null,
     "idField": "id"
@@ -1496,7 +1736,15 @@ const PLAN = [
     ],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 200,
     "sample": {
       "id": "css_d4c2c2cd09924d71abad464ac3004a17",
@@ -1544,7 +1792,15 @@ const PLAN = [
     "cookies": [],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 204,
     "sample": null,
     "idField": "id"
@@ -1575,7 +1831,15 @@ const PLAN = [
     ],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 200,
     "sample": {
       "id": "css_d4c2c2cd09924d71abad464ac3004a17",
@@ -1626,7 +1890,15 @@ const PLAN = [
     ],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 200,
     "sample": {
       "threeDSecureId": "tds_facb050d8567583cfaa36f3351cf43b7",
@@ -1676,7 +1948,15 @@ const PLAN = [
     ],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 200,
     "sample": {
       "threeDSecureId": "tds_facb050d8567583cfaa36f3351cf43b7",
@@ -1715,7 +1995,15 @@ const PLAN = [
     ],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 200,
     "sample": {
       "description": "my transaction description",
@@ -1855,7 +2143,15 @@ const PLAN = [
     ],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 200,
     "sample": {
       "description": "my transaction description",
@@ -1990,7 +2286,15 @@ const PLAN = [
     ],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 201,
     "sample": {
       "id": "10020121212",
@@ -2105,7 +2409,15 @@ const PLAN = [
     ],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 201,
     "sample": {
       "url": "https://thetiredwindow.com/bfaccountupdate/webhook",
@@ -2135,7 +2447,15 @@ const PLAN = [
     ],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 200,
     "sample": [
       {
@@ -2172,7 +2492,15 @@ const PLAN = [
     ],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 200,
     "sample": {
       "url": "https://thetiredwindow.com/bfaccountupdate/webhook",
@@ -2204,7 +2532,15 @@ const PLAN = [
     "cookies": [],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 204,
     "sample": null,
     "idField": "id"
@@ -2235,7 +2571,15 @@ const PLAN = [
     ],
     "query": [],
     "queryArgs": [],
-    "auth": null,
+    "auth": [
+      [
+        {
+          "in": "header",
+          "name": "authorization",
+          "scheme": "basic"
+        }
+      ]
+    ],
     "status": 200,
     "sample": {
       "url": "https://thetiredwindow.com/bfaccountupdate/webhook",

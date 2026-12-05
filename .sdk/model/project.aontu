@@ -49,8 +49,3 @@ main: kit: target: 'swift': publish: version: '0.1.1'
 main: kit: target: 'ts': publish: version: '0.1.1'
 main: kit: target: 'zig': publish: version: '0.1.1'
 # --- end cedar: release version
-
-# The hmac feature is on by default: production takes only signed requests,
-# and a client whose scheme signs is refused at construction while the
-# feature is off.
-main: kit: feature: hmac: config: options: active: true

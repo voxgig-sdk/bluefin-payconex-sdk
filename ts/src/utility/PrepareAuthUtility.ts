@@ -51,11 +51,6 @@ function prepareAuth(ctx: Context): Spec | Error {
     return spec
   }
 
-  if ('hmac' === options.__derived__?.scheme?.kind) {
-    delprop(headers, CRED_name)
-    return spec
-  }
-
   const prefix = options.auth.prefix
   const name = credName(options.auth.name)
 

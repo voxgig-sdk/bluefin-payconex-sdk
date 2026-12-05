@@ -52,7 +52,6 @@ listed here: customise that and regenerate.
 | **audit** — Audit trail | `.sdk/tm/perl/feature/audit_feature.pm` | `PreDone`, `PreUnexpected` |
 | **clienttrack** — Client tracking | `.sdk/tm/perl/feature/clienttrack_feature.pm` | `PostConstruct`, `PreRequest` |
 | **debug** — Debug capture | `.sdk/tm/perl/feature/debug_feature.pm` | `PreDone`, `PrePoint`, `PreRequest`, `PreResponse`, `PreUnexpected` |
-| **hmac** — HMAC signing | `.sdk/tm/perl/feature/hmac_feature.pm` | — |
 | **idempotency** — Idempotency | `.sdk/tm/perl/feature/idempotency_feature.pm` | `PreRequest` |
 | **log** — Logging | `.sdk/tm/perl/feature/log_feature.pm` | `GetData`, `GetMatch`, `PostConstruct`, `PostConstructEntity`, `PrePoint`, `PreRequest`, `PreResponse`, `PreResult`, `PreSpec`, `SetData`, `SetMatch` |
 | **metrics** — Metrics | `.sdk/tm/perl/feature/metrics_feature.pm` | `PreDone`, `PrePoint`, `PreUnexpected` |

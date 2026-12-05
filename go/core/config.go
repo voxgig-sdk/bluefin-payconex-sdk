@@ -66,14 +66,6 @@ func MakeConfig() map[string]any {
 				"strict": true,
 				"transport": "none",
 			},
-			"hmac": map[string]any{
-				"options": map[string]any{
-					"active": true,
-				},
-				"optspec": map[string]any{},
-				"strict": true,
-				"transport": "sign",
-			},
 			"idempotency": map[string]any{
 				"options": map[string]any{
 					"active": false,
@@ -214,7 +206,8 @@ func MakeConfig() map[string]any {
 		"options": map[string]any{
 			"base": "https://api.payconex.net/",
 			"auth": map[string]any{
-				"prefix": "Bearer",
+				"prefix": "Basic",
+				"basic": true,
 			},
 			"headers": map[string]any{
 				"content-type": "application/json",
@@ -4910,12 +4903,10 @@ func MakeConfig() map[string]any {
 			map[string]any{
 				"name": "prod",
 				"url": "https://api.payconex.net/",
-				"scheme": "hmac",
 			},
 			map[string]any{
 				"name": "cert",
 				"url": "https://api-cert.payconex.net",
-				"scheme": "basicAuth",
 			},
 		},
 		"credential": []any{
@@ -4923,54 +4914,6 @@ func MakeConfig() map[string]any {
 			"secret",
 		},
 		"schemes": []any{
-			map[string]any{
-				"name": "hmac",
-				"kind": "hmac",
-				"credential": []any{
-					"apikey",
-					"secret",
-				},
-				"hmac": map[string]any{
-					"body": map[string]any{
-						"digest": "sha256",
-						"output": "hex",
-					},
-					"decode": "utf8",
-					"digest": "sha256",
-					"header": "authorization",
-					"nonce": map[string]any{
-						"bytes": 32,
-						"output": "hex",
-					},
-					"output": "hex",
-					"path": "path",
-					"sign": []any{
-						"",
-						"method",
-						" ",
-						"path",
-						"\n",
-						"nonce",
-						"\n",
-						"timestamp",
-						"\n\n",
-						"bodyhash",
-						"",
-					},
-					"time": "unix",
-					"value": []any{
-						"Hmac id=\"",
-						"id",
-						"\", nonce=\"",
-						"nonce",
-						"\", timestamp=\"",
-						"timestamp",
-						"\", response=\"",
-						"signature",
-						"\"",
-					},
-				},
-			},
 			map[string]any{
 				"name": "basicAuth",
 				"kind": "basic",
@@ -4981,8 +4924,6 @@ func MakeConfig() map[string]any {
 				"auth": map[string]any{
 					"prefix": "Basic",
 					"basic": true,
-					"in": "header",
-					"name": "Authorization",
 				},
 			},
 		},
@@ -5031,10 +4972,6 @@ func makeFeature(name string) Feature {
 	case "debug":
 		if NewDebugFeatureFunc != nil {
 			return NewDebugFeatureFunc()
-		}
-	case "hmac":
-		if NewHmacFeatureFunc != nil {
-			return NewHmacFeatureFunc()
 		}
 	case "idempotency":
 		if NewIdempotencyFeatureFunc != nil {

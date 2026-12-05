@@ -21,7 +21,7 @@ class CleanTest extends TestCase
         'suppressed' => false,
         'where' => 'header',
         'name' => 'authorization',
-        'basic' => false,
+        'basic' => true,
     ];
 
     private const CANARY = [

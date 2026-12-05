@@ -52,7 +52,6 @@ listed here: customise that and regenerate.
 | **audit** — Audit trail | `.sdk/tm/cpp/feature/audit.hpp` | `PreDone`, `PreUnexpected` |
 | **clienttrack** — Client tracking | `.sdk/tm/cpp/feature/clienttrack.hpp` | `PostConstruct`, `PreRequest` |
 | **debug** — Debug capture | `.sdk/tm/cpp/feature/debug.hpp` | `PreDone`, `PrePoint`, `PreRequest`, `PreResponse`, `PreUnexpected` |
-| **hmac** — HMAC signing | `.sdk/tm/cpp/feature/hmac/` | — |
 | **idempotency** — Idempotency | `.sdk/tm/cpp/feature/idempotency.hpp` | `PreRequest` |
 | **log** — Logging | `.sdk/tm/cpp/feature/log.hpp` | `GetData`, `GetMatch`, `PostConstruct`, `PostConstructEntity`, `PrePoint`, `PreRequest`, `PreResponse`, `PreResult`, `PreSpec`, `SetData`, `SetMatch` |
 | **metrics** — Metrics | `.sdk/tm/cpp/feature/metrics.hpp` | `PreDone`, `PrePoint`, `PreUnexpected` |

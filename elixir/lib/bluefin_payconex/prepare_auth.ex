@@ -34,8 +34,7 @@ defmodule BluefinPayconex.PrepareAuth do
       # Public APIs that need no auth omit the options.auth block entirely,
       # and a signing scheme's credential is the signature the hmac feature
       # writes on each attempt.
-      if own or S.getprop(options, "auth") == nil or
-           "hmac" == S.getpath(options, "__derived__.scheme.kind") do
+      if own or S.getprop(options, "auth") == nil do
         unless own, do: S.delprop(headers, @cred_name)
         {spec, nil}
       else

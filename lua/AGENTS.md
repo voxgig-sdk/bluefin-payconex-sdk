@@ -53,7 +53,6 @@ listed here: customise that and regenerate.
 | **audit** — Audit trail | `.sdk/tm/lua/feature/audit_feature.lua` | `PreDone`, `PreUnexpected` |
 | **clienttrack** — Client tracking | `.sdk/tm/lua/feature/clienttrack_feature.lua` | `PostConstruct`, `PreRequest` |
 | **debug** — Debug capture | `.sdk/tm/lua/feature/debug_feature.lua` | `PreDone`, `PrePoint`, `PreRequest`, `PreResponse`, `PreUnexpected` |
-| **hmac** — HMAC signing | `.sdk/tm/lua/feature/hmac/` | — |
 | **idempotency** — Idempotency | `.sdk/tm/lua/feature/idempotency_feature.lua` | `PreRequest` |
 | **log** — Logging | `.sdk/tm/lua/feature/log_feature.lua` | `GetData`, `GetMatch`, `PostConstruct`, `PostConstructEntity`, `PrePoint`, `PreRequest`, `PreResponse`, `PreResult`, `PreSpec`, `SetData`, `SetMatch` |
 | **metrics** — Metrics | `.sdk/tm/lua/feature/metrics_feature.lua` | `PreDone`, `PrePoint`, `PreUnexpected` |

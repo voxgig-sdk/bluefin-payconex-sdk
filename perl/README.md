@@ -1281,9 +1281,9 @@ my $webhook = $client->Webhook->create({
 
 ## Features
 
-This SDK ships 13 optional features.
-`hmac` is **on by default** and runs until you switch it off.
-The others are **inactive until you switch them on**.
+This SDK ships 12 optional features.
+Each is **inactive until you switch it on**, so an SDK you have not
+configured behaves exactly as if none of them existed, with no measurable overhead.
 
 Activate a feature by name in the `feature` client option:
 
@@ -1292,7 +1292,6 @@ Activate a feature by name in the `feature` client option:
 | [`audit`](#audit) | Audit trail |
 | [`clienttrack`](#clienttrack) | Client tracking |
 | [`debug`](#debug) | Debug capture |
-| [`hmac`](#hmac) | HMAC signing |
 | [`idempotency`](#idempotency) | Idempotency |
 | [`log`](#log) | Logging |
 | [`metrics`](#metrics) | Metrics |
@@ -1360,19 +1359,6 @@ Debug capture.
 | `onEntry` | function |
 
 Set `feature.debug.active` to enable it, then override any of the options above.
-
-### hmac
-
-HMAC signing.
-
-| Option | Default |
-|---|---|
-| `active` | `true` |
-
-Set `feature.hmac.active` to enable it, then override any of the options above.
-
-`hmac` signs each attempt next to the base transport, inside every
-wrapping feature, wherever you activate it.
 
 ### idempotency
 
@@ -1579,7 +1565,6 @@ The SDK ships with built-in features:
 - **AuditFeature**: Audit trail
 - **ClienttrackFeature**: Client tracking
 - **DebugFeature**: Debug capture
-- **HmacFeature**: HMAC signing
 - **IdempotencyFeature**: Idempotency
 - **LogFeature**: Logging
 - **MetricsFeature**: Metrics

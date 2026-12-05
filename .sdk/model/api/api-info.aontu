@@ -9,53 +9,21 @@ main: {
       }
       description: "The PayConex 4 API."
       security: {
-        alternatives: [
-          [
-            {
-              in: "header"
-              name: "Authorization"
-              prefix: "Basic"
-              scheme: "basicAuth"
-              type: "http"
-            }
-          ]
-        ]
-        hmac: {
-          body: {
-            digest: "sha256"
-            output: "hex"
-          }
-          digest: "sha256"
-          header: "authorization"
-          key: "utf8"
-          nonce: {
-            bytes: 32
-            output: "hex"
-          }
-          output: "hex"
-          path: "path"
-          sign: `{method} {path}
-{nonce}
-{timestamp}
-
-{bodyhash}`
-          time: "unix"
-          value: "Hmac id=\"{id}\", nonce=\"{nonce}\", timestamp=\"{timestamp}\", response=\"{signature}\""
-        }
-        scheme: "hmac"
-        type: "hmac"
+        in: "header"
+        name: "Authorization"
+        prefix: "Basic"
+        scheme: "basicAuth"
+        type: "http"
       }
       servers: [
         {
           description: "Production"
           name: "prod"
-          scheme: "hmac"
           url: "https://api.payconex.net/"
         }
         {
           description: "Certification (testing)"
           name: "cert"
-          scheme: "basicAuth"
           url: "https://api-cert.payconex.net"
         }
       ]

@@ -53,7 +53,6 @@ listed here: customise that and regenerate.
 | **audit** — Audit trail | `.sdk/tm/py/pkg/feature/audit_feature.py` | `PreDone`, `PreUnexpected` |
 | **clienttrack** — Client tracking | `.sdk/tm/py/pkg/feature/clienttrack_feature.py` | `PostConstruct`, `PreRequest` |
 | **debug** — Debug capture | `.sdk/tm/py/pkg/feature/debug_feature.py` | `PreDone`, `PrePoint`, `PreRequest`, `PreResponse`, `PreUnexpected` |
-| **hmac** — HMAC signing | `.sdk/tm/py/pkg/feature/hmac_feature.py` | — |
 | **idempotency** — Idempotency | `.sdk/tm/py/pkg/feature/idempotency_feature.py` | `PreRequest` |
 | **log** — Logging | `.sdk/tm/py/pkg/feature/log_feature.py` | `GetData`, `GetMatch`, `PostConstruct`, `PostConstructEntity`, `PrePoint`, `PreRequest`, `PreResponse`, `PreResult`, `PreSpec`, `SetData`, `SetMatch` |
 | **metrics** — Metrics | `.sdk/tm/py/pkg/feature/metrics_feature.py` | `PreDone`, `PrePoint`, `PreUnexpected` |

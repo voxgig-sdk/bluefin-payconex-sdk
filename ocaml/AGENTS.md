@@ -44,25 +44,24 @@ edited.
 ## Features in this target
 
 Each feature's hooks and default activation come from
-`.sdk/model/feature/<name>.aontu`. A feature with a template
-listed here is generated from it: customise that and regenerate. The others
-run from the runtime under `.sdk/tm/ocaml/`: customise them there.
+`.sdk/model/feature/<name>.aontu`. This target has no template per
+feature: customise its features in the runtime under `.sdk/tm/ocaml/`
+and regenerate.
 
-| Feature | Template | Active hooks |
-| --- | --- | --- |
-| **audit** — Audit trail | — | `PreDone`, `PreUnexpected` |
-| **clienttrack** — Client tracking | — | `PostConstruct`, `PreRequest` |
-| **debug** — Debug capture | — | `PreDone`, `PrePoint`, `PreRequest`, `PreResponse`, `PreUnexpected` |
-| **hmac** — HMAC signing | `.sdk/tm/ocaml/feature/hmac/` | — |
-| **idempotency** — Idempotency | — | `PreRequest` |
-| **log** — Logging | — | `GetData`, `GetMatch`, `PostConstruct`, `PostConstructEntity`, `PrePoint`, `PreRequest`, `PreResponse`, `PreResult`, `PreSpec`, `SetData`, `SetMatch` |
-| **metrics** — Metrics | — | `PreDone`, `PrePoint`, `PreUnexpected` |
-| **paging** — Paging | — | `PreRequest`, `PreResult` |
-| **ratelimit** — Rate limiting | — | — |
-| **retry** — Retry | — | — |
-| **telemetry** — Telemetry | — | `PreDone`, `PrePoint`, `PreRequest`, `PreUnexpected` |
-| **test** — Test transport | — | `GetData`, `GetMatch`, `PostConstruct`, `PostConstructEntity`, `PrePoint`, `PreRequest`, `PreResponse`, `PreResult`, `PreSpec`, `SetData`, `SetMatch` |
-| **timeout** — Timeout | — | — |
+| Feature | Active hooks |
+| --- | --- |
+| **audit** — Audit trail | `PreDone`, `PreUnexpected` |
+| **clienttrack** — Client tracking | `PostConstruct`, `PreRequest` |
+| **debug** — Debug capture | `PreDone`, `PrePoint`, `PreRequest`, `PreResponse`, `PreUnexpected` |
+| **idempotency** — Idempotency | `PreRequest` |
+| **log** — Logging | `GetData`, `GetMatch`, `PostConstruct`, `PostConstructEntity`, `PrePoint`, `PreRequest`, `PreResponse`, `PreResult`, `PreSpec`, `SetData`, `SetMatch` |
+| **metrics** — Metrics | `PreDone`, `PrePoint`, `PreUnexpected` |
+| **paging** — Paging | `PreRequest`, `PreResult` |
+| **ratelimit** — Rate limiting | — |
+| **retry** — Retry | — |
+| **telemetry** — Telemetry | `PreDone`, `PrePoint`, `PreRequest`, `PreUnexpected` |
+| **test** — Test transport | `GetData`, `GetMatch`, `PostConstruct`, `PostConstructEntity`, `PrePoint`, `PreRequest`, `PreResponse`, `PreResult`, `PreSpec`, `SetData`, `SetMatch` |
+| **timeout** — Timeout | — |
 
 ---
 

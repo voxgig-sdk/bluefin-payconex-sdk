@@ -270,7 +270,8 @@ class Config {
   final Map<String, dynamic> options = <String, dynamic>{
     'base': 'https://api.payconex.net/',
     'auth': <String, dynamic>{
-      'prefix': 'Bearer',
+      'prefix': 'Basic',
+      'basic': true,
     },
     'headers': <String, dynamic>{
       'content-type': 'application/json',

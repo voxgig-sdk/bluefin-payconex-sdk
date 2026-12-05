@@ -40,7 +40,7 @@ def check (cond : Bool) (msg : String) : SIO Unit := do
 -- Generated: the credential's wire placement is fixed when the SDK is built.
 -- The lean runtime carries the credential in the Authorization header
 -- whatever the model's placement says (its prepareAuth is header-only), so
--- that is the slot asserted. Placement: header (authorization), basic: false.
+-- that is the slot asserted. Placement: header (authorization), basic: true.
 def authSuppressed : Bool := false
 
 def canaryApikey : String := "CANARY-APIKEY-k9x2m7q4p1"

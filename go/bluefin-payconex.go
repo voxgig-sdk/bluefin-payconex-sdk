@@ -46,9 +46,6 @@ func init() {
 	core.NewDebugFeatureFunc = func() core.Feature {
 		return feature.NewDebugFeature()
 	}
-	core.NewHmacFeatureFunc = func() core.Feature {
-		return feature.NewHmacFeature()
-	}
 	core.NewIdempotencyFeatureFunc = func() core.Feature {
 		return feature.NewIdempotencyFeature()
 	}
@@ -159,7 +156,6 @@ var NewBaseFeature = feature.NewBaseFeature
 var NewAuditFeature = feature.NewAuditFeature
 var NewClienttrackFeature = feature.NewClienttrackFeature
 var NewDebugFeature = feature.NewDebugFeature
-var NewHmacFeature = feature.NewHmacFeature
 var NewIdempotencyFeature = feature.NewIdempotencyFeature
 var NewLogFeature = feature.NewLogFeature
 var NewMetricsFeature = feature.NewMetricsFeature

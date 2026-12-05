@@ -4,7 +4,6 @@ local BaseFeature = require("feature.base_feature")
 local AuditFeature = require("feature.audit_feature")
 local ClienttrackFeature = require("feature.clienttrack_feature")
 local DebugFeature = require("feature.debug_feature")
-local HmacFeature = require("feature.hmac_feature")
 local IdempotencyFeature = require("feature.idempotency_feature")
 local LogFeature = require("feature.log_feature")
 local MetricsFeature = require("feature.metrics_feature")
@@ -32,10 +31,6 @@ end
 
 features["debug"] = function()
   return DebugFeature.new()
-end
-
-features["hmac"] = function()
-  return HmacFeature.new()
 end
 
 features["idempotency"] = function()

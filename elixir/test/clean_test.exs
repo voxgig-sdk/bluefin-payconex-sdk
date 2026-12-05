@@ -25,7 +25,7 @@ defmodule BluefinPayconex.CleanTest do
 
   # Generated: the credential's wire placement is fixed when the SDK is built.
   @auth %{suppressed: false, where: "header",
-          name: "authorization", basic: false}
+          name: "authorization", basic: true}
 
   @canary %{
     apikey: "CANARY-APIKEY-k9x2m7q4p1",

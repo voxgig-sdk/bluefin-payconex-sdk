@@ -33,9 +33,8 @@ The project's guide names `Iframe` and `IframeInstance`; the other rows take
 the names `@voxgig/apidef` 8.37.1 derives. An operation that sends `PATCH` is
 `update`.
 
-- A client made without the credential both of the API's schemes need,
-  `apikey` and `secret`, is refused at construction with the error code
-  `auth_required`.
+- A client made without the credential HTTP Basic needs, `apikey` and
+  `secret`, is refused at construction with the error code `auth_required`.
   A client built with `auth: null`, for endpoints that need no credential,
   and one in test mode still construct.
 - The Go, Rust, Zig and C constructors return an error beside the client:
@@ -52,18 +51,6 @@ the names `@voxgig/apidef` 8.37.1 derives. An operation that sends `PATCH` is
   a name.
 - The explain record's fetch definition carries `bodySize` in place of the
   request body, which stays readable, masked, in `explain.spec.body`.
-- HMAC is now the API's primary scheme. In every SDK but dart, haskell and
-  lean, a client that passes `base` and no `server` signs each request with
-  HMAC, where it sent HTTP Basic before. To keep Basic, pass
-  `auth: { scheme: 'basic' }`, or name the certification server with
-  `server: 'cert'`.
-- The dart, haskell and lean SDKs, from `@voxgig/sdkgen-langpack` 0.3.0,
-  cannot sign. A client of theirs now sends its `apikey` as a bearer
-  credential, `Authorization: Bearer <apikey>`, where it sent HTTP Basic
-  before, and a bearer credential is neither of the API's two schemes. To
-  send Basic to the certification server, pass
-  `auth: { basic: true, prefix: 'Basic' }`. These three SDKs still cannot
-  reach production.
 
 ### Added
 
@@ -85,15 +72,8 @@ the names `@voxgig/apidef` 8.37.1 derives. An operation that sends `PATCH` is
   entry.
 - The `REFERENCE.md` of every SDK but dart, haskell and lean has a Client
   options table, with each option's type, default and meaning.
-- PayConex's HMAC request signing, the scheme its production server
-  requires and its API definition leaves out, is declared in the project's
-  guide, and the `hmac` feature is on by default. A default client, and one
-  made with `server: 'prod'`, signs every request with HMAC; one made with
-  `server: 'cert'` sends HTTP Basic; `auth.scheme`, `'hmac'` or `'basic'`,
-  overrides either way. With the feature switched off, a client whose
-  scheme signs is refused at construction with `hmac_inactive`, outside
-  test mode. In test mode, the `system.now` and `system.nonce` options fix
-  the timestamp and the nonce, so a test can assert an exact signature.
+- The generator now offers HMAC request signing as an `hmac` feature. This
+  SDK does not switch it on in this regeneration.
 
 ### Changed
 

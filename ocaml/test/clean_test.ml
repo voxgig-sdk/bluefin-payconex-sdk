@@ -16,7 +16,7 @@ open Testutil
 let auth_suppressed = false
 let auth_where = "header"
 let auth_name = "authorization"
-let auth_basic = false
+let auth_basic = true
 let _ = auth_basic
 
 let canary = [

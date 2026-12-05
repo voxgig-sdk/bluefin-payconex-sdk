@@ -60,11 +60,6 @@ function prepareAuth(ctx) {
     return spec
   }
 
-  if ('hmac' === options.__derived__?.scheme?.kind) {
-    delprop(headers, CRED_name)
-    return spec
-  }
-
   const name = credName(options.auth.name)
 
   // A credential left under the declared name would travel beside the renamed one.

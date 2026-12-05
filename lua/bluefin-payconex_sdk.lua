@@ -209,7 +209,6 @@ function BluefinPayconexSDK.new(options)
   -- feature: audit
   -- feature: clienttrack
   -- feature: debug
-  -- feature: hmac
   -- feature: idempotency
   -- feature: log
   -- feature: metrics
