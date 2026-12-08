@@ -103,6 +103,7 @@ const utility_1 = require("../../utility");
         apple_pay_merchant_detail_ref01_data = (await apple_pay_merchant_detail_ref01_ent.create(apple_pay_merchant_detail_ref01_data)).data();
         (0, node_assert_1.default)(null != apple_pay_merchant_detail_ref01_data);
     });
+    // <[SLOT:file]>
 });
 // main.kit.test.live.strict is true (the default is true): a live
 // request that fails, or a live test missing an input it needs,

@@ -16,6 +16,8 @@ typedef struct api_key_scope_entity {
   Context* entctx;
   // Set when a remove marks this instance deleted.
   bool deleted;
+  // The binary feature's record of this instance, where it is a session.
+  BinarySessionState* session;
 } api_key_scope_entity;
 
 typedef void (*api_key_scope_postdone_fn)(api_key_scope_entity* self, Context* ctx);
@@ -40,6 +42,7 @@ static Entity* api_key_scope_update_with(Entity* e, voxgig_value* reqdata, const
 static Entity* api_key_scope_patch_with(Entity* e, voxgig_value* reqdata, const BinaryField* sources,
                                   size_t nsources, voxgig_value* ctrl, PNError** err);
 static const BinarySlotDef* api_key_scope_binary_slots(Entity* e, size_t* n);
+static BluefinPayconexSDK* api_key_scope_client(Entity* e);
 static void api_key_scope_mark_deleted(Entity* e);
 static bool api_key_scope_deleted(Entity* e);
 
@@ -231,6 +234,10 @@ voxgig_value* api_key_scope_stream(Entity* e, const char* action, voxgig_value* 
   return api_key_scope_stream_items(done_util(ctx, err), err);
 }
 
+static BluefinPayconexSDK* api_key_scope_client(Entity* e) {
+  return ((api_key_scope_entity*)e)->client;
+}
+
 static const char* api_key_scope_get_name(Entity* e) {
   return ((api_key_scope_entity*)e)->name;
 }
@@ -363,6 +370,11 @@ static const BinarySlotDef* api_key_scope_binary_slots(Entity* e, size_t* n) {
   return NULL;
 }
 
+
+static BinarySessionState** api_key_scope_session_state(Entity* e) {
+  return &((api_key_scope_entity*)e)->session;
+}
+
 // A remove resolves to the entity, marked deleted. The instance KEEPS the
 // data it held - a caller can still read what was deleted - but it is no
 // longer a live record.
@@ -391,4 +403,7 @@ static const EntityVT api_key_scope_VT = {
   api_key_scope_update_with,
   api_key_scope_patch_with,
   api_key_scope_binary_slots,
+  api_key_scope_client,
+  NULL,
+  api_key_scope_session_state,
 };

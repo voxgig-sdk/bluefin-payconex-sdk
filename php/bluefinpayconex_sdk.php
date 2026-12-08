@@ -30,6 +30,10 @@ class BluefinPayconexSDK implements \JsonSerializable
     public ?array $options;
 
     private $_utility;
+
+    // The active binary feature, set by its init; null without it.
+    public mixed $_binary = null;
+    private ?BluefinPayconexBinaryMaker $_binaryMaker = null;
     private $_rootctx;
 
     public function __construct(array $options = [])
@@ -161,9 +165,9 @@ class BluefinPayconexSDK implements \JsonSerializable
     }
 
     // Builds the file sources a binary field or a raw body takes.
-    public function binary(): BluefinPayconexBinary
+    public function binary(): BluefinPayconexBinaryMaker
     {
-        return new BluefinPayconexBinary();
+        return $this->_binaryMaker ??= new BluefinPayconexBinaryMaker($this);
     }
 
     public function prepare(array $fetchargs = []): mixed

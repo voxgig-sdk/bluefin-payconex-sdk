@@ -2,6 +2,7 @@
 
 import Path from 'node:path'
 import * as Fs from 'node:fs'
+import { createHash } from 'node:crypto'
 
 import { test, describe, afterEach } from 'node:test'
 import assert from 'node:assert'
@@ -13,6 +14,7 @@ import { BluefinPayconexSDK, BaseFeature, config, stdutil } from '../../..'
 
 import {
   envOverride,
+  fileContent,
   liveClientOptions,
   liveDelay,
   loadEnvLocal,
@@ -74,6 +76,8 @@ describe('TransactionDetailEntity', async () => {
     let transaction_detail_ref01_data = Object.values(setup.data.existing.transaction_detail)[0] as any
 
   })
+
+  // <[SLOT:file]>
 })
 
 

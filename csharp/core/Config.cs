@@ -222,6 +222,7 @@ public static class SdkConfig
                     },
                     ["optspec"] = new Dictionary<string, object?>
                     {
+                        ["binary"] = "`$MAP`",
                         ["entity"] = "`$MAP`",
                         ["net"] = "`$MAP`",
                     },

@@ -46,7 +46,7 @@ class BluefinPayconexSDK {
     _features;
     _rootctx;
     // Builds the file sources a binary field or a raw body takes.
-    binary = BinaryUtility_1.binary;
+    binary = (0, BinaryUtility_1.makeBinary)(this);
     constructor(options) {
         this._rootctx = this._utility.makeContext({
             client: this,

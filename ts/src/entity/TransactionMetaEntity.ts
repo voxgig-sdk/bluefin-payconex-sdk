@@ -39,6 +39,7 @@ class TransactionMetaEntity extends BluefinPayconexEntityBase<TransactionMeta> {
 
 
 
+
   async create(this: any, reqdata?: TransactionMetaCreateData, ctrl?: Control): Promise<TransactionMetaEntity> {
 
     const utility = this._utility

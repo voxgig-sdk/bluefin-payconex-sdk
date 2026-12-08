@@ -687,6 +687,14 @@ const OPTSPEC = {
           "`$BOOLEAN`",
           "`$NIL`"
         ],
+        "binary": [
+          "`$NOF`",
+          {
+            "min": 1
+          },
+          "`$MAP`",
+          "`$NIL`"
+        ],
         "entity": [
           "`$NOF`",
           {

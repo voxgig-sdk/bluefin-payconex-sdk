@@ -30,7 +30,7 @@ const { headerValue, isBinaryResponse } = require('./utility/MediaUtility')
 const { abortError } = require('./utility/MakeRequestUtility')
 const { allowed } = require('./utility/PrepareMethodUtility')
 const { directParams } = require('./utility/ParamUtility')
-const { BinarySource, binary } = require('./utility/BinaryUtility')
+const { BinarySource, binary, makeBinary } = require('./utility/BinaryUtility')
 const { BluefinPayconexEntityBase } = require('./BluefinPayconexEntityBase')
 
 
@@ -50,7 +50,7 @@ class BluefinPayconexSDK {
   
 
   // Builds the file sources a binary field or a raw body takes.
-  binary = binary
+  binary = makeBinary(this)
 
   constructor(options) {
 

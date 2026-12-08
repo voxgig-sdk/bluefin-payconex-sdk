@@ -4,6 +4,7 @@ declare(strict_types=1);
 // BluefinPayconex SDK utility: result_body
 
 require_once __DIR__ . '/Media.php';
+require_once __DIR__ . '/Transfer.php';
 
 class BluefinPayconexResultBody
 {
@@ -24,6 +25,13 @@ class BluefinPayconexResultBody
             $raw($ctx);
             return $result;
         }
+        if ($result && $response && true === \Voxgig\Struct\Struct::getpath($ctx->point, 'response.binary') &&
+            400 <= $result->status) {
+            $text = self::boundedText($response, BluefinPayconexTransfer::ERROR_BODY_MAX);
+            $parsed = '' === trim($text) ? null : json_decode($text, true);
+            $result->body = JSON_ERROR_NONE === json_last_error() ? $parsed : null;
+            return $result;
+        }
         if ($result && $response && $response->json_func && null !== $response->body) {
             $result->body = ($response->json_func)();
         }
@@ -36,6 +44,36 @@ class BluefinPayconexResultBody
                 $response->body, $sent, $result->err);
         }
         return $result;
+    }
+
+    // A body's first `max` bytes as text; the rest is never read.
+    /**
+     * @param BluefinPayconexResponse $response
+     * @param int $max
+     * @return string
+     */
+    public static function boundedText(BluefinPayconexResponse $response, int $max): string
+    {
+        $source = $response->stream ?? $response->body;
+        if (is_string($source)) {
+            return substr($source, 0, $max);
+        }
+        $out = '';
+        if (is_resource($source)) {
+            $out = (string)fread($source, $max);
+            @fclose($source);
+        } elseif (is_iterable($source)) {
+            foreach ($source as $chunk) {
+                $out .= BluefinPayconexBinaryUtility::toBytes($chunk);
+                if ($max <= strlen($out)) {
+                    break;
+                }
+            }
+            if (is_object($source) && method_exists($source, 'close')) {
+                $source->close();
+            }
+        }
+        return substr($out, 0, $max);
     }
 
     // A body that is not JSON. An HTTP failure keeps its own error, with the

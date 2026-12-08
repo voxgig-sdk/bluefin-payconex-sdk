@@ -23,6 +23,7 @@ class SubscriptionEntity extends BluefinPayconexEntityBase {
 
 
 
+
   /**
    * @param {SubscriptionLoadMatch} [reqmatch]
    * @param {Object} [ctrl]

@@ -132,6 +132,7 @@ const utility_1 = require("../../utility");
         const api_key_ref01_list_rt0 = (await api_key_ref01_ent.list(api_key_ref01_match_rt0)).map((e) => e.data());
         (0, node_assert_1.default)(isempty(select(api_key_ref01_list_rt0, { id: api_key_ref01_data.id })));
     });
+    // <[SLOT:file]>
 });
 // main.kit.test.live.strict is true (the default is true): a live
 // request that fails, or a live test missing an input it needs,

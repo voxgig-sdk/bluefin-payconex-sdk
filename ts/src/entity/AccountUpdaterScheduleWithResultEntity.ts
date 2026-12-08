@@ -38,6 +38,7 @@ class AccountUpdaterScheduleWithResultEntity extends BluefinPayconexEntityBase<A
 
 
 
+
   async list(this: any, reqmatch?: AccountUpdaterScheduleWithResultListMatch, ctrl?: Control): Promise<AccountUpdaterScheduleWithResultEntity[]> {
 
     const utility = this._utility

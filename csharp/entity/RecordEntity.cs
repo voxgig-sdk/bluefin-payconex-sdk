@@ -17,6 +17,7 @@ public class RecordEntity : BluefinPayconexEntityBase
     }
 
 
+
     // (load not defined by this API - base class throws UnsupportedOp)
 
     // (list not defined by this API - base class throws UnsupportedOp)

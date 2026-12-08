@@ -349,6 +349,15 @@ defmodule BluefinPayconex.Clean do
       is_struct(val, BluefinPayconex.BinarySource) ->
         BluefinPayconex.BinarySource.to_data(val)
 
+      is_struct(val, BluefinPayconex.BodyPlan) ->
+        BluefinPayconex.BodyPlan.to_data(val)
+
+      is_struct(val, BluefinPayconex.BodyStream) ->
+        BluefinPayconex.BodyStream.to_data(val)
+
+      is_struct(val, Stream) ->
+        S.jm(["binary$", "stream"])
+
       is_exception(val) ->
         S.jm(["message", clean_string(cfg, Exception.message(val))])
 
@@ -398,7 +407,8 @@ defmodule BluefinPayconex.Clean do
       | code: clean_code(cfg, err.code),
         msg: clean_string(cfg, strof(err.msg)),
         result: clean_field(cfg, bin, err.result, "result"),
-        spec: clean_field(cfg, bin, err.spec, "spec")
+        spec: clean_field(cfg, bin, err.spec, "spec"),
+        resume: if(err.resume == nil, do: nil, else: BluefinPayconex.Transfer.plain(clean_field(cfg, bin, err.resume, "resume")))
     }
   end
 

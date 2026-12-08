@@ -182,6 +182,7 @@ pub fn make_config() Value {
                     .{ "active", h.vbool(false) },
                 }) },
                 .{ "optspec", h.jo(&.{
+                    .{ "binary", h.vstr("`$MAP`") },
                     .{ "entity", h.vstr("`$MAP`") },
                     .{ "net", h.vstr("`$MAP`") },
                 }) },

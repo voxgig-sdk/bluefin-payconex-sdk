@@ -164,7 +164,7 @@ test "account_updater_update_prepare_smoke" {
 test "api_key_validate" {
     if (!fh.fh_has_feature("validate")) return error.SkipZigTest;
     const opts = h.jo(&.{.{ "feature", h.jo(&.{.{ "validate", h.jo(&.{.{ "active", h.vbool(true) }}) }}) }});
-    switch (sdk.test_sdk(vnull(), opts).api_key(vnull()).list(h.jo(&.{ .{ "account_id", h.vnum(1) } }), vnull())) {
+    switch (sdk.test_sdk(vnull(), opts).api_key(vnull()).list(h.jo(&.{.{ "account_id", h.vnum(1) }}), vnull())) {
         .err => |er| try std.testing.expect(std.mem.eql(u8, er.code, "validate_failed")),
         .ok => try std.testing.expect(false),
     }
@@ -294,7 +294,7 @@ test "api_key_scope_stream_ctrl" {
 test "api_key_scope_validate" {
     if (!fh.fh_has_feature("validate")) return error.SkipZigTest;
     const opts = h.jo(&.{.{ "feature", h.jo(&.{.{ "validate", h.jo(&.{.{ "active", h.vbool(true) }}) }}) }});
-    switch (sdk.test_sdk(vnull(), opts).api_key_scope(vnull()).list(h.jo(&.{ .{ "category", h.vnum(1) } }), vnull())) {
+    switch (sdk.test_sdk(vnull(), opts).api_key_scope(vnull()).list(h.jo(&.{.{ "category", h.vnum(1) }}), vnull())) {
         .err => |er| try std.testing.expect(std.mem.eql(u8, er.code, "validate_failed")),
         .ok => try std.testing.expect(false),
     }
@@ -362,7 +362,7 @@ test "api_key_scope_prepare_smoke" {
 test "apple_pay_merchant_detail_validate" {
     if (!fh.fh_has_feature("validate")) return error.SkipZigTest;
     const opts = h.jo(&.{.{ "feature", h.jo(&.{.{ "validate", h.jo(&.{.{ "active", h.vbool(true) }}) }}) }});
-    switch (sdk.test_sdk(vnull(), opts).apple_pay_merchant_detail(vnull()).load(h.jo(&.{ .{ "account_id", h.vstr("x") } }), vnull())) {
+    switch (sdk.test_sdk(vnull(), opts).apple_pay_merchant_detail(vnull()).load(h.jo(&.{.{ "account_id", h.vstr("x") }}), vnull())) {
         .err => |er| try std.testing.expect(std.mem.eql(u8, er.code, "validate_failed")),
         .ok => try std.testing.expect(false),
     }
@@ -439,7 +439,7 @@ test "apple_pay_session_validate" {
 test "dynamic_descriptor_validate" {
     if (!fh.fh_has_feature("validate")) return error.SkipZigTest;
     const opts = h.jo(&.{.{ "feature", h.jo(&.{.{ "validate", h.jo(&.{.{ "active", h.vbool(true) }}) }}) }});
-    switch (sdk.test_sdk(vnull(), opts).dynamic_descriptor(vnull()).list(h.jo(&.{ .{ "account_id", h.vnum(1) } }), vnull())) {
+    switch (sdk.test_sdk(vnull(), opts).dynamic_descriptor(vnull()).list(h.jo(&.{.{ "account_id", h.vnum(1) }}), vnull())) {
         .err => |er| try std.testing.expect(std.mem.eql(u8, er.code, "validate_failed")),
         .ok => try std.testing.expect(false),
     }
@@ -507,7 +507,7 @@ test "dynamic_descriptor_prepare_smoke" {
 test "iframe_validate" {
     if (!fh.fh_has_feature("validate")) return error.SkipZigTest;
     const opts = h.jo(&.{.{ "feature", h.jo(&.{.{ "validate", h.jo(&.{.{ "active", h.vbool(true) }}) }}) }});
-    switch (sdk.test_sdk(vnull(), opts).iframe(vnull()).list(h.jo(&.{ .{ "account_id", h.vnum(1) } }), vnull())) {
+    switch (sdk.test_sdk(vnull(), opts).iframe(vnull()).list(h.jo(&.{.{ "account_id", h.vnum(1) }}), vnull())) {
         .err => |er| try std.testing.expect(std.mem.eql(u8, er.code, "validate_failed")),
         .ok => try std.testing.expect(false),
     }
@@ -865,7 +865,7 @@ test "transaction_detail_prepare_smoke" {
 test "transaction_meta_validate" {
     if (!fh.fh_has_feature("validate")) return error.SkipZigTest;
     const opts = h.jo(&.{.{ "feature", h.jo(&.{.{ "validate", h.jo(&.{.{ "active", h.vbool(true) }}) }}) }});
-    switch (sdk.test_sdk(vnull(), opts).transaction_meta(vnull()).create(h.jo(&.{ .{ "account_id", h.vnum(1) } }), vnull())) {
+    switch (sdk.test_sdk(vnull(), opts).transaction_meta(vnull()).create(h.jo(&.{.{ "account_id", h.vnum(1) }}), vnull())) {
         .err => |er| try std.testing.expect(std.mem.eql(u8, er.code, "validate_failed")),
         .ok => try std.testing.expect(false),
     }
@@ -874,7 +874,7 @@ test "transaction_meta_validate" {
 test "webhook_validate" {
     if (!fh.fh_has_feature("validate")) return error.SkipZigTest;
     const opts = h.jo(&.{.{ "feature", h.jo(&.{.{ "validate", h.jo(&.{.{ "active", h.vbool(true) }}) }}) }});
-    switch (sdk.test_sdk(vnull(), opts).webhook(vnull()).list(h.jo(&.{ .{ "account_id", h.vnum(1) } }), vnull())) {
+    switch (sdk.test_sdk(vnull(), opts).webhook(vnull()).list(h.jo(&.{.{ "account_id", h.vnum(1) }}), vnull())) {
         .err => |er| try std.testing.expect(std.mem.eql(u8, er.code, "validate_failed")),
         .ok => try std.testing.expect(false),
     }

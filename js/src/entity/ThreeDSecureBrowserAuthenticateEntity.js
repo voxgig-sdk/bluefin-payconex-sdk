@@ -25,6 +25,7 @@ class ThreeDSecureBrowserAuthenticateEntity extends BluefinPayconexEntityBase {
 
 
 
+
   /**
    * @param {ThreeDSecureBrowserAuthenticateCreateData} [reqdata]
    * @param {Object} [ctrl]

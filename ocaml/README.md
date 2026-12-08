@@ -28,7 +28,7 @@ cd ocaml && make build
 
 ### On Windows
 
-The Makefile's `clean`, `test`, `test-codec`, `test-concurrency`, `test-corpus`, `test-feature`, `test-omni`, `test-primary`, and `test-sdk` recipes run Unix shell commands: on Windows, run
+The Makefile's `clean`, `test`, `test-binary`, `test-codec`, `test-concurrency`, `test-corpus`, `test-feature`, `test-omni`, `test-primary`, and `test-sdk` recipes run Unix shell commands: on Windows, run
 them from Git Bash or WSL. Its other recipes call the toolchain
 directly and run from any shell, and each one names the command it runs.
 
@@ -1504,6 +1504,7 @@ Test transport.
 
 | Option | Type |
 |---|---|
+| `binary` | map |
 | `entity` | map |
 | `net` | map |
 

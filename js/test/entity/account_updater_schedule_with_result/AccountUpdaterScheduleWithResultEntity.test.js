@@ -4,6 +4,7 @@ require('../../utility').loadEnvLocal(envlocal)
 
 const Path = require('node:path')
 const Fs = require('node:fs')
+const { createHash } = require('node:crypto')
 
 const { test, describe, afterEach } = require('node:test')
 const assert = require('node:assert')
@@ -15,6 +16,7 @@ const { BluefinPayconexSDK, BaseFeature, stdutil, config } = require('../../..')
 
 const {
   envOverride,
+  fileContent,
   liveClientOptions,
   liveDelay,
   makeCtrl,
@@ -75,6 +77,8 @@ describe('AccountUpdaterScheduleWithResultEntity', async () => {
 
 
   })
+
+  // <[SLOT:file]>
 })
 
 

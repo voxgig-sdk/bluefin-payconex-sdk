@@ -24,6 +24,7 @@ class AccountUpdaterScheduleWithResultEntity extends BluefinPayconexEntityBase {
 
 
 
+
   /**
    * @param {AccountUpdaterScheduleWithResultListMatch} [reqmatch]
    * @param {Object} [ctrl]

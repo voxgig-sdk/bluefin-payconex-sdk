@@ -38,6 +38,7 @@ class AccountUpdaterUpdateEntity extends BluefinPayconexEntityBase<AccountUpdate
 
 
 
+
   async list(this: any, reqmatch?: AccountUpdaterUpdateListMatch, ctrl?: Control): Promise<AccountUpdaterUpdateEntity[]> {
 
     const utility = this._utility

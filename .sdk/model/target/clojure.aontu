@@ -9,10 +9,10 @@ main: kit: target: clojure: {
   package: '@voxgig/sdkgen'
   srcfeature: false
 
-  codec: tier: 'encoded'
+  codec: tier: 'resumable'
 
   # `sign`: it carries the hmac signer.
-  provides: { sekreto: true, schema: true, sign: true }
+  provides: { sekreto: true, schema: true, binary: true, sign: true }
   sign: digest: ['sha256', 'sha512']
 
   deps: &: {

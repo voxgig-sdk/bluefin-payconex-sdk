@@ -41,6 +41,7 @@ class ApiKeyEntity extends BluefinPayconexEntityBase<ApiKey> {
 
 
 
+
   async load(this: any, reqmatch?: ApiKeyLoadMatch, ctrl?: Control): Promise<ApiKeyEntity> {
 
     const utility = this._utility

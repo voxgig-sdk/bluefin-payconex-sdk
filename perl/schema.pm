@@ -701,6 +701,14 @@ my $OPTSPEC_JSON = <<'END_OPTSPEC_JSON';
           "`$BOOLEAN`",
           "`$NIL`"
         ],
+        "binary": [
+          "`$NOF`",
+          {
+            "min": 1
+          },
+          "`$MAP`",
+          "`$NIL`"
+        ],
         "entity": [
           "`$NOF`",
           {

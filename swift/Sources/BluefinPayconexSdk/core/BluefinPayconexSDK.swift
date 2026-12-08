@@ -22,6 +22,8 @@ public final class BluefinPayconexSDK {
   private let utility: BluefinPayconexSdk.Utility
   public var features: [BaseFeature] = []
   private var rootctx: BluefinPayconexSdk.Context!
+  // The active binary feature, set by its initFeature.
+  var binaryTransfers: BluefinPayconexSdk.BinaryTransfers? = nil
   // A signing feature's signer, which the base transport asks to sign each
   // redirect hop it follows itself.
   public var signer: ((BluefinPayconexSdk.Context, String, BluefinPayconexSdk.VMap) throws -> BluefinPayconexSdk.VMap)?

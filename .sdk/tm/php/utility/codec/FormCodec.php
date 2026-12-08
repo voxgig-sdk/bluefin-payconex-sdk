@@ -36,8 +36,8 @@ class BluefinPayconexFormCodec
 
     private static function value(BluefinPayconexContext $ctx, string $name, mixed $value): string|BluefinPayconexError
     {
-        $content = BluefinPayconexBinaryUtility::isSource($value) ? $value->data : $value;
-        if (BluefinPayconexBinaryUtility::isStream($content)) {
+        $content = $value instanceof BluefinPayconexBinarySource ? $value->data : $value;
+        if (BluefinPayconexBinaryUtility::isStream($content) || BluefinPayconexBinaryUtility::isSource($content)) {
             return $ctx->make_error('binary_source_refused', "The form field \"{$name}\" holds a Blob or a " .
                 'stream, which a form body cannot carry: pass its bytes.');
         }

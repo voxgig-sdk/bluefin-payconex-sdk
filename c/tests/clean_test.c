@@ -337,8 +337,8 @@ static bool signs(void) {
   return false;
 }
 
-static BluefinPayconexSDK* make_sdk_with(int sc, voxgig_value* cleanopts, Feature* extra,
-    voxgig_value* auth) {
+// The diagnostic features, each with a capturing sink.
+static voxgig_value* diagnostics(void) {
   voxgig_value* feature = v_map();
   for (size_t i = 0; FEATURES[i]; i++) {
     const char* name = FEATURES[i];
@@ -353,7 +353,10 @@ static BluefinPayconexSDK* make_sdk_with(int sc, voxgig_value* cleanopts, Featur
     else if (0 == strcmp(name, "cost")) setp(fopts, "sink", vfn(capture_fn, (void*)"cost"));
     setp(feature, name, fopts);
   }
+  return feature;
+}
 
+static voxgig_value* clean_block(voxgig_value* cleanopts) {
   voxgig_value* clean = cmap(1, "values", v_str(CANARY_VALUE));
   if (voxgig_is_map(cleanopts)) {
     voxgig_map* m = voxgig_as_map(cleanopts);
@@ -361,6 +364,22 @@ static BluefinPayconexSDK* make_sdk_with(int sc, voxgig_value* cleanopts, Featur
       setp(clean, m->entries[i].key, voxgig_retain(m->entries[i].value));
     }
   }
+  return clean;
+}
+
+static void extend(BluefinPayconexSDK* sdk, Feature* extra) {
+  // C options are pure data, so the extension feature is added after
+  // construction (the `extend` option of the ts client).
+  CaptureFeature* cf = (CaptureFeature*)calloc(1, sizeof(CaptureFeature));
+  cf->base.vt = &CAPTURE_VT;
+  sdk_features_push(sdk, (Feature*)cf);
+  if (extra) sdk_features_push(sdk, extra);
+}
+
+static BluefinPayconexSDK* make_sdk_with(int sc, voxgig_value* cleanopts, Feature* extra,
+    voxgig_value* auth) {
+  voxgig_value* feature = diagnostics();
+  voxgig_value* clean = clean_block(cleanopts);
 
   voxgig_value* opts = cmap(6,
     "apikey", v_str(CANARY_APIKEY),
@@ -371,14 +390,7 @@ static BluefinPayconexSDK* make_sdk_with(int sc, voxgig_value* cleanopts, Featur
     "system", cmap(1, "fetch", vfn(transport_fn, (void*)(intptr_t)sc)));
   if (auth) setp(opts, "auth", auth);
   BluefinPayconexSDK* sdk = bluefinpayconex_sdk_new(offline(opts), NULL);
-
-  // C options are pure data, so the extension feature is added after
-  // construction (the `extend` option of the ts client).
-  CaptureFeature* cf = (CaptureFeature*)calloc(1, sizeof(CaptureFeature));
-  cf->base.vt = &CAPTURE_VT;
-  sdk_features_push(sdk, (Feature*)cf);
-  if (extra) sdk_features_push(sdk, extra);
-
+  extend(sdk, extra);
   return sdk;
 }
 
@@ -1097,6 +1109,25 @@ static bool usable_op(Target* target) {
   return false;
 }
 
+// What a call on the point must carry: its path parameters, and the fields
+// its selector requires.
+static voxgig_value* call_match(voxgig_value* point) {
+  voxgig_value* mtch = v_map();
+  voxgig_value* params = getp(getp(point, "args"), "params");
+  for (size_t a = 0; v_is_list(params) && a < voxgig_as_list(params)->len; a++) {
+    const char* pname = get_str(voxgig_as_list(params)->items[a], "name");
+    if (pname) setp(mtch, pname, v_str("p1"));
+  }
+  voxgig_value* exist = getp(getp(point, "select"), "exist");
+  for (size_t a = 0; v_is_list(exist) && a < voxgig_as_list(exist)->len; a++) {
+    voxgig_value* f = voxgig_as_list(exist)->items[a];
+    if (voxgig_is_string(f) && v_is_noval(getp(mtch, voxgig_as_string(f)))) {
+      setp(mtch, voxgig_as_string(f), v_str("p1"));
+    }
+  }
+  return mtch;
+}
+
 // The first operation with a point that sends a raw body the model marks
 // binary, with every path parameter of that point filled in, and the media
 // type the point declares.
@@ -1117,12 +1148,7 @@ static bool binary_op(Target* target, const char** media) {
       if (!v_str_eq(getp(body, "kind"), "raw") || !get_bool(body, "binary", &binary) || !binary) {
         continue;
       }
-      voxgig_value* mtch = v_map();
-      voxgig_value* params = getp(getp(pl->items[p], "args"), "params");
-      for (size_t a = 0; v_is_list(params) && a < voxgig_as_list(params)->len; a++) {
-        const char* pname = get_str(voxgig_as_list(params)->items[a], "name");
-        if (pname) setp(mtch, pname, v_str("p1"));
-      }
+      voxgig_value* mtch = call_match(pl->items[p]);
       voxgig_value* action = getp(getp(pl->items[p], "select"), "$action");
       if (!v_is_noval(action) && !v_is_null(action)) setp(mtch, "$action", action);
       target->fn = CANDIDATES[i].fn;
@@ -1355,14 +1381,25 @@ static void response_sweep(Target* op) {
         "with clean off a carried response of bytes stays");
 }
 
+// This SDK ships no binary handle: no slot moves bytes.
+static void build_cap_forms(void) {
+}
+
+static void capability_sweep(void) {
+  printf("clean: capability skipped, this SDK declares no binary slot\n");
+  printf("clean: capability swept 0 surface(s), 0 leak(s)\n");
+}
+
 int main(void) {
   build_forms();
   build_content_forms();
+  build_cap_forms();
 
   Target target;
   if (!usable_op(&target)) {
     printf("SKIP: no operation of this SDK completes against a plain 200; nothing to sweep\n");
     sweep_content();
+    capability_sweep();
     TEST_SUMMARY("clean");
   }
   Target* op = &target;
@@ -1631,6 +1668,9 @@ int main(void) {
 
   // Nor a response of bytes.
   response_sweep(op);
+
+  // Nor a capability URL a transfer was redirected to.
+  capability_sweep();
 
   TEST_SUMMARY("clean");
 }

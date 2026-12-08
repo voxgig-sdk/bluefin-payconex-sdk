@@ -111,6 +111,7 @@ const utility_1 = require("../../utility");
         const iframe_instance_ref01_data_dt0 = (await iframe_instance_ref01_ent.load(iframe_instance_ref01_match_dt0)).data();
         (0, node_assert_1.default)(iframe_instance_ref01_data_dt0.id === iframe_instance_ref01_data.id);
     });
+    // <[SLOT:file]>
 });
 // main.kit.test.live.strict is true (the default is true): a live
 // request that fails, or a live test missing an input it needs,

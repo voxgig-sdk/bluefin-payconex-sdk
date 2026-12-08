@@ -59,115 +59,115 @@ my $client = BluefinPayconexSDK->test();
 
 ### Instance Methods
 
-#### `Account($data)`
+#### `Account($entopts)`
 
 Create a new `Account` entity instance. Pass `undef` for none.
 Its `active` member is an entity option; any other member starts the
 entity's match, such as a parent path parameter.
 
-#### `AccountUpdaterScheduleWithResult($data)`
+#### `AccountUpdaterScheduleWithResult($entopts)`
 
 Create a new `AccountUpdaterScheduleWithResult` entity instance. Pass `undef` for none.
 Its `active` member is an entity option; any other member starts the
 entity's match, such as a parent path parameter.
 
-#### `AccountUpdaterSubscriptionWithResult($data)`
+#### `AccountUpdaterSubscriptionWithResult($entopts)`
 
 Create a new `AccountUpdaterSubscriptionWithResult` entity instance. Pass `undef` for none.
 Its `active` member is an entity option; any other member starts the
 entity's match, such as a parent path parameter.
 
-#### `AccountUpdaterUpdate($data)`
+#### `AccountUpdaterUpdate($entopts)`
 
 Create a new `AccountUpdaterUpdate` entity instance. Pass `undef` for none.
 Its `active` member is an entity option; any other member starts the
 entity's match, such as a parent path parameter.
 
-#### `ApiKey($data)`
+#### `ApiKey($entopts)`
 
 Create a new `ApiKey` entity instance. Pass `undef` for none.
 Its `active` member is an entity option; any other member starts the
 entity's match, such as a parent path parameter.
 
-#### `ApiKeyScope($data)`
+#### `ApiKeyScope($entopts)`
 
 Create a new `ApiKeyScope` entity instance. Pass `undef` for none.
 Its `active` member is an entity option; any other member starts the
 entity's match, such as a parent path parameter.
 
-#### `ApplePayMerchantDetail($data)`
+#### `ApplePayMerchantDetail($entopts)`
 
 Create a new `ApplePayMerchantDetail` entity instance. Pass `undef` for none.
 Its `active` member is an entity option; any other member starts the
 entity's match, such as a parent path parameter.
 
-#### `ApplePaySession($data)`
+#### `ApplePaySession($entopts)`
 
 Create a new `ApplePaySession` entity instance. Pass `undef` for none.
 Its `active` member is an entity option; any other member starts the
 entity's match, such as a parent path parameter.
 
-#### `DynamicDescriptor($data)`
+#### `DynamicDescriptor($entopts)`
 
 Create a new `DynamicDescriptor` entity instance. Pass `undef` for none.
 Its `active` member is an entity option; any other member starts the
 entity's match, such as a parent path parameter.
 
-#### `Iframe($data)`
+#### `Iframe($entopts)`
 
 Create a new `Iframe` entity instance. Pass `undef` for none.
 Its `active` member is an entity option; any other member starts the
 entity's match, such as a parent path parameter.
 
-#### `IframeInstance($data)`
+#### `IframeInstance($entopts)`
 
 Create a new `IframeInstance` entity instance. Pass `undef` for none.
 Its `active` member is an entity option; any other member starts the
 entity's match, such as a parent path parameter.
 
-#### `N3D($data)`
+#### `N3D($entopts)`
 
 Create a new `N3D` entity instance. Pass `undef` for none.
 Its `active` member is an entity option; any other member starts the
 entity's match, such as a parent path parameter.
 
-#### `Record($data)`
+#### `Record($entopts)`
 
 Create a new `Record` entity instance. Pass `undef` for none.
 Its `active` member is an entity option; any other member starts the
 entity's match, such as a parent path parameter.
 
-#### `Subscription($data)`
+#### `Subscription($entopts)`
 
 Create a new `Subscription` entity instance. Pass `undef` for none.
 Its `active` member is an entity option; any other member starts the
 entity's match, such as a parent path parameter.
 
-#### `ThreeDSecureBrowserAuthenticate($data)`
+#### `ThreeDSecureBrowserAuthenticate($entopts)`
 
 Create a new `ThreeDSecureBrowserAuthenticate` entity instance. Pass `undef` for none.
 Its `active` member is an entity option; any other member starts the
 entity's match, such as a parent path parameter.
 
-#### `ThreeDSecureBrowserInit($data)`
+#### `ThreeDSecureBrowserInit($entopts)`
 
 Create a new `ThreeDSecureBrowserInit` entity instance. Pass `undef` for none.
 Its `active` member is an entity option; any other member starts the
 entity's match, such as a parent path parameter.
 
-#### `TransactionDetail($data)`
+#### `TransactionDetail($entopts)`
 
 Create a new `TransactionDetail` entity instance. Pass `undef` for none.
 Its `active` member is an entity option; any other member starts the
 entity's match, such as a parent path parameter.
 
-#### `TransactionMeta($data)`
+#### `TransactionMeta($entopts)`
 
 Create a new `TransactionMeta` entity instance. Pass `undef` for none.
 Its `active` member is an entity option; any other member starts the
 entity's match, such as a parent path parameter.
 
-#### `Webhook($data)`
+#### `Webhook($entopts)`
 
 Create a new `Webhook` entity instance. Pass `undef` for none.
 Its `active` member is an entity option; any other member starts the
@@ -2009,6 +2009,7 @@ Test transport.
 
 | Option | Type |
 |---|---|
+| `binary` | map |
 | `entity` | map |
 | `net` | map |
 

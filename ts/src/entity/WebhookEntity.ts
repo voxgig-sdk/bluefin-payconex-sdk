@@ -41,6 +41,7 @@ class WebhookEntity extends BluefinPayconexEntityBase<Webhook> {
 
 
 
+
   async load(this: any, reqmatch?: WebhookLoadMatch, ctrl?: Control): Promise<WebhookEntity> {
 
     const utility = this._utility

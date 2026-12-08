@@ -25,6 +25,7 @@ class TransactionMetaEntity extends BluefinPayconexEntityBase {
 
 
 
+
   /**
    * @param {TransactionMetaCreateData} [reqdata]
    * @param {Object} [ctrl]

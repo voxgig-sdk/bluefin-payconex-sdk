@@ -16,6 +16,8 @@ typedef struct apple_pay_session_entity {
   Context* entctx;
   // Set when a remove marks this instance deleted.
   bool deleted;
+  // The binary feature's record of this instance, where it is a session.
+  BinarySessionState* session;
 } apple_pay_session_entity;
 
 typedef void (*apple_pay_session_postdone_fn)(apple_pay_session_entity* self, Context* ctx);
@@ -40,6 +42,7 @@ static Entity* apple_pay_session_update_with(Entity* e, voxgig_value* reqdata, c
 static Entity* apple_pay_session_patch_with(Entity* e, voxgig_value* reqdata, const BinaryField* sources,
                                   size_t nsources, voxgig_value* ctrl, PNError** err);
 static const BinarySlotDef* apple_pay_session_binary_slots(Entity* e, size_t* n);
+static BluefinPayconexSDK* apple_pay_session_client(Entity* e);
 static void apple_pay_session_mark_deleted(Entity* e);
 static bool apple_pay_session_deleted(Entity* e);
 
@@ -231,6 +234,10 @@ voxgig_value* apple_pay_session_stream(Entity* e, const char* action, voxgig_val
   return apple_pay_session_stream_items(done_util(ctx, err), err);
 }
 
+static BluefinPayconexSDK* apple_pay_session_client(Entity* e) {
+  return ((apple_pay_session_entity*)e)->client;
+}
+
 static const char* apple_pay_session_get_name(Entity* e) {
   return ((apple_pay_session_entity*)e)->name;
 }
@@ -356,6 +363,11 @@ static const BinarySlotDef* apple_pay_session_binary_slots(Entity* e, size_t* n)
   return NULL;
 }
 
+
+static BinarySessionState** apple_pay_session_session_state(Entity* e) {
+  return &((apple_pay_session_entity*)e)->session;
+}
+
 // A remove resolves to the entity, marked deleted. The instance KEEPS the
 // data it held - a caller can still read what was deleted - but it is no
 // longer a live record.
@@ -384,4 +396,7 @@ static const EntityVT apple_pay_session_VT = {
   apple_pay_session_update_with,
   apple_pay_session_patch_with,
   apple_pay_session_binary_slots,
+  apple_pay_session_client,
+  NULL,
+  apple_pay_session_session_state,
 };

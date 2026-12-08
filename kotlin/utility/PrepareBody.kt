@@ -1,6 +1,7 @@
 package voxgig.bluefinpayconexsdk.utility
 
 import voxgig.bluefinpayconexsdk.core.BinarySource
+import voxgig.bluefinpayconexsdk.core.BinarySourceBase
 import voxgig.bluefinpayconexsdk.core.Context
 import voxgig.bluefinpayconexsdk.core.EncodeFn
 import voxgig.bluefinpayconexsdk.utility.struct.Struct
@@ -11,7 +12,9 @@ fun prepareBody(ctx: Context): Any? {
 
     if (Media.isRawRequest(ctx.point)) {
       val raw = ctx.sources?.get(Media.RAW_BODY)
-      return Media.rawBody(if (raw is BinarySource) raw.data else raw)
+      if (raw is BinarySource) return raw.data
+      if (raw is BinarySourceBase) return BodyPlan(listOf(raw), raw.type)
+      return Media.rawBody(ctx, raw)
     }
 
     val body = ctx.utility!!.transformRequest(ctx)

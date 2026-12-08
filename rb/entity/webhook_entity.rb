@@ -46,6 +46,12 @@ module BluefinPayconex
       @_name
     end
 
+    def get_client
+      @_client
+    end
+
+    
+
     
 
     # The entity serialises and prints as its data (clean honours `to_h`),
@@ -81,6 +87,12 @@ module BluefinPayconex
     end
 
     def data_set(args)
+      stray = BluefinPayconexUtilities.source_at(args, "", 0, [])
+      unless stray.nil?
+        raise BluefinPayconexError.new("A binary source was passed to data() in \"#{stray}\": a record never " \
+          "holds one. Send it with the operation that declares the field, or with " \
+          "entity.binary(slot).put.", code: "binary_source_refused")
+      end
       unless args.nil?
         @_data = BluefinPayconexStruct.clone(args)
         @_utility.feature_hook.call(@_entctx, "SetData")

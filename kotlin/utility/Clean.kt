@@ -9,6 +9,7 @@ import java.nio.charset.StandardCharsets
 import java.util.Base64
 
 import voxgig.bluefinpayconexsdk.core.BinarySource
+import voxgig.bluefinpayconexsdk.core.BinarySourceBase
 import voxgig.bluefinpayconexsdk.core.Context
 import voxgig.bluefinpayconexsdk.core.Entity
 import voxgig.bluefinpayconexsdk.core.Helpers
@@ -466,7 +467,10 @@ private fun snapshot(
     return cfg.mask
   }
 
-  if (v is BinarySource) {
+  if (v is BinarySourceBase) {
+    return v.describe()
+  }
+  if (v is BodyPlan) {
     return v.describe()
   }
 

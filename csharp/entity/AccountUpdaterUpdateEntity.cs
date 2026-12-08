@@ -17,6 +17,7 @@ public class AccountUpdaterUpdateEntity : BluefinPayconexEntityBase
     }
 
 
+
     // (load not defined by this API - base class throws UnsupportedOp)
 
     public override object? List(Dictionary<string, object?>? reqmatch,

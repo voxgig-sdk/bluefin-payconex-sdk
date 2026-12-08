@@ -70,6 +70,7 @@ const utility_1 = require("../../utility");
         const select = struct.select;
         let account_ref01_data = Object.values(setup.data.existing.account)[0];
     });
+    // <[SLOT:file]>
 });
 // main.kit.test.live.strict is true (the default is true): a live
 // request that fails, or a live test missing an input it needs,

@@ -16,6 +16,8 @@ typedef struct dynamic_descriptor_entity {
   Context* entctx;
   // Set when a remove marks this instance deleted.
   bool deleted;
+  // The binary feature's record of this instance, where it is a session.
+  BinarySessionState* session;
 } dynamic_descriptor_entity;
 
 typedef void (*dynamic_descriptor_postdone_fn)(dynamic_descriptor_entity* self, Context* ctx);
@@ -40,6 +42,7 @@ static Entity* dynamic_descriptor_update_with(Entity* e, voxgig_value* reqdata, 
 static Entity* dynamic_descriptor_patch_with(Entity* e, voxgig_value* reqdata, const BinaryField* sources,
                                   size_t nsources, voxgig_value* ctrl, PNError** err);
 static const BinarySlotDef* dynamic_descriptor_binary_slots(Entity* e, size_t* n);
+static BluefinPayconexSDK* dynamic_descriptor_client(Entity* e);
 static void dynamic_descriptor_mark_deleted(Entity* e);
 static bool dynamic_descriptor_deleted(Entity* e);
 
@@ -229,6 +232,10 @@ voxgig_value* dynamic_descriptor_stream(Entity* e, const char* action, voxgig_va
   }
 
   return dynamic_descriptor_stream_items(done_util(ctx, err), err);
+}
+
+static BluefinPayconexSDK* dynamic_descriptor_client(Entity* e) {
+  return ((dynamic_descriptor_entity*)e)->client;
 }
 
 static const char* dynamic_descriptor_get_name(Entity* e) {
@@ -478,6 +485,11 @@ static const BinarySlotDef* dynamic_descriptor_binary_slots(Entity* e, size_t* n
   return NULL;
 }
 
+
+static BinarySessionState** dynamic_descriptor_session_state(Entity* e) {
+  return &((dynamic_descriptor_entity*)e)->session;
+}
+
 // A remove resolves to the entity, marked deleted. The instance KEEPS the
 // data it held - a caller can still read what was deleted - but it is no
 // longer a live record.
@@ -506,4 +518,7 @@ static const EntityVT dynamic_descriptor_VT = {
   dynamic_descriptor_update_with,
   dynamic_descriptor_patch_with,
   dynamic_descriptor_binary_slots,
+  dynamic_descriptor_client,
+  NULL,
+  dynamic_descriptor_session_state,
 };

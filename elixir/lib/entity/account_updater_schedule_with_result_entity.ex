@@ -21,6 +21,8 @@ defmodule BluefinPayconex.Entity.AccountUpdaterScheduleWithResult do
 
   
 
+  
+
   # Streaming operation (see EntityBase.stream): runs `action` through the
   # pipeline and returns a lazy Stream over result items.
   def stream(ent, action, args \\ nil, callopts \\ nil),

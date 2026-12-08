@@ -47,6 +47,8 @@ pub const IframeInstanceEntity = struct {
     entctx: ?*Context = null,
     // Set when a remove marks this instance deleted.
     deleted: bool = false,
+    binary_info: binmod.SlotInfos = .empty,
+    binary_tokens: binmod.SlotTokens = .empty,
 
     // `active` is the one entity option; any other member of the accessor's
     // argument starts the match, so an argument holding `planet_id` names the parent.
@@ -315,11 +317,10 @@ pub const IframeInstanceEntity = struct {
 
     // ---- CRUD operations ----
 
-
     pub fn load(self: *IframeInstanceEntity, reqmatch: Value, ctrl: Value) EntResult {
         return self.load_with(reqmatch, ctrl, .{});
     }
-    
+
     pub fn load_with(self: *IframeInstanceEntity, reqmatch: Value, ctrl: Value, opwith: binmod.OpWith) EntResult {
         const ctx = self.utility.make_context(CtxSpec{
             .opname = "load",
@@ -332,7 +333,7 @@ pub const IframeInstanceEntity = struct {
         }, self.ent_ctx());
         return self.run_op_ent(ctx, load_post_done);
     }
-    
+
     fn load_post_done(self: *IframeInstanceEntity, ctx: *Context) void {
         if (ctx.result) |result| {
             const resmatch = result.resmatch;
@@ -344,7 +345,6 @@ pub const IframeInstanceEntity = struct {
             }
         }
     }
-    
 
     pub fn list(self: *IframeInstanceEntity, _reqmatch: Value, _ctrl: Value) EntListResult {
         _ = _reqmatch;
@@ -352,11 +352,10 @@ pub const IframeInstanceEntity = struct {
         return .{ .err = h.unsupported_op("list", self.name) };
     }
 
-
     pub fn create(self: *IframeInstanceEntity, reqdata: Value, ctrl: Value) EntResult {
         return self.create_with(reqdata, ctrl, .{});
     }
-    
+
     pub fn create_with(self: *IframeInstanceEntity, reqdata: Value, ctrl: Value, opwith: binmod.OpWith) EntResult {
         const ctx = self.utility.make_context(CtxSpec{
             .opname = "create",
@@ -369,7 +368,7 @@ pub const IframeInstanceEntity = struct {
         }, self.ent_ctx());
         return self.run_op_ent(ctx, create_post_done);
     }
-    
+
     fn create_post_done(self: *IframeInstanceEntity, ctx: *Context) void {
         if (ctx.result) |result| {
             const resdata = result.resdata;
@@ -379,7 +378,6 @@ pub const IframeInstanceEntity = struct {
             }
         }
     }
-    
 
     pub fn update(self: *IframeInstanceEntity, _reqdata: Value, _ctrl: Value) EntResult {
         _ = _reqdata;
@@ -412,5 +410,4 @@ pub const IframeInstanceEntity = struct {
         _ = _ctrl;
         return .{ .err = h.unsupported_op("remove", self.name) };
     }
-
 };

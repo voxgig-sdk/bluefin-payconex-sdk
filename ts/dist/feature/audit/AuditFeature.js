@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.AuditFeature = void 0;
 const BaseFeature_1 = require("../base/BaseFeature");
 const OpKeyUtility_1 = require("../../utility/OpKeyUtility");
+const TransferUtility_1 = require("../../utility/TransferUtility");
 class AuditFeature extends BaseFeature_1.BaseFeature {
     version = '0.0.1';
     name = 'audit';
@@ -51,6 +52,16 @@ class AuditFeature extends BaseFeature_1.BaseFeature {
         const action = (0, OpKeyUtility_1.opAction)(ctx);
         if (null != action) {
             entry.action = action;
+        }
+        const moved = (0, TransferUtility_1.transferMoved)(ctx);
+        if (null != moved) {
+            entry.slot = moved.slot;
+            if ('number' === typeof moved.bytes) {
+                entry.bytes = moved.bytes;
+            }
+            if (true === moved.streamed) {
+                entry.streamed = true;
+            }
         }
         const record = ctx.utility.clean(ctx, entry);
         const client = this._client;

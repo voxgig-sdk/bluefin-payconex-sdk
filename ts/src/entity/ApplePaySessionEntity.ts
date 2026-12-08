@@ -39,6 +39,7 @@ class ApplePaySessionEntity extends BluefinPayconexEntityBase<ApplePaySession> {
 
 
 
+
   async create(this: any, reqdata?: ApplePaySessionCreateData, ctrl?: Control): Promise<ApplePaySessionEntity> {
 
     const utility = this._utility

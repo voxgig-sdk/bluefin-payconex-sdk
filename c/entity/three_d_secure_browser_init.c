@@ -16,6 +16,8 @@ typedef struct three_d_secure_browser_init_entity {
   Context* entctx;
   // Set when a remove marks this instance deleted.
   bool deleted;
+  // The binary feature's record of this instance, where it is a session.
+  BinarySessionState* session;
 } three_d_secure_browser_init_entity;
 
 typedef void (*three_d_secure_browser_init_postdone_fn)(three_d_secure_browser_init_entity* self, Context* ctx);
@@ -40,6 +42,7 @@ static Entity* three_d_secure_browser_init_update_with(Entity* e, voxgig_value* 
 static Entity* three_d_secure_browser_init_patch_with(Entity* e, voxgig_value* reqdata, const BinaryField* sources,
                                   size_t nsources, voxgig_value* ctrl, PNError** err);
 static const BinarySlotDef* three_d_secure_browser_init_binary_slots(Entity* e, size_t* n);
+static BluefinPayconexSDK* three_d_secure_browser_init_client(Entity* e);
 static void three_d_secure_browser_init_mark_deleted(Entity* e);
 static bool three_d_secure_browser_init_deleted(Entity* e);
 
@@ -231,6 +234,10 @@ voxgig_value* three_d_secure_browser_init_stream(Entity* e, const char* action, 
   return three_d_secure_browser_init_stream_items(done_util(ctx, err), err);
 }
 
+static BluefinPayconexSDK* three_d_secure_browser_init_client(Entity* e) {
+  return ((three_d_secure_browser_init_entity*)e)->client;
+}
+
 static const char* three_d_secure_browser_init_get_name(Entity* e) {
   return ((three_d_secure_browser_init_entity*)e)->name;
 }
@@ -356,6 +363,11 @@ static const BinarySlotDef* three_d_secure_browser_init_binary_slots(Entity* e, 
   return NULL;
 }
 
+
+static BinarySessionState** three_d_secure_browser_init_session_state(Entity* e) {
+  return &((three_d_secure_browser_init_entity*)e)->session;
+}
+
 // A remove resolves to the entity, marked deleted. The instance KEEPS the
 // data it held - a caller can still read what was deleted - but it is no
 // longer a live record.
@@ -384,4 +396,7 @@ static const EntityVT three_d_secure_browser_init_VT = {
   three_d_secure_browser_init_update_with,
   three_d_secure_browser_init_patch_with,
   three_d_secure_browser_init_binary_slots,
+  three_d_secure_browser_init_client,
+  NULL,
+  three_d_secure_browser_init_session_state,
 };

@@ -23,6 +23,7 @@ class DynamicDescriptorEntity extends BluefinPayconexEntityBase {
 
 
 
+
   /**
    * @param {DynamicDescriptorLoadMatch} [reqmatch]
    * @param {Object} [ctrl]

@@ -23,6 +23,7 @@ class ApplePayMerchantDetailEntity extends BluefinPayconexEntityBase {
 
 
 
+
   /**
    * @param {ApplePayMerchantDetailLoadMatch} [reqmatch]
    * @param {Object} [ctrl]

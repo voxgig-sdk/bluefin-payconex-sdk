@@ -179,6 +179,7 @@ local function make_config()
           ["active"] = false,
         },
         ["optspec"] = {
+          ["binary"] = "`$MAP`",
           ["entity"] = "`$MAP`",
           ["net"] = "`$MAP`",
         },

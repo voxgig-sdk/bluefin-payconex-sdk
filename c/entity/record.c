@@ -16,6 +16,8 @@ typedef struct record_entity {
   Context* entctx;
   // Set when a remove marks this instance deleted.
   bool deleted;
+  // The binary feature's record of this instance, where it is a session.
+  BinarySessionState* session;
 } record_entity;
 
 typedef void (*record_postdone_fn)(record_entity* self, Context* ctx);
@@ -40,6 +42,7 @@ static Entity* record_update_with(Entity* e, voxgig_value* reqdata, const Binary
 static Entity* record_patch_with(Entity* e, voxgig_value* reqdata, const BinaryField* sources,
                                   size_t nsources, voxgig_value* ctrl, PNError** err);
 static const BinarySlotDef* record_binary_slots(Entity* e, size_t* n);
+static BluefinPayconexSDK* record_client(Entity* e);
 static void record_mark_deleted(Entity* e);
 static bool record_deleted(Entity* e);
 
@@ -231,6 +234,10 @@ voxgig_value* record_stream(Entity* e, const char* action, voxgig_value* args,
   return record_stream_items(done_util(ctx, err), err);
 }
 
+static BluefinPayconexSDK* record_client(Entity* e) {
+  return ((record_entity*)e)->client;
+}
+
 static const char* record_get_name(Entity* e) {
   return ((record_entity*)e)->name;
 }
@@ -360,6 +367,11 @@ static const BinarySlotDef* record_binary_slots(Entity* e, size_t* n) {
   return NULL;
 }
 
+
+static BinarySessionState** record_session_state(Entity* e) {
+  return &((record_entity*)e)->session;
+}
+
 // A remove resolves to the entity, marked deleted. The instance KEEPS the
 // data it held - a caller can still read what was deleted - but it is no
 // longer a live record.
@@ -388,4 +400,7 @@ static const EntityVT record_VT = {
   record_update_with,
   record_patch_with,
   record_binary_slots,
+  record_client,
+  NULL,
+  record_session_state,
 };

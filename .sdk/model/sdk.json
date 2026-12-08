@@ -10,6 +10,9 @@
         "url": ""
       },
       "config": {
+        "auth": {
+          "required": true
+        },
         "docs_order": [
           "ts",
           "py",
@@ -6999,6 +7002,7 @@
               "active": false
             },
             "optspec": {
+              "binary": "`$MAP`",
               "entity": "`$MAP`",
               "net": "`$MAP`"
             },
@@ -8315,139 +8319,173 @@
       "optdoc": {
         "allow.method": {
           "credential": false,
-          "desc": "The HTTP methods the client may send, comma-separated."
+          "desc": "The HTTP methods the client may send, comma-separated.",
+          "required": ""
         },
         "allow.op": {
           "credential": false,
-          "desc": "The operations the client may call, comma-separated, each an operation key such as `load` or `<entity>.<op>`."
+          "desc": "The operations the client may call, comma-separated, each an operation key such as `load` or `<entity>.<op>`.",
+          "required": ""
         },
         "apikey": {
           "credential": true,
-          "desc": "The API key the client authenticates with."
+          "desc": "The API key the client authenticates with.",
+          "required": ""
         },
         "auth": {
           "credential": false,
-          "desc": "How the client sends its credential, set key by key in the `auth.*` rows. Null sends no credential, so a client that calls only endpoints needing none is created without one."
+          "desc": "How the client sends its credential, set key by key in the `auth.*` rows. Null sends no credential, even where one is set.",
+          "required": "How the client sends its credential, set key by key in the `auth.*` rows. Null sends no credential, so a client that calls only endpoints needing none is created without one."
         },
         "auth.basic": {
           "credential": false,
-          "desc": "Whether the API key is sent as an HTTP Basic credential."
+          "desc": "Whether the API key is sent as an HTTP Basic credential.",
+          "required": ""
         },
         "auth.in": {
           "credential": false,
-          "desc": "Where the credential is sent: `header`, `query` or `cookie`. Empty is the header."
+          "desc": "Where the credential is sent: `header`, `query` or `cookie`. Empty is the header.",
+          "required": ""
         },
         "auth.name": {
           "credential": false,
-          "desc": "The header, query parameter or cookie that carries the credential. Empty is the name the API declares."
+          "desc": "The header, query parameter or cookie that carries the credential. Empty is the name the API declares.",
+          "required": ""
         },
         "auth.prefix": {
           "credential": false,
-          "desc": "The scheme word sent before the credential, such as `Bearer`. Empty sends the credential alone."
+          "desc": "The scheme word sent before the credential, such as `Bearer`. Empty sends the credential alone.",
+          "required": ""
         },
         "auth.scheme": {
           "credential": false,
-          "desc": "The security scheme the client authenticates with, by the name the API declares or by a kind only one scheme has: basic, key or hmac. Empty is the scheme of the server the client uses, else the API's own."
+          "desc": "The security scheme the client authenticates with, by the name the API declares or by a kind only one scheme has: basic, key or hmac. Empty is the scheme of the server the client uses, else the API's own.",
+          "required": ""
         },
         "base": {
           "credential": false,
-          "desc": "The base URL every request path is joined to."
+          "desc": "The base URL every request path is joined to.",
+          "required": ""
         },
         "clean.active": {
           "credential": false,
-          "desc": "Whether the client masks credentials in everything it emits."
+          "desc": "Whether the client masks credentials in everything it emits.",
+          "required": ""
         },
         "clean.hint": {
           "credential": false,
-          "desc": "How many trailing characters of a masked value stay visible."
+          "desc": "How many trailing characters of a masked value stay visible.",
+          "required": ""
         },
         "clean.keys": {
           "credential": false,
-          "desc": "Field names whose values are masked, comma-separated, matched by containment ignoring case, `-` and `_`."
+          "desc": "Field names whose values are masked, comma-separated, matched by containment ignoring case, `-` and `_`.",
+          "required": ""
         },
         "clean.mask": {
           "credential": false,
-          "desc": "The text that replaces a masked value."
+          "desc": "The text that replaces a masked value.",
+          "required": ""
         },
         "clean.min": {
           "credential": false,
-          "desc": "The length of the shortest value the client registers for masking."
+          "desc": "The length of the shortest value the client registers for masking.",
+          "required": ""
         },
         "clean.values": {
           "credential": false,
-          "desc": "Further values to mask wherever they appear, comma-separated."
+          "desc": "Further values to mask wherever they appear, comma-separated.",
+          "required": ""
         },
         "entity": {
           "credential": false,
-          "desc": "Settings per entity, keyed by entity name."
+          "desc": "Settings per entity, keyed by entity name.",
+          "required": ""
         },
         "extend": {
           "credential": false,
-          "desc": "Feature instances to add to the client, beside those its options switch on."
+          "desc": "Feature instances to add to the client, beside those its options switch on.",
+          "required": ""
         },
         "feature": {
           "credential": false,
-          "desc": "Settings per feature, keyed by feature name. Each feature lists its own options."
+          "desc": "Settings per feature, keyed by feature name. Each feature lists its own options.",
+          "required": ""
         },
         "headers": {
           "credential": false,
-          "desc": "Headers sent with every request, keyed by header name."
+          "desc": "Headers sent with every request, keyed by header name.",
+          "required": ""
         },
         "maxBuffer": {
           "credential": false,
-          "desc": "The most bytes a response body read into memory may hold. Unset, the client allows 16 MiB."
+          "desc": "The most bytes a response body read into memory may hold. Unset, the client allows 16 MiB.",
+          "required": ""
         },
         "params": {
           "credential": false,
-          "desc": "Default values for path and query parameters, keyed by parameter name. A value given on the call or the entity wins, and an operation never receives a parameter it does not declare."
+          "desc": "Default values for path and query parameters, keyed by parameter name. A value given on the call or the entity wins, and an operation never receives a parameter it does not declare.",
+          "required": ""
         },
         "prefix": {
           "credential": false,
-          "desc": "A path added before every request path."
+          "desc": "A path added before every request path.",
+          "required": ""
         },
         "secret": {
           "credential": true,
-          "desc": "The API secret: the password sent with the API key as an HTTP Basic credential, or the key a signing scheme signs each request with."
+          "desc": "The API secret: the password sent with the API key as an HTTP Basic credential, or the key a signing scheme signs each request with.",
+          "required": ""
         },
         "server": {
           "credential": false,
-          "desc": "The name of a declared server, or values for the variables in the base URL keyed by variable name. A non-empty `base` wins."
+          "desc": "The name of a declared server, or values for the variables in the base URL keyed by variable name. A non-empty `base` wins.",
+          "required": ""
         },
         "suffix": {
           "credential": false,
-          "desc": "A path added after every request path."
+          "desc": "A path added after every request path.",
+          "required": ""
         },
         "system.fetch": {
           "credential": false,
-          "desc": "A transport function the client sends every request through, in place of its own."
+          "desc": "A transport function the client sends every request through, in place of its own.",
+          "required": ""
         },
         "system.nonce": {
           "credential": false,
-          "desc": "The nonce a signed request carries. Read in test mode only, to pin a signature."
+          "desc": "The nonce a signed request carries. Read in test mode only, to pin a signature.",
+          "required": ""
         },
         "system.now": {
           "credential": false,
-          "desc": "The time a signed request is stamped with, in seconds since the epoch. Read in test mode only, to pin a signature."
+          "desc": "The time a signed request is stamped with, in seconds since the epoch. Read in test mode only, to pin a signature.",
+          "required": ""
         },
         "test.active": {
           "credential": false,
-          "desc": "Whether the client is in test mode."
+          "desc": "Whether the client is in test mode.",
+          "required": ""
         },
         "test.entity": {
           "credential": false,
-          "desc": "Test-mode settings, keyed by entity name."
+          "desc": "Test-mode settings, keyed by entity name.",
+          "required": ""
         },
         "tls.ca": {
           "credential": false,
-          "desc": "A PEM certificate authority, trusted in place of the system's."
+          "desc": "A PEM certificate authority, trusted in place of the system's.",
+          "required": ""
         },
         "tls.fingerprint": {
           "credential": false,
-          "desc": "The SHA-256 fingerprint of the one server certificate to trust."
+          "desc": "The SHA-256 fingerprint of the one server certificate to trust.",
+          "required": ""
         },
         "utility": {
           "credential": false,
-          "desc": "Utilities to use in place of the client's own, keyed by utility name."
+          "desc": "Utilities to use in place of the client's own, keyed by utility name.",
+          "required": ""
         }
       },
       "option": {},
@@ -8574,7 +8612,7 @@
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "codec": {
-            "tier": "encoded"
+            "tier": "resumable"
           },
           "comment": {
             "line": "//"
@@ -8617,6 +8655,7 @@
           },
           "package": "@voxgig/sdkgen",
           "provides": {
+            "binary": true,
             "schema": true,
             "sekreto": true,
             "sign": true
@@ -8666,7 +8705,7 @@
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "codec": {
-            "tier": "encoded"
+            "tier": "resumable"
           },
           "comment": {
             "line": ";"
@@ -8701,6 +8740,7 @@
           },
           "package": "@voxgig/sdkgen",
           "provides": {
+            "binary": true,
             "schema": true,
             "sekreto": true,
             "sign": true
@@ -8749,7 +8789,7 @@
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "codec": {
-            "tier": "encoded"
+            "tier": "resumable"
           },
           "comment": {
             "line": "//"
@@ -8789,6 +8829,7 @@
           },
           "package": "@voxgig/sdkgen",
           "provides": {
+            "binary": true,
             "schema": true,
             "sekreto": true,
             "sign": true
@@ -8838,7 +8879,7 @@
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "codec": {
-            "tier": "encoded"
+            "tier": "resumable"
           },
           "comment": {
             "line": "//"
@@ -8875,6 +8916,7 @@
           },
           "package": "@voxgig/sdkgen",
           "provides": {
+            "binary": true,
             "schema": true,
             "sekreto": true,
             "sign": true
@@ -9004,7 +9046,7 @@
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "codec": {
-            "tier": "encoded"
+            "tier": "resumable"
           },
           "comment": {
             "line": "#"
@@ -9039,6 +9081,7 @@
           },
           "package": "@voxgig/sdkgen",
           "provides": {
+            "binary": true,
             "schema": true,
             "sekreto": true,
             "sign": true
@@ -9089,7 +9132,7 @@
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "codec": {
-            "tier": "encoded"
+            "tier": "resumable"
           },
           "comment": {
             "line": "//"
@@ -9126,6 +9169,7 @@
           },
           "package": "@voxgig/sdkgen",
           "provides": {
+            "binary": true,
             "schema": true,
             "sekreto": true,
             "sign": true
@@ -9448,7 +9492,7 @@
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "codec": {
-            "tier": "encoded"
+            "tier": "resumable"
           },
           "comment": {
             "line": "//"
@@ -9485,6 +9529,7 @@
           },
           "package": "@voxgig/sdkgen",
           "provides": {
+            "binary": true,
             "schema": true,
             "sekreto": true,
             "sign": true
@@ -9535,7 +9580,7 @@
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "codec": {
-            "tier": "encoded"
+            "tier": "resumable"
           },
           "comment": {
             "line": "//"
@@ -9576,6 +9621,7 @@
           },
           "package": "@voxgig/sdkgen",
           "provides": {
+            "binary": true,
             "schema": true,
             "sekreto": true,
             "sign": true
@@ -9625,7 +9671,7 @@
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "codec": {
-            "tier": "encoded"
+            "tier": "resumable"
           },
           "comment": {
             "line": "//"
@@ -9662,6 +9708,7 @@
           },
           "package": "@voxgig/sdkgen",
           "provides": {
+            "binary": true,
             "schema": true,
             "sekreto": true,
             "sign": true
@@ -9802,7 +9849,7 @@
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "codec": {
-            "tier": "encoded"
+            "tier": "resumable"
           },
           "comment": {
             "line": "--"
@@ -9846,6 +9893,7 @@
           },
           "package": "@voxgig/sdkgen",
           "provides": {
+            "binary": true,
             "schema": true,
             "sekreto": true,
             "sign": true
@@ -9895,7 +9943,7 @@
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "codec": {
-            "tier": "encoded"
+            "tier": "resumable"
           },
           "comment": {
             "line": "//"
@@ -9911,6 +9959,7 @@
             "unix": [
               "clean",
               "test",
+              "test-binary",
               "test-codec",
               "test-concurrency",
               "test-corpus",
@@ -9938,6 +9987,7 @@
           },
           "package": "@voxgig/sdkgen",
           "provides": {
+            "binary": true,
             "schema": true,
             "sekreto": true,
             "sign": true
@@ -9987,7 +10037,7 @@
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "codec": {
-            "tier": "encoded"
+            "tier": "resumable"
           },
           "comment": {
             "line": "#"
@@ -10023,6 +10073,7 @@
           },
           "package": "@voxgig/sdkgen",
           "provides": {
+            "binary": true,
             "schema": true,
             "sekreto": true,
             "sign": true
@@ -10073,7 +10124,7 @@
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "codec": {
-            "tier": "encoded"
+            "tier": "resumable"
           },
           "comment": {
             "line": "//"
@@ -10109,6 +10160,7 @@
           },
           "package": "@voxgig/sdkgen",
           "provides": {
+            "binary": true,
             "schema": true,
             "sekreto": true,
             "sign": true
@@ -10159,7 +10211,7 @@
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "codec": {
-            "tier": "encoded"
+            "tier": "resumable"
           },
           "comment": {
             "line": "#"
@@ -10195,6 +10247,7 @@
           },
           "package": "@voxgig/sdkgen",
           "provides": {
+            "binary": true,
             "schema": true,
             "sekreto": true,
             "sign": true
@@ -10245,7 +10298,7 @@
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "codec": {
-            "tier": "encoded"
+            "tier": "resumable"
           },
           "comment": {
             "line": "#"
@@ -10287,6 +10340,7 @@
           },
           "package": "@voxgig/sdkgen",
           "provides": {
+            "binary": true,
             "schema": true,
             "sekreto": true,
             "sign": true
@@ -10337,7 +10391,7 @@
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "codec": {
-            "tier": "encoded"
+            "tier": "resumable"
           },
           "comment": {
             "line": "//"
@@ -10354,6 +10408,11 @@
               "kind": "prod",
               "version": "0.2"
             },
+            "ring": {
+              "active": true,
+              "kind": "prod",
+              "version": "0.17"
+            },
             "rustls": {
               "active": true,
               "default": false,
@@ -10367,6 +10426,10 @@
             },
             "ureq": {
               "active": true,
+              "default": false,
+              "features": [
+                "tls"
+              ],
               "kind": "prod",
               "version": "2"
             }
@@ -10401,6 +10464,7 @@
           },
           "package": "@voxgig/sdkgen",
           "provides": {
+            "binary": true,
             "schema": true,
             "sekreto": true,
             "sign": true
@@ -10450,7 +10514,7 @@
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "codec": {
-            "tier": "encoded"
+            "tier": "resumable"
           },
           "comment": {
             "line": "//"
@@ -10485,6 +10549,7 @@
           },
           "package": "@voxgig/sdkgen",
           "provides": {
+            "binary": true,
             "schema": true,
             "sekreto": true,
             "sign": true
@@ -10533,7 +10598,7 @@
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "codec": {
-            "tier": "encoded"
+            "tier": "streamed"
           },
           "comment": {
             "line": "//"
@@ -10570,6 +10635,7 @@
           },
           "package": "@voxgig/sdkgen",
           "provides": {
+            "binary": true,
             "schema": true,
             "sekreto": true,
             "sign": true
@@ -10617,7 +10683,7 @@
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "codec": {
-            "tier": "encoded"
+            "tier": "resumable"
           },
           "comment": {
             "line": "//"
@@ -10663,6 +10729,7 @@
           },
           "package": "@voxgig/sdkgen",
           "provides": {
+            "binary": true,
             "schema": true,
             "sekreto": true,
             "sign": true
@@ -10717,7 +10784,7 @@
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "codec": {
-            "tier": "encoded"
+            "tier": "resumable"
           },
           "comment": {
             "line": "//"
@@ -10753,6 +10820,7 @@
           },
           "package": "@voxgig/sdkgen",
           "provides": {
+            "binary": true,
             "schema": true,
             "sekreto": true,
             "sign": true

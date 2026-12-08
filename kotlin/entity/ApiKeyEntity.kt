@@ -19,6 +19,8 @@ class ApiKeyEntity(clientIn: SdkClient, entoptsIn: MutableMap<String, Any?>?) :
 
 
 
+
+
   override fun load(reqmatch: MutableMap<String, Any?>?, ctrl: MutableMap<String, Any?>?): Any? {
     val ctxmap = linkedMapOf<String, Any?>()
     ctxmap["opname"] = "load"

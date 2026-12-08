@@ -4,6 +4,7 @@ require('../../utility').loadEnvLocal(envlocal)
 
 const Path = require('node:path')
 const Fs = require('node:fs')
+const { createHash } = require('node:crypto')
 
 const { test, describe, afterEach } = require('node:test')
 const assert = require('node:assert')
@@ -15,6 +16,7 @@ const { BluefinPayconexSDK, BaseFeature, stdutil, config } = require('../../..')
 
 const {
   envOverride,
+  fileContent,
   liveClientOptions,
   liveDelay,
   makeCtrl,
@@ -66,6 +68,8 @@ describe('TransactionDetailEntity', async () => {
     let transaction_detail_ref01_data = Object.values(setup.data.existing.transaction_detail)[0]
 
   })
+
+  // <[SLOT:file]>
 })
 
 

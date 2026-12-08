@@ -190,6 +190,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
         "active": false
       },
       "optspec": {
+        "binary": "`$MAP`",
         "entity": "`$MAP`",
         "net": "`$MAP`"
       },
