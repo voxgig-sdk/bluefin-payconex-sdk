@@ -22,6 +22,14 @@
 # A published package name that does not follow the derivation:
 #
 #   main: kit: target: ts: publish: registry: package: '@scope/name'
+
+# A client made without its credential is refused at construction, with
+# auth_required, as issue #8 asked. From sdkgen 4.63.0 a generated client is
+# created with or without its credential unless the project asks for the
+# refusal here; 4.61.0 and 4.62.0 refuse without being asked, so the line
+# changes nothing until the SDK is regenerated on 4.63.0 or later.
+main: kit: config: auth: required: true
+
 # --- cedar: release version (written by cedar-regen.sh, do not hand-edit)
 # Per target, because sdkgen keys the version per target; identical across
 # them because cedar tags a repo at one version.
