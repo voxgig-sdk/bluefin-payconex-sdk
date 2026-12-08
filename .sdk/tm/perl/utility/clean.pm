@@ -209,7 +209,7 @@ sub binary_bodies {
       // BluefinPayconexHelpers::gp($ctx->{reqdata}, $BluefinPayconexUtilities::RAW_BODY);
     push @bodies, {
       'live' => $known->(BluefinPayconexHelpers::gp($ctx->{spec}, 'body'), $raw,
-        (BluefinPayconexUtilities::is_source($raw) ? $raw->data : undef)),
+        (BluefinPayconexUtilities::in_memory($raw) ? $raw->data : undef)),
       'type' => (defined $media && !ref $media ? $media : undef),
       'sized' => 1,
     };

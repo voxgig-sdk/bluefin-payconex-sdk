@@ -52,7 +52,8 @@ sub _file_part {
   my ($ctx, $name, $field, $value) = @_;
   my ($content, $filename, $type) = ($value, undef, undef);
   if (is_source($value)) {
-    ($content, $filename, $type) = ($value->data, _base_name($value->name), $value->type);
+    ($content, $filename, $type) =
+      (in_memory($value) ? $value->data : $value, _base_name($value->name), $value->type);
   }
   if (is_stream_value($content)) {
     return (undef, $ctx->make_error('binary_feature_inactive', 'The multipart field "' . $name
@@ -61,7 +62,8 @@ sub _file_part {
   my $media = BluefinPayconexHelpers::gp($field, 'media');
   $type //= defined $media && !ref $media ? $media : $OCTET_MEDIA;
   return ({ filename => $filename, type => $type,
-    content => BluefinPayconexBinary::to_bytes(item_text($content)) }, undef);
+    content => is_source($content) ? $content : BluefinPayconexBinary::to_bytes(item_text($content)) },
+    undef);
 }
 
 sub _text_part {
@@ -71,13 +73,14 @@ sub _text_part {
     content => BluefinPayconexBinary::to_bytes(item_text($value)) };
 }
 
-# Answers ({ type, body }, undef) or (undef, error); the body is bytes.
+# Answers ({ type, body }, undef) or (undef, error); the body is bytes, or a
+# body plan when a part is a source read as it is sent.
 # (BluefinPayconexContext $ctx, Any $data, HashRef $lifted) -> ({type => Str, body => Str}|undef, BluefinPayconexError|undef)
 sub encode_multipart {
   my ($ctx, $data, $lifted) = @_;
   my $body = BluefinPayconexHelpers::gp($ctx->{point}, 'body');
   my $boundary = $ctx->{utility}{multipart_boundary}->($ctx);
-  my $out = '';
+  my @parts = ('');
 
   for my $item (body_items($body, $data, $lifted)) {
     my ($part, $err) = $item->{binary}
@@ -91,22 +94,28 @@ sub encode_multipart {
         . '" contains a line break.'));
     }
 
-    $out .= BluefinPayconexBinary::to_bytes('--' . $boundary . $CRLF
+    $parts[-1] .= BluefinPayconexBinary::to_bytes('--' . $boundary . $CRLF
       . 'Content-Disposition: form-data; name="' . _quoted($item->{name}) . '"'
       . (defined $part->{filename} ? '; filename="' . _quoted($part->{filename}) . '"' : '')
       . $CRLF . (defined $part->{type} ? 'Content-Type: ' . $part->{type} . $CRLF : '')
       . $CRLF);
-    $out .= $part->{content} . $CRLF;
+    if (ref $part->{content}) {
+      push @parts, $part->{content}, $CRLF;
+    }
+    else {
+      $parts[-1] .= $part->{content} . $CRLF;
+    }
   }
 
-  $out .= '--' . $boundary . '--' . $CRLF;
+  $parts[-1] .= '--' . $boundary . '--' . $CRLF;
 
   my $media = BluefinPayconexHelpers::gp($body, 'media');
   my ($declared) = split /;/, (defined $media && !ref $media ? "$media" : '');
   $declared = defined $declared ? $declared : '';
   $declared =~ s/^\s+|\s+$//g;
   my $type = ('' eq $declared ? $MULTIPART_MEDIA : $declared) . '; boundary=' . $boundary;
-  return ({ type => $type, body => $out }, undef);
+  return ({ type => $type, body => (1 < @parts ? BluefinPayconexBodyPlan->new(\@parts, $type) : $parts[0]) },
+    undef);
 }
 
 1;

@@ -349,6 +349,12 @@ class BluefinPayconexClean
             ];
         }
 
+        // What a binary handle read into memory travels in its transfer record.
+        $read = null === $ctx->transfer ? null : ($ctx->transfer['bytes'] ?? null);
+        if (is_string($read)) {
+            $bodies[] = ['live' => $known([$read]), 'type' => null, 'sized' => true];
+        }
+
         $response = $ctx->response ?? null;
         $type = BluefinPayconexMedia::headerValue($response?->headers, 'content-type');
         if (null !== $response && BluefinPayconexMedia::isBinaryResponse($ctx->point ?? null, $type)) {
