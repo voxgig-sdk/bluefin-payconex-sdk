@@ -23,6 +23,7 @@ class IframeInstanceEntity extends BluefinPayconexEntityBase {
 
 
 
+
   /**
    * @param {IframeInstanceLoadMatch} [reqmatch]
    * @param {Object} [ctrl]

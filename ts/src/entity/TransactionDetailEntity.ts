@@ -38,6 +38,7 @@ class TransactionDetailEntity extends BluefinPayconexEntityBase<TransactionDetai
 
 
 
+
   async load(this: any, reqmatch?: TransactionDetailLoadMatch, ctrl?: Control): Promise<TransactionDetailEntity> {
 
     const utility = this._utility

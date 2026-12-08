@@ -183,6 +183,7 @@ func MakeConfig() map[string]any {
 					"active": false,
 				},
 				"optspec": map[string]any{
+					"binary": "`$MAP`",
 					"entity": "`$MAP`",
 					"net": "`$MAP`",
 				},

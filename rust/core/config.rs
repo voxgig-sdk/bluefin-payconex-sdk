@@ -182,6 +182,7 @@ pub fn make_config() -> Value {
                     ("active".to_string(), Value::Bool(false)),
                 ])),
                 ("optspec".to_string(), Value::map_of([
+                    ("binary".to_string(), Value::str("`$MAP`")),
                     ("entity".to_string(), Value::str("`$MAP`")),
                     ("net".to_string(), Value::str("`$MAP`")),
                 ])),

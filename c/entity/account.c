@@ -16,6 +16,8 @@ typedef struct account_entity {
   Context* entctx;
   // Set when a remove marks this instance deleted.
   bool deleted;
+  // The binary feature's record of this instance, where it is a session.
+  BinarySessionState* session;
 } account_entity;
 
 typedef void (*account_postdone_fn)(account_entity* self, Context* ctx);
@@ -40,6 +42,7 @@ static Entity* account_update_with(Entity* e, voxgig_value* reqdata, const Binar
 static Entity* account_patch_with(Entity* e, voxgig_value* reqdata, const BinaryField* sources,
                                   size_t nsources, voxgig_value* ctrl, PNError** err);
 static const BinarySlotDef* account_binary_slots(Entity* e, size_t* n);
+static BluefinPayconexSDK* account_client(Entity* e);
 static void account_mark_deleted(Entity* e);
 static bool account_deleted(Entity* e);
 
@@ -231,6 +234,10 @@ voxgig_value* account_stream(Entity* e, const char* action, voxgig_value* args,
   return account_stream_items(done_util(ctx, err), err);
 }
 
+static BluefinPayconexSDK* account_client(Entity* e) {
+  return ((account_entity*)e)->client;
+}
+
 static const char* account_get_name(Entity* e) {
   return ((account_entity*)e)->name;
 }
@@ -356,6 +363,11 @@ static const BinarySlotDef* account_binary_slots(Entity* e, size_t* n) {
   return NULL;
 }
 
+
+static BinarySessionState** account_session_state(Entity* e) {
+  return &((account_entity*)e)->session;
+}
+
 // A remove resolves to the entity, marked deleted. The instance KEEPS the
 // data it held - a caller can still read what was deleted - but it is no
 // longer a live record.
@@ -384,4 +396,7 @@ static const EntityVT account_VT = {
   account_update_with,
   account_patch_with,
   account_binary_slots,
+  account_client,
+  NULL,
+  account_session_state,
 };

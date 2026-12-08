@@ -41,6 +41,7 @@ class IframeEntity extends BluefinPayconexEntityBase<Iframe> {
 
 
 
+
   async load(this: any, reqmatch?: IframeLoadMatch, ctrl?: Control): Promise<IframeEntity> {
 
     const utility = this._utility

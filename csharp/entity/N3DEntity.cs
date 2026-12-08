@@ -17,6 +17,7 @@ public class N3DEntity : BluefinPayconexEntityBase
     }
 
 
+
     public override object? Load(Dictionary<string, object?>? reqmatch,
         Dictionary<string, object?>? ctrl = null)
     {

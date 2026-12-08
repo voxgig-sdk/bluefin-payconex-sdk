@@ -24,6 +24,7 @@ class ApiKeyScopeEntity extends BluefinPayconexEntityBase {
 
 
 
+
   /**
    * @param {ApiKeyScopeListMatch} [reqmatch]
    * @param {Object} [ctrl]

@@ -39,6 +39,7 @@ class SubscriptionEntity extends BluefinPayconexEntityBase<Subscription> {
 
 
 
+
   async load(this: any, reqmatch?: SubscriptionLoadMatch, ctrl?: Control): Promise<SubscriptionEntity> {
 
     const utility = this._utility

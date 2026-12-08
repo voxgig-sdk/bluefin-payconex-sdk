@@ -230,6 +230,7 @@ object Config {
     b.append("    \"active\": false")
     b.append("   },")
     b.append("   \"optspec\": {")
+    b.append("    \"binary\": \"`\$MAP`\",")
     b.append("    \"entity\": \"`\$MAP`\",")
     b.append("    \"net\": \"`\$MAP`\"")
     b.append("   },")

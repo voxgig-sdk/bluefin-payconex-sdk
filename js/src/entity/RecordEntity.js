@@ -28,6 +28,7 @@ class RecordEntity extends BluefinPayconexEntityBase {
 
 
 
+
   /**
    * @param {RecordRemoveMatch} [reqmatch]
    * @param {Object} [ctrl]

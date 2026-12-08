@@ -38,6 +38,7 @@ class ApplePayMerchantDetailEntity extends BluefinPayconexEntityBase<ApplePayMer
 
 
 
+
   async load(this: any, reqmatch?: ApplePayMerchantDetailLoadMatch, ctrl?: Control): Promise<ApplePayMerchantDetailEntity> {
 
     const utility = this._utility

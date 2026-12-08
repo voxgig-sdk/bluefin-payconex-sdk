@@ -121,6 +121,7 @@ const utility_1 = require("../../utility");
         const api_key_scope_ref01_match = {};
         const api_key_scope_ref01_list = (await api_key_scope_ref01_ent.list(api_key_scope_ref01_match)).map((e) => e.data());
     });
+    // <[SLOT:file]>
 });
 // main.kit.test.live.strict is true (the default is true): a live
 // request that fails, or a live test missing an input it needs,

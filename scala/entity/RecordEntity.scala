@@ -14,6 +14,8 @@ class RecordEntity(client0: SdkClient, entopts0: JMap[String, Object]) extends E
 
 
 
+
+
   override def load(req: java.util.Map[String, Object], ctrl: java.util.Map[String, Object]): Object =
     throw Helpers.unsupportedOp("load", this.name)
 

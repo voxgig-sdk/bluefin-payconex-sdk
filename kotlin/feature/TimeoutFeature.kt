@@ -38,6 +38,15 @@ class TimeoutFeature : BaseFeature("timeout", "0.0.1", true) {
   }
 
   private fun withTimeout(ctx: Context, url: String, fetchdef: MutableMap<String, Any?>, inner: FetcherFn): Any? {
+    // A file transfer is bounded by its connect and idle limits instead.
+    if (voxgig.bluefinpayconexsdk.utility.Transfer.transferOf(ctx, fetchdef) != null) {
+      val res = voxgig.bluefinpayconexsdk.utility.Transfer.timed(ctx, fetchdef) { def -> inner(ctx, url, def) }
+      if (res is RuntimeException) {
+        throw res
+      }
+      return res
+    }
+
     val deadline = FeatureOptions.foptInt(this.options, "ms", 30000)
     if (deadline <= 0) {
       return inner(ctx, url, fetchdef)

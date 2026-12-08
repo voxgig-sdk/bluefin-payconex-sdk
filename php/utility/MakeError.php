@@ -45,6 +45,13 @@ class BluefinPayconexMakeError
 
         $sdk_err = new BluefinPayconexError(
             ($err instanceof BluefinPayconexError) ? $err->sdk_code : '', $msg, $ctx);
+        if ($err instanceof BluefinPayconexError && null !== $err->timeout) {
+            $sdk_err->timeout = $err->timeout;
+        }
+        // The token travels to the error the caller sees.
+        if ($err instanceof BluefinPayconexError && null !== $err->resume) {
+            $sdk_err->resume = ($ctx->utility->clean)($ctx, $err->resume);
+        }
         ($ctx->utility->clean)($ctx, $sdk_err);
 
         if ($ctx->ctrl->explain) {

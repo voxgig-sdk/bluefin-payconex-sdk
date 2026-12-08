@@ -17,6 +17,7 @@ public class DynamicDescriptorEntity : BluefinPayconexEntityBase
     }
 
 
+
     public override object? Load(Dictionary<string, object?>? reqmatch,
         Dictionary<string, object?>? ctrl = null)
     {

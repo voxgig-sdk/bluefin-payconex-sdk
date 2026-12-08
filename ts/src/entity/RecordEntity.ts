@@ -42,6 +42,7 @@ class RecordEntity extends BluefinPayconexEntityBase<RecordType> {
 
 
 
+
   async remove(
     this: any, reqmatch?: RecordRemoveMatch, ctrl?: Control,
   ): Promise<RecordEntity> {

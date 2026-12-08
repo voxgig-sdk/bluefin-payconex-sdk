@@ -22,8 +22,11 @@
             [sdk.entity.transaction_meta :as e-transaction_meta]
             [sdk.entity.webhook :as e-webhook]))
 
-;; Builds the file sources a binary field or a raw body takes.
+;; Builds the file sources a binary field or a raw body takes: bytes in
+;; core, streams and paths through the binary feature's plugins.
 (def binary-bytes binary/bytes)
+(def binary-stream client/binary-stream)
+(def binary-path client/binary-path)
 
 (def make-sdk client/make-sdk)
 (def test-sdk client/test-sdk)

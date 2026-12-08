@@ -24,6 +24,7 @@ class AccountUpdaterUpdateEntity extends BluefinPayconexEntityBase {
 
 
 
+
   /**
    * @param {AccountUpdaterUpdateListMatch} [reqmatch]
    * @param {Object} [ctrl]

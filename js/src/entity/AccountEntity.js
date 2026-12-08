@@ -25,6 +25,7 @@ class AccountEntity extends BluefinPayconexEntityBase {
 
 
 
+
   /**
    * @param {AccountCreateData} [reqdata]
    * @param {Object} [ctrl]

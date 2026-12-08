@@ -15,6 +15,8 @@ class IframeInstanceEntity(client0: SdkClient, entopts0: JMap[String, Object]) e
 
 
 
+
+
   override def load(reqmatch: JMap[String, Object], ctrl: JMap[String, Object]): Object = {
     val ctxmap = new LinkedHashMap[String, Object]()
     ctxmap.put("opname", "load")

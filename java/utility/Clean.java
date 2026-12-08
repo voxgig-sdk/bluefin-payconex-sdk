@@ -24,6 +24,7 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 import voxgig.bluefinpayconexsdk.core.BinarySource;
+import voxgig.bluefinpayconexsdk.core.BinarySourceBase;
 import voxgig.bluefinpayconexsdk.core.Context;
 import voxgig.bluefinpayconexsdk.core.Entity;
 import voxgig.bluefinpayconexsdk.core.Helpers;
@@ -539,8 +540,11 @@ final class Clean {
       return mask(cfg);
     }
 
-    if (val instanceof BinarySource) {
-      return ((BinarySource) val).describe();
+    if (val instanceof BinarySourceBase) {
+      return ((BinarySourceBase) val).describe();
+    }
+    if (val instanceof BodyPlan) {
+      return ((BodyPlan) val).describe();
     }
 
     Object desc = describeBinary(val, bin);

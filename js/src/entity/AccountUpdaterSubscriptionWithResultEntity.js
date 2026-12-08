@@ -25,6 +25,7 @@ class AccountUpdaterSubscriptionWithResultEntity extends BluefinPayconexEntityBa
 
 
 
+
   /**
    * @param {AccountUpdaterSubscriptionWithResultCreateData} [reqdata]
    * @param {Object} [ctrl]

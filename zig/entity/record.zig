@@ -47,6 +47,8 @@ pub const RecordEntity = struct {
     entctx: ?*Context = null,
     // Set when a remove marks this instance deleted.
     deleted: bool = false,
+    binary_info: binmod.SlotInfos = .empty,
+    binary_tokens: binmod.SlotTokens = .empty,
 
     // `active` is the one entity option; any other member of the accessor's
     // argument starts the match, so an argument holding `planet_id` names the parent.
@@ -373,7 +375,6 @@ pub const RecordEntity = struct {
         return .{ .err = h.unsupported_op("patch", self.name) };
     }
 
-
     pub fn remove(self: *RecordEntity, reqmatch: Value, ctrl: Value) EntResult {
         const ctx = self.utility.make_context(CtxSpec{
             .opname = "remove",
@@ -387,7 +388,7 @@ pub const RecordEntity = struct {
         if (res == .ok) self.mark_deleted();
         return res;
     }
-    
+
     fn remove_post_done(self: *RecordEntity, ctx: *Context) void {
         if (ctx.result) |result| {
             const resmatch = result.resmatch;
@@ -399,6 +400,4 @@ pub const RecordEntity = struct {
             }
         }
     }
-    
-
 };

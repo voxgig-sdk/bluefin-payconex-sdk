@@ -148,6 +148,7 @@ let make_config () : value =
         ("options", (jo [
           ("active", (Bool false)) ]));
         ("optspec", (jo [
+          ("binary", (Str "`$MAP`"));
           ("entity", (Str "`$MAP`"));
           ("net", (Str "`$MAP`")) ]));
         ("strict", (Bool true));

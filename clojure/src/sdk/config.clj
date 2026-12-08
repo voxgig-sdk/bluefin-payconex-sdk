@@ -3593,6 +3593,7 @@
         "options" (vs/jm
           "active" false)
         "optspec" (vs/jm
+          "binary" "`$MAP`"
           "entity" "`$MAP`"
           "net" "`$MAP`")
         "strict" true

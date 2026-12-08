@@ -41,6 +41,7 @@ class DynamicDescriptorEntity extends BluefinPayconexEntityBase<DynamicDescripto
 
 
 
+
   async load(this: any, reqmatch?: DynamicDescriptorLoadMatch, ctrl?: Control): Promise<DynamicDescriptorEntity> {
 
     const utility = this._utility

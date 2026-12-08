@@ -47,6 +47,8 @@ pub const N3DEntity = struct {
     entctx: ?*Context = null,
     // Set when a remove marks this instance deleted.
     deleted: bool = false,
+    binary_info: binmod.SlotInfos = .empty,
+    binary_tokens: binmod.SlotTokens = .empty,
 
     // `active` is the one entity option; any other member of the accessor's
     // argument starts the match, so an argument holding `planet_id` names the parent.
@@ -315,11 +317,10 @@ pub const N3DEntity = struct {
 
     // ---- CRUD operations ----
 
-
     pub fn load(self: *N3DEntity, reqmatch: Value, ctrl: Value) EntResult {
         return self.load_with(reqmatch, ctrl, .{});
     }
-    
+
     pub fn load_with(self: *N3DEntity, reqmatch: Value, ctrl: Value, opwith: binmod.OpWith) EntResult {
         const ctx = self.utility.make_context(CtxSpec{
             .opname = "load",
@@ -332,7 +333,7 @@ pub const N3DEntity = struct {
         }, self.ent_ctx());
         return self.run_op_ent(ctx, load_post_done);
     }
-    
+
     fn load_post_done(self: *N3DEntity, ctx: *Context) void {
         if (ctx.result) |result| {
             const resmatch = result.resmatch;
@@ -344,7 +345,6 @@ pub const N3DEntity = struct {
             }
         }
     }
-    
 
     pub fn list(self: *N3DEntity, _reqmatch: Value, _ctrl: Value) EntListResult {
         _ = _reqmatch;
@@ -396,5 +396,4 @@ pub const N3DEntity = struct {
         _ = _ctrl;
         return .{ .err = h.unsupported_op("remove", self.name) };
     }
-
 };

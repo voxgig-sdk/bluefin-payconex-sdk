@@ -2,6 +2,7 @@
 
 import Path from 'node:path'
 import * as Fs from 'node:fs'
+import { createHash } from 'node:crypto'
 
 import { test, describe, afterEach } from 'node:test'
 import assert from 'node:assert'
@@ -13,6 +14,7 @@ import { BluefinPayconexSDK, BaseFeature, config, stdutil } from '../../..'
 
 import {
   envOverride,
+  fileContent,
   liveClientOptions,
   liveDelay,
   loadEnvLocal,
@@ -150,6 +152,8 @@ describe('ApiKeyEntity', async () => {
 
 
   })
+
+  // <[SLOT:file]>
 })
 
 

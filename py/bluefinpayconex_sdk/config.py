@@ -208,6 +208,7 @@ def make_config():
           "active": False,
         },
         "optspec": {
+          "binary": "`$MAP`",
           "entity": "`$MAP`",
           "net": "`$MAP`",
         },

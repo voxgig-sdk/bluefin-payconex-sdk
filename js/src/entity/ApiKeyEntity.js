@@ -23,6 +23,7 @@ class ApiKeyEntity extends BluefinPayconexEntityBase {
 
 
 
+
   /**
    * @param {ApiKeyLoadMatch} [reqmatch]
    * @param {Object} [ctrl]

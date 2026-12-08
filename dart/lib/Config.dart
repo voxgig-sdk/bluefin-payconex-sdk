@@ -240,6 +240,7 @@ class Config {
         'active': false,
       },
       'optspec': <String, dynamic>{
+        'binary': '`\$MAP`',
         'entity': '`\$MAP`',
         'net': '`\$MAP`',
       },

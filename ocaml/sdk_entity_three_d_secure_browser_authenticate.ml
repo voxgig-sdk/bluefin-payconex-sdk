@@ -113,6 +113,10 @@ let rec make (client : sdk_client) (entarg : value) : entity_obj =
     e_stream = (fun _ _ _ -> Seq.empty);
     e_binary = (fun slot -> raise (Sdk_error_exc (mk_error "binary_slot_unknown"
       ("Entity \"three_d_secure_browser_authenticate\" has no binary slot \"" ^ Option.value slot ~default:"" ^ "\"."))));
+    e_info = [];
+    e_tokens = [];
+    e_session = None;
+    e_sstate = None;
   } in
   let entctx = utility.u_make_context
       { (default_ctxspec ()) with cs_entity = Some ent; cs_entopts = Some entopts } (Some root) in

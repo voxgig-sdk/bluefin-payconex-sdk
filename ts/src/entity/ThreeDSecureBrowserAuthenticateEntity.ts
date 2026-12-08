@@ -39,6 +39,7 @@ class ThreeDSecureBrowserAuthenticateEntity extends BluefinPayconexEntityBase<Th
 
 
 
+
   async create(this: any, reqdata?: ThreeDSecureBrowserAuthenticateCreateData, ctrl?: Control): Promise<ThreeDSecureBrowserAuthenticateEntity> {
 
     const utility = this._utility

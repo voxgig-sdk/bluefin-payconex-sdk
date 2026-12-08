@@ -23,6 +23,7 @@ class WebhookEntity extends BluefinPayconexEntityBase {
 
 
 
+
   /**
    * @param {WebhookLoadMatch} [reqmatch]
    * @param {Object} [ctrl]

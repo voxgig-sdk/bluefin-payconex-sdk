@@ -23,6 +23,7 @@ class TransactionDetailEntity extends BluefinPayconexEntityBase {
 
 
 
+
   /**
    * @param {TransactionDetailLoadMatch} [reqmatch]
    * @param {Object} [ctrl]

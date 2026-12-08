@@ -84,6 +84,7 @@ const utility_1 = require("../../utility");
         account_updater_schedule_with_result_ref01_match['schedule_id'] = setup.idmap['schedule01'];
         const account_updater_schedule_with_result_ref01_list = (await account_updater_schedule_with_result_ref01_ent.list(account_updater_schedule_with_result_ref01_match)).map((e) => e.data());
     });
+    // <[SLOT:file]>
 });
 // main.kit.test.live.strict is true (the default is true): a live
 // request that fails, or a live test missing an input it needs,

@@ -3,7 +3,7 @@
 require_relative '../utility/struct/voxgig_struct'
 
 class BluefinPayconexResponse
-  attr_accessor :status, :status_text, :headers, :json_func, :body, :err, :unreadable
+  attr_accessor :status, :status_text, :headers, :json_func, :body, :err, :unreadable, :stream
 
   def initialize(resmap = {})
     resmap ||= {}
@@ -18,5 +18,9 @@ class BluefinPayconexResponse
     @err = BluefinPayconexStruct.getprop(resmap, "err")
     # Set by a transport that could not read a non-blank body as JSON.
     @unreadable = true == BluefinPayconexStruct.getprop(resmap, "unreadable")
+    # A reader of the body, its headers readable before the first byte.
+    st = BluefinPayconexStruct.getprop(resmap, "stream")
+    st = @body if st.nil? && !@body.is_a?(String) && @body.respond_to?(:read)
+    @stream = st
   end
 end

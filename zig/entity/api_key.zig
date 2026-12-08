@@ -47,6 +47,8 @@ pub const ApiKeyEntity = struct {
     entctx: ?*Context = null,
     // Set when a remove marks this instance deleted.
     deleted: bool = false,
+    binary_info: binmod.SlotInfos = .empty,
+    binary_tokens: binmod.SlotTokens = .empty,
 
     // `active` is the one entity option; any other member of the accessor's
     // argument starts the match, so an argument holding `planet_id` names the parent.
@@ -315,11 +317,10 @@ pub const ApiKeyEntity = struct {
 
     // ---- CRUD operations ----
 
-
     pub fn load(self: *ApiKeyEntity, reqmatch: Value, ctrl: Value) EntResult {
         return self.load_with(reqmatch, ctrl, .{});
     }
-    
+
     pub fn load_with(self: *ApiKeyEntity, reqmatch: Value, ctrl: Value, opwith: binmod.OpWith) EntResult {
         const ctx = self.utility.make_context(CtxSpec{
             .opname = "load",
@@ -332,7 +333,7 @@ pub const ApiKeyEntity = struct {
         }, self.ent_ctx());
         return self.run_op_ent(ctx, load_post_done);
     }
-    
+
     fn load_post_done(self: *ApiKeyEntity, ctx: *Context) void {
         if (ctx.result) |result| {
             const resmatch = result.resmatch;
@@ -344,8 +345,6 @@ pub const ApiKeyEntity = struct {
             }
         }
     }
-    
-
 
     pub fn list(self: *ApiKeyEntity, reqmatch: Value, ctrl: Value) EntListResult {
         const ctx = self.utility.make_context(CtxSpec{
@@ -359,7 +358,7 @@ pub const ApiKeyEntity = struct {
             .err => |e| return EntListResult{ .err = e },
             .ok => |v| v,
         };
-    
+
         // `list` resolves to one ENTITY per record. make_result cannot build them
         // here — it works in Value, which has no slot for an entity — so the op
         // does, mirroring what the dynamic targets get from make_result.
@@ -371,23 +370,21 @@ pub const ApiKeyEntity = struct {
                 items.append(h.A(), ent) catch {};
             }
         }
-    
+
         return EntListResult{ .ok = items.toOwnedSlice(h.A()) catch &[_]*ApiKeyEntity{} };
     }
-    
+
     fn list_post_done(self: *ApiKeyEntity, ctx: *Context) void {
         if (ctx.result) |result| {
             const resmatch = result.resmatch;
             if (resmatch == .object) self.mtch = resmatch;
         }
     }
-    
-
 
     pub fn create(self: *ApiKeyEntity, reqdata: Value, ctrl: Value) EntResult {
         return self.create_with(reqdata, ctrl, .{});
     }
-    
+
     pub fn create_with(self: *ApiKeyEntity, reqdata: Value, ctrl: Value, opwith: binmod.OpWith) EntResult {
         const ctx = self.utility.make_context(CtxSpec{
             .opname = "create",
@@ -400,7 +397,7 @@ pub const ApiKeyEntity = struct {
         }, self.ent_ctx());
         return self.run_op_ent(ctx, create_post_done);
     }
-    
+
     fn create_post_done(self: *ApiKeyEntity, ctx: *Context) void {
         if (ctx.result) |result| {
             const resdata = result.resdata;
@@ -410,13 +407,11 @@ pub const ApiKeyEntity = struct {
             }
         }
     }
-    
-
 
     pub fn update(self: *ApiKeyEntity, reqdata: Value, ctrl: Value) EntResult {
         return self.update_with(reqdata, ctrl, .{});
     }
-    
+
     pub fn update_with(self: *ApiKeyEntity, reqdata: Value, ctrl: Value, opwith: binmod.OpWith) EntResult {
         const ctx = self.utility.make_context(CtxSpec{
             .opname = "update",
@@ -429,7 +424,7 @@ pub const ApiKeyEntity = struct {
         }, self.ent_ctx());
         return self.run_op_ent(ctx, update_post_done);
     }
-    
+
     fn update_post_done(self: *ApiKeyEntity, ctx: *Context) void {
         if (ctx.result) |result| {
             const resmatch = result.resmatch;
@@ -441,7 +436,6 @@ pub const ApiKeyEntity = struct {
             }
         }
     }
-    
 
     pub fn patch(self: *ApiKeyEntity, _reqdata: Value, _ctrl: Value) EntResult {
         _ = _reqdata;
@@ -456,7 +450,6 @@ pub const ApiKeyEntity = struct {
         return .{ .err = h.unsupported_op("patch", self.name) };
     }
 
-
     pub fn remove(self: *ApiKeyEntity, reqmatch: Value, ctrl: Value) EntResult {
         const ctx = self.utility.make_context(CtxSpec{
             .opname = "remove",
@@ -470,7 +463,7 @@ pub const ApiKeyEntity = struct {
         if (res == .ok) self.mark_deleted();
         return res;
     }
-    
+
     fn remove_post_done(self: *ApiKeyEntity, ctx: *Context) void {
         if (ctx.result) |result| {
             const resmatch = result.resmatch;
@@ -482,6 +475,4 @@ pub const ApiKeyEntity = struct {
             }
         }
     }
-    
-
 };

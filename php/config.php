@@ -205,6 +205,7 @@ class BluefinPayconexConfig
             'active' => false,
           ],
           'optspec' => [
+            'binary' => '`$MAP`',
             'entity' => '`$MAP`',
             'net' => '`$MAP`',
           ],

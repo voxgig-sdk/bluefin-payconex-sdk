@@ -883,6 +883,16 @@ public static class SdkSchema
                             "`$BOOLEAN`",
                             "`$NIL`",
                         },
+                        ["binary"] = new List<object?>
+                        {
+                            "`$NOF`",
+                            new Dictionary<string, object?>
+                            {
+                                ["min"] = 1,
+                            },
+                            "`$MAP`",
+                            "`$NIL`",
+                        },
                         ["entity"] = new List<object?>
                         {
                             "`$NOF`",

@@ -37,6 +37,7 @@ class N3DEntity extends BluefinPayconexEntityBase<N3D> {
 
 
 
+
   async load(this: any, reqmatch?: N3DLoadMatch, ctrl?: Control): Promise<N3DEntity> {
 
     const utility = this._utility

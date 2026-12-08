@@ -10,6 +10,10 @@ BluefinPayconexError.__index = BluefinPayconexError
 -- the live spec and options, and an error is what gets dumped or encoded.
 local CONTEXT = setmetatable({}, { __mode = "k" })
 
+-- What a failure was caused by, kept for a debugger and out of every dump:
+-- a platform message can hold a path.
+local CAUSE = setmetatable({}, { __mode = "k" })
+
 
 function BluefinPayconexError.new(code, msg, ctx)
   local self = setmetatable({}, BluefinPayconexError)
@@ -27,6 +31,14 @@ end
 
 function BluefinPayconexError:context()
   return CONTEXT[self]
+end
+
+
+function BluefinPayconexError:cause(...)
+  if select("#", ...) > 0 then
+    CAUSE[self] = ...
+  end
+  return CAUSE[self]
 end
 
 

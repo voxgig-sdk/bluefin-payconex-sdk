@@ -1,10 +1,12 @@
 // n3_d entity test - basic flow (generated from the API model).
 
+using System.Text;
 using System.Text.Json;
 
 using BluefinPayconexSdk.Feature;
 using Voxgig.Struct;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace BluefinPayconexSdk.Test;
 
@@ -15,6 +17,13 @@ public class N3DEntityTest
     // fails the test.
     // An account with no record for a test to read skips it either way.
     private const bool LIVE_STRICT = true;
+
+    private readonly ITestOutputHelper _out;
+
+    public N3DEntityTest(ITestOutputHelper output)
+    {
+        _out = output;
+    }
 
     [Fact]
     public void Instance()

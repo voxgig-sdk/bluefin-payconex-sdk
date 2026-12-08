@@ -47,6 +47,8 @@ pub const TransactionDetailEntity = struct {
     entctx: ?*Context = null,
     // Set when a remove marks this instance deleted.
     deleted: bool = false,
+    binary_info: binmod.SlotInfos = .empty,
+    binary_tokens: binmod.SlotTokens = .empty,
 
     // `active` is the one entity option; any other member of the accessor's
     // argument starts the match, so an argument holding `planet_id` names the parent.
@@ -315,11 +317,10 @@ pub const TransactionDetailEntity = struct {
 
     // ---- CRUD operations ----
 
-
     pub fn load(self: *TransactionDetailEntity, reqmatch: Value, ctrl: Value) EntResult {
         return self.load_with(reqmatch, ctrl, .{});
     }
-    
+
     pub fn load_with(self: *TransactionDetailEntity, reqmatch: Value, ctrl: Value, opwith: binmod.OpWith) EntResult {
         const ctx = self.utility.make_context(CtxSpec{
             .opname = "load",
@@ -332,7 +333,7 @@ pub const TransactionDetailEntity = struct {
         }, self.ent_ctx());
         return self.run_op_ent(ctx, load_post_done);
     }
-    
+
     fn load_post_done(self: *TransactionDetailEntity, ctx: *Context) void {
         if (ctx.result) |result| {
             const resmatch = result.resmatch;
@@ -344,7 +345,6 @@ pub const TransactionDetailEntity = struct {
             }
         }
     }
-    
 
     pub fn list(self: *TransactionDetailEntity, _reqmatch: Value, _ctrl: Value) EntListResult {
         _ = _reqmatch;
@@ -365,11 +365,10 @@ pub const TransactionDetailEntity = struct {
         return .{ .err = h.unsupported_op("create", self.name) };
     }
 
-
     pub fn update(self: *TransactionDetailEntity, reqdata: Value, ctrl: Value) EntResult {
         return self.update_with(reqdata, ctrl, .{});
     }
-    
+
     pub fn update_with(self: *TransactionDetailEntity, reqdata: Value, ctrl: Value, opwith: binmod.OpWith) EntResult {
         const ctx = self.utility.make_context(CtxSpec{
             .opname = "update",
@@ -382,7 +381,7 @@ pub const TransactionDetailEntity = struct {
         }, self.ent_ctx());
         return self.run_op_ent(ctx, update_post_done);
     }
-    
+
     fn update_post_done(self: *TransactionDetailEntity, ctx: *Context) void {
         if (ctx.result) |result| {
             const resmatch = result.resmatch;
@@ -394,7 +393,6 @@ pub const TransactionDetailEntity = struct {
             }
         }
     }
-    
 
     pub fn patch(self: *TransactionDetailEntity, _reqdata: Value, _ctrl: Value) EntResult {
         _ = _reqdata;
@@ -414,5 +412,4 @@ pub const TransactionDetailEntity = struct {
         _ = _ctrl;
         return .{ .err = h.unsupported_op("remove", self.name) };
     }
-
 };

@@ -47,6 +47,8 @@ pub const AccountEntity = struct {
     entctx: ?*Context = null,
     // Set when a remove marks this instance deleted.
     deleted: bool = false,
+    binary_info: binmod.SlotInfos = .empty,
+    binary_tokens: binmod.SlotTokens = .empty,
 
     // `active` is the one entity option; any other member of the accessor's
     // argument starts the match, so an argument holding `planet_id` names the parent.
@@ -334,11 +336,10 @@ pub const AccountEntity = struct {
         return .{ .err = h.unsupported_op("list", self.name) };
     }
 
-
     pub fn create(self: *AccountEntity, reqdata: Value, ctrl: Value) EntResult {
         return self.create_with(reqdata, ctrl, .{});
     }
-    
+
     pub fn create_with(self: *AccountEntity, reqdata: Value, ctrl: Value, opwith: binmod.OpWith) EntResult {
         const ctx = self.utility.make_context(CtxSpec{
             .opname = "create",
@@ -351,7 +352,7 @@ pub const AccountEntity = struct {
         }, self.ent_ctx());
         return self.run_op_ent(ctx, create_post_done);
     }
-    
+
     fn create_post_done(self: *AccountEntity, ctx: *Context) void {
         if (ctx.result) |result| {
             const resdata = result.resdata;
@@ -361,7 +362,6 @@ pub const AccountEntity = struct {
             }
         }
     }
-    
 
     pub fn update(self: *AccountEntity, _reqdata: Value, _ctrl: Value) EntResult {
         _ = _reqdata;
@@ -394,5 +394,4 @@ pub const AccountEntity = struct {
         _ = _ctrl;
         return .{ .err = h.unsupported_op("remove", self.name) };
     }
-
 };

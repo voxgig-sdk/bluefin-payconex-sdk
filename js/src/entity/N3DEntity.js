@@ -23,6 +23,7 @@ class N3DEntity extends BluefinPayconexEntityBase {
 
 
 
+
   /**
    * @param {N3DLoadMatch} [reqmatch]
    * @param {Object} [ctrl]

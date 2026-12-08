@@ -1468,6 +1468,7 @@ Test transport.
 
 | Option | Type |
 |---|---|
+| `binary` | map |
 | `entity` | map |
 | `net` | map |
 

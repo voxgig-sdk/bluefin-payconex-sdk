@@ -16,6 +16,8 @@ typedef struct iframe_entity {
   Context* entctx;
   // Set when a remove marks this instance deleted.
   bool deleted;
+  // The binary feature's record of this instance, where it is a session.
+  BinarySessionState* session;
 } iframe_entity;
 
 typedef void (*iframe_postdone_fn)(iframe_entity* self, Context* ctx);
@@ -40,6 +42,7 @@ static Entity* iframe_update_with(Entity* e, voxgig_value* reqdata, const Binary
 static Entity* iframe_patch_with(Entity* e, voxgig_value* reqdata, const BinaryField* sources,
                                   size_t nsources, voxgig_value* ctrl, PNError** err);
 static const BinarySlotDef* iframe_binary_slots(Entity* e, size_t* n);
+static BluefinPayconexSDK* iframe_client(Entity* e);
 static void iframe_mark_deleted(Entity* e);
 static bool iframe_deleted(Entity* e);
 
@@ -229,6 +232,10 @@ voxgig_value* iframe_stream(Entity* e, const char* action, voxgig_value* args,
   }
 
   return iframe_stream_items(done_util(ctx, err), err);
+}
+
+static BluefinPayconexSDK* iframe_client(Entity* e) {
+  return ((iframe_entity*)e)->client;
 }
 
 static const char* iframe_get_name(Entity* e) {
@@ -478,6 +485,11 @@ static const BinarySlotDef* iframe_binary_slots(Entity* e, size_t* n) {
   return NULL;
 }
 
+
+static BinarySessionState** iframe_session_state(Entity* e) {
+  return &((iframe_entity*)e)->session;
+}
+
 // A remove resolves to the entity, marked deleted. The instance KEEPS the
 // data it held - a caller can still read what was deleted - but it is no
 // longer a live record.
@@ -506,4 +518,7 @@ static const EntityVT iframe_VT = {
   iframe_update_with,
   iframe_patch_with,
   iframe_binary_slots,
+  iframe_client,
+  NULL,
+  iframe_session_state,
 };

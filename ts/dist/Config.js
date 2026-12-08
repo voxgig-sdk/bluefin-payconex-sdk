@@ -215,6 +215,7 @@ class Config {
                 "active": false
             },
             "optspec": {
+                "binary": "`$MAP`",
                 "entity": "`$MAP`",
                 "net": "`$MAP`"
             },

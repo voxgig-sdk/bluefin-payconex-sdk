@@ -16,6 +16,8 @@ typedef struct transaction_detail_entity {
   Context* entctx;
   // Set when a remove marks this instance deleted.
   bool deleted;
+  // The binary feature's record of this instance, where it is a session.
+  BinarySessionState* session;
 } transaction_detail_entity;
 
 typedef void (*transaction_detail_postdone_fn)(transaction_detail_entity* self, Context* ctx);
@@ -40,6 +42,7 @@ static Entity* transaction_detail_update_with(Entity* e, voxgig_value* reqdata, 
 static Entity* transaction_detail_patch_with(Entity* e, voxgig_value* reqdata, const BinaryField* sources,
                                   size_t nsources, voxgig_value* ctrl, PNError** err);
 static const BinarySlotDef* transaction_detail_binary_slots(Entity* e, size_t* n);
+static BluefinPayconexSDK* transaction_detail_client(Entity* e);
 static void transaction_detail_mark_deleted(Entity* e);
 static bool transaction_detail_deleted(Entity* e);
 
@@ -231,6 +234,10 @@ voxgig_value* transaction_detail_stream(Entity* e, const char* action, voxgig_va
   return transaction_detail_stream_items(done_util(ctx, err), err);
 }
 
+static BluefinPayconexSDK* transaction_detail_client(Entity* e) {
+  return ((transaction_detail_entity*)e)->client;
+}
+
 static const char* transaction_detail_get_name(Entity* e) {
   return ((transaction_detail_entity*)e)->name;
 }
@@ -386,6 +393,11 @@ static const BinarySlotDef* transaction_detail_binary_slots(Entity* e, size_t* n
   return NULL;
 }
 
+
+static BinarySessionState** transaction_detail_session_state(Entity* e) {
+  return &((transaction_detail_entity*)e)->session;
+}
+
 // A remove resolves to the entity, marked deleted. The instance KEEPS the
 // data it held - a caller can still read what was deleted - but it is no
 // longer a live record.
@@ -414,4 +426,7 @@ static const EntityVT transaction_detail_VT = {
   transaction_detail_update_with,
   transaction_detail_patch_with,
   transaction_detail_binary_slots,
+  transaction_detail_client,
+  NULL,
+  transaction_detail_session_state,
 };

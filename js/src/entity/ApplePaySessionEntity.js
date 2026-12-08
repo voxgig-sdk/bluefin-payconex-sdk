@@ -25,6 +25,7 @@ class ApplePaySessionEntity extends BluefinPayconexEntityBase {
 
 
 
+
   /**
    * @param {ApplePaySessionCreateData} [reqdata]
    * @param {Object} [ctrl]

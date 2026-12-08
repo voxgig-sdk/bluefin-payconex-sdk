@@ -47,6 +47,8 @@ pub const ApiKeyScopeEntity = struct {
     entctx: ?*Context = null,
     // Set when a remove marks this instance deleted.
     deleted: bool = false,
+    binary_info: binmod.SlotInfos = .empty,
+    binary_tokens: binmod.SlotTokens = .empty,
 
     // `active` is the one entity option; any other member of the accessor's
     // argument starts the match, so an argument holding `planet_id` names the parent.
@@ -328,7 +330,6 @@ pub const ApiKeyScopeEntity = struct {
         return .{ .err = h.unsupported_op("load", self.name) };
     }
 
-
     pub fn list(self: *ApiKeyScopeEntity, reqmatch: Value, ctrl: Value) EntListResult {
         const ctx = self.utility.make_context(CtxSpec{
             .opname = "list",
@@ -341,7 +342,7 @@ pub const ApiKeyScopeEntity = struct {
             .err => |e| return EntListResult{ .err = e },
             .ok => |v| v,
         };
-    
+
         // `list` resolves to one ENTITY per record. make_result cannot build them
         // here — it works in Value, which has no slot for an entity — so the op
         // does, mirroring what the dynamic targets get from make_result.
@@ -353,17 +354,16 @@ pub const ApiKeyScopeEntity = struct {
                 items.append(h.A(), ent) catch {};
             }
         }
-    
+
         return EntListResult{ .ok = items.toOwnedSlice(h.A()) catch &[_]*ApiKeyScopeEntity{} };
     }
-    
+
     fn list_post_done(self: *ApiKeyScopeEntity, ctx: *Context) void {
         if (ctx.result) |result| {
             const resmatch = result.resmatch;
             if (resmatch == .object) self.mtch = resmatch;
         }
     }
-    
 
     pub fn create(self: *ApiKeyScopeEntity, _reqdata: Value, _ctrl: Value) EntResult {
         _ = _reqdata;
@@ -409,5 +409,4 @@ pub const ApiKeyScopeEntity = struct {
         _ = _ctrl;
         return .{ .err = h.unsupported_op("remove", self.name) };
     }
-
 };

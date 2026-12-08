@@ -180,6 +180,7 @@ defmodule BluefinPayconex.Config do
             "active" => false
           },
           "optspec" => %{
+            "binary" => "`$MAP`",
             "entity" => "`$MAP`",
             "net" => "`$MAP`"
           },

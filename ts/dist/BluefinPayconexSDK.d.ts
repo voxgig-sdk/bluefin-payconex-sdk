@@ -24,6 +24,7 @@ import { config } from './Config';
 import { BluefinPayconexEntityBase } from './BluefinPayconexEntityBase';
 import { Utility } from './utility/Utility';
 import { BinarySource, binary } from './utility/BinaryUtility';
+import type { BinarySources } from './utility/BinaryUtility';
 import { BaseFeature } from './feature/base/BaseFeature';
 declare const stdutil: Utility;
 type DirectResult = {
@@ -47,9 +48,7 @@ declare class BluefinPayconexSDK {
     _utility: Utility;
     _features: Feature[];
     _rootctx: Context;
-    binary: {
-        bytes(data: Uint8Array | ArrayBuffer | ArrayBufferView | Blob | string, opts?: import("./utility/BinaryUtility").SourceOptions): BinarySource;
-    };
+    binary: BinarySources;
     constructor(options?: any);
     options(): any;
     utility(): any;
