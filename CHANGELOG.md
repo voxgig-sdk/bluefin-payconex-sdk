@@ -33,10 +33,16 @@ The project's guide names `Iframe` and `IframeInstance`; the other rows take
 the names `@voxgig/apidef` 8.37.1 derives. An operation that sends `PATCH` is
 `update`.
 
-- A client made without the credential HTTP Basic needs, `apikey` and
-  `secret`, is refused at construction with the error code `auth_required`.
-  A client built with `auth: null`, for endpoints that need no credential,
-  and one in test mode still construct.
+- In every SDK but dart, haskell and lean, a client made without the
+  credential HTTP Basic needs, `apikey` and `secret`, is refused at
+  construction with the error code `auth_required`, because the project's
+  model asks for it: `main: kit: config: auth: required: true` in
+  `.sdk/model/project.aontu`. From `@voxgig/sdkgen` 4.63.0 the generator
+  refuses such a client only where the project asks. A client built with
+  `auth: null`, for endpoints that need no credential, and one in test mode
+  still construct. The dart, haskell and lean SDKs do not refuse it: there
+  a client made without the credential constructs
+  (voxgig/sdkgen-langpack#61).
 - The Go, Rust, Zig and C constructors return an error beside the client:
   in Go, `NewBluefinPayconexSDK(options)` returns
   `(*BluefinPayconexSDK, error)`.
@@ -51,6 +57,15 @@ the names `@voxgig/apidef` 8.37.1 derives. An operation that sends `PATCH` is
   a name.
 - The explain record's fetch definition carries `bodySize` in place of the
   request body, which stays readable, masked, in `explain.spec.body`.
+- In the Java, Kotlin, PHP, Ruby and Python SDKs the client's builder of
+  file sources, `binary`, belongs to each client instance, and its type
+  changed. In Java and Kotlin its type is `BinarySources`, and the `Binary`
+  class is gone. In PHP `binary()` returns a `BluefinPayconexBinaryMaker`,
+  and in Ruby `binary` returns one too, where it returned the
+  `BluefinPayconexBinary` class. In Python `binary` is an attribute of the
+  client, not of the class, and the module that defines it is
+  `bluefinpayconex_sdk.core.binary_source`, where it was
+  `bluefinpayconex_sdk.core.binary`. Its `bytes` method is unchanged.
 
 ### Added
 
@@ -74,14 +89,30 @@ the names `@voxgig/apidef` 8.37.1 derives. An operation that sends `PATCH` is
   options table, with each option's type, default and meaning.
 - The generator now offers HMAC request signing as an `hmac` feature. This
   SDK does not switch it on in this regeneration.
+- Every SDK but dart, haskell and lean builds a file source from a stream
+  or a path as well as from bytes: through the client's `binary` (`Binary`
+  in Go; the Scala client gains one), or through functions that take the
+  client in C, C++, C#, Swift, OCaml, Elixir and Clojure. Such a source
+  needs the `binary` feature, which this SDK does not generate, so building
+  one is refused with `binary_feature_inactive`.
+- The core of every SDK but dart, haskell and lean carries the `binary`
+  feature's transfer runtime: a request control's `progress` callback, a
+  response's body `stream`, and an error's `resume` token and `timeout`
+  limit, each in the SDK's own form. This API declares no binary slot.
+- The `test` feature takes a `binary` option, the bytes its mock holds for
+  each entity, record and slot, and every SDK's README lists it among the
+  test options.
+- Each SDK but dart, haskell and lean has a test that builds a client
+  without the credential, outside test mode, and requires the refusal,
+  printing `keyless: refused without apikey, secret`.
 
 ### Changed
 
-- Regenerated on `@voxgig/sdkgen` 4.61.0, from 4.34.7, with
+- Regenerated on `@voxgig/sdkgen` 4.63.1, from 4.34.7, with
   `@voxgig/apidef` 8.37.1, `@voxgig/docgen` 0.30.11 and `@voxgig/model`
   12.0.3. The copies of the generator's templates and components in `.sdk/`
-  moved to 4.61.0 with `voxgig-sdkgen package update`, and the shared test
-  corpus was refreshed.
+  moved to 4.61.0 and then to 4.63.1 with `voxgig-sdkgen package
+  update`, and the shared test corpus was refreshed at 4.61.0.
 - The dart, haskell and lean SDKs come from `@voxgig/sdkgen-langpack`, now
   0.3.0, from 0.0.14, and held there. They take the renamed entities and
   moved operations, but not the generator's other changes listed here yet.
@@ -100,6 +131,31 @@ the names `@voxgig/apidef` 8.37.1 derives. An operation that sends `PATCH` is
   in that SDK's own language.
 - The Python SDK sends with the standard library and no longer depends on
   `requests`.
+- An entity's `data()`, given a record that holds a binary source anywhere,
+  refuses it with `binary_source_refused` and keeps the record it had, in
+  every SDK but C, C++, OCaml, Rust, Zig, dart, haskell and lean. Go's
+  `Data()` panics with that error. A source in an operation's data was
+  already refused when the request was made.
+- The `retry` feature sends a request whose body is a stream again only
+  where the method may be repeated and the stream can be reopened. Where the
+  method may not be repeated it returns the failure, and where the stream
+  cannot be read again it fails with `binary_source_spent`.
+  The `timeout` feature leaves a file transfer to the transfer's own connect
+  and idle limits.
+- The Rust SDK depends on `ureq` 2 without its default features, with
+  `tls` alone, and on `ring` 0.17. Without ureq's `gzip` feature a request
+  no longer sends `Accept-Encoding: gzip`, and the SDK reads a gzip or
+  deflate response itself.
+- The Perl and PHP SDKs' copies of the struct library take upstream fixes.
+  In Perl a blessed object reads as an instance, and `jsonify` and
+  `stringify` return their failure markers for a structure that contains
+  itself. In PHP `setprop` no longer writes into the shared placeholder
+  that stands for an absent value.
+- The Zig SDK's source is laid out as `zig fmt` writes it.
+- The OCaml SDK's `.gitignore` names the test programs its Makefile links,
+  `run_concurrency_test` among them.
+- The Clojure entity namespaces exclude `send` from `clojure.core`, as well
+  as `load`, `list`, `remove` and `update`.
 
 ## [0.0.1]
 
