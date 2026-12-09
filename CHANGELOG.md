@@ -108,13 +108,18 @@ the names `@voxgig/apidef` 8.37.1 derives. An operation that sends `PATCH` is
 - Each SDK but dart, haskell and lean has a test that builds a client
   without the credential, outside test mode, and requires the refusal,
   printing `keyless: refused without apikey, secret`.
+- Each SDK's config carries a `credential` entry on every operation point:
+  what the API's definition says of whether the operation needs the
+  credential. It reads `unspecified` on all 44, because the definition is
+  read by `@voxgig/apidef` 8.37.1, which does not record it. No runtime
+  reads the entry.
 
 ### Changed
 
-- Regenerated on `@voxgig/sdkgen` 4.63.1, from 4.34.7, with
+- Regenerated on `@voxgig/sdkgen` 4.64.0, from 4.34.7, with
   `@voxgig/apidef` 8.37.1, `@voxgig/docgen` 0.30.11 and `@voxgig/model`
   12.0.3. The copies of the generator's templates and components in `.sdk/`
-  moved to 4.61.0 and then to 4.63.1 with `voxgig-sdkgen package
+  moved to 4.61.0, to 4.63.1 and then to 4.64.0 with `voxgig-sdkgen package
   update`, and the shared test corpus was refreshed at 4.61.0.
 - The dart, haskell and lean SDKs come from `@voxgig/sdkgen-langpack`, now
   0.3.0, from 0.0.14, and held there. They take the renamed entities and
@@ -132,6 +137,15 @@ the names `@voxgig/apidef` 8.37.1 derives. An operation that sends `PATCH` is
   signatures in the language's own form.
 - The Error handling and Entity state sections of each README are written
   in that SDK's own language.
+- The how-to guides in the README of the C, Clojure, C#, Elixir, Go, Java,
+  Kotlin, Lua, OCaml, Perl, PHP, Python, Ruby, Rust, Scala, Swift and Zig
+  SDKs set `apikey` and `secret`, read from the environment, on each client
+  they build outside test mode, as the quick starts do. The SDK refuses a
+  client made without them.
+- The README example tests of the Go, Lua, Perl, PHP, Python, Ruby and TS
+  SDKs build each client an example constructs as the example wrote it,
+  outside test mode, and then run its calls on a seeded test client as
+  before. An example the SDK would refuse now fails its test.
 - The Python SDK sends with the standard library and no longer depends on
   `requests`.
 - An entity's `data()`, given a record that holds a binary source anywhere,
