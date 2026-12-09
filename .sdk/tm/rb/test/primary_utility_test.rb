@@ -22,6 +22,7 @@ require "socket"
 require "json"
 require_relative "../BluefinPayconex_sdk"
 require_relative "omni"
+require_relative "runner"
 
 class PrimaryUtilityTest < Minitest::Test
 
@@ -723,7 +724,8 @@ class PrimaryUtilityTest < Minitest::Test
       skip("this SDK's config declares no auth, so it places no credential")
     end
 
-    setup_opts = @spec.dig("prepareAuth", "DEF", "setup", "a")
+    setup_opts = BluefinPayconexTestRunner.keyed(@spec.dig("prepareAuth", "DEF", "setup", "a"))
+    skip(BluefinPayconexTestRunner::UNKEYED) if setup_opts.nil?
     auth_client = BluefinPayconexSDK.test(nil, setup_opts)
 
     subject = lambda do |ctx|

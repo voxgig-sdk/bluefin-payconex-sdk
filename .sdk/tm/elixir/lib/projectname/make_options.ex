@@ -5,6 +5,10 @@ defmodule BluefinPayconex.MakeOptions do
   alias BluefinPayconex.Helpers, as: H
   alias BluefinPayconex.{Clean, Utility}
 
+  # The secrets feature supplies the credential at the transport, after the
+  # construction check and the auth step.
+  def secrets_active(options), do: true == S.getpath(options, "feature.secrets.active")
+
   # Public camelCase option key -> snake_case utility member name, or nil
   # when the key is not a public name (see make_options_impl).
   defp util_member(key) when is_binary(key) do
@@ -322,8 +326,7 @@ defmodule BluefinPayconex.MakeOptions do
         []
       end
 
-    if missing != [] and not auth_suppressed and not testmode and
-         true != S.getpath(opts, "feature.secrets.active") do
+    if missing != [] and not auth_suppressed and not testmode and not secrets_active(opts) do
       raise BluefinPayconex.Error,
         code: "auth_required",
         sdk: "BluefinPayconex",
