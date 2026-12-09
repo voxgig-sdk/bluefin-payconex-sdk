@@ -3657,6 +3657,9 @@
       "slug" "bluefin-payconex"
       "target" "clojure"
       "version" "0.1.1")
+    "needs" (vs/jt
+      "apikey"
+      "secret")
     "options" (vs/jm
       "auth" (vs/jm
         "basic" true
@@ -3693,7 +3696,10 @@
           "apikey"
           "secret")
         "kind" "basic"
-        "name" "basicAuth"))
+        "name" "basicAuth"
+        "needs" (vs/jt
+          "apikey"
+          "secret")))
     "servers" (vs/jt
       (vs/jm
         "name" "prod"

@@ -2,6 +2,8 @@ package voxgig.bluefinpayconexsdk.utility;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -23,6 +25,53 @@ final class PrepareAuth {
     Object name = Struct.getpath(options, List.of("auth", "name"));
     return name instanceof String && !"".equals(name)
         ? ((String) name).toLowerCase(java.util.Locale.ROOT) : CRED_NAME;
+  }
+
+  // A header the caller set under the scheme's name in another case is not
+  // cleared, and goes out.
+  static boolean ownSpelled(Map<String, Object> headers, Map<String, Object> options) {
+    String declared = authName(options);
+    if (null != headers) {
+      for (String key : headers.keySet()) {
+        String lower = String.valueOf(key).toLowerCase(java.util.Locale.ROOT);
+        if (lower.equals(CRED_NAME) || lower.equals(declared)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  // Whether a credential went onto this request under the scheme's name, kept on
+  // the call's context for the error a 401 or 403 becomes. None where the secrets
+  // feature places the credential, later and perhaps on another thread.
+  static void credentialMark(Context ctx, Map<String, Object> options, boolean sent) {
+    if (null == ctx.out || MakeOptions.secretsActive(options)) {
+      return;
+    }
+    if (!sent && null != ctx.spec && ownSpelled(ctx.spec.headers, options)) {
+      return;
+    }
+    Map<String, Object> mark = new LinkedHashMap<>();
+    mark.put("sent", sent);
+    if (!sent) {
+      Object needs = Struct.getpath(options, List.of("__derived__", "scheme", "needs"));
+      if (!(needs instanceof List)) {
+        needs = null == ctx.config ? null : ctx.config.get("needs");
+      }
+      List<Object> listed = needs instanceof List ? new ArrayList<Object>((List<?>) needs) : new ArrayList<Object>();
+      List<Object> unset = new ArrayList<>();
+      for (Object need : listed) {
+        Object value = options.get(String.valueOf(need));
+        if (!(value instanceof String) || ((String) value).isEmpty()) {
+          unset.add(need);
+        }
+      }
+      mark.put("off", options.get("auth") == null);
+      mark.put("needs", listed);
+      mark.put("unset", unset);
+    }
+    ctx.out.put("credential", mark);
   }
 
   static Spec prepareAuth(Context ctx) {
@@ -48,12 +97,14 @@ final class PrepareAuth {
       }
     }
     if (own) {
+      credentialMark(ctx, options, true);
       return spec;
     }
 
     // Public APIs that need no auth omit the options.auth block entirely.
     if (options.get("auth") == null) {
       headers.remove(CRED_NAME);
+      credentialMark(ctx, options, false);
       return spec;
     }
 
@@ -100,6 +151,7 @@ final class PrepareAuth {
         }
       }
 
+      credentialMark(ctx, options, !noApikey);
       return spec;
     }
 
@@ -131,6 +183,7 @@ final class PrepareAuth {
       }
     }
 
+    credentialMark(ctx, options, !skip);
     return spec;
   }
 }

@@ -33,6 +33,7 @@ use Cwd ();
 use BluefinPayconexSDK;
 
 require(Cwd::abs_path("$FindBin::Bin/omni.pm"));
+require(Cwd::abs_path("$FindBin::Bin/runner.pm"));
 
 my $TEST_JSON = Cwd::abs_path("$FindBin::Bin/../SDKREL/.sdk/test/test.json");
 
@@ -886,7 +887,9 @@ SKIP: {
   skip("this SDK's config declares no auth, so it places no credential", 2)
     unless exists BluefinPayconexConfig::make_config()->{options}{auth};
 
-  my $auth_client = BluefinPayconexSDK->test(undef, _def_setup('prepareAuth'));
+  my $setup = BluefinPayconexTestRunner::keyed(_def_setup('prepareAuth'));
+  skip(BluefinPayconexTestRunner::UNKEYED(), 2) unless defined $setup;
+  my $auth_client = BluefinPayconexSDK->test(undef, $setup);
 
   # The corpus writes the credential as `headers.authorization`: a
   # PLACEHOLDER each runner points at the container and name this API

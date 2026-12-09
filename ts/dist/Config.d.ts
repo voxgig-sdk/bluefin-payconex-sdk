@@ -2891,10 +2891,12 @@ declare class Config {
         url: string;
     }[];
     credential: string[];
+    needs: string[];
     schemes: {
         name: string;
         kind: string;
         credential: string[];
+        needs: string[];
         auth: {
             prefix: string;
             basic: boolean;

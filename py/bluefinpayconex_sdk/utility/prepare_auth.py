@@ -4,6 +4,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 import base64
 from bluefinpayconex_sdk.utility.voxgig_struct import voxgig_struct as vs
+from bluefinpayconex_sdk.utility.make_options import secrets_active
 from bluefinpayconex_sdk.utility.param import call_args
 
 if TYPE_CHECKING:
@@ -24,6 +25,30 @@ def _auth_name(options: dict[str, Any]) -> str:
     return HEADER_AUTH
 
 
+# A header the caller set under the scheme's name in another case is not
+# cleared, and goes out.
+def _own_spelled(headers: Any, options: dict[str, Any]) -> bool:
+    named = (HEADER_AUTH, _auth_name(options))
+    return isinstance(headers, dict) and any(str(key).lower() in named for key in headers)
+
+
+def _credential_mark(ctx: BluefinPayconexContext, options: dict[str, Any], sent: bool) -> None:
+    if not isinstance(getattr(ctx, "out", None), dict) or secrets_active(options):
+        return
+    if not sent and _own_spelled(ctx.spec.headers, options):
+        return
+    if sent:
+        ctx.out["credential"] = {"sent": True}
+        return
+    needs = vs.getpath(options, "__derived__.scheme.needs")
+    if not isinstance(needs, list):
+        needs = vs.getprop(ctx.config, "needs")
+    needs = list(needs) if isinstance(needs, list) else []
+    unset = [need for need in needs if not isinstance(options.get(need), str) or "" == options.get(need)]
+    ctx.out["credential"] = {"sent": False, "off": options.get("auth") is None,
+                             "needs": needs, "unset": unset}
+
+
 def prepare_auth_util(ctx: BluefinPayconexContext) -> tuple[BluefinPayconexSpec | None, Any]:
     spec = ctx.spec
     if spec is None:
@@ -42,11 +67,13 @@ def prepare_auth_util(ctx: BluefinPayconexContext) -> tuple[BluefinPayconexSpec 
         # A redirect to another origin drops what the registry knows.
         for val in own:
             ctx.utility.clean_add(ctx, vs.stringify(val))
+        _credential_mark(ctx, options, True)
         return spec, None
 
     # Public APIs that need no auth omit the options.auth block entirely.
     if options.get("auth") is None:
         headers.pop(HEADER_AUTH, None)
+        _credential_mark(ctx, options, False)
         return spec, None
 
     name = _auth_name(options)
@@ -92,15 +119,15 @@ def prepare_auth_util(ctx: BluefinPayconexContext) -> tuple[BluefinPayconexSpec 
                 auth_prefix + " " + b64 if auth_prefix else b64
             )
 
+        _credential_mark(ctx, options, not no_apikey)
         return spec, None
 
-    if (
+    sent = not (
         (isinstance(apikey, str) and apikey == NOT_FOUND)
         or apikey is None
         or apikey == ""
-    ):
-        headers.pop(name, None)
-    else:
+    )
+    if sent:
         auth_prefix = ""
         ap = vs.getpath(options, "auth.prefix")
         if isinstance(ap, str):
@@ -112,5 +139,8 @@ def prepare_auth_util(ctx: BluefinPayconexContext) -> tuple[BluefinPayconexSpec 
         headers[name] = (
             auth_prefix + " " + apikey_val if auth_prefix else apikey_val
         )
+    else:
+        headers.pop(name, None)
 
+    _credential_mark(ctx, options, sent)
     return spec, None

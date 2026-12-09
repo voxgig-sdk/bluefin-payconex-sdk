@@ -23,6 +23,48 @@ func authName(options map[string]any) string {
 	return credName
 }
 
+// A header the caller set under the scheme's name in another case is not
+// cleared, and goes out.
+func ownSpelled(headers map[string]any, options map[string]any) bool {
+	declared := authName(options)
+	for key := range headers {
+		if lower := strings.ToLower(key); lower == credName || lower == declared {
+			return true
+		}
+	}
+	return false
+}
+
+// Whether a credential went onto this request under the scheme's name, kept on
+// the call's context for the error a 401 or 403 becomes. None where the secrets
+// feature places the credential, later and perhaps on another thread.
+func credentialMark(ctx *core.Context, options map[string]any, sent bool) {
+	if ctx.Out == nil || secretsActive(options) {
+		return
+	}
+	if !sent && ownSpelled(ctx.Spec.Headers, options) {
+		return
+	}
+	if sent {
+		ctx.Out["credential"] = map[string]any{"sent": sent}
+		return
+	}
+	needs, listed := vs.GetPath(options, []any{"__derived__", "scheme", "needs"}).([]any)
+	if !listed {
+		needs, _ = ctx.Config["needs"].([]any)
+	}
+	unset := []any{}
+	for _, need := range needs {
+		name, _ := need.(string)
+		if value, _ := options[name].(string); "" == value {
+			unset = append(unset, need)
+		}
+	}
+	ctx.Out["credential"] = map[string]any{
+		"sent": sent, "off": options["auth"] == nil, "needs": append([]any{}, needs...), "unset": unset,
+	}
+}
+
 func prepareAuthUtil(ctx *core.Context) (*core.Spec, error) {
 	spec := ctx.Spec
 	if spec == nil {
@@ -46,12 +88,14 @@ func prepareAuthUtil(ctx *core.Context) (*core.Spec, error) {
 		}
 	}
 	if own {
+		credentialMark(ctx, options, true)
 		return spec, nil
 	}
 
 	// Public APIs that need no auth omit the options.auth block entirely.
 	if options["auth"] == nil {
 		delete(headers, credName)
+		credentialMark(ctx, options, false)
 		return spec, nil
 	}
 
@@ -106,6 +150,7 @@ func prepareAuthUtil(ctx *core.Context) (*core.Spec, error) {
 			}
 		}
 
+		credentialMark(ctx, options, !skip)
 		return spec, nil
 	}
 
@@ -128,5 +173,6 @@ func prepareAuthUtil(ctx *core.Context) (*core.Spec, error) {
 		}
 	}
 
+	credentialMark(ctx, options, !skip)
 	return spec, nil
 }

@@ -12,6 +12,7 @@ public final class ApiKeyScopeEntity: BluefinPayconexEntityBase {
   }
 
 
+
   // (load not defined by this API - base class throws unsupportedOp)
 
   public override func list(_ reqmatch: VMap?, _ ctrl: VMap?) throws -> Value {

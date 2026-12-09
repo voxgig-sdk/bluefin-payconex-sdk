@@ -4957,11 +4957,19 @@ pub fn make_config() Value {
             h.vstr("apikey"),
             h.vstr("secret"),
         }) },
+        .{ "needs", h.ja(&.{
+            h.vstr("apikey"),
+            h.vstr("secret"),
+        }) },
         .{ "schemes", h.ja(&.{
             h.jo(&.{
                 .{ "name", h.vstr("basicAuth") },
                 .{ "kind", h.vstr("basic") },
                 .{ "credential", h.ja(&.{
+                    h.vstr("apikey"),
+                    h.vstr("secret"),
+                }) },
+                .{ "needs", h.ja(&.{
                     h.vstr("apikey"),
                     h.vstr("secret"),
                 }) },

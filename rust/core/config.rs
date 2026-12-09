@@ -4957,11 +4957,19 @@ pub fn make_config() -> Value {
             Value::str("apikey"),
             Value::str("secret"),
         ])),
+        ("needs".to_string(), Value::list(vec![
+            Value::str("apikey"),
+            Value::str("secret"),
+        ])),
         ("schemes".to_string(), Value::list(vec![
             Value::map_of([
                 ("name".to_string(), Value::str("basicAuth")),
                 ("kind".to_string(), Value::str("basic")),
                 ("credential".to_string(), Value::list(vec![
+                    Value::str("apikey"),
+                    Value::str("secret"),
+                ])),
+                ("needs".to_string(), Value::list(vec![
                     Value::str("apikey"),
                     Value::str("secret"),
                 ])),

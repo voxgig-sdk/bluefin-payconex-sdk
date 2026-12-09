@@ -41,6 +41,38 @@ let auth_name (options : value) : string =
   | Str s when s <> "" -> String.lowercase_ascii s
   | _ -> cred_name
 
+(* A header the caller set under the scheme's name in another case is not
+ * cleared, and goes out. *)
+let own_spelled (headers : value) (options : value) : bool =
+  let named = [cred_name; auth_name options] in
+  match headers with
+  | Map _ -> List.exists (fun k -> List.mem (String.lowercase_ascii k) named) (keysof headers)
+  | _ -> false
+
+(* Whether a credential went onto this request under the scheme's name, kept on
+ * the call's context for the error a 401 or 403 becomes. c_out holds only the
+ * pipeline's typed slots, so the mark is a scratch value. None where the
+ * secrets feature places the credential, later and perhaps on another thread. *)
+let credential_mark (ctx : ctx) (options : value) (sent : bool) : unit =
+  if Sdk_helpers.secrets_active options then ()
+  else if (not sent) && (match ctx.c_spec with
+      | Some sp -> own_spelled sp.sp_headers options
+      | None -> false) then ()
+  else if sent then scratch_set ctx "credential" (jo [("sent", Bool true)])
+  else begin
+    let needs = match getpath_s options "__derived__.scheme.needs" with
+      | List r -> !r
+      | _ -> (match getp ctx.c_config "needs" with List r -> !r | _ -> []) in
+    let off = match getp options "auth" with Noval | Null -> true | _ -> false in
+    let unset = List.filter (fun need ->
+        match getp options (match need with Str n -> n | _ -> "") with
+        | Str s -> s = ""
+        | _ -> true) needs in
+    scratch_set ctx "credential"
+      (jo [("sent", Bool false); ("off", Bool off); ("needs", List (ref needs));
+           ("unset", List (ref unset))])
+  end
+
 (* A call passing the credential header as an argument its operation
  * declares sends that value, under the declared or the run-time name.
  * A redirect to another origin drops what the registry knows. *)
@@ -67,14 +99,19 @@ let own_header (ctx : ctx) (options : value) : bool =
 let prepare_auth_util (ctx : ctx) : (spec option * sdk_error option) =
   match ctx.c_spec with
   | None -> (None, Some (ctx_make_error ctx "auth_no_spec" "Expected context spec property to be defined."))
-  | Some spec when own_header ctx (client_options_map (cc ctx)) -> (Some spec, None)
+  | Some spec when own_header ctx (client_options_map (cc ctx)) ->
+    credential_mark ctx (client_options_map (cc ctx)) true;
+    (Some spec, None)
   | Some spec ->
     let headers = spec.sp_headers in
     let options = client_options_map (cc ctx) in
     (match getp options "auth" with
      (* `auth: null` is the documented suppression, and a public API that
       * needs no auth omits the block entirely. Both land here. *)
-     | Noval | Null -> ignore (delprop headers (Str cred_name)); (Some spec, None)
+     | Noval | Null ->
+       ignore (delprop headers (Str cred_name));
+       credential_mark ctx options false;
+       (Some spec, None)
      | _ ->
        let name = auth_name options in
        (* A credential left under the declared name would travel beside the renamed one. *)
@@ -117,4 +154,5 @@ let prepare_auth_util (ctx : ctx) : (spec option * sdk_error option) =
          let authval = if auth_prefix <> "" then auth_prefix ^ " " ^ apikey_val else apikey_val in
          setp headers name (Str authval)
        end;
+       credential_mark ctx options (not no_apikey);
        (Some spec, None))

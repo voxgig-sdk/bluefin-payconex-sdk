@@ -290,6 +290,11 @@ final class BluefinPayconexOmni
             $ctx->options = $client->options_map();
         }
 
+        // A context starts with no step output; a case may set some, such as the auth step's mark.
+        if (isset($clean['out']) && is_array($clean['out'])) {
+            $ctx->out = array_merge($ctx->out, $clean['out']);
+        }
+
         if (isset($clean['spec']) && is_array($clean['spec'])) {
             $ctx->spec = new BluefinPayconexSpec($clean['spec']);
         }

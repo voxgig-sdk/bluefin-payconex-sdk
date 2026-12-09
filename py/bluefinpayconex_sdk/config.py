@@ -4983,11 +4983,19 @@ def make_config():
       "apikey",
       "secret",
     ],
+        "needs": [
+      "apikey",
+      "secret",
+    ],
         "schemes": [
       {
         "name": "basicAuth",
         "kind": "basic",
         "credential": [
+          "apikey",
+          "secret",
+        ],
+        "needs": [
           "apikey",
           "secret",
         ],

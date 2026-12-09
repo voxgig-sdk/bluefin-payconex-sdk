@@ -69,10 +69,10 @@ const __1 = require("../..");
     (0, node_test_1.test)('headers-basic', async () => {
         await runsection('prepareHeaders', utility.prepareHeaders);
     });
-    function credential() {
+    function credential(name) {
         const ctx = {
             utility,
-            client: { options: () => ({ apikey: 'PROBE', auth: { prefix: '' } }) },
+            client: { options: () => ({ apikey: 'PROBE', auth: { prefix: '', name } }) },
             spec: { headers: {}, query: {} },
             error: (code, msg) => Object.assign(new Error(msg), { code }),
         };
@@ -118,9 +118,12 @@ const __1 = require("../..");
         if (null == __1.config.options?.auth) {
             return t.skip("this SDK's config declares no auth, so it places no credential");
         }
-        const sdkopts = spec.prepareAuth?.DEF?.setup?.a || {};
+        const sdkopts = (0, index_1.keyed)(spec.prepareAuth?.DEF?.setup?.a || {});
+        if (null == sdkopts) {
+            return t.skip(index_1.UNKEYED);
+        }
         const authClient = index_1.SDK.test({}, sdkopts);
-        const cred = credential();
+        const cred = credential(authClient.options().auth?.name);
         (0, node_assert_1.ok)(null != cred, 'prepareAuth placed no credential in headers or query');
         const section = spec.prepareAuth;
         const original = section.basic;

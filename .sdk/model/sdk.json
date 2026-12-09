@@ -10602,7 +10602,7 @@
           },
           "base": "node_modules/@voxgig/sdkgen/project/.sdk",
           "codec": {
-            "tier": "streamed"
+            "tier": "resumable"
           },
           "comment": {
             "line": "//"

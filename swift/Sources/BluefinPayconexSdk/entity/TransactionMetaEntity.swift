@@ -12,6 +12,7 @@ public final class TransactionMetaEntity: BluefinPayconexEntityBase {
   }
 
 
+
   // (load not defined by this API - base class throws unsupportedOp)
 
   // (list not defined by this API - base class throws unsupportedOp)

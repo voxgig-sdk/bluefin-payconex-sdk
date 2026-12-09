@@ -113,14 +113,21 @@ the names `@voxgig/apidef` 8.37.1 derives. An operation that sends `PATCH` is
   credential. It reads `unspecified` on all 44, because the definition is
   read by `@voxgig/apidef` 8.37.1, which does not record it. No runtime
   reads the entry.
+- Each SDK's config but dart's and lean's carries `needs`, the names of the
+  options that set the credential: `apikey` and `secret`. The auth step
+  reads it in every SDK but dart, haskell and lean.
+- Each SDK but dart, haskell and lean has a test that answers a client
+  `401` from a stub of its own and checks the error's message, for a client
+  with auth switched off and for one made with the credential.
 
 ### Changed
 
-- Regenerated on `@voxgig/sdkgen` 4.64.0, from 4.34.7, with
+- Regenerated on `@voxgig/sdkgen` 4.65.0, from 4.34.7, with
   `@voxgig/apidef` 8.37.1, `@voxgig/docgen` 0.30.11 and `@voxgig/model`
   12.0.3. The copies of the generator's templates and components in `.sdk/`
-  moved to 4.61.0, to 4.63.1 and then to 4.64.0 with `voxgig-sdkgen package
-  update`, and the shared test corpus was refreshed at 4.61.0.
+  moved to 4.61.0, to 4.63.1, to 4.64.0 and then to 4.65.0 with
+  `voxgig-sdkgen package update`, and the shared test corpus was refreshed
+  at 4.61.0.
 - The dart, haskell and lean SDKs come from `@voxgig/sdkgen-langpack`, now
   0.3.0, from 0.0.14, and held there. They take the renamed entities and
   moved operations, but not the generator's other changes listed here yet.
@@ -146,6 +153,25 @@ the names `@voxgig/apidef` 8.37.1 derives. An operation that sends `PATCH` is
   SDKs build each client an example constructs as the example wrote it,
   outside test mode, and then run its calls on a seeded test client as
   before. An example the SDK would refuse now fails its test.
+- In every SDK but dart, haskell and lean, the message of the
+  `request_status` error for a `401` or `403` gains an ending where the
+  client was made with auth switched off, by `auth: null` or, in Lua,
+  `auth = false`. The message then reads
+  `request: 401: Unauthorized: auth is switched off for this client`.
+  The error's code and its status are as they were, and no request is
+  added, retried or altered. A client made with `apikey` and `secret` gets
+  the message it had, and a client made without one of them is still
+  refused before any request. The Error handling section of each README
+  describes the ending.
+- With `BLUEFIN_PAYCONEX_APIKEY` or `BLUEFIN_PAYCONEX_SECRET` unset, the
+  CLI prints a line naming each variable that is unset, after the SDK's
+  error, and the MCP server logs that line after the error and exits. The
+  client is refused before any request, as it was.
+- The Swift SDK's transport and its transfer and result utilities take the
+  generator's resumable file transfer runtime. Its public declarations
+  only gain, among them the error type's `resume` member, and its
+  `REFERENCE.md` says of each entity factory that its result is typed as
+  the base class.
 - The Python SDK sends with the standard library and no longer depends on
   `requests`.
 - An entity's `data()`, given a record that holds a binary source anywhere,

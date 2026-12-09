@@ -4958,11 +4958,19 @@ func MakeConfig() map[string]any {
 			"apikey",
 			"secret",
 		},
+		"needs": []any{
+			"apikey",
+			"secret",
+		},
 		"schemes": []any{
 			map[string]any{
 				"name": "basicAuth",
 				"kind": "basic",
 				"credential": []any{
+					"apikey",
+					"secret",
+				},
+				"needs": []any{
 					"apikey",
 					"secret",
 				},

@@ -527,7 +527,7 @@ object SdkCleanTestMain {
   private def sweep(rep: SdkTestReport): Unit = {
     val target = usableOp()
     if (target == null) {
-      println("clean: skipped: " + NO_OP)
+      println("SKIP clean-no-credential-leaves-the-sdk: " + NO_OP)
       return
     }
 
@@ -667,7 +667,7 @@ object SdkCleanTestMain {
   private def sensitivity(rep: SdkTestReport): Unit = {
     val target = usableOp()
     if (target == null) {
-      println("clean: skipped: " + NO_OP)
+      println("SKIP clean-the-sweep-can-see-a-leak: " + NO_OP)
       return
     }
 
@@ -701,7 +701,7 @@ object SdkCleanTestMain {
   private def contentSweep(rep: SdkTestReport): Unit = {
     val target = binaryOp()
     if (target == null) {
-      println("clean: skipped: " + NO_BINARY_OP)
+      println("SKIP clean-no-body-of-bytes-leaves-the-sdk: " + NO_BINARY_OP)
       return
     }
 
@@ -807,7 +807,7 @@ object SdkCleanTestMain {
   private def contentSensitivity(rep: SdkTestReport): Unit = {
     val target = binaryOp()
     if (target == null) {
-      println("clean: skipped: " + NO_BINARY_OP)
+      println("SKIP clean-the-sweep-can-see-a-body: " + NO_BINARY_OP)
       return
     }
 
@@ -826,7 +826,7 @@ object SdkCleanTestMain {
   private def responseSweep(rep: SdkTestReport): Unit = {
     val target = usableOp()
     if (target == null) {
-      println("clean: skipped: " + NO_OP)
+      println("SKIP clean-no-response-of-bytes-leaves-the-sdk: " + NO_OP)
       return
     }
 
@@ -869,7 +869,7 @@ object SdkCleanTestMain {
   private def responseSensitivity(rep: SdkTestReport): Unit = {
     val target = usableOp()
     if (target == null) {
-      println("clean: skipped: " + NO_OP)
+      println("SKIP clean-the-sweep-can-see-a-response: " + NO_OP)
       return
     }
 
