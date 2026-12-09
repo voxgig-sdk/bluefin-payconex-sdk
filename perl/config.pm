@@ -330,6 +330,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "id"
                 ]
               },
+              "credential": "unspecified",
               "response": {
                 "kind": "json",
                 "media": "application/json"
@@ -404,6 +405,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "id"
                 ]
               },
+              "credential": "unspecified",
               "response": {
                 "kind": "json",
                 "media": "application/json"
@@ -478,6 +480,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "id"
                 ]
               },
+              "credential": "unspecified",
               "response": {
                 "kind": "json",
                 "media": "application/json"
@@ -636,6 +639,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "schedule_id"
                 ]
               },
+              "credential": "unspecified",
               "response": {
                 "kind": "json",
                 "media": "application/json"
@@ -804,6 +808,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "subscription_id"
                 ]
               },
+              "credential": "unspecified",
               "response": {
                 "kind": "json",
                 "media": "application/json"
@@ -887,6 +892,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "subscription_id"
                 ]
               },
+              "credential": "unspecified",
               "response": {
                 "kind": "json",
                 "media": "application/json"
@@ -970,6 +976,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "subscription_id"
                 ]
               },
+              "credential": "unspecified",
               "response": {
                 "kind": "json",
                 "media": "application/json"
@@ -1139,6 +1146,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "update_id"
                 ]
               },
+              "credential": "unspecified",
               "response": {
                 "kind": "json",
                 "media": "application/json"
@@ -1294,6 +1302,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "account_id"
                 ]
               },
+              "credential": "unspecified",
               "response": {
                 "kind": "json",
                 "media": "application/json"
@@ -1382,6 +1391,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "account_id"
                 ]
               },
+              "credential": "unspecified",
               "response": {
                 "kind": "json",
                 "media": "application/json"
@@ -1461,6 +1471,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "id"
                 ]
               },
+              "credential": "unspecified",
               "response": {
                 "kind": "json",
                 "media": "application/json"
@@ -1539,7 +1550,8 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "account_id",
                   "id"
                 ]
-              }
+              },
+              "credential": "unspecified"
             }
           ]
         },
@@ -1623,6 +1635,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "id"
                 ]
               },
+              "credential": "unspecified",
               "response": {
                 "kind": "json",
                 "media": "application/json"
@@ -1705,6 +1718,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
               },
               "args": {},
               "select": {},
+              "credential": "unspecified",
               "response": {
                 "kind": "json",
                 "media": "application/json"
@@ -1815,6 +1829,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "account_id"
                 ]
               },
+              "credential": "unspecified",
               "response": {
                 "kind": "json",
                 "media": "application/json"
@@ -1883,6 +1898,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "account_id"
                 ]
               },
+              "credential": "unspecified",
               "response": {
                 "kind": "json",
                 "media": "application/json"
@@ -2038,6 +2054,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "account_id"
                 ]
               },
+              "credential": "unspecified",
               "response": {
                 "kind": "json",
                 "media": "application/json"
@@ -2175,6 +2192,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "account_id"
                 ]
               },
+              "credential": "unspecified",
               "response": {
                 "kind": "json",
                 "media": "application/json"
@@ -2263,6 +2281,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "account_id"
                 ]
               },
+              "credential": "unspecified",
               "response": {
                 "kind": "json",
                 "media": "application/json"
@@ -2341,6 +2360,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "id"
                 ]
               },
+              "credential": "unspecified",
               "response": {
                 "kind": "json",
                 "media": "application/json"
@@ -2418,7 +2438,8 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "account_id",
                   "id"
                 ]
-              }
+              },
+              "credential": "unspecified"
             }
           ]
         },
@@ -2493,6 +2514,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "id"
                 ]
               },
+              "credential": "unspecified",
               "response": {
                 "kind": "json",
                 "media": "application/json"
@@ -2669,6 +2691,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "account_id"
                 ]
               },
+              "credential": "unspecified",
               "response": {
                 "kind": "json",
                 "media": "application/json"
@@ -2734,6 +2757,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "account_id"
                 ]
               },
+              "credential": "unspecified",
               "response": {
                 "kind": "json",
                 "media": "application/json"
@@ -2813,6 +2837,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "iframe_id"
                 ]
               },
+              "credential": "unspecified",
               "response": {
                 "kind": "json",
                 "media": "application/json"
@@ -2891,7 +2916,8 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "account_id",
                   "iframe_id"
                 ]
-              }
+              },
+              "credential": "unspecified"
             }
           ]
         },
@@ -2977,6 +3003,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "iframe_id"
                 ]
               },
+              "credential": "unspecified",
               "response": {
                 "kind": "json",
                 "media": "application/json"
@@ -3151,6 +3178,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "payment_iframe_id"
                 ]
               },
+              "credential": "unspecified",
               "response": {
                 "kind": "json",
                 "media": "application/json"
@@ -3248,6 +3276,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "payment_iframe_id"
                 ]
               },
+              "credential": "unspecified",
               "response": {
                 "kind": "json",
                 "media": "application/json"
@@ -3345,6 +3374,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "resource_id"
                 ]
               },
+              "credential": "unspecified",
               "response": {
                 "kind": "json",
                 "media": "application/json"
@@ -3468,7 +3498,8 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "id",
                   "subscription_id"
                 ]
-              }
+              },
+              "credential": "unspecified"
             }
           ]
         }
@@ -3623,6 +3654,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "id"
                 ]
               },
+              "credential": "unspecified",
               "response": {
                 "kind": "json",
                 "media": "application/json"
@@ -3705,7 +3737,8 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "account_id",
                   "id"
                 ]
-              }
+              },
+              "credential": "unspecified"
             }
           ]
         },
@@ -3790,6 +3823,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "id"
                 ]
               },
+              "credential": "unspecified",
               "response": {
                 "kind": "json",
                 "media": "application/json"
@@ -3959,6 +3993,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "resource_id"
                 ]
               },
+              "credential": "unspecified",
               "response": {
                 "kind": "json",
                 "media": "application/json"
@@ -4120,6 +4155,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "account_id"
                 ]
               },
+              "credential": "unspecified",
               "response": {
                 "kind": "json",
                 "media": "application/json"
@@ -4292,6 +4328,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "transaction_id"
                 ]
               },
+              "credential": "unspecified",
               "response": {
                 "kind": "json",
                 "media": "application/json"
@@ -4371,6 +4408,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "transaction_id"
                 ]
               },
+              "credential": "unspecified",
               "response": {
                 "kind": "json",
                 "media": "application/json"
@@ -4489,6 +4527,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "account_id"
                 ]
               },
+              "credential": "unspecified",
               "response": {
                 "kind": "json",
                 "media": "application/json"
@@ -4592,6 +4631,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "account_id"
                 ]
               },
+              "credential": "unspecified",
               "response": {
                 "kind": "json",
                 "media": "application/json"
@@ -4657,6 +4697,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "account_id"
                 ]
               },
+              "credential": "unspecified",
               "response": {
                 "kind": "json",
                 "media": "application/json"
@@ -4736,6 +4777,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "id"
                 ]
               },
+              "credential": "unspecified",
               "response": {
                 "kind": "json",
                 "media": "application/json"
@@ -4814,7 +4856,8 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "account_id",
                   "id"
                 ]
-              }
+              },
+              "credential": "unspecified"
             }
           ]
         },
@@ -4890,6 +4933,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
                   "id"
                 ]
               },
+              "credential": "unspecified",
               "response": {
                 "kind": "json",
                 "media": "application/json"

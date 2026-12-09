@@ -181,6 +181,8 @@ $mock_fetch = function ($url, $init) {
 };
 
 $client = new BluefinPayconexSDK([
+    "apikey" => getenv("BLUEFIN_PAYCONEX_APIKEY"),
+    "secret" => getenv("BLUEFIN_PAYCONEX_SECRET"),
     "base" => "http://localhost:8080",
     "system" => [
         "fetch" => $mock_fetch,

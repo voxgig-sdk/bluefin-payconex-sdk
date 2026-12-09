@@ -178,6 +178,8 @@ java.util.function.BiFunction<String, Map<String, Object>, Object> mockFetch =
     };
 
 Map<String, Object> options = new java.util.LinkedHashMap<>();
+options.put("apikey", System.getenv("BLUEFIN_PAYCONEX_APIKEY"));
+options.put("secret", System.getenv("BLUEFIN_PAYCONEX_SECRET"));
 options.put("base", "http://localhost:8080");
 options.put("system", Map.of("fetch", mockFetch));
 BluefinPayconexSDK client = new BluefinPayconexSDK(options);

@@ -168,6 +168,8 @@ Override the base URL to reach a local or staging server:
 
 ```rust
 let client = BluefinPayconexSDK::new(jo(vec![
+    ("apikey", Value::str(std::env::var("BLUEFIN_PAYCONEX_APIKEY").unwrap_or_default())),
+    ("secret", Value::str(std::env::var("BLUEFIN_PAYCONEX_SECRET").unwrap_or_default())),
     ("base", Value::str("http://localhost:8080")),
 ]))
 .expect("valid client options");

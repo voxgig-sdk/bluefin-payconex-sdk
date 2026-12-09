@@ -396,6 +396,7 @@ public static class SdkConfig
                                             "id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                     ["response"] = new Dictionary<string, object?>
                                     {
                                         ["kind"] = "json",
@@ -490,6 +491,7 @@ public static class SdkConfig
                                             "id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                     ["response"] = new Dictionary<string, object?>
                                     {
                                         ["kind"] = "json",
@@ -584,6 +586,7 @@ public static class SdkConfig
                                             "id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                     ["response"] = new Dictionary<string, object?>
                                     {
                                         ["kind"] = "json",
@@ -778,6 +781,7 @@ public static class SdkConfig
                                             "schedule_id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                     ["response"] = new Dictionary<string, object?>
                                     {
                                         ["kind"] = "json",
@@ -986,6 +990,7 @@ public static class SdkConfig
                                             "subscription_id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                     ["response"] = new Dictionary<string, object?>
                                     {
                                         ["kind"] = "json",
@@ -1090,6 +1095,7 @@ public static class SdkConfig
                                             "subscription_id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                     ["response"] = new Dictionary<string, object?>
                                     {
                                         ["kind"] = "json",
@@ -1194,6 +1200,7 @@ public static class SdkConfig
                                             "subscription_id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                     ["response"] = new Dictionary<string, object?>
                                     {
                                         ["kind"] = "json",
@@ -1403,6 +1410,7 @@ public static class SdkConfig
                                             "update_id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                     ["response"] = new Dictionary<string, object?>
                                     {
                                         ["kind"] = "json",
@@ -1598,6 +1606,7 @@ public static class SdkConfig
                                             "account_id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                     ["response"] = new Dictionary<string, object?>
                                     {
                                         ["kind"] = "json",
@@ -1709,6 +1718,7 @@ public static class SdkConfig
                                             "account_id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                     ["response"] = new Dictionary<string, object?>
                                     {
                                         ["kind"] = "json",
@@ -1809,6 +1819,7 @@ public static class SdkConfig
                                             "id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                     ["response"] = new Dictionary<string, object?>
                                     {
                                         ["kind"] = "json",
@@ -1909,6 +1920,7 @@ public static class SdkConfig
                                             "id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                 },
                             },
                         },
@@ -2013,6 +2025,7 @@ public static class SdkConfig
                                             "id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                     ["response"] = new Dictionary<string, object?>
                                     {
                                         ["kind"] = "json",
@@ -2116,6 +2129,7 @@ public static class SdkConfig
                                     },
                                     ["args"] = new Dictionary<string, object?>(),
                                     ["select"] = new Dictionary<string, object?>(),
+                                    ["credential"] = "unspecified",
                                     ["response"] = new Dictionary<string, object?>
                                     {
                                         ["kind"] = "json",
@@ -2256,6 +2270,7 @@ public static class SdkConfig
                                             "account_id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                     ["response"] = new Dictionary<string, object?>
                                     {
                                         ["kind"] = "json",
@@ -2344,6 +2359,7 @@ public static class SdkConfig
                                             "account_id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                     ["response"] = new Dictionary<string, object?>
                                     {
                                         ["kind"] = "json",
@@ -2537,6 +2553,7 @@ public static class SdkConfig
                                             "account_id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                     ["response"] = new Dictionary<string, object?>
                                     {
                                         ["kind"] = "json",
@@ -2713,6 +2730,7 @@ public static class SdkConfig
                                             "account_id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                     ["response"] = new Dictionary<string, object?>
                                     {
                                         ["kind"] = "json",
@@ -2824,6 +2842,7 @@ public static class SdkConfig
                                             "account_id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                     ["response"] = new Dictionary<string, object?>
                                     {
                                         ["kind"] = "json",
@@ -2923,6 +2942,7 @@ public static class SdkConfig
                                             "id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                     ["response"] = new Dictionary<string, object?>
                                     {
                                         ["kind"] = "json",
@@ -3022,6 +3042,7 @@ public static class SdkConfig
                                             "id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                 },
                             },
                         },
@@ -3116,6 +3137,7 @@ public static class SdkConfig
                                             "id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                     ["response"] = new Dictionary<string, object?>
                                     {
                                         ["kind"] = "json",
@@ -3338,6 +3360,7 @@ public static class SdkConfig
                                             "account_id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                     ["response"] = new Dictionary<string, object?>
                                     {
                                         ["kind"] = "json",
@@ -3422,6 +3445,7 @@ public static class SdkConfig
                                             "account_id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                     ["response"] = new Dictionary<string, object?>
                                     {
                                         ["kind"] = "json",
@@ -3522,6 +3546,7 @@ public static class SdkConfig
                                             "iframe_id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                     ["response"] = new Dictionary<string, object?>
                                     {
                                         ["kind"] = "json",
@@ -3622,6 +3647,7 @@ public static class SdkConfig
                                             "iframe_id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                 },
                             },
                         },
@@ -3728,6 +3754,7 @@ public static class SdkConfig
                                             "iframe_id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                     ["response"] = new Dictionary<string, object?>
                                     {
                                         ["kind"] = "json",
@@ -3944,6 +3971,7 @@ public static class SdkConfig
                                             "payment_iframe_id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                     ["response"] = new Dictionary<string, object?>
                                     {
                                         ["kind"] = "json",
@@ -4065,6 +4093,7 @@ public static class SdkConfig
                                             "payment_iframe_id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                     ["response"] = new Dictionary<string, object?>
                                     {
                                         ["kind"] = "json",
@@ -4189,6 +4218,7 @@ public static class SdkConfig
                                             "resource_id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                     ["response"] = new Dictionary<string, object?>
                                     {
                                         ["kind"] = "json",
@@ -4346,6 +4376,7 @@ public static class SdkConfig
                                             "subscription_id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                 },
                             },
                         },
@@ -4537,6 +4568,7 @@ public static class SdkConfig
                                             "id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                     ["response"] = new Dictionary<string, object?>
                                     {
                                         ["kind"] = "json",
@@ -4642,6 +4674,7 @@ public static class SdkConfig
                                             "id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                 },
                             },
                         },
@@ -4748,6 +4781,7 @@ public static class SdkConfig
                                             "id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                     ["response"] = new Dictionary<string, object?>
                                     {
                                         ["kind"] = "json",
@@ -4959,6 +4993,7 @@ public static class SdkConfig
                                             "resource_id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                     ["response"] = new Dictionary<string, object?>
                                     {
                                         ["kind"] = "json",
@@ -5161,6 +5196,7 @@ public static class SdkConfig
                                             "account_id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                     ["response"] = new Dictionary<string, object?>
                                     {
                                         ["kind"] = "json",
@@ -5375,6 +5411,7 @@ public static class SdkConfig
                                             "transaction_id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                     ["response"] = new Dictionary<string, object?>
                                     {
                                         ["kind"] = "json",
@@ -5475,6 +5512,7 @@ public static class SdkConfig
                                             "transaction_id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                     ["response"] = new Dictionary<string, object?>
                                     {
                                         ["kind"] = "json",
@@ -5626,6 +5664,7 @@ public static class SdkConfig
                                             "account_id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                     ["response"] = new Dictionary<string, object?>
                                     {
                                         ["kind"] = "json",
@@ -5758,6 +5797,7 @@ public static class SdkConfig
                                             "account_id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                     ["response"] = new Dictionary<string, object?>
                                     {
                                         ["kind"] = "json",
@@ -5842,6 +5882,7 @@ public static class SdkConfig
                                             "account_id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                     ["response"] = new Dictionary<string, object?>
                                     {
                                         ["kind"] = "json",
@@ -5942,6 +5983,7 @@ public static class SdkConfig
                                             "id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                     ["response"] = new Dictionary<string, object?>
                                     {
                                         ["kind"] = "json",
@@ -6042,6 +6084,7 @@ public static class SdkConfig
                                             "id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                 },
                             },
                         },
@@ -6137,6 +6180,7 @@ public static class SdkConfig
                                             "id",
                                         },
                                     },
+                                    ["credential"] = "unspecified",
                                     ["response"] = new Dictionary<string, object?>
                                     {
                                         ["kind"] = "json",

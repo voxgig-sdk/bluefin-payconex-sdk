@@ -180,6 +180,8 @@ mockFetch := func(url string, init map[string]any) (map[string]any, error) {
 }
 
 client, err := sdk.NewBluefinPayconexSDK(map[string]any{
+    "apikey": os.Getenv("BLUEFIN_PAYCONEX_APIKEY"),
+    "secret": os.Getenv("BLUEFIN_PAYCONEX_SECRET"),
     "base": "http://localhost:8080",
     "system": map[string]any{
         "fetch": (func(string, map[string]any) (map[string]any, error))(mockFetch),

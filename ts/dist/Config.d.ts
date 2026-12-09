@@ -262,6 +262,7 @@ declare class Config {
                             $action: string;
                             exist: string[];
                         };
+                        credential: string;
                         response: {
                             kind: string;
                             media: string;
@@ -308,6 +309,7 @@ declare class Config {
                             $action: string;
                             exist: string[];
                         };
+                        credential: string;
                         response: {
                             kind: string;
                             media: string;
@@ -412,6 +414,7 @@ declare class Config {
                         select: {
                             exist: string[];
                         };
+                        credential: string;
                         response: {
                             kind: string;
                             media: string;
@@ -495,6 +498,7 @@ declare class Config {
                             exist: string[];
                             $action?: undefined;
                         };
+                        credential: string;
                         response: {
                             kind: string;
                             media: string;
@@ -542,6 +546,7 @@ declare class Config {
                             $action: string;
                             exist: string[];
                         };
+                        credential: string;
                         response: {
                             kind: string;
                             media: string;
@@ -611,6 +616,7 @@ declare class Config {
                         select: {
                             exist: string[];
                         };
+                        credential: string;
                         response: {
                             kind: string;
                             media: string;
@@ -720,6 +726,7 @@ declare class Config {
                         select: {
                             exist: string[];
                         };
+                        credential: string;
                         response: {
                             kind: string;
                             media: string;
@@ -776,6 +783,7 @@ declare class Config {
                         select: {
                             exist: string[];
                         };
+                        credential: string;
                         response: {
                             kind: string;
                             media: string;
@@ -827,6 +835,7 @@ declare class Config {
                         select: {
                             exist: string[];
                         };
+                        credential: string;
                         response: {
                             kind: string;
                             media: string;
@@ -878,6 +887,7 @@ declare class Config {
                         select: {
                             exist: string[];
                         };
+                        credential: string;
                     }[];
                 };
                 update: {
@@ -933,6 +943,7 @@ declare class Config {
                         select: {
                             exist: string[];
                         };
+                        credential: string;
                         response: {
                             kind: string;
                             media: string;
@@ -971,6 +982,7 @@ declare class Config {
                         };
                         args: {};
                         select: {};
+                        credential: string;
                         response: {
                             kind: string;
                             media: string;
@@ -1047,6 +1059,7 @@ declare class Config {
                         select: {
                             exist: string[];
                         };
+                        credential: string;
                         response: {
                             kind: string;
                             media: string;
@@ -1089,6 +1102,7 @@ declare class Config {
                         select: {
                             exist: string[];
                         };
+                        credential: string;
                         response: {
                             kind: string;
                             media: string;
@@ -1152,6 +1166,7 @@ declare class Config {
                         select: {
                             exist: string[];
                         };
+                        credential: string;
                         response: {
                             kind: string;
                             media: string;
@@ -1239,6 +1254,7 @@ declare class Config {
                         select: {
                             exist: string[];
                         };
+                        credential: string;
                         response: {
                             kind: string;
                             media: string;
@@ -1295,6 +1311,7 @@ declare class Config {
                         select: {
                             exist: string[];
                         };
+                        credential: string;
                         response: {
                             kind: string;
                             media: string;
@@ -1345,6 +1362,7 @@ declare class Config {
                         select: {
                             exist: string[];
                         };
+                        credential: string;
                         response: {
                             kind: string;
                             media: string;
@@ -1395,6 +1413,7 @@ declare class Config {
                         select: {
                             exist: string[];
                         };
+                        credential: string;
                     }[];
                 };
                 update: {
@@ -1441,6 +1460,7 @@ declare class Config {
                         select: {
                             exist: string[];
                         };
+                        credential: string;
                         response: {
                             kind: string;
                             media: string;
@@ -1561,6 +1581,7 @@ declare class Config {
                         select: {
                             exist: string[];
                         };
+                        credential: string;
                         response: {
                             kind: string;
                             media: string;
@@ -1604,6 +1625,7 @@ declare class Config {
                         select: {
                             exist: string[];
                         };
+                        credential: string;
                         response: {
                             kind: string;
                             media: string;
@@ -1655,6 +1677,7 @@ declare class Config {
                         select: {
                             exist: string[];
                         };
+                        credential: string;
                         response: {
                             kind: string;
                             media: string;
@@ -1706,6 +1729,7 @@ declare class Config {
                         select: {
                             exist: string[];
                         };
+                        credential: string;
                     }[];
                 };
                 update: {
@@ -1763,6 +1787,7 @@ declare class Config {
                         select: {
                             exist: string[];
                         };
+                        credential: string;
                         response: {
                             kind: string;
                             media: string;
@@ -1855,6 +1880,7 @@ declare class Config {
                         select: {
                             exist: string[];
                         };
+                        credential: string;
                         response: {
                             kind: string;
                             media: string;
@@ -1907,6 +1933,7 @@ declare class Config {
                         select: {
                             exist: string[];
                         };
+                        credential: string;
                         response: {
                             kind: string;
                             media: string;
@@ -1961,6 +1988,7 @@ declare class Config {
                             $action: string;
                             exist: string[];
                         };
+                        credential: string;
                         response: {
                             kind: string;
                             media: string;
@@ -2023,6 +2051,7 @@ declare class Config {
                         select: {
                             exist: string[];
                         };
+                        credential: string;
                     }[];
                 };
             };
@@ -2101,6 +2130,7 @@ declare class Config {
                         select: {
                             exist: string[];
                         };
+                        credential: string;
                         response: {
                             kind: string;
                             media: string;
@@ -2145,6 +2175,7 @@ declare class Config {
                         select: {
                             exist: string[];
                         };
+                        credential: string;
                     }[];
                 };
                 update: {
@@ -2197,6 +2228,7 @@ declare class Config {
                         select: {
                             exist: string[];
                         };
+                        credential: string;
                         response: {
                             kind: string;
                             media: string;
@@ -2273,6 +2305,7 @@ declare class Config {
                         select: {
                             exist: string[];
                         };
+                        credential: string;
                         response: {
                             kind: string;
                             media: string;
@@ -2364,6 +2397,7 @@ declare class Config {
                         select: {
                             exist: string[];
                         };
+                        credential: string;
                         response: {
                             kind: string;
                             media: string;
@@ -2456,6 +2490,7 @@ declare class Config {
                         select: {
                             exist: string[];
                         };
+                        credential: string;
                         response: {
                             kind: string;
                             media: string;
@@ -2507,6 +2542,7 @@ declare class Config {
                         select: {
                             exist: string[];
                         };
+                        credential: string;
                         response: {
                             kind: string;
                             media: string;
@@ -2563,6 +2599,7 @@ declare class Config {
                         select: {
                             exist: string[];
                         };
+                        credential: string;
                         response: {
                             kind: string;
                             media: string;
@@ -2640,6 +2677,7 @@ declare class Config {
                         select: {
                             exist: string[];
                         };
+                        credential: string;
                         response: {
                             kind: string;
                             media: string;
@@ -2683,6 +2721,7 @@ declare class Config {
                         select: {
                             exist: string[];
                         };
+                        credential: string;
                         response: {
                             kind: string;
                             media: string;
@@ -2734,6 +2773,7 @@ declare class Config {
                         select: {
                             exist: string[];
                         };
+                        credential: string;
                         response: {
                             kind: string;
                             media: string;
@@ -2785,6 +2825,7 @@ declare class Config {
                         select: {
                             exist: string[];
                         };
+                        credential: string;
                     }[];
                 };
                 update: {
@@ -2832,6 +2873,7 @@ declare class Config {
                         select: {
                             exist: string[];
                         };
+                        credential: string;
                         response: {
                             kind: string;
                             media: string;

@@ -396,6 +396,7 @@ public final class Config {
     b.append("         \"id\"");
     b.append("        ]");
     b.append("       },");
+    b.append("       \"credential\": \"unspecified\",");
     b.append("       \"response\": {");
     b.append("        \"kind\": \"json\",");
     b.append("        \"media\": \"application/json\"");
@@ -470,6 +471,7 @@ public final class Config {
     b.append("         \"id\"");
     b.append("        ]");
     b.append("       },");
+    b.append("       \"credential\": \"unspecified\",");
     b.append("       \"response\": {");
     b.append("        \"kind\": \"json\",");
     b.append("        \"media\": \"application/json\"");
@@ -544,6 +546,7 @@ public final class Config {
     b.append("         \"id\"");
     b.append("        ]");
     b.append("       },");
+    b.append("       \"credential\": \"unspecified\",");
     b.append("       \"response\": {");
     b.append("        \"kind\": \"json\",");
     b.append("        \"media\": \"application/json\"");
@@ -702,6 +705,7 @@ public final class Config {
     b.append("         \"schedule_id\"");
     b.append("        ]");
     b.append("       },");
+    b.append("       \"credential\": \"unspecified\",");
     b.append("       \"response\": {");
     b.append("        \"kind\": \"json\",");
     b.append("        \"media\": \"application/json\"");
@@ -870,6 +874,7 @@ public final class Config {
     b.append("         \"subscription_id\"");
     b.append("        ]");
     b.append("       },");
+    b.append("       \"credential\": \"unspecified\",");
     b.append("       \"response\": {");
     b.append("        \"kind\": \"json\",");
     b.append("        \"media\": \"application/json\"");
@@ -953,6 +958,7 @@ public final class Config {
     b.append("         \"subscription_id\"");
     b.append("        ]");
     b.append("       },");
+    b.append("       \"credential\": \"unspecified\",");
     b.append("       \"response\": {");
     b.append("        \"kind\": \"json\",");
     b.append("        \"media\": \"application/json\"");
@@ -1036,6 +1042,7 @@ public final class Config {
     b.append("         \"subscription_id\"");
     b.append("        ]");
     b.append("       },");
+    b.append("       \"credential\": \"unspecified\",");
     b.append("       \"response\": {");
     b.append("        \"kind\": \"json\",");
     b.append("        \"media\": \"application/json\"");
@@ -1205,6 +1212,7 @@ public final class Config {
     b.append("         \"update_id\"");
     b.append("        ]");
     b.append("       },");
+    b.append("       \"credential\": \"unspecified\",");
     b.append("       \"response\": {");
     b.append("        \"kind\": \"json\",");
     b.append("        \"media\": \"application/json\"");
@@ -1360,6 +1368,7 @@ public final class Config {
     b.append("         \"account_id\"");
     b.append("        ]");
     b.append("       },");
+    b.append("       \"credential\": \"unspecified\",");
     b.append("       \"response\": {");
     b.append("        \"kind\": \"json\",");
     b.append("        \"media\": \"application/json\"");
@@ -1448,6 +1457,7 @@ public final class Config {
     b.append("         \"account_id\"");
     b.append("        ]");
     b.append("       },");
+    b.append("       \"credential\": \"unspecified\",");
     b.append("       \"response\": {");
     b.append("        \"kind\": \"json\",");
     b.append("        \"media\": \"application/json\"");
@@ -1527,6 +1537,7 @@ public final class Config {
     b.append("         \"id\"");
     b.append("        ]");
     b.append("       },");
+    b.append("       \"credential\": \"unspecified\",");
     b.append("       \"response\": {");
     b.append("        \"kind\": \"json\",");
     b.append("        \"media\": \"application/json\"");
@@ -1605,7 +1616,8 @@ public final class Config {
     b.append("         \"account_id\",");
     b.append("         \"id\"");
     b.append("        ]");
-    b.append("       }");
+    b.append("       },");
+    b.append("       \"credential\": \"unspecified\"");
     b.append("      }");
     b.append("     ]");
     b.append("    },");
@@ -1689,6 +1701,7 @@ public final class Config {
     b.append("         \"id\"");
     b.append("        ]");
     b.append("       },");
+    b.append("       \"credential\": \"unspecified\",");
     b.append("       \"response\": {");
     b.append("        \"kind\": \"json\",");
     b.append("        \"media\": \"application/json\"");
@@ -1771,6 +1784,7 @@ public final class Config {
     b.append("       },");
     b.append("       \"args\": {},");
     b.append("       \"select\": {},");
+    b.append("       \"credential\": \"unspecified\",");
     b.append("       \"response\": {");
     b.append("        \"kind\": \"json\",");
     b.append("        \"media\": \"application/json\"");
@@ -1881,6 +1895,7 @@ public final class Config {
     b.append("         \"account_id\"");
     b.append("        ]");
     b.append("       },");
+    b.append("       \"credential\": \"unspecified\",");
     b.append("       \"response\": {");
     b.append("        \"kind\": \"json\",");
     b.append("        \"media\": \"application/json\"");
@@ -1949,6 +1964,7 @@ public final class Config {
     b.append("         \"account_id\"");
     b.append("        ]");
     b.append("       },");
+    b.append("       \"credential\": \"unspecified\",");
     b.append("       \"response\": {");
     b.append("        \"kind\": \"json\",");
     b.append("        \"media\": \"application/json\"");
@@ -2104,6 +2120,7 @@ public final class Config {
     b.append("         \"account_id\"");
     b.append("        ]");
     b.append("       },");
+    b.append("       \"credential\": \"unspecified\",");
     b.append("       \"response\": {");
     b.append("        \"kind\": \"json\",");
     b.append("        \"media\": \"application/json\"");
@@ -2241,6 +2258,7 @@ public final class Config {
     b.append("         \"account_id\"");
     b.append("        ]");
     b.append("       },");
+    b.append("       \"credential\": \"unspecified\",");
     b.append("       \"response\": {");
     b.append("        \"kind\": \"json\",");
     b.append("        \"media\": \"application/json\"");
@@ -2329,6 +2347,7 @@ public final class Config {
     b.append("         \"account_id\"");
     b.append("        ]");
     b.append("       },");
+    b.append("       \"credential\": \"unspecified\",");
     b.append("       \"response\": {");
     b.append("        \"kind\": \"json\",");
     b.append("        \"media\": \"application/json\"");
@@ -2407,6 +2426,7 @@ public final class Config {
     b.append("         \"id\"");
     b.append("        ]");
     b.append("       },");
+    b.append("       \"credential\": \"unspecified\",");
     b.append("       \"response\": {");
     b.append("        \"kind\": \"json\",");
     b.append("        \"media\": \"application/json\"");
@@ -2484,7 +2504,8 @@ public final class Config {
     b.append("         \"account_id\",");
     b.append("         \"id\"");
     b.append("        ]");
-    b.append("       }");
+    b.append("       },");
+    b.append("       \"credential\": \"unspecified\"");
     b.append("      }");
     b.append("     ]");
     b.append("    },");
@@ -2559,6 +2580,7 @@ public final class Config {
     b.append("         \"id\"");
     b.append("        ]");
     b.append("       },");
+    b.append("       \"credential\": \"unspecified\",");
     b.append("       \"response\": {");
     b.append("        \"kind\": \"json\",");
     b.append("        \"media\": \"application/json\"");
@@ -2735,6 +2757,7 @@ public final class Config {
     b.append("         \"account_id\"");
     b.append("        ]");
     b.append("       },");
+    b.append("       \"credential\": \"unspecified\",");
     b.append("       \"response\": {");
     b.append("        \"kind\": \"json\",");
     b.append("        \"media\": \"application/json\"");
@@ -2800,6 +2823,7 @@ public final class Config {
     b.append("         \"account_id\"");
     b.append("        ]");
     b.append("       },");
+    b.append("       \"credential\": \"unspecified\",");
     b.append("       \"response\": {");
     b.append("        \"kind\": \"json\",");
     b.append("        \"media\": \"application/json\"");
@@ -2879,6 +2903,7 @@ public final class Config {
     b.append("         \"iframe_id\"");
     b.append("        ]");
     b.append("       },");
+    b.append("       \"credential\": \"unspecified\",");
     b.append("       \"response\": {");
     b.append("        \"kind\": \"json\",");
     b.append("        \"media\": \"application/json\"");
@@ -2957,7 +2982,8 @@ public final class Config {
     b.append("         \"account_id\",");
     b.append("         \"iframe_id\"");
     b.append("        ]");
-    b.append("       }");
+    b.append("       },");
+    b.append("       \"credential\": \"unspecified\"");
     b.append("      }");
     b.append("     ]");
     b.append("    },");
@@ -3043,6 +3069,7 @@ public final class Config {
     b.append("         \"iframe_id\"");
     b.append("        ]");
     b.append("       },");
+    b.append("       \"credential\": \"unspecified\",");
     b.append("       \"response\": {");
     b.append("        \"kind\": \"json\",");
     b.append("        \"media\": \"application/json\"");
@@ -3217,6 +3244,7 @@ public final class Config {
     b.append("         \"payment_iframe_id\"");
     b.append("        ]");
     b.append("       },");
+    b.append("       \"credential\": \"unspecified\",");
     b.append("       \"response\": {");
     b.append("        \"kind\": \"json\",");
     b.append("        \"media\": \"application/json\"");
@@ -3314,6 +3342,7 @@ public final class Config {
     b.append("         \"payment_iframe_id\"");
     b.append("        ]");
     b.append("       },");
+    b.append("       \"credential\": \"unspecified\",");
     b.append("       \"response\": {");
     b.append("        \"kind\": \"json\",");
     b.append("        \"media\": \"application/json\"");
@@ -3411,6 +3440,7 @@ public final class Config {
     b.append("         \"resource_id\"");
     b.append("        ]");
     b.append("       },");
+    b.append("       \"credential\": \"unspecified\",");
     b.append("       \"response\": {");
     b.append("        \"kind\": \"json\",");
     b.append("        \"media\": \"application/json\"");
@@ -3534,7 +3564,8 @@ public final class Config {
     b.append("         \"id\",");
     b.append("         \"subscription_id\"");
     b.append("        ]");
-    b.append("       }");
+    b.append("       },");
+    b.append("       \"credential\": \"unspecified\"");
     b.append("      }");
     b.append("     ]");
     b.append("    }");
@@ -3689,6 +3720,7 @@ public final class Config {
     b.append("         \"id\"");
     b.append("        ]");
     b.append("       },");
+    b.append("       \"credential\": \"unspecified\",");
     b.append("       \"response\": {");
     b.append("        \"kind\": \"json\",");
     b.append("        \"media\": \"application/json\"");
@@ -3771,7 +3803,8 @@ public final class Config {
     b.append("         \"account_id\",");
     b.append("         \"id\"");
     b.append("        ]");
-    b.append("       }");
+    b.append("       },");
+    b.append("       \"credential\": \"unspecified\"");
     b.append("      }");
     b.append("     ]");
     b.append("    },");
@@ -3856,6 +3889,7 @@ public final class Config {
     b.append("         \"id\"");
     b.append("        ]");
     b.append("       },");
+    b.append("       \"credential\": \"unspecified\",");
     b.append("       \"response\": {");
     b.append("        \"kind\": \"json\",");
     b.append("        \"media\": \"application/json\"");
@@ -4025,6 +4059,7 @@ public final class Config {
     b.append("         \"resource_id\"");
     b.append("        ]");
     b.append("       },");
+    b.append("       \"credential\": \"unspecified\",");
     b.append("       \"response\": {");
     b.append("        \"kind\": \"json\",");
     b.append("        \"media\": \"application/json\"");
@@ -4186,6 +4221,7 @@ public final class Config {
     b.append("         \"account_id\"");
     b.append("        ]");
     b.append("       },");
+    b.append("       \"credential\": \"unspecified\",");
     b.append("       \"response\": {");
     b.append("        \"kind\": \"json\",");
     b.append("        \"media\": \"application/json\"");
@@ -4358,6 +4394,7 @@ public final class Config {
     b.append("         \"transaction_id\"");
     b.append("        ]");
     b.append("       },");
+    b.append("       \"credential\": \"unspecified\",");
     b.append("       \"response\": {");
     b.append("        \"kind\": \"json\",");
     b.append("        \"media\": \"application/json\"");
@@ -4437,6 +4474,7 @@ public final class Config {
     b.append("         \"transaction_id\"");
     b.append("        ]");
     b.append("       },");
+    b.append("       \"credential\": \"unspecified\",");
     b.append("       \"response\": {");
     b.append("        \"kind\": \"json\",");
     b.append("        \"media\": \"application/json\"");
@@ -4555,6 +4593,7 @@ public final class Config {
     b.append("         \"account_id\"");
     b.append("        ]");
     b.append("       },");
+    b.append("       \"credential\": \"unspecified\",");
     b.append("       \"response\": {");
     b.append("        \"kind\": \"json\",");
     b.append("        \"media\": \"application/json\"");
@@ -4658,6 +4697,7 @@ public final class Config {
     b.append("         \"account_id\"");
     b.append("        ]");
     b.append("       },");
+    b.append("       \"credential\": \"unspecified\",");
     b.append("       \"response\": {");
     b.append("        \"kind\": \"json\",");
     b.append("        \"media\": \"application/json\"");
@@ -4723,6 +4763,7 @@ public final class Config {
     b.append("         \"account_id\"");
     b.append("        ]");
     b.append("       },");
+    b.append("       \"credential\": \"unspecified\",");
     b.append("       \"response\": {");
     b.append("        \"kind\": \"json\",");
     b.append("        \"media\": \"application/json\"");
@@ -4802,6 +4843,7 @@ public final class Config {
     b.append("         \"id\"");
     b.append("        ]");
     b.append("       },");
+    b.append("       \"credential\": \"unspecified\",");
     b.append("       \"response\": {");
     b.append("        \"kind\": \"json\",");
     b.append("        \"media\": \"application/json\"");
@@ -4880,7 +4922,8 @@ public final class Config {
     b.append("         \"account_id\",");
     b.append("         \"id\"");
     b.append("        ]");
-    b.append("       }");
+    b.append("       },");
+    b.append("       \"credential\": \"unspecified\"");
     b.append("      }");
     b.append("     ]");
     b.append("    },");
@@ -4956,6 +4999,7 @@ public final class Config {
     b.append("         \"id\"");
     b.append("        ]");
     b.append("       },");
+    b.append("       \"credential\": \"unspecified\",");
     b.append("       \"response\": {");
     b.append("        \"kind\": \"json\",");
     b.append("        \"media\": \"application/json\"");

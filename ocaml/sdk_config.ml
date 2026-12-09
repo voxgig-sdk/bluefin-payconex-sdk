@@ -257,6 +257,7 @@ let make_config () : value =
                   ("$action", (Str "account_updater_pan_subscribe"));
                   ("exist", (ja [
                     (Str "id") ])) ]));
+                ("credential", (Str "unspecified"));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]);
@@ -311,6 +312,7 @@ let make_config () : value =
                   ("$action", (Str "account_updater_payconex_subscribe"));
                   ("exist", (ja [
                     (Str "id") ])) ]));
+                ("credential", (Str "unspecified"));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]);
@@ -365,6 +367,7 @@ let make_config () : value =
                   ("$action", (Str "account_updater_shieldconex_subscribe"));
                   ("exist", (ja [
                     (Str "id") ])) ]));
+                ("credential", (Str "unspecified"));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ])) ]));
@@ -487,6 +490,7 @@ let make_config () : value =
                   ("exist", (ja [
                     (Str "account_id");
                     (Str "schedule_id") ])) ]));
+                ("credential", (Str "unspecified"));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ])) ]));
@@ -615,6 +619,7 @@ let make_config () : value =
                     (Str "account_id");
                     (Str "account_updater_pan_updates");
                     (Str "subscription_id") ])) ]));
+                ("credential", (Str "unspecified"));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]);
@@ -677,6 +682,7 @@ let make_config () : value =
                     (Str "account_id");
                     (Str "account_updater_token_updates");
                     (Str "subscription_id") ])) ]));
+                ("credential", (Str "unspecified"));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]);
@@ -739,6 +745,7 @@ let make_config () : value =
                     (Str "account_id");
                     (Str "account_updater_shieldconex_updates");
                     (Str "subscription_id") ])) ]));
+                ("credential", (Str "unspecified"));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ])) ]));
@@ -868,6 +875,7 @@ let make_config () : value =
                   ("exist", (ja [
                     (Str "account_id");
                     (Str "update_id") ])) ]));
+                ("credential", (Str "unspecified"));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ])) ]));
@@ -983,6 +991,7 @@ let make_config () : value =
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id") ])) ]));
+                ("credential", (Str "unspecified"));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ]));
@@ -1048,6 +1057,7 @@ let make_config () : value =
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id") ])) ]));
+                ("credential", (Str "unspecified"));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ]));
@@ -1106,6 +1116,7 @@ let make_config () : value =
                   ("exist", (ja [
                     (Str "account_id");
                     (Str "id") ])) ]));
+                ("credential", (Str "unspecified"));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ]));
@@ -1163,7 +1174,8 @@ let make_config () : value =
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
-                    (Str "id") ])) ])) ]) ])) ]));
+                    (Str "id") ])) ]));
+                ("credential", (Str "unspecified")) ]) ])) ]));
           ("update", (jo [
             ("input", (Str "data"));
             ("name", (Str "update"));
@@ -1226,6 +1238,7 @@ let make_config () : value =
                   ("exist", (ja [
                     (Str "account_id");
                     (Str "id") ])) ]));
+                ("credential", (Str "unspecified"));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ])) ]));
@@ -1287,6 +1300,7 @@ let make_config () : value =
                   ("res", (Str "`body`")) ]));
                 ("args", (empty_map ()));
                 ("select", (empty_map ()));
+                ("credential", (Str "unspecified"));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ])) ]));
@@ -1367,6 +1381,7 @@ let make_config () : value =
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id") ])) ]));
+                ("credential", (Str "unspecified"));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ]));
@@ -1415,6 +1430,7 @@ let make_config () : value =
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id") ])) ]));
+                ("credential", (Str "unspecified"));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ])) ]));
@@ -1532,6 +1548,7 @@ let make_config () : value =
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id") ])) ]));
+                ("credential", (Str "unspecified"));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ])) ]));
@@ -1630,6 +1647,7 @@ let make_config () : value =
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id") ])) ]));
+                ("credential", (Str "unspecified"));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ]));
@@ -1695,6 +1713,7 @@ let make_config () : value =
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id") ])) ]));
+                ("credential", (Str "unspecified"));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ]));
@@ -1752,6 +1771,7 @@ let make_config () : value =
                   ("exist", (ja [
                     (Str "account_id");
                     (Str "id") ])) ]));
+                ("credential", (Str "unspecified"));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ]));
@@ -1808,7 +1828,8 @@ let make_config () : value =
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
-                    (Str "id") ])) ])) ]) ])) ]));
+                    (Str "id") ])) ]));
+                ("credential", (Str "unspecified")) ]) ])) ]));
           ("update", (jo [
             ("input", (Str "data"));
             ("name", (Str "update"));
@@ -1863,6 +1884,7 @@ let make_config () : value =
                   ("exist", (ja [
                     (Str "account_id");
                     (Str "id") ])) ]));
+                ("credential", (Str "unspecified"));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ])) ]));
@@ -1993,6 +2015,7 @@ let make_config () : value =
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id") ])) ]));
+                ("credential", (Str "unspecified"));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ]));
@@ -2039,6 +2062,7 @@ let make_config () : value =
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id") ])) ]));
+                ("credential", (Str "unspecified"));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ]));
@@ -2097,6 +2121,7 @@ let make_config () : value =
                   ("exist", (ja [
                     (Str "account_id");
                     (Str "iframe_id") ])) ]));
+                ("credential", (Str "unspecified"));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ]));
@@ -2154,7 +2179,8 @@ let make_config () : value =
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
-                    (Str "iframe_id") ])) ])) ]) ])) ]));
+                    (Str "iframe_id") ])) ]));
+                ("credential", (Str "unspecified")) ]) ])) ]));
           ("update", (jo [
             ("input", (Str "data"));
             ("name", (Str "update"));
@@ -2219,6 +2245,7 @@ let make_config () : value =
                   ("exist", (ja [
                     (Str "account_id");
                     (Str "iframe_id") ])) ]));
+                ("credential", (Str "unspecified"));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ])) ]));
@@ -2351,6 +2378,7 @@ let make_config () : value =
                   ("exist", (ja [
                     (Str "account_id");
                     (Str "payment_iframe_id") ])) ]));
+                ("credential", (Str "unspecified"));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ]));
@@ -2424,6 +2452,7 @@ let make_config () : value =
                     (Str "account_id");
                     (Str "id");
                     (Str "payment_iframe_id") ])) ]));
+                ("credential", (Str "unspecified"));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ])) ]));
@@ -2494,6 +2523,7 @@ let make_config () : value =
                   ("exist", (ja [
                     (Str "account_id");
                     (Str "resource_id") ])) ]));
+                ("credential", (Str "unspecified"));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ])) ]));
@@ -2584,7 +2614,8 @@ let make_config () : value =
                   ("exist", (ja [
                     (Str "account_id");
                     (Str "id");
-                    (Str "subscription_id") ])) ])) ]) ])) ])) ]));
+                    (Str "subscription_id") ])) ]));
+                ("credential", (Str "unspecified")) ]) ])) ])) ]));
         ("relations", (jo [
           ("ancestors", (ja [
             (ja [
@@ -2702,6 +2733,7 @@ let make_config () : value =
                   ("exist", (ja [
                     (Str "account_id");
                     (Str "id") ])) ]));
+                ("credential", (Str "unspecified"));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ]));
@@ -2762,7 +2794,8 @@ let make_config () : value =
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
-                    (Str "id") ])) ])) ]) ])) ]));
+                    (Str "id") ])) ]));
+                ("credential", (Str "unspecified")) ]) ])) ]));
           ("update", (jo [
             ("input", (Str "data"));
             ("name", (Str "update"));
@@ -2825,6 +2858,7 @@ let make_config () : value =
                   ("exist", (ja [
                     (Str "account_id");
                     (Str "id") ])) ]));
+                ("credential", (Str "unspecified"));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ])) ]));
@@ -2952,6 +2986,7 @@ let make_config () : value =
                   ("exist", (ja [
                     (Str "account_id");
                     (Str "resource_id") ])) ]));
+                ("credential", (Str "unspecified"));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ])) ]));
@@ -3072,6 +3107,7 @@ let make_config () : value =
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id") ])) ]));
+                ("credential", (Str "unspecified"));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ])) ]));
@@ -3202,6 +3238,7 @@ let make_config () : value =
                   ("exist", (ja [
                     (Str "account_id");
                     (Str "transaction_id") ])) ]));
+                ("credential", (Str "unspecified"));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ]));
@@ -3260,6 +3297,7 @@ let make_config () : value =
                   ("exist", (ja [
                     (Str "account_id");
                     (Str "transaction_id") ])) ]));
+                ("credential", (Str "unspecified"));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ])) ]));
@@ -3345,6 +3383,7 @@ let make_config () : value =
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id") ])) ]));
+                ("credential", (Str "unspecified"));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ])) ]));
@@ -3419,6 +3458,7 @@ let make_config () : value =
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id") ])) ]));
+                ("credential", (Str "unspecified"));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ]));
@@ -3465,6 +3505,7 @@ let make_config () : value =
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id") ])) ]));
+                ("credential", (Str "unspecified"));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ]));
@@ -3523,6 +3564,7 @@ let make_config () : value =
                   ("exist", (ja [
                     (Str "account_id");
                     (Str "id") ])) ]));
+                ("credential", (Str "unspecified"));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ]));
@@ -3580,7 +3622,8 @@ let make_config () : value =
                 ("select", (jo [
                   ("exist", (ja [
                     (Str "account_id");
-                    (Str "id") ])) ])) ]) ])) ]));
+                    (Str "id") ])) ]));
+                ("credential", (Str "unspecified")) ]) ])) ]));
           ("update", (jo [
             ("input", (Str "data"));
             ("name", (Str "update"));
@@ -3636,6 +3679,7 @@ let make_config () : value =
                   ("exist", (ja [
                     (Str "account_id");
                     (Str "id") ])) ]));
+                ("credential", (Str "unspecified"));
                 ("response", (jo [
                   ("kind", (Str "json"));
                   ("media", (Str "application/json")) ])) ]) ])) ])) ]));
