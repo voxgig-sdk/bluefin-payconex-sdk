@@ -24,6 +24,43 @@ private func prepareAuthName(_ options: VMap) -> String {
   return headerAuth
 }
 
+// A header the caller set under the scheme's name in another case is not
+// cleared, and goes out.
+private func ownSpelled(_ headers: VMap?, _ options: VMap) -> Bool {
+  let named = [headerAuth.lowercased(), prepareAuthName(options)]
+  return headers?.entries.keys.contains { named.contains($0.lowercased()) } ?? false
+}
+
+// Whether a credential went onto this request under the scheme's name, kept on
+// the call's context for the error a 401 or 403 becomes. None where the secrets
+// feature places the credential, later and perhaps on another thread.
+private func credentialMark(_ ctx: Context, _ options: VMap, _ sent: Bool) {
+  if secretsActive(options) {
+    return
+  }
+  if !sent && ownSpelled(ctx.spec?.headers, options) {
+    return
+  }
+  if sent {
+    ctx.out["credential"] = VMap([("sent", .bool(true))])
+    return
+  }
+  var needs = gpath(options, "__derived__", "scheme", "needs")
+  if case .list = needs {} else { needs = gp(ctx.config, "needs") }
+  var copied: [Value] = []
+  if case .list(let listed) = needs { copied = listed.items }
+  let unset = copied.filter { need in
+    guard let value = gp(options, need.asString ?? "").asString else { return true }
+    return value.isEmpty
+  }
+  ctx.out["credential"] = VMap([
+    ("sent", .bool(false)),
+    ("off", .bool(isNil(gp(options, "auth")))),
+    ("needs", .list(VList(copied))),
+    ("unset", .list(VList(unset))),
+  ])
+}
+
 func prepareAuthUtil(_ ctx: Context) throws -> Spec {
   guard let spec = ctx.spec else {
     throw ctx.makeError("auth_no_spec", "Expected context spec property to be defined.")
@@ -42,6 +79,7 @@ func prepareAuthUtil(_ ctx: Context) throws -> Spec {
   if !own.isEmpty {
     // A redirect to another origin drops what the registry knows.
     for arg in own { ctx.utility!.cleanAdd(ctx, .string(stringify(arg.val))) }
+    credentialMark(ctx, options, true)
     return spec
   }
 
@@ -49,6 +87,7 @@ func prepareAuthUtil(_ ctx: Context) throws -> Spec {
   let auth = getprop(.map(options), .string("auth"))
   if isNil(auth) {
     headers.entries.removeValue(forKey: headerAuth)
+    credentialMark(ctx, options, false)
     return spec
   }
 
@@ -93,6 +132,7 @@ func prepareAuthUtil(_ ctx: Context) throws -> Spec {
       headers.entries[name] = .string(authPrefix == "" ? b64 : authPrefix + " " + b64)
     }
 
+    credentialMark(ctx, options, !skip)
     return spec
   }
 
@@ -106,5 +146,6 @@ func prepareAuthUtil(_ ctx: Context) throws -> Spec {
     headers.entries[name] = .string(authPrefix == "" ? apikeyVal : authPrefix + " " + apikeyVal)
   }
 
+  credentialMark(ctx, options, !skip)
   return spec
 }

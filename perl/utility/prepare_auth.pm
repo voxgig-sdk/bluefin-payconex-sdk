@@ -29,6 +29,38 @@ my $auth_name = sub {
   return (defined $name && !ref $name && '' ne $name) ? lc($name) : $CRED_NAME;
 };
 
+# A header the caller set under the scheme's name in another case is not
+# cleared, and goes out.
+my $own_spelled = sub {
+  my ($headers, $options) = @_;
+  my %named = ($CRED_NAME => 1, $auth_name->($options) => 1);
+  return ref($headers) eq 'HASH' && grep { $named{lc $_} } keys %$headers;
+};
+
+my $credential_mark = sub {
+  my ($ctx, $options, $sent) = @_;
+  return unless ref($ctx->{out}) eq 'HASH';
+  return if secrets_active($options);
+  return if !$sent && $own_spelled->(ref($ctx->{spec}) ? $ctx->{spec}{headers} : undef, $options);
+  if ($sent) {
+    $ctx->{out}{credential} = { sent => Voxgig::Struct::JTRUE() };
+    return;
+  }
+  my $needs = BluefinPayconexHelpers::gpath($options, '__derived__.scheme.needs');
+  $needs = BluefinPayconexHelpers::gp($ctx->{config}, 'needs') unless Voxgig::Struct::islist($needs);
+  $needs = Voxgig::Struct::islist($needs) ? [@$needs] : [];
+  my @unset = grep {
+    my $value = BluefinPayconexHelpers::gp($options, $_);
+    !defined($value) || ref($value) || '' eq $value
+  } @$needs;
+  $ctx->{out}{credential} = {
+    sent => Voxgig::Struct::JFALSE(),
+    off => Voxgig::Struct::jbool(!defined BluefinPayconexHelpers::gp($options, 'auth')),
+    needs => $needs,
+    unset => [@unset],
+  };
+};
+
 # (BluefinPayconexContext $ctx) -> (BluefinPayconexSpec|undef, BluefinPayconexError|undef)
 $REGISTRY{prepare_auth} = sub {
   my ($ctx) = @_;
@@ -46,12 +78,14 @@ $REGISTRY{prepare_auth} = sub {
   if (@own) {
     # A redirect to another origin drops what the registry knows.
     $ctx->{utility}{clean_add}->($ctx, Voxgig::Struct::stringify($_->[2])) for @own;
+    $credential_mark->($ctx, $options, 1);
     return ($spec, undef);
   }
 
   # Public APIs that need no auth omit the options.auth block entirely.
   if (!defined BluefinPayconexHelpers::gp($options, 'auth')) {
     delete $headers->{$CRED_NAME};
+    $credential_mark->($ctx, $options, 0);
     return ($spec, undef);
   }
 
@@ -96,15 +130,14 @@ $REGISTRY{prepare_auth} = sub {
         ('' eq $auth_prefix) ? $b64 : "$auth_prefix $b64";
     }
 
+    $credential_mark->($ctx, $options, !$no_apikey);
     return ($spec, undef);
   }
 
-  if (!defined $apikey || Voxgig::Struct::is_none($apikey)
+  my $sent = !(!defined $apikey || Voxgig::Struct::is_none($apikey)
     || Voxgig::Struct::is_jnull($apikey)
-    || (!ref $apikey && ($apikey eq $NOT_FOUND || $apikey eq ''))) {
-    delete $headers->{$name};
-  }
-  else {
+    || (!ref $apikey && ($apikey eq $NOT_FOUND || $apikey eq '')));
+  if ($sent) {
     my $auth_prefix = BluefinPayconexHelpers::gpath($options, 'auth.prefix');
     $auth_prefix = '' unless defined $auth_prefix && !ref $auth_prefix;
     my $apikey_val = (!ref $apikey) ? "$apikey" : '';
@@ -112,6 +145,11 @@ $REGISTRY{prepare_auth} = sub {
     $headers->{$name} =
       ('' eq $auth_prefix) ? $apikey_val : "$auth_prefix $apikey_val";
   }
+  else {
+    delete $headers->{$name};
+  }
+
+  $credential_mark->($ctx, $options, $sent);
 
   return ($spec, undef);
 };

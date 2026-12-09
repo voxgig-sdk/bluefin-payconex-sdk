@@ -65,6 +65,12 @@ class BluefinPayconexCleanTest < Minitest::Test
   module Sweep
     module_function
 
+    # Minitest's progress dots share stdout, so a suite line starts a line of
+    # its own.
+    def say(*lines)
+      puts "\n" + lines.join("\n")
+    end
+
     # Header maps keep the caller's spelling; the assertion should not care.
     def header(map, name)
       return nil unless map.is_a?(Hash)
@@ -582,7 +588,7 @@ class BluefinPayconexCleanTest < Minitest::Test
       .map { |s| [s["name"], Sweep.leaks(s["text"])] }
       .reject { |_, found| found.empty? }
 
-    puts "clean: swept #{sinks.length} surface(s), #{leaked.length} leak(s)"
+    Sweep.say "clean: swept #{sinks.length} surface(s), #{leaked.length} leak(s)"
 
     assert_equal 0, leaked.length, "credential leaked through: " +
       leaked.map { |name, found| "#{name} [#{found.join(', ')}]" }.join("; ")
@@ -684,7 +690,7 @@ class BluefinPayconexCleanTest < Minitest::Test
       .map { |s| [s["name"], Sweep.content_leaks(s["text"])] }
       .reject { |_, found| found.empty? }
 
-    puts "clean: content swept #{sinks.length} surface(s), #{leaked.length} leak(s)"
+    Sweep.say "clean: content swept #{sinks.length} surface(s), #{leaked.length} leak(s)"
 
     assert_equal 0, leaked.length, "a body of bytes leaked through: " +
       leaked.map { |name, found| "#{name} [#{found.join(', ')}]" }.uniq.join("; ")
@@ -762,7 +768,7 @@ class BluefinPayconexCleanTest < Minitest::Test
       .map { |s| [s["name"], Sweep.content_leaks(s["text"], RESPONSE)] }
       .reject { |_, found| found.empty? }
 
-    puts "clean: response swept #{sinks.length} surface(s), #{leaked.length} leak(s)"
+    Sweep.say "clean: response swept #{sinks.length} surface(s), #{leaked.length} leak(s)"
 
     assert_equal 0, leaked.length, "a response of bytes leaked through: " +
       leaked.map { |name, found| "#{name} [#{found.join(', ')}]" }.uniq.join("; ")
@@ -930,8 +936,8 @@ class BluefinPayconexCleanTest < Minitest::Test
   def test_no_capability_url_leaves_the_sdk_in_any_form
     slots = binary_slots
     if slots.empty?
-      puts "clean: capability skipped, this SDK declares no binary slot"
-      puts "clean: capability swept 0 surface(s), 0 leak(s)"
+      Sweep.say "clean: capability skipped, this SDK declares no binary slot",
+        "clean: capability swept 0 surface(s), 0 leak(s)"
       skip "no slot of this SDK moves bytes; nothing to sweep"
     end
 
@@ -958,7 +964,7 @@ class BluefinPayconexCleanTest < Minitest::Test
       .map { |s| [s["name"], Sweep.capability_leaks(s["text"])] }
       .reject { |_, found| found.empty? }
 
-    puts "clean: capability swept #{sinks.length} surface(s), #{leaked.length} leak(s)"
+    Sweep.say "clean: capability swept #{sinks.length} surface(s), #{leaked.length} leak(s)"
 
     assert_equal 0, leaked.length, "a capability URL leaked through: " +
       leaked.map { |name, found| "#{name} [#{found.join(', ')}]" }.uniq.join("; ")

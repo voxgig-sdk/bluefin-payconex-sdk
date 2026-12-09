@@ -6220,6 +6220,11 @@ public static class SdkConfig
                 "apikey",
                 "secret",
             },
+            ["needs"] = new List<object?>
+            {
+                "apikey",
+                "secret",
+            },
             ["schemes"] = new List<object?>
             {
                 new Dictionary<string, object?>
@@ -6227,6 +6232,11 @@ public static class SdkConfig
                     ["name"] = "basicAuth",
                     ["kind"] = "basic",
                     ["credential"] = new List<object?>
+                    {
+                        "apikey",
+                        "secret",
+                    },
+                    ["needs"] = new List<object?>
                     {
                         "apikey",
                         "secret",

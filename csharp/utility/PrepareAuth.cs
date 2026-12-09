@@ -17,6 +17,45 @@ public static partial class SdkUtility
         StructUtils.GetPath(options, StructUtils.Jt("auth", "name")) is string name && name != ""
             ? name.ToLowerInvariant() : HeaderAuth;
 
+    // A header the caller set under the scheme's name in another case is not
+    // cleared, and goes out.
+    private static bool OwnSpelled(IDictionary<string, object?>? headers, object? options)
+    {
+        var named = new[] { HeaderAuth.ToLowerInvariant(), PrepareAuthName(options) };
+        return headers != null && headers.Keys.Any(key => named.Contains(key.ToLowerInvariant()));
+    }
+
+    // Whether a credential went onto this request under the scheme's name, kept on
+    // the call's context for the error a 401 or 403 becomes. None where the secrets
+    // feature places the credential, later and perhaps on another thread.
+    private static void CredentialMark(Context ctx, Dictionary<string, object?> options, bool sent)
+    {
+        if (ctx.Out == null || SecretsActive(options))
+        {
+            return;
+        }
+        if (!sent && OwnSpelled(ctx.Spec?.Headers, options))
+        {
+            return;
+        }
+        if (sent)
+        {
+            ctx.Out["credential"] = new Dictionary<string, object?> { ["sent"] = sent };
+            return;
+        }
+        var needs = StructUtils.GetPath(options, StructUtils.Jt("__derived__", "scheme", "needs")) as System.Collections.IList
+            ?? ctx.Config?.GetValueOrDefault("needs") as System.Collections.IList;
+        var listed = null == needs ? new List<object?>() : needs.Cast<object?>().ToList();
+        ctx.Out["credential"] = new Dictionary<string, object?>
+        {
+            ["sent"] = sent,
+            ["off"] = !options.TryGetValue("auth", out var auth) || auth == null,
+            ["needs"] = listed,
+            ["unset"] = listed.Where(need =>
+                !(options.GetValueOrDefault(need?.ToString() ?? "") is string value && 0 < value.Length)).ToList(),
+        };
+    }
+
     internal static Spec PrepareAuthUtil(Context ctx)
     {
         var spec = ctx.Spec ?? throw ctx.MakeError("auth_no_spec",
@@ -41,6 +80,7 @@ public static partial class SdkUtility
         }
         if (own)
         {
+            CredentialMark(ctx, options, true);
             return spec;
         }
 
@@ -48,6 +88,7 @@ public static partial class SdkUtility
         if (!options.TryGetValue("auth", out var auth) || auth == null)
         {
             headers.Remove(HeaderAuth);
+            CredentialMark(ctx, options, false);
             return spec;
         }
 
@@ -98,6 +139,7 @@ public static partial class SdkUtility
                     : basicPrefix + " " + b64;
             }
 
+            CredentialMark(ctx, options, !noApikey);
             return spec;
         }
 
@@ -122,6 +164,7 @@ public static partial class SdkUtility
                 : authPrefix + " " + apikeyVal;
         }
 
+        CredentialMark(ctx, options, !skip);
         return spec;
     }
 }

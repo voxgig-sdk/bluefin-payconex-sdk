@@ -13,7 +13,15 @@ enum CodecEntities {
     let pipe: (Any, VMap?, VMap?) throws -> BluefinPayconexEntityBase
     let save: (String, VMap?, VMap?) throws -> BluefinPayconexEntityBase
     let saveInto: (String, VMap?, VMap?) throws -> BluefinPayconexEntityBase
-    let info: () -> VMap?
+    let info: () throws -> VMap?
+    let token: () throws -> VMap?
+  }
+
+  // An upload session entity's send(), token() and resume().
+  struct AnySession {
+    let send: (Any, VMap?, VMap?) throws -> BluefinPayconexEntityBase
+    let token: () throws -> VMap
+    let resume: (VMap) throws -> BluefinPayconexEntityBase
   }
 
   static let entities: [String: (BluefinPayconexSDK) -> BluefinPayconexEntityBase] = [
@@ -39,6 +47,10 @@ enum CodecEntities {
   ]
 
   static func handle(_ entity: BluefinPayconexEntityBase, _ slot: String?) -> AnyHandle? {
+    return nil
+  }
+
+  static func session(_ entity: BluefinPayconexEntityBase) -> AnySession? {
     return nil
   }
 }

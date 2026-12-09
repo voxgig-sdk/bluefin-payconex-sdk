@@ -19,6 +19,52 @@ local function auth_name(options)
   return HEADER_AUTH
 end
 
+-- A header the caller set under the scheme's name in another case is not
+-- cleared, and goes out.
+local function own_spelled(headers, options)
+  if type(headers) ~= "table" then
+    return false
+  end
+  local declared = auth_name(options)
+  for key in pairs(headers) do
+    local lower = (tostring(key):gsub("[A-Z]", function(c) return string.char(c:byte() + 32) end))
+    if lower == HEADER_AUTH or lower == declared then
+      return true
+    end
+  end
+  return false
+end
+
+local function credential_mark(ctx, options, sent)
+  if ctx.out == nil or helpers.secrets_active(options) then
+    return
+  end
+  if not sent and own_spelled(ctx.spec and ctx.spec.headers, options) then
+    return
+  end
+  if sent then
+    ctx.out.credential = { sent = true }
+    return
+  end
+  local needs = vs.getpath(options, "__derived__.scheme.needs")
+  if not vs.islist(needs) then
+    needs = vs.getprop(ctx.config, "needs")
+  end
+  local copy = {}
+  local unset = {}
+  if vs.islist(needs) then
+    for i, need in ipairs(needs) do
+      copy[i] = need
+      local value = options[need]
+      if type(value) ~= "string" or value == "" then
+        unset[#unset + 1] = need
+      end
+    end
+  end
+  ctx.out.credential = { sent = false, off = options.auth == nil, needs = copy, unset = unset }
+end
+
+
 local B64_ALPHABET =
   "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 
@@ -84,12 +130,14 @@ local function prepare_auth_util(ctx)
     end
   end
   if own then
+    credential_mark(ctx, options, true)
     return spec, nil
   end
 
   -- Public APIs that need no auth omit the options.auth block entirely.
   if options.auth == nil then
     headers[HEADER_AUTH] = nil
+    credential_mark(ctx, options, false)
     return spec, nil
   end
 
@@ -113,9 +161,9 @@ local function prepare_auth_util(ctx)
       secret = ""
     end
 
-    if apikey == nil
-      or (type(apikey) == "string" and (apikey == NOT_FOUND or apikey == ""))
-    then
+    local sent = not (apikey == nil
+      or (type(apikey) == "string" and (apikey == NOT_FOUND or apikey == "")))
+    if not sent then
       headers[name] = nil
     else
       local auth_prefix = ""
@@ -134,14 +182,13 @@ local function prepare_auth_util(ctx)
       end
     end
 
+    credential_mark(ctx, options, sent)
     return spec, nil
   end
 
-  if apikey == nil
-    or (type(apikey) == "string" and (apikey == NOT_FOUND or apikey == ""))
-  then
-    headers[name] = nil
-  else
+  local sent = not (apikey == nil
+    or (type(apikey) == "string" and (apikey == NOT_FOUND or apikey == "")))
+  if sent then
     local auth_prefix = ""
     local ap = vs.getpath(options, "auth.prefix")
     if type(ap) == "string" then
@@ -157,8 +204,11 @@ local function prepare_auth_util(ctx)
     else
       headers[name] = auth_prefix .. " " .. apikey_val
     end
+  else
+    headers[name] = nil
   end
 
+  credential_mark(ctx, options, sent)
   return spec, nil
 end
 

@@ -47,6 +47,50 @@ fn auth_name(options: Value) []const u8 {
     };
 }
 
+// A header the caller set under the scheme's name in another case is not
+// cleared, and goes out.
+fn own_spelled(headers: Value, options: Value) bool {
+    if (headers != .object) return false;
+    const declared = auth_name(options);
+    var it = headers.object.iterator();
+    while (it.next()) |e| {
+        const key = e.key_ptr.*;
+        if (std.ascii.eqlIgnoreCase(key, CRED_NAME) or std.ascii.eqlIgnoreCase(key, declared)) return true;
+    }
+    return false;
+}
+
+// Whether a credential went onto this request under the scheme's name, kept on
+// the call's context for the error a 401 or 403 becomes. None where the secrets
+// feature places the credential, later and perhaps on another thread.
+fn credential_mark(ctx: *Context, options: Value, sent: bool) void {
+    if (h.secrets_active(options)) return;
+    if (!sent) {
+        if (ctx.spec) |spec| {
+            if (own_spelled(spec.headers, options)) return;
+        }
+    }
+    if (sent) {
+        ctx.out_set("credential", .{ .val = h.jo(&.{.{ "sent", h.vbool(true) }}) });
+        return;
+    }
+    var needs = h.getpath(&.{ "__derived__", "scheme", "needs" }, options);
+    if (needs != .array) needs = h.getp(ctx.config, "needs");
+    const unset = h.olist();
+    if (needs == .array) {
+        for (needs.array.data.items) |need| {
+            const value: []const u8 = if (need == .string) (h.get_str(options, need.string) orelse "") else "";
+            if (value.len == 0) unset.array.append(need) catch {};
+        }
+    }
+    ctx.out_set("credential", .{ .val = h.jo(&.{
+        .{ "sent", h.vbool(false) },
+        .{ "off", h.vbool(h.is_noval(h.getp(options, "auth"))) },
+        .{ "needs", if (needs == .array) h.clone(needs) else h.olist() },
+        .{ "unset", unset },
+    }) });
+}
+
 // Boolean-or-absent: an option that is unset, null or a non-boolean is false
 // (core/utility.zig's is_true, which this file can no longer see).
 fn is_true(v: Value) bool {
@@ -90,12 +134,16 @@ pub fn prepare_auth_util(ctx: *Context) E!*Spec {
 
     const headers = spec.headers;
     const options: Value = if (ctx.client) |client| client.options_map() else ctx.options;
-    if (own_header(ctx, auth_name(options))) return spec;
+    if (own_header(ctx, auth_name(options))) {
+        credential_mark(ctx, options, true);
+        return spec;
+    }
 
     // Public APIs that need no auth omit the options.auth block entirely.
     const auth = h.getp(options, "auth");
     if (h.is_noval(auth)) {
         h.del_prop(headers, h.vstr(CRED_NAME));
+        credential_mark(ctx, options, false);
         return spec;
     }
 
@@ -154,6 +202,7 @@ pub fn prepare_auth_util(ctx: *Context) E!*Spec {
             }
         }
 
+        credential_mark(ctx, options, !skip);
         return spec;
     }
 
@@ -177,5 +226,6 @@ pub fn prepare_auth_util(ctx: *Context) E!*Spec {
         }
     }
 
+    credential_mark(ctx, options, !skip);
     return spec;
 }

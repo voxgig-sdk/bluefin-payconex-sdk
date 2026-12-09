@@ -7,6 +7,31 @@ module BluefinPayconexUtilities
   OPTION_SECRET = "secret"
   NOT_FOUND = "__NOTFOUND__"
 
+  # A header the caller set under the scheme's name in another case is not
+  # cleared, and goes out.
+  def self.own_spelled?(headers, options)
+    own_name = BluefinPayconexStruct.getpath(options, "auth.name")
+    named = [HEADER_AUTH]
+    named << own_name.downcase if own_name.is_a?(String) && !own_name.empty?
+    headers.is_a?(Hash) && headers.keys.any? { |key| named.include?(key.to_s.downcase) }
+  end
+
+  def self.credential_mark(ctx, options, sent)
+    return unless ctx.respond_to?(:out) && ctx.out.is_a?(Hash)
+    return if secrets_active?(options)
+    return if !sent && own_spelled?(ctx.spec&.headers, options)
+    if sent
+      ctx.out["credential"] = { "sent" => true }
+      return
+    end
+    needs = BluefinPayconexStruct.getpath(options, "__derived__.scheme.needs")
+    needs = BluefinPayconexStruct.getprop(ctx.config, "needs") unless needs.is_a?(Array)
+    needs = needs.is_a?(Array) ? needs.dup : []
+    unset = needs.reject { |need| options[need].is_a?(String) && !options[need].empty? }
+    ctx.out["credential"] = { "sent" => false, "off" => options["auth"].nil?,
+                              "needs" => needs, "unset" => unset }
+  end
+
   # @param ctx [BluefinPayconexContext]
   # @return [Array(BluefinPayconexSpec, nil), Array(nil, BluefinPayconexError)]
   PrepareAuth = ->(ctx) {
@@ -26,12 +51,14 @@ module BluefinPayconexUtilities
     unless own.empty?
       # A redirect to another origin drops what the registry knows.
       own.each { |a| ctx.utility.clean_add.call(ctx, BluefinPayconexStruct.stringify(a[2])) }
+      BluefinPayconexUtilities.credential_mark(ctx, options, true)
       return spec, nil
     end
 
     # Public APIs that need no auth omit the options.auth block entirely.
     if options["auth"].nil?
       headers.delete(HEADER_AUTH)
+      BluefinPayconexUtilities.credential_mark(ctx, options, false)
       return spec, nil
     end
 
@@ -68,19 +95,22 @@ module BluefinPayconexUtilities
           auth_prefix.empty? ? b64 : "#{auth_prefix} #{b64}"
       end
 
+      BluefinPayconexUtilities.credential_mark(ctx, options, !no_apikey)
       return spec, nil
     end
 
-    if apikey.nil? || (apikey.is_a?(String) && (apikey == NOT_FOUND || apikey == ""))
-      headers.delete(name)
-    else
+    sent = !(apikey.nil? || (apikey.is_a?(String) && (apikey == NOT_FOUND || apikey == "")))
+    if sent
       auth_prefix = BluefinPayconexStruct.getpath(options, "auth.prefix") || ""
       apikey_val = apikey.is_a?(String) ? apikey : ""
       # Empty prefix (raw apiKey credential) must not add a leading space.
       headers[name] =
         auth_prefix.empty? ? apikey_val : "#{auth_prefix} #{apikey_val}"
+    else
+      headers.delete(name)
     end
 
+    BluefinPayconexUtilities.credential_mark(ctx, options, sent)
     return spec, nil
   }
 end

@@ -68,6 +68,7 @@ func runOp(client *sdk.BluefinPayconexSDK, op string, query *eng.Value, entityAt
 		return nil, fmt.Errorf("unknown op %q", op)
 	}
 	if err != nil {
+		noteRefusal(err)
 		return nil, err
 	}
 	return []eng.Value{eng.FromNative(extractData(result))}, nil

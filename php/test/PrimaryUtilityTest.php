@@ -818,7 +818,11 @@ class PrimaryUtilityTest extends TestCase
 
         $R = self::runpack();
         $setup = $R['spec']['prepareAuth']['DEF']['setup']['a'] ?? null;
-        $auth_client = BluefinPayconexSDK::test(null, is_array($setup) ? $setup : null);
+        $setup = BluefinPayconexTestRunner::keyed(is_array($setup) ? $setup : null);
+        if (null === $setup) {
+            $this->markTestSkipped(BluefinPayconexTestRunner::UNKEYED);
+        }
+        $auth_client = BluefinPayconexSDK::test(null, $setup);
         $auth_utility = $auth_client->get_utility();
         $utility = self::client()->get_utility();
 

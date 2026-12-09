@@ -1400,7 +1400,7 @@ int main(void) {
     printf("SKIP: no operation of this SDK completes against a plain 200; nothing to sweep\n");
     sweep_content();
     capability_sweep();
-    TEST_SUMMARY("clean");
+    TEST_SUMMARY("clean_test");
   }
   Target* op = &target;
 
@@ -1672,5 +1672,5 @@ int main(void) {
   // Nor a capability URL a transfer was redirected to.
   capability_sweep();
 
-  TEST_SUMMARY("clean");
+  TEST_SUMMARY("clean_test");
 }

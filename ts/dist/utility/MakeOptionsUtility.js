@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.makeOptions = makeOptions;
+exports.secretsActive = secretsActive;
 const Schema_1 = require("../Schema");
 const CleanUtility_1 = require("./CleanUtility");
 function makeOptions(ctx) {
@@ -119,8 +120,7 @@ function makeOptions(ctx) {
     const credential = Array.isArray(scheme?.credential) ? scheme.credential :
         Array.isArray(config.credential) ? config.credential : [];
     const missing = credential.filter((name) => 'string' !== typeof opts[name] || '' === opts[name]);
-    if (0 < missing.length && !authSuppressed && !testmode &&
-        true !== (opts.feature && opts.feature.secrets && opts.feature.secrets.active)) {
+    if (0 < missing.length && !authSuppressed && !testmode && !secretsActive(opts)) {
         throw (0, CleanUtility_1.clean)(cleanctx, ctx.error('auth_required', sdkname +
             ': the API requires a credential: set the ' + missing.join(' and ') + ' option' +
             (1 < missing.length ? 's' : '') + ', or, for a client that calls only endpoints ' +
@@ -268,5 +268,10 @@ function settings(opts) {
             : opts.feature;
     return { ...opts, clean: undefined, __derived__: undefined, entity: undefined,
         test: plain(opts.test), feature };
+}
+// The secrets feature supplies the credential at the transport, after the
+// construction check and the auth step.
+function secretsActive(options) {
+    return true === (options?.feature && options.feature.secrets && options.feature.secrets.active);
 }
 //# sourceMappingURL=MakeOptionsUtility.js.map

@@ -3697,11 +3697,17 @@ let make_config () : value =
     ("credential", (ja [
       (Str "apikey");
       (Str "secret") ]));
+    ("needs", (ja [
+      (Str "apikey");
+      (Str "secret") ]));
     ("schemes", (ja [
       (jo [
         ("name", (Str "basicAuth"));
         ("kind", (Str "basic"));
         ("credential", (ja [
+          (Str "apikey");
+          (Str "secret") ]));
+        ("needs", (ja [
           (Str "apikey");
           (Str "secret") ]));
         ("auth", (jo [

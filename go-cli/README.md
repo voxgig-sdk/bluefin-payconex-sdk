@@ -137,6 +137,9 @@ The CLI registers these boru words, each bound to the SDK:
 
 Unset variables fall back to the SDK's built-in defaults.
 
+With `BLUEFIN_PAYCONEX_APIKEY` or `BLUEFIN_PAYCONEX_SECRET` unset, the client is
+refused before any request is sent, and the CLI prints `BLUEFIN_PAYCONEX_APIKEY and BLUEFIN_PAYCONEX_SECRET are not set`, or names only the one that is unset, on its own line after the SDK's error. The SDK's own message is unchanged.
+
 ### CLI flags
 
 - `--help` / `-h` — print usage (words, entities, env vars) and exit.

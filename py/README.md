@@ -89,6 +89,17 @@ except Exception as err:
     print(f"load failed: {err}")
 ```
 
+An operation answered `401` or `403` fails with the code
+`request_status` and that status. A client made with its
+`apikey` or `secret` option unset is refused, so outside test mode the one ending the message can gain
+is for a client with auth switched off:
+`request: 401: Unauthorized: auth is switched off for this client`.
+The ending states a fact about the client's options, not about what
+reached the server, so a credential added another way, such as another
+header, a cookie, a hook or the caller's own transport, does not change
+it. A request gets no ending where it carries a header the caller set in
+the `headers` option under the scheme's own header name.
+
 `direct()` does **not** raise — it returns the result envelope. Branch
 on `ok`; on failure `status` holds the HTTP status (for error responses)
 and `err` holds a transport error, so read both defensively:

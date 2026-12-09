@@ -36,6 +36,7 @@ defmodule BluefinPayconex.PrepareAuth do
       # writes on each attempt.
       if own or S.getprop(options, "auth") == nil do
         unless own, do: S.delprop(headers, @cred_name)
+        credential_mark(ctx, options, own)
         {spec, nil}
       else
         name = auth_name(options)
@@ -70,17 +71,23 @@ defmodule BluefinPayconex.PrepareAuth do
             hv = if auth_prefix != "", do: auth_prefix <> " " <> b64, else: b64
             S.setprop(headers, name, hv)
           end
+
+          credential_mark(ctx, options, not no_apikey)
         else
-          if (is_binary(apikey) and apikey == @not_found) or apikey == nil or apikey == "" do
-            S.delprop(headers, name)
-          else
+          sent = not ((is_binary(apikey) and apikey == @not_found) or apikey == nil or apikey == "")
+
+          if sent do
             ap = S.getpath(options, "auth.prefix")
             auth_prefix = if is_binary(ap), do: ap, else: ""
             apikey_val = if is_binary(apikey), do: apikey, else: ""
             # Empty prefix (raw apiKey credential) must not add a leading space.
             hv = if auth_prefix != "", do: auth_prefix <> " " <> apikey_val, else: apikey_val
             S.setprop(headers, name, hv)
+          else
+            S.delprop(headers, name)
           end
+
+          credential_mark(ctx, options, sent)
         end
 
         {spec, nil}
@@ -94,6 +101,49 @@ defmodule BluefinPayconex.PrepareAuth do
       given when is_binary(given) and given != "" -> String.downcase(given)
       _ -> @cred_name
     end
+  end
+
+  # A header the caller set under the scheme's name in another case is not
+  # cleared, and goes out.
+  defp own_spelled?(headers, options) do
+    named = [@cred_name, auth_name(options)]
+    S.ismap(headers) and Enum.any?(S.keysof(headers), &(String.downcase(&1) in named))
+  end
+
+  # Whether a credential went onto this request under the scheme's name, kept on
+  # the call's context for the error of a 401 or 403. None where the secrets
+  # feature places the credential, later and perhaps on another thread.
+  defp credential_mark(ctx, options, sent) do
+    if not BluefinPayconex.MakeOptions.secrets_active(options) and
+         (sent or not own_spelled?(S.getpath(ctx, "spec.headers"), options)),
+       do: put_mark(ctx, options, sent)
+  end
+
+  defp put_mark(ctx, _options, true) do
+    S.setprop(S.getprop(ctx, "out"), "credential", S.jm(["sent", true]))
+  end
+
+  defp put_mark(ctx, options, false) do
+    needs = S.getpath(options, "__derived__.scheme.needs")
+    needs = if S.islist(needs), do: needs, else: S.getprop(S.getprop(ctx, "config"), "needs")
+    count = if S.islist(needs), do: S.size(needs), else: 0
+    names = if count > 0, do: Enum.map(0..(count - 1), &S.getelem(needs, &1)), else: []
+
+    unset =
+      Enum.filter(names, fn need ->
+        value = S.getprop(options, need)
+        not (is_binary(value) and value != "")
+      end)
+
+    mark =
+      S.jm([
+        "sent", false,
+        "off", S.getprop(options, "auth") == nil,
+        "needs", if(S.islist(needs), do: S.clone(needs), else: S.jt([])),
+        "unset", S.jt(unset)
+      ])
+
+    S.setprop(S.getprop(ctx, "out"), "credential", mark)
   end
 
   # The client's options as a MAP, cloned. Same body as

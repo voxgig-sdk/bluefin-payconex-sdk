@@ -4,6 +4,8 @@
 
 const CRED_name = 'authorization'
 
+const { secretsActive } = require('./MakeOptionsUtility')
+
 const { callArgs } = require('./ParamUtility')
 
 const OPTION_apikey = 'apikey'
@@ -19,6 +21,40 @@ const NOTFOUND = '__NOTFOUND__'
  */
 function credName(name) {
   return 'string' === typeof name && '' !== name ? name.toLowerCase() : CRED_name
+}
+
+
+
+// A header the caller set under the scheme's name in another case is not
+// cleared, and goes out.
+/**
+ * @param {Record<string, any> | undefined} headers
+ * @param {Record<string, any>} options
+ * @returns {boolean}
+ */
+function ownSpelled(headers, options) {
+  const named = [CRED_name, credName(options.auth?.name)]
+  return Object.keys(headers ?? {}).some((key) => named.includes(key.toLowerCase()))
+}
+
+// Whether a credential went onto this request under the scheme's name, kept on
+// the call's context for the error a 401 or 403 becomes. None where the secrets
+// feature places the credential, later and perhaps on another thread.
+/**
+ * @param {Context} ctx
+ * @param {Record<string, any>} options
+ * @param {boolean} sent
+ */
+function credentialMark(ctx, options, sent) {
+  if (null == ctx.out || secretsActive(options) || (!sent && ownSpelled(ctx.spec?.headers, options))) {
+    return
+  }
+  const listed = options.__derived__?.scheme?.needs ?? ctx.config?.needs
+  const needs = Array.isArray(listed) ? [...listed] : []
+  ctx.out.credential = sent ? { sent } : {
+    sent, off: null == options.auth, needs,
+    unset: needs.filter((need) => 'string' !== typeof options[need] || '' === options[need]),
+  }
 }
 
 
@@ -51,12 +87,14 @@ function prepareAuth(ctx) {
   if (0 < own.length) {
     // A redirect to another origin drops what the registry knows.
     for (const arg of own) utility.cleanAdd(ctx, struct.stringify(arg.val))
+    credentialMark(ctx, options, true)
     return spec
   }
 
   // Public APIs that need no auth omit the options.auth block entirely.
   if (null == options.auth) {
     delprop(headers, CRED_name)
+    credentialMark(ctx, options, false)
     return spec
   }
 
@@ -91,18 +129,21 @@ function prepareAuth(ctx) {
         options.auth.prefix ? options.auth.prefix + ' ' + b64 : b64)
     }
 
+    credentialMark(ctx, options, !noApikey)
     return spec
   }
 
-  if (NOTFOUND === apikey || null == apikey || '' === apikey) {
-    delprop(headers, name)
-  }
-  else {
+  const sent = !(NOTFOUND === apikey || null == apikey || '' === apikey)
+  if (sent) {
     // Empty prefix (raw apiKey credential) must not add a leading space.
     setprop(headers, name,
       options.auth.prefix ? options.auth.prefix + ' ' + apikey : apikey)
   }
+  else {
+    delprop(headers, name)
+  }
 
+  credentialMark(ctx, options, sent)
   return spec
 }
 

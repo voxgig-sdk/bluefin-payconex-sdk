@@ -4965,11 +4965,19 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
     "apikey",
     "secret"
   ],
+  "needs": [
+    "apikey",
+    "secret"
+  ],
   "schemes": [
     {
       "name": "basicAuth",
       "kind": "basic",
       "credential": [
+        "apikey",
+        "secret"
+      ],
+      "needs": [
         "apikey",
         "secret"
       ],

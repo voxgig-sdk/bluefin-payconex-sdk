@@ -16,6 +16,30 @@
   (let [given (vs/getpath options "auth.name")]
     (if (and (string? given) (not= "" given)) (.toLowerCase ^String given java.util.Locale/ROOT) HEADER-AUTH)))
 
+;; A header the caller set under the scheme's name in another case is not
+;; cleared, and goes out.
+(defn- own-spelled? [headers options]
+  (let [named (hash-set HEADER-AUTH (prepare-auth-name options))]
+    (boolean (and (vs/ismap headers)
+                  (some #(contains? named (.toLowerCase ^String % java.util.Locale/ROOT)) (vs/keysof headers))))))
+
+;; Whether a credential went onto this request under the scheme's name, kept on
+;; the call's context for the error a 401 or 403 becomes. None where the secrets
+;; feature places the credential, later and perhaps on another thread.
+(defn- credential-mark! [ctx options sent]
+  (when (and (some-> (ctx-out ctx) deref) (not (secrets-active? options))
+             (or sent (not (own-spelled? (some-> (oget ctx :spec) (oget :headers)) options))))
+    (out-set! ctx "credential"
+              (if sent
+                (vs/jm "sent" true)
+                (let [needs (vs/getpath options "__derived__.scheme.needs")
+                      needs (if (vs/islist needs) needs (vs/getprop (oget ctx :config) "needs"))
+                      needs (if (vs/islist needs) (vec needs) [])
+                      unset (filterv #(let [v (vs/getprop options (str %))] (not (and (string? v) (not= "" v)))) needs)]
+                  (vs/jm "sent" false "off" (nil? (vs/getprop options "auth"))
+                         "needs" (java.util.ArrayList. ^java.util.Collection needs)
+                         "unset" (java.util.ArrayList. ^java.util.Collection unset)))))))
+
 ;; A call passing the credential header as an argument its operation
 ;; declares sends that value, under the declared or the run-time name.
 ;; A redirect to another origin drops what the registry knows.
@@ -36,12 +60,13 @@
         (let [headers (oget spec :headers)
               options (client-options-map (oget ctx :client))]
           (cond
-            (own-header? ctx options) [spec nil]
+            (own-header? ctx options) (do (credential-mark! ctx options true) [spec nil])
             ;; Public APIs that need no auth omit the options.auth block entirely.
-            (nil? (vs/getprop options "auth")) (do (vs/delprop headers HEADER-AUTH) [spec nil])
+            (nil? (vs/getprop options "auth")) (do (vs/delprop headers HEADER-AUTH) (credential-mark! ctx options false) [spec nil])
             :else
             (let [cred (prepare-auth-name options)
-                  apikey (vs/getprop options OPTION-APIKEY NOT-FOUND)]
+                  apikey (vs/getprop options OPTION-APIKEY NOT-FOUND)
+                  sent (not (or (nil? apikey) (and (string? apikey) (or (= apikey NOT-FOUND) (= apikey "")))))]
               ;; A credential left under the declared name would travel beside the renamed one.
               (when (not= cred HEADER-AUTH) (vs/delprop headers HEADER-AUTH))
               ;; True HTTP Basic Auth joins the two credentials, base64-encoded -
@@ -64,10 +89,11 @@
                       (ucall ctx :clean-add b64)
                       (.put ^java.util.Map headers cred
                             (if (= auth-prefix "") b64 (str auth-prefix " " b64))))))
-                (if (or (nil? apikey) (and (string? apikey) (or (= apikey NOT-FOUND) (= apikey ""))))
+                (if (not sent)
                   (vs/delprop headers cred)
                   (let [auth-prefix (or (vs/getpath options "auth.prefix") "")
                         apikey-val (if (string? apikey) apikey "")]
                     (.put ^java.util.Map headers cred
                           (if (= auth-prefix "") apikey-val (str auth-prefix " " apikey-val))))))
+              (credential-mark! ctx options sent)
               [spec nil]))))))

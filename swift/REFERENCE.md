@@ -60,116 +60,135 @@ let client = BluefinPayconexSDK.testSDK(nil, nil)
 
 #### `Account(entopts)`
 
-Create a new `Account` entity instance. Pass `nil` for none.
-Its `active` member is an entity option; any other member starts the
+Create a new `Account` entity instance, typed as `BluefinPayconexEntityBase`; a cast to
+`AccountEntity` reaches the methods only that class declares.
+Pass `nil` for none. Its `active` member is an entity option; any other member starts the
 entity's match, such as a parent path parameter.
 
 #### `AccountUpdaterScheduleWithResult(entopts)`
 
-Create a new `AccountUpdaterScheduleWithResult` entity instance. Pass `nil` for none.
-Its `active` member is an entity option; any other member starts the
+Create a new `AccountUpdaterScheduleWithResult` entity instance, typed as `BluefinPayconexEntityBase`; a cast to
+`AccountUpdaterScheduleWithResultEntity` reaches the methods only that class declares.
+Pass `nil` for none. Its `active` member is an entity option; any other member starts the
 entity's match, such as a parent path parameter.
 
 #### `AccountUpdaterSubscriptionWithResult(entopts)`
 
-Create a new `AccountUpdaterSubscriptionWithResult` entity instance. Pass `nil` for none.
-Its `active` member is an entity option; any other member starts the
+Create a new `AccountUpdaterSubscriptionWithResult` entity instance, typed as `BluefinPayconexEntityBase`; a cast to
+`AccountUpdaterSubscriptionWithResultEntity` reaches the methods only that class declares.
+Pass `nil` for none. Its `active` member is an entity option; any other member starts the
 entity's match, such as a parent path parameter.
 
 #### `AccountUpdaterUpdate(entopts)`
 
-Create a new `AccountUpdaterUpdate` entity instance. Pass `nil` for none.
-Its `active` member is an entity option; any other member starts the
+Create a new `AccountUpdaterUpdate` entity instance, typed as `BluefinPayconexEntityBase`; a cast to
+`AccountUpdaterUpdateEntity` reaches the methods only that class declares.
+Pass `nil` for none. Its `active` member is an entity option; any other member starts the
 entity's match, such as a parent path parameter.
 
 #### `ApiKey(entopts)`
 
-Create a new `ApiKey` entity instance. Pass `nil` for none.
-Its `active` member is an entity option; any other member starts the
+Create a new `ApiKey` entity instance, typed as `BluefinPayconexEntityBase`; a cast to
+`ApiKeyEntity` reaches the methods only that class declares.
+Pass `nil` for none. Its `active` member is an entity option; any other member starts the
 entity's match, such as a parent path parameter.
 
 #### `ApiKeyScope(entopts)`
 
-Create a new `ApiKeyScope` entity instance. Pass `nil` for none.
-Its `active` member is an entity option; any other member starts the
+Create a new `ApiKeyScope` entity instance, typed as `BluefinPayconexEntityBase`; a cast to
+`ApiKeyScopeEntity` reaches the methods only that class declares.
+Pass `nil` for none. Its `active` member is an entity option; any other member starts the
 entity's match, such as a parent path parameter.
 
 #### `ApplePayMerchantDetail(entopts)`
 
-Create a new `ApplePayMerchantDetail` entity instance. Pass `nil` for none.
-Its `active` member is an entity option; any other member starts the
+Create a new `ApplePayMerchantDetail` entity instance, typed as `BluefinPayconexEntityBase`; a cast to
+`ApplePayMerchantDetailEntity` reaches the methods only that class declares.
+Pass `nil` for none. Its `active` member is an entity option; any other member starts the
 entity's match, such as a parent path parameter.
 
 #### `ApplePaySession(entopts)`
 
-Create a new `ApplePaySession` entity instance. Pass `nil` for none.
-Its `active` member is an entity option; any other member starts the
+Create a new `ApplePaySession` entity instance, typed as `BluefinPayconexEntityBase`; a cast to
+`ApplePaySessionEntity` reaches the methods only that class declares.
+Pass `nil` for none. Its `active` member is an entity option; any other member starts the
 entity's match, such as a parent path parameter.
 
 #### `DynamicDescriptor(entopts)`
 
-Create a new `DynamicDescriptor` entity instance. Pass `nil` for none.
-Its `active` member is an entity option; any other member starts the
+Create a new `DynamicDescriptor` entity instance, typed as `BluefinPayconexEntityBase`; a cast to
+`DynamicDescriptorEntity` reaches the methods only that class declares.
+Pass `nil` for none. Its `active` member is an entity option; any other member starts the
 entity's match, such as a parent path parameter.
 
 #### `Iframe(entopts)`
 
-Create a new `Iframe` entity instance. Pass `nil` for none.
-Its `active` member is an entity option; any other member starts the
+Create a new `Iframe` entity instance, typed as `BluefinPayconexEntityBase`; a cast to
+`IframeEntity` reaches the methods only that class declares.
+Pass `nil` for none. Its `active` member is an entity option; any other member starts the
 entity's match, such as a parent path parameter.
 
 #### `IframeInstance(entopts)`
 
-Create a new `IframeInstance` entity instance. Pass `nil` for none.
-Its `active` member is an entity option; any other member starts the
+Create a new `IframeInstance` entity instance, typed as `BluefinPayconexEntityBase`; a cast to
+`IframeInstanceEntity` reaches the methods only that class declares.
+Pass `nil` for none. Its `active` member is an entity option; any other member starts the
 entity's match, such as a parent path parameter.
 
 #### `N3D(entopts)`
 
-Create a new `N3D` entity instance. Pass `nil` for none.
-Its `active` member is an entity option; any other member starts the
+Create a new `N3D` entity instance, typed as `BluefinPayconexEntityBase`; a cast to
+`N3DEntity` reaches the methods only that class declares.
+Pass `nil` for none. Its `active` member is an entity option; any other member starts the
 entity's match, such as a parent path parameter.
 
 #### `Record(entopts)`
 
-Create a new `Record` entity instance. Pass `nil` for none.
-Its `active` member is an entity option; any other member starts the
+Create a new `Record` entity instance, typed as `BluefinPayconexEntityBase`; a cast to
+`RecordEntity` reaches the methods only that class declares.
+Pass `nil` for none. Its `active` member is an entity option; any other member starts the
 entity's match, such as a parent path parameter.
 
 #### `Subscription(entopts)`
 
-Create a new `Subscription` entity instance. Pass `nil` for none.
-Its `active` member is an entity option; any other member starts the
+Create a new `Subscription` entity instance, typed as `BluefinPayconexEntityBase`; a cast to
+`SubscriptionEntity` reaches the methods only that class declares.
+Pass `nil` for none. Its `active` member is an entity option; any other member starts the
 entity's match, such as a parent path parameter.
 
 #### `ThreeDSecureBrowserAuthenticate(entopts)`
 
-Create a new `ThreeDSecureBrowserAuthenticate` entity instance. Pass `nil` for none.
-Its `active` member is an entity option; any other member starts the
+Create a new `ThreeDSecureBrowserAuthenticate` entity instance, typed as `BluefinPayconexEntityBase`; a cast to
+`ThreeDSecureBrowserAuthenticateEntity` reaches the methods only that class declares.
+Pass `nil` for none. Its `active` member is an entity option; any other member starts the
 entity's match, such as a parent path parameter.
 
 #### `ThreeDSecureBrowserInit(entopts)`
 
-Create a new `ThreeDSecureBrowserInit` entity instance. Pass `nil` for none.
-Its `active` member is an entity option; any other member starts the
+Create a new `ThreeDSecureBrowserInit` entity instance, typed as `BluefinPayconexEntityBase`; a cast to
+`ThreeDSecureBrowserInitEntity` reaches the methods only that class declares.
+Pass `nil` for none. Its `active` member is an entity option; any other member starts the
 entity's match, such as a parent path parameter.
 
 #### `TransactionDetail(entopts)`
 
-Create a new `TransactionDetail` entity instance. Pass `nil` for none.
-Its `active` member is an entity option; any other member starts the
+Create a new `TransactionDetail` entity instance, typed as `BluefinPayconexEntityBase`; a cast to
+`TransactionDetailEntity` reaches the methods only that class declares.
+Pass `nil` for none. Its `active` member is an entity option; any other member starts the
 entity's match, such as a parent path parameter.
 
 #### `TransactionMeta(entopts)`
 
-Create a new `TransactionMeta` entity instance. Pass `nil` for none.
-Its `active` member is an entity option; any other member starts the
+Create a new `TransactionMeta` entity instance, typed as `BluefinPayconexEntityBase`; a cast to
+`TransactionMetaEntity` reaches the methods only that class declares.
+Pass `nil` for none. Its `active` member is an entity option; any other member starts the
 entity's match, such as a parent path parameter.
 
 #### `Webhook(entopts)`
 
-Create a new `Webhook` entity instance. Pass `nil` for none.
-Its `active` member is an entity option; any other member starts the
+Create a new `Webhook` entity instance, typed as `BluefinPayconexEntityBase`; a cast to
+`WebhookEntity` reaches the methods only that class declares.
+Pass `nil` for none. Its `active` member is an entity option; any other member starts the
 entity's match, such as a parent path parameter.
 
 #### `optionsMap() -> VMap`

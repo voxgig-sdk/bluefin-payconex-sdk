@@ -727,8 +727,8 @@ public class CleanTest
         var target = UsableOp();
         if (null == target)
         {
-            // xunit 2 has no runtime skip, so the skip is a printed reason.
-            Report("clean: skipped: " + NoOp);
+            // xunit 2 has no runtime skip, so the reason is the test's own output.
+            _out.WriteLine("skipped: " + NoOp);
             return;
         }
 
@@ -905,7 +905,7 @@ public class CleanTest
         var target = UsableOp();
         if (null == target)
         {
-            Report("clean: skipped: " + NoOp);
+            _out.WriteLine("skipped: " + NoOp);
             return;
         }
 
@@ -1050,7 +1050,7 @@ public class CleanTest
         var upload = BinaryOp();
         if (null == upload)
         {
-            Report("clean: skipped: " + NoBinaryOp);
+            _out.WriteLine("skipped: " + NoBinaryOp);
             return;
         }
 
@@ -1131,7 +1131,7 @@ public class CleanTest
         var upload = BinaryOp();
         if (null == upload)
         {
-            Report("clean: skipped: " + NoBinaryOp);
+            _out.WriteLine("skipped: " + NoBinaryOp);
             return;
         }
 
@@ -1154,7 +1154,7 @@ public class CleanTest
         var target = UsableOp();
         if (null == target)
         {
-            Report("clean: skipped: " + NoOp);
+            _out.WriteLine("skipped: " + NoOp);
             return;
         }
 
@@ -1197,7 +1197,7 @@ public class CleanTest
         var target = UsableOp();
         if (null == target)
         {
-            Report("clean: skipped: " + NoOp);
+            _out.WriteLine("skipped: " + NoOp);
             return;
         }
 
@@ -1514,7 +1514,7 @@ public class CleanTest
         var slots = BinarySlots();
         if (0 == slots.Count)
         {
-            Report("clean: skipped: " + NoSlot);
+            _out.WriteLine("skipped: " + NoSlot);
             return;
         }
 

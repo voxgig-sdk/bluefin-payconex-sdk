@@ -5,7 +5,7 @@
 #include <string.h>
 
 voxgig_value* make_config(void) {
-  return cmap(7,
+  return cmap(8,
     "main", cmap(4,
       "name", v_str("BluefinPayconex"),
       "slug", v_str("bluefin-payconex"),
@@ -3693,11 +3693,17 @@ voxgig_value* make_config(void) {
     "credential", clist(2,
       v_str("apikey"),
       v_str("secret")),
+    "needs", clist(2,
+      v_str("apikey"),
+      v_str("secret")),
     "schemes", clist(1,
-      cmap(4,
+      cmap(5,
         "name", v_str("basicAuth"),
         "kind", v_str("basic"),
         "credential", clist(2,
+          v_str("apikey"),
+          v_str("secret")),
+        "needs", clist(2,
           v_str("apikey"),
           v_str("secret")),
         "auth", cmap(2,
