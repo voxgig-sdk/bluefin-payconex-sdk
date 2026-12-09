@@ -160,6 +160,8 @@ iframeinstance = client.IframeInstance().load({"id": "test01", "account_id": "ex
 Replace the HTTP transport with your own function:
 
 ```python
+import os
+
 def mock_fetch(url, init):
     return {
         "status": 200,
@@ -169,6 +171,8 @@ def mock_fetch(url, init):
     }, None
 
 client = BluefinPayconexSDK({
+    "apikey": os.environ.get("BLUEFIN_PAYCONEX_APIKEY"),
+    "secret": os.environ.get("BLUEFIN_PAYCONEX_SECRET"),
     "base": "http://localhost:8080",
     "system": {
         "fetch": mock_fetch,

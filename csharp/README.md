@@ -193,6 +193,8 @@ Func<string, Dictionary<string, object?>, Dictionary<string, object?>> mockFetch
 
 var client = new BluefinPayconexSDK(new Dictionary<string, object?>
 {
+    ["apikey"] = Environment.GetEnvironmentVariable("BLUEFIN_PAYCONEX_APIKEY"),
+    ["secret"] = Environment.GetEnvironmentVariable("BLUEFIN_PAYCONEX_SECRET"),
     ["base"] = "http://localhost:8080",
     ["system"] = new Dictionary<string, object?>
     {

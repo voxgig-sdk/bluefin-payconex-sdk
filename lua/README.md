@@ -168,6 +168,8 @@ local function mock_fetch(url, init)
 end
 
 local client = sdk.new({
+  apikey = os.getenv("BLUEFIN_PAYCONEX_APIKEY"),
+  secret = os.getenv("BLUEFIN_PAYCONEX_SECRET"),
   base = "http://localhost:8080",
   system = {
     fetch = mock_fetch,

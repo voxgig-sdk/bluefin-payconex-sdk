@@ -192,6 +192,8 @@ is a struct map carrying `status`, `headers`, and a `json` thunk:
 (def client
   (api/make-sdk
     (vs/jm "base" "http://localhost:8080"
+           "apikey" (System/getenv "BLUEFIN_PAYCONEX_APIKEY")
+           "secret" (System/getenv "BLUEFIN_PAYCONEX_SECRET")
            "system" (vs/jm "fetch" mock-fetch))))
 ```
 

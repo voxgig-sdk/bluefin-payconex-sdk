@@ -322,6 +322,7 @@ pub fn make_config() Value {
                                         h.vstr("id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                                 .{ "response", h.jo(&.{
                                     .{ "kind", h.vstr("json") },
                                     .{ "media", h.vstr("application/json") },
@@ -396,6 +397,7 @@ pub fn make_config() Value {
                                         h.vstr("id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                                 .{ "response", h.jo(&.{
                                     .{ "kind", h.vstr("json") },
                                     .{ "media", h.vstr("application/json") },
@@ -470,6 +472,7 @@ pub fn make_config() Value {
                                         h.vstr("id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                                 .{ "response", h.jo(&.{
                                     .{ "kind", h.vstr("json") },
                                     .{ "media", h.vstr("application/json") },
@@ -628,6 +631,7 @@ pub fn make_config() Value {
                                         h.vstr("schedule_id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                                 .{ "response", h.jo(&.{
                                     .{ "kind", h.vstr("json") },
                                     .{ "media", h.vstr("application/json") },
@@ -796,6 +800,7 @@ pub fn make_config() Value {
                                         h.vstr("subscription_id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                                 .{ "response", h.jo(&.{
                                     .{ "kind", h.vstr("json") },
                                     .{ "media", h.vstr("application/json") },
@@ -879,6 +884,7 @@ pub fn make_config() Value {
                                         h.vstr("subscription_id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                                 .{ "response", h.jo(&.{
                                     .{ "kind", h.vstr("json") },
                                     .{ "media", h.vstr("application/json") },
@@ -962,6 +968,7 @@ pub fn make_config() Value {
                                         h.vstr("subscription_id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                                 .{ "response", h.jo(&.{
                                     .{ "kind", h.vstr("json") },
                                     .{ "media", h.vstr("application/json") },
@@ -1131,6 +1138,7 @@ pub fn make_config() Value {
                                         h.vstr("update_id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                                 .{ "response", h.jo(&.{
                                     .{ "kind", h.vstr("json") },
                                     .{ "media", h.vstr("application/json") },
@@ -1286,6 +1294,7 @@ pub fn make_config() Value {
                                         h.vstr("account_id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                                 .{ "response", h.jo(&.{
                                     .{ "kind", h.vstr("json") },
                                     .{ "media", h.vstr("application/json") },
@@ -1374,6 +1383,7 @@ pub fn make_config() Value {
                                         h.vstr("account_id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                                 .{ "response", h.jo(&.{
                                     .{ "kind", h.vstr("json") },
                                     .{ "media", h.vstr("application/json") },
@@ -1453,6 +1463,7 @@ pub fn make_config() Value {
                                         h.vstr("id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                                 .{ "response", h.jo(&.{
                                     .{ "kind", h.vstr("json") },
                                     .{ "media", h.vstr("application/json") },
@@ -1532,6 +1543,7 @@ pub fn make_config() Value {
                                         h.vstr("id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                             }),
                         }) },
                     }) },
@@ -1615,6 +1627,7 @@ pub fn make_config() Value {
                                         h.vstr("id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                                 .{ "response", h.jo(&.{
                                     .{ "kind", h.vstr("json") },
                                     .{ "media", h.vstr("application/json") },
@@ -1697,6 +1710,7 @@ pub fn make_config() Value {
                                 }) },
                                 .{ "args", h.omap() },
                                 .{ "select", h.omap() },
+                                .{ "credential", h.vstr("unspecified") },
                                 .{ "response", h.jo(&.{
                                     .{ "kind", h.vstr("json") },
                                     .{ "media", h.vstr("application/json") },
@@ -1807,6 +1821,7 @@ pub fn make_config() Value {
                                         h.vstr("account_id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                                 .{ "response", h.jo(&.{
                                     .{ "kind", h.vstr("json") },
                                     .{ "media", h.vstr("application/json") },
@@ -1875,6 +1890,7 @@ pub fn make_config() Value {
                                         h.vstr("account_id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                                 .{ "response", h.jo(&.{
                                     .{ "kind", h.vstr("json") },
                                     .{ "media", h.vstr("application/json") },
@@ -2030,6 +2046,7 @@ pub fn make_config() Value {
                                         h.vstr("account_id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                                 .{ "response", h.jo(&.{
                                     .{ "kind", h.vstr("json") },
                                     .{ "media", h.vstr("application/json") },
@@ -2167,6 +2184,7 @@ pub fn make_config() Value {
                                         h.vstr("account_id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                                 .{ "response", h.jo(&.{
                                     .{ "kind", h.vstr("json") },
                                     .{ "media", h.vstr("application/json") },
@@ -2255,6 +2273,7 @@ pub fn make_config() Value {
                                         h.vstr("account_id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                                 .{ "response", h.jo(&.{
                                     .{ "kind", h.vstr("json") },
                                     .{ "media", h.vstr("application/json") },
@@ -2333,6 +2352,7 @@ pub fn make_config() Value {
                                         h.vstr("id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                                 .{ "response", h.jo(&.{
                                     .{ "kind", h.vstr("json") },
                                     .{ "media", h.vstr("application/json") },
@@ -2411,6 +2431,7 @@ pub fn make_config() Value {
                                         h.vstr("id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                             }),
                         }) },
                     }) },
@@ -2485,6 +2506,7 @@ pub fn make_config() Value {
                                         h.vstr("id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                                 .{ "response", h.jo(&.{
                                     .{ "kind", h.vstr("json") },
                                     .{ "media", h.vstr("application/json") },
@@ -2661,6 +2683,7 @@ pub fn make_config() Value {
                                         h.vstr("account_id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                                 .{ "response", h.jo(&.{
                                     .{ "kind", h.vstr("json") },
                                     .{ "media", h.vstr("application/json") },
@@ -2726,6 +2749,7 @@ pub fn make_config() Value {
                                         h.vstr("account_id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                                 .{ "response", h.jo(&.{
                                     .{ "kind", h.vstr("json") },
                                     .{ "media", h.vstr("application/json") },
@@ -2805,6 +2829,7 @@ pub fn make_config() Value {
                                         h.vstr("iframe_id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                                 .{ "response", h.jo(&.{
                                     .{ "kind", h.vstr("json") },
                                     .{ "media", h.vstr("application/json") },
@@ -2884,6 +2909,7 @@ pub fn make_config() Value {
                                         h.vstr("iframe_id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                             }),
                         }) },
                     }) },
@@ -2969,6 +2995,7 @@ pub fn make_config() Value {
                                         h.vstr("iframe_id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                                 .{ "response", h.jo(&.{
                                     .{ "kind", h.vstr("json") },
                                     .{ "media", h.vstr("application/json") },
@@ -3143,6 +3170,7 @@ pub fn make_config() Value {
                                         h.vstr("payment_iframe_id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                                 .{ "response", h.jo(&.{
                                     .{ "kind", h.vstr("json") },
                                     .{ "media", h.vstr("application/json") },
@@ -3240,6 +3268,7 @@ pub fn make_config() Value {
                                         h.vstr("payment_iframe_id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                                 .{ "response", h.jo(&.{
                                     .{ "kind", h.vstr("json") },
                                     .{ "media", h.vstr("application/json") },
@@ -3337,6 +3366,7 @@ pub fn make_config() Value {
                                         h.vstr("resource_id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                                 .{ "response", h.jo(&.{
                                     .{ "kind", h.vstr("json") },
                                     .{ "media", h.vstr("application/json") },
@@ -3461,6 +3491,7 @@ pub fn make_config() Value {
                                         h.vstr("subscription_id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                             }),
                         }) },
                     }) },
@@ -3615,6 +3646,7 @@ pub fn make_config() Value {
                                         h.vstr("id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                                 .{ "response", h.jo(&.{
                                     .{ "kind", h.vstr("json") },
                                     .{ "media", h.vstr("application/json") },
@@ -3698,6 +3730,7 @@ pub fn make_config() Value {
                                         h.vstr("id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                             }),
                         }) },
                     }) },
@@ -3782,6 +3815,7 @@ pub fn make_config() Value {
                                         h.vstr("id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                                 .{ "response", h.jo(&.{
                                     .{ "kind", h.vstr("json") },
                                     .{ "media", h.vstr("application/json") },
@@ -3951,6 +3985,7 @@ pub fn make_config() Value {
                                         h.vstr("resource_id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                                 .{ "response", h.jo(&.{
                                     .{ "kind", h.vstr("json") },
                                     .{ "media", h.vstr("application/json") },
@@ -4112,6 +4147,7 @@ pub fn make_config() Value {
                                         h.vstr("account_id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                                 .{ "response", h.jo(&.{
                                     .{ "kind", h.vstr("json") },
                                     .{ "media", h.vstr("application/json") },
@@ -4284,6 +4320,7 @@ pub fn make_config() Value {
                                         h.vstr("transaction_id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                                 .{ "response", h.jo(&.{
                                     .{ "kind", h.vstr("json") },
                                     .{ "media", h.vstr("application/json") },
@@ -4363,6 +4400,7 @@ pub fn make_config() Value {
                                         h.vstr("transaction_id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                                 .{ "response", h.jo(&.{
                                     .{ "kind", h.vstr("json") },
                                     .{ "media", h.vstr("application/json") },
@@ -4481,6 +4519,7 @@ pub fn make_config() Value {
                                         h.vstr("account_id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                                 .{ "response", h.jo(&.{
                                     .{ "kind", h.vstr("json") },
                                     .{ "media", h.vstr("application/json") },
@@ -4584,6 +4623,7 @@ pub fn make_config() Value {
                                         h.vstr("account_id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                                 .{ "response", h.jo(&.{
                                     .{ "kind", h.vstr("json") },
                                     .{ "media", h.vstr("application/json") },
@@ -4649,6 +4689,7 @@ pub fn make_config() Value {
                                         h.vstr("account_id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                                 .{ "response", h.jo(&.{
                                     .{ "kind", h.vstr("json") },
                                     .{ "media", h.vstr("application/json") },
@@ -4728,6 +4769,7 @@ pub fn make_config() Value {
                                         h.vstr("id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                                 .{ "response", h.jo(&.{
                                     .{ "kind", h.vstr("json") },
                                     .{ "media", h.vstr("application/json") },
@@ -4807,6 +4849,7 @@ pub fn make_config() Value {
                                         h.vstr("id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                             }),
                         }) },
                     }) },
@@ -4882,6 +4925,7 @@ pub fn make_config() Value {
                                         h.vstr("id"),
                                     }) },
                                 }) },
+                                .{ "credential", h.vstr("unspecified") },
                                 .{ "response", h.jo(&.{
                                     .{ "kind", h.vstr("json") },
                                     .{ "media", h.vstr("application/json") },

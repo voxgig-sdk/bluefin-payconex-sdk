@@ -348,6 +348,7 @@ def make_config():
                     "id",
                   ],
                 },
+                "credential": "unspecified",
                 "response": {
                   "kind": "json",
                   "media": "application/json",
@@ -422,6 +423,7 @@ def make_config():
                     "id",
                   ],
                 },
+                "credential": "unspecified",
                 "response": {
                   "kind": "json",
                   "media": "application/json",
@@ -496,6 +498,7 @@ def make_config():
                     "id",
                   ],
                 },
+                "credential": "unspecified",
                 "response": {
                   "kind": "json",
                   "media": "application/json",
@@ -654,6 +657,7 @@ def make_config():
                     "schedule_id",
                   ],
                 },
+                "credential": "unspecified",
                 "response": {
                   "kind": "json",
                   "media": "application/json",
@@ -822,6 +826,7 @@ def make_config():
                     "subscription_id",
                   ],
                 },
+                "credential": "unspecified",
                 "response": {
                   "kind": "json",
                   "media": "application/json",
@@ -905,6 +910,7 @@ def make_config():
                     "subscription_id",
                   ],
                 },
+                "credential": "unspecified",
                 "response": {
                   "kind": "json",
                   "media": "application/json",
@@ -988,6 +994,7 @@ def make_config():
                     "subscription_id",
                   ],
                 },
+                "credential": "unspecified",
                 "response": {
                   "kind": "json",
                   "media": "application/json",
@@ -1157,6 +1164,7 @@ def make_config():
                     "update_id",
                   ],
                 },
+                "credential": "unspecified",
                 "response": {
                   "kind": "json",
                   "media": "application/json",
@@ -1312,6 +1320,7 @@ def make_config():
                     "account_id",
                   ],
                 },
+                "credential": "unspecified",
                 "response": {
                   "kind": "json",
                   "media": "application/json",
@@ -1400,6 +1409,7 @@ def make_config():
                     "account_id",
                   ],
                 },
+                "credential": "unspecified",
                 "response": {
                   "kind": "json",
                   "media": "application/json",
@@ -1479,6 +1489,7 @@ def make_config():
                     "id",
                   ],
                 },
+                "credential": "unspecified",
                 "response": {
                   "kind": "json",
                   "media": "application/json",
@@ -1558,6 +1569,7 @@ def make_config():
                     "id",
                   ],
                 },
+                "credential": "unspecified",
               },
             ],
           },
@@ -1641,6 +1653,7 @@ def make_config():
                     "id",
                   ],
                 },
+                "credential": "unspecified",
                 "response": {
                   "kind": "json",
                   "media": "application/json",
@@ -1723,6 +1736,7 @@ def make_config():
                 },
                 "args": {},
                 "select": {},
+                "credential": "unspecified",
                 "response": {
                   "kind": "json",
                   "media": "application/json",
@@ -1833,6 +1847,7 @@ def make_config():
                     "account_id",
                   ],
                 },
+                "credential": "unspecified",
                 "response": {
                   "kind": "json",
                   "media": "application/json",
@@ -1901,6 +1916,7 @@ def make_config():
                     "account_id",
                   ],
                 },
+                "credential": "unspecified",
                 "response": {
                   "kind": "json",
                   "media": "application/json",
@@ -2056,6 +2072,7 @@ def make_config():
                     "account_id",
                   ],
                 },
+                "credential": "unspecified",
                 "response": {
                   "kind": "json",
                   "media": "application/json",
@@ -2193,6 +2210,7 @@ def make_config():
                     "account_id",
                   ],
                 },
+                "credential": "unspecified",
                 "response": {
                   "kind": "json",
                   "media": "application/json",
@@ -2281,6 +2299,7 @@ def make_config():
                     "account_id",
                   ],
                 },
+                "credential": "unspecified",
                 "response": {
                   "kind": "json",
                   "media": "application/json",
@@ -2359,6 +2378,7 @@ def make_config():
                     "id",
                   ],
                 },
+                "credential": "unspecified",
                 "response": {
                   "kind": "json",
                   "media": "application/json",
@@ -2437,6 +2457,7 @@ def make_config():
                     "id",
                   ],
                 },
+                "credential": "unspecified",
               },
             ],
           },
@@ -2511,6 +2532,7 @@ def make_config():
                     "id",
                   ],
                 },
+                "credential": "unspecified",
                 "response": {
                   "kind": "json",
                   "media": "application/json",
@@ -2687,6 +2709,7 @@ def make_config():
                     "account_id",
                   ],
                 },
+                "credential": "unspecified",
                 "response": {
                   "kind": "json",
                   "media": "application/json",
@@ -2752,6 +2775,7 @@ def make_config():
                     "account_id",
                   ],
                 },
+                "credential": "unspecified",
                 "response": {
                   "kind": "json",
                   "media": "application/json",
@@ -2831,6 +2855,7 @@ def make_config():
                     "iframe_id",
                   ],
                 },
+                "credential": "unspecified",
                 "response": {
                   "kind": "json",
                   "media": "application/json",
@@ -2910,6 +2935,7 @@ def make_config():
                     "iframe_id",
                   ],
                 },
+                "credential": "unspecified",
               },
             ],
           },
@@ -2995,6 +3021,7 @@ def make_config():
                     "iframe_id",
                   ],
                 },
+                "credential": "unspecified",
                 "response": {
                   "kind": "json",
                   "media": "application/json",
@@ -3169,6 +3196,7 @@ def make_config():
                     "payment_iframe_id",
                   ],
                 },
+                "credential": "unspecified",
                 "response": {
                   "kind": "json",
                   "media": "application/json",
@@ -3266,6 +3294,7 @@ def make_config():
                     "payment_iframe_id",
                   ],
                 },
+                "credential": "unspecified",
                 "response": {
                   "kind": "json",
                   "media": "application/json",
@@ -3363,6 +3392,7 @@ def make_config():
                     "resource_id",
                   ],
                 },
+                "credential": "unspecified",
                 "response": {
                   "kind": "json",
                   "media": "application/json",
@@ -3487,6 +3517,7 @@ def make_config():
                     "subscription_id",
                   ],
                 },
+                "credential": "unspecified",
               },
             ],
           },
@@ -3641,6 +3672,7 @@ def make_config():
                     "id",
                   ],
                 },
+                "credential": "unspecified",
                 "response": {
                   "kind": "json",
                   "media": "application/json",
@@ -3724,6 +3756,7 @@ def make_config():
                     "id",
                   ],
                 },
+                "credential": "unspecified",
               },
             ],
           },
@@ -3808,6 +3841,7 @@ def make_config():
                     "id",
                   ],
                 },
+                "credential": "unspecified",
                 "response": {
                   "kind": "json",
                   "media": "application/json",
@@ -3977,6 +4011,7 @@ def make_config():
                     "resource_id",
                   ],
                 },
+                "credential": "unspecified",
                 "response": {
                   "kind": "json",
                   "media": "application/json",
@@ -4138,6 +4173,7 @@ def make_config():
                     "account_id",
                   ],
                 },
+                "credential": "unspecified",
                 "response": {
                   "kind": "json",
                   "media": "application/json",
@@ -4310,6 +4346,7 @@ def make_config():
                     "transaction_id",
                   ],
                 },
+                "credential": "unspecified",
                 "response": {
                   "kind": "json",
                   "media": "application/json",
@@ -4389,6 +4426,7 @@ def make_config():
                     "transaction_id",
                   ],
                 },
+                "credential": "unspecified",
                 "response": {
                   "kind": "json",
                   "media": "application/json",
@@ -4507,6 +4545,7 @@ def make_config():
                     "account_id",
                   ],
                 },
+                "credential": "unspecified",
                 "response": {
                   "kind": "json",
                   "media": "application/json",
@@ -4610,6 +4649,7 @@ def make_config():
                     "account_id",
                   ],
                 },
+                "credential": "unspecified",
                 "response": {
                   "kind": "json",
                   "media": "application/json",
@@ -4675,6 +4715,7 @@ def make_config():
                     "account_id",
                   ],
                 },
+                "credential": "unspecified",
                 "response": {
                   "kind": "json",
                   "media": "application/json",
@@ -4754,6 +4795,7 @@ def make_config():
                     "id",
                   ],
                 },
+                "credential": "unspecified",
                 "response": {
                   "kind": "json",
                   "media": "application/json",
@@ -4833,6 +4875,7 @@ def make_config():
                     "id",
                   ],
                 },
+                "credential": "unspecified",
               },
             ],
           },
@@ -4908,6 +4951,7 @@ def make_config():
                     "id",
                   ],
                 },
+                "credential": "unspecified",
                 "response": {
                   "kind": "json",
                   "media": "application/json",

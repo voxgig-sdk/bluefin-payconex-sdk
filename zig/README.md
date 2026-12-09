@@ -180,6 +180,8 @@ Override the base URL to reach a local or staging server:
 
 ```zig
 const client = switch (sdk.BluefinPayconexSDK.new(h.jo(&.{
+    .{ "apikey", h.vstr(init.environ_map.get("BLUEFIN_PAYCONEX_APIKEY") orelse "") },
+    .{ "secret", h.vstr(init.environ_map.get("BLUEFIN_PAYCONEX_SECRET") orelse "") },
     .{ "base", h.vstr("http://localhost:8080") },
 }))) {
     .ok => |c| c,

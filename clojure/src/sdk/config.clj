@@ -33,6 +33,7 @@
                       "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "POST"
                 "orig" "/api/v4/accounts/{accountId}/account-updater/pan/subscribe"
@@ -87,6 +88,7 @@
                       "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "POST"
                 "orig" "/api/v4/accounts/{accountId}/account-updater/payconex/subscribe"
@@ -141,6 +143,7 @@
                       "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "POST"
                 "orig" "/api/v4/accounts/{accountId}/account-updater/shieldconex/subscribe"
@@ -264,6 +267,7 @@
                       "orig" "scheduleId"
                       "reqd" true
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "GET"
                 "orig" "/api/v4/accounts/{account}/account-updater/schedules/{scheduleId}/results"
@@ -391,6 +395,7 @@
                       "orig" "subscriptionId"
                       "reqd" true
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "POST"
                 "orig" "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/pan"
@@ -452,6 +457,7 @@
                       "orig" "subscriptionId"
                       "reqd" true
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "POST"
                 "orig" "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/payconex"
@@ -514,6 +520,7 @@
                       "orig" "subscriptionId"
                       "reqd" true
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "POST"
                 "orig" "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/shieldconex"
@@ -648,6 +655,7 @@
                       "orig" "updateId"
                       "reqd" true
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "GET"
                 "orig" "/api/v4/accounts/{account}/account-updater/updates/{updateId}"
@@ -764,6 +772,7 @@
                       "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "POST"
                 "orig" "/api/v4/accounts/{accountId}/api-keys"
@@ -836,6 +845,7 @@
                       "name" "query"
                       "orig" "query"
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "GET"
                 "orig" "/api/v4/accounts/{accountId}/api-keys"
@@ -889,6 +899,7 @@
                       "orig" "resourceId"
                       "reqd" true
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "GET"
                 "orig" "/api/v4/accounts/{accountId}/api-keys/{resourceId}"
@@ -947,6 +958,7 @@
                       "orig" "resourceId"
                       "reqd" true
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "DELETE"
                 "orig" "/api/v4/accounts/{accountId}/api-keys/{resourceId}"
@@ -1002,6 +1014,7 @@
                       "orig" "resourceId"
                       "reqd" true
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "PATCH"
                 "orig" "/api/v4/accounts/{accountId}/api-keys/{resourceId}"
@@ -1085,6 +1098,7 @@
             "points" (vs/jt
               (vs/jm
                 "args" (vs/jm)
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "GET"
                 "orig" "/api/v4/api-key-scopes"
@@ -1152,6 +1166,7 @@
                       "orig" "accountId"
                       "reqd" true
                       "type" "`$INTEGER`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "POST"
                 "orig" "/api/v4/accounts/{accountId}/applePay/enrollment"
@@ -1200,6 +1215,7 @@
                       "orig" "accountId"
                       "reqd" true
                       "type" "`$INTEGER`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "GET"
                 "orig" "/api/v4/accounts/{accountId}/applePay/enrollment"
@@ -1317,6 +1333,7 @@
                       "orig" "accountId"
                       "reqd" true
                       "type" "`$INTEGER`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "POST"
                 "orig" "/api/v4/accounts/{accountId}/applePay/session"
@@ -1418,6 +1435,7 @@
                       "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "POST"
                 "orig" "/api/v4/accounts/{accountId}/dynamic_descriptors"
@@ -1483,6 +1501,7 @@
                       "name" "query"
                       "orig" "query"
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "GET"
                 "orig" "/api/v4/accounts/{accountId}/dynamic_descriptors"
@@ -1536,6 +1555,7 @@
                       "orig" "id"
                       "reqd" true
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "GET"
                 "orig" "/api/v4/accounts/{accountId}/dynamic_descriptors/{id}"
@@ -1593,6 +1613,7 @@
                       "orig" "id"
                       "reqd" true
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "DELETE"
                 "orig" "/api/v4/accounts/{accountId}/dynamic_descriptors/{id}"
@@ -1647,6 +1668,7 @@
                       "orig" "id"
                       "reqd" true
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "PATCH"
                 "orig" "/api/v4/accounts/{accountId}/dynamic_descriptors/{id}"
@@ -1772,6 +1794,7 @@
                       "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "POST"
                 "orig" "/api/v4/accounts/{accountId}/payment-iframe"
@@ -1827,6 +1850,7 @@
                       "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "GET"
                 "orig" "/api/v4/accounts/{accountId}/payment-iframe"
@@ -1880,6 +1904,7 @@
                       "orig" "iframeId"
                       "reqd" true
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "GET"
                 "orig" "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}"
@@ -1938,6 +1963,7 @@
                       "orig" "iframeId"
                       "reqd" true
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "DELETE"
                 "orig" "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}"
@@ -1993,6 +2019,7 @@
                       "orig" "iframeId"
                       "reqd" true
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "PATCH"
                 "orig" "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}"
@@ -2119,6 +2146,7 @@
                       "orig" "iframeId"
                       "reqd" true
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "POST"
                 "orig" "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/init"
@@ -2199,6 +2227,7 @@
                       "orig" "iframeId"
                       "reqd" true
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "GET"
                 "orig" "/api/v4/accounts/{accountId}/payment-iframe/{iframeId}/instance/{iframeInstanceId}"
@@ -2273,6 +2302,7 @@
                       "orig" "resourceId"
                       "reqd" true
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "GET"
                 "orig" "/api/v4/accounts/{accountId}/3DS/{resourceId}/status"
@@ -2357,6 +2387,7 @@
                       "orig" "subscriptionId"
                       "reqd" true
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "DELETE"
                 "orig" "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}/records/{recordId}"
@@ -2482,6 +2513,7 @@
                       "orig" "subscriptionId"
                       "reqd" true
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "GET"
                 "orig" "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}"
@@ -2543,6 +2575,7 @@
                       "orig" "subscriptionId"
                       "reqd" true
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "DELETE"
                 "orig" "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}"
@@ -2601,6 +2634,7 @@
                       "orig" "subscriptionId"
                       "reqd" true
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "PATCH"
                 "orig" "/api/v4/accounts/{account}/account-updater/subscriptions/{subscriptionId}"
@@ -2725,6 +2759,7 @@
                       "orig" "resourceId"
                       "reqd" true
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "POST"
                 "orig" "/api/v4/accounts/{accountId}/3DS/{resourceId}/browser-authenticate"
@@ -2854,6 +2889,7 @@
                       "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "POST"
                 "orig" "/api/v4/accounts/{accountId}/3DS/init-card-details"
@@ -2985,6 +3021,7 @@
                       "orig" "transactionId"
                       "reqd" true
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "GET"
                 "orig" "/api/v4/accounts/{accountId}/payments/{transactionId}"
@@ -3043,6 +3080,7 @@
                       "orig" "transactionId"
                       "reqd" true
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "PATCH"
                 "orig" "/api/v4/accounts/{accountId}/payments/{transactionId}"
@@ -3130,6 +3168,7 @@
                       "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "POST"
                 "orig" "/api/v4/accounts/{accountId}/payments/init"
@@ -3207,6 +3246,7 @@
                       "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "POST"
                 "orig" "/api/v4/accounts/{accountId}/webhooks"
@@ -3253,6 +3293,7 @@
                       "orig" "accountId"
                       "reqd" true
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "GET"
                 "orig" "/api/v4/accounts/{accountId}/webhooks"
@@ -3306,6 +3347,7 @@
                       "orig" "webhookID"
                       "reqd" true
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "GET"
                 "orig" "/api/v4/accounts/{accountId}/webhooks/{webhookID}"
@@ -3364,6 +3406,7 @@
                       "orig" "webhookID"
                       "reqd" true
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "DELETE"
                 "orig" "/api/v4/accounts/{accountId}/webhooks/{webhookID}"
@@ -3419,6 +3462,7 @@
                       "orig" "webhookID"
                       "reqd" true
                       "type" "`$STRING`")))
+                "credential" "unspecified"
                 "kind" "http"
                 "method" "PATCH"
                 "orig" "/api/v4/accounts/{accountId}/webhooks/{webhookID}"

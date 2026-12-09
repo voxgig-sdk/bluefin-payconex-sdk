@@ -201,6 +201,8 @@ mock_fetch = fn _url, _fetchdef ->
 end
 
 sdk = BluefinPayconex.new(H.deep(%{
+  "apikey" => System.get_env("BLUEFIN_PAYCONEX_APIKEY"),
+  "secret" => System.get_env("BLUEFIN_PAYCONEX_SECRET"),
   "base" => "http://localhost:8080",
   "system" => %{"fetch" => mock_fetch}
 }))

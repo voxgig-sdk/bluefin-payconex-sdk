@@ -319,6 +319,7 @@ local function make_config()
                     "id",
                   },
                 },
+                ["credential"] = "unspecified",
                 ["response"] = {
                   ["kind"] = "json",
                   ["media"] = "application/json",
@@ -393,6 +394,7 @@ local function make_config()
                     "id",
                   },
                 },
+                ["credential"] = "unspecified",
                 ["response"] = {
                   ["kind"] = "json",
                   ["media"] = "application/json",
@@ -467,6 +469,7 @@ local function make_config()
                     "id",
                   },
                 },
+                ["credential"] = "unspecified",
                 ["response"] = {
                   ["kind"] = "json",
                   ["media"] = "application/json",
@@ -625,6 +628,7 @@ local function make_config()
                     "schedule_id",
                   },
                 },
+                ["credential"] = "unspecified",
                 ["response"] = {
                   ["kind"] = "json",
                   ["media"] = "application/json",
@@ -793,6 +797,7 @@ local function make_config()
                     "subscription_id",
                   },
                 },
+                ["credential"] = "unspecified",
                 ["response"] = {
                   ["kind"] = "json",
                   ["media"] = "application/json",
@@ -876,6 +881,7 @@ local function make_config()
                     "subscription_id",
                   },
                 },
+                ["credential"] = "unspecified",
                 ["response"] = {
                   ["kind"] = "json",
                   ["media"] = "application/json",
@@ -959,6 +965,7 @@ local function make_config()
                     "subscription_id",
                   },
                 },
+                ["credential"] = "unspecified",
                 ["response"] = {
                   ["kind"] = "json",
                   ["media"] = "application/json",
@@ -1128,6 +1135,7 @@ local function make_config()
                     "update_id",
                   },
                 },
+                ["credential"] = "unspecified",
                 ["response"] = {
                   ["kind"] = "json",
                   ["media"] = "application/json",
@@ -1283,6 +1291,7 @@ local function make_config()
                     "account_id",
                   },
                 },
+                ["credential"] = "unspecified",
                 ["response"] = {
                   ["kind"] = "json",
                   ["media"] = "application/json",
@@ -1371,6 +1380,7 @@ local function make_config()
                     "account_id",
                   },
                 },
+                ["credential"] = "unspecified",
                 ["response"] = {
                   ["kind"] = "json",
                   ["media"] = "application/json",
@@ -1450,6 +1460,7 @@ local function make_config()
                     "id",
                   },
                 },
+                ["credential"] = "unspecified",
                 ["response"] = {
                   ["kind"] = "json",
                   ["media"] = "application/json",
@@ -1529,6 +1540,7 @@ local function make_config()
                     "id",
                   },
                 },
+                ["credential"] = "unspecified",
               },
             },
           },
@@ -1612,6 +1624,7 @@ local function make_config()
                     "id",
                   },
                 },
+                ["credential"] = "unspecified",
                 ["response"] = {
                   ["kind"] = "json",
                   ["media"] = "application/json",
@@ -1694,6 +1707,7 @@ local function make_config()
                 },
                 ["args"] = {},
                 ["select"] = {},
+                ["credential"] = "unspecified",
                 ["response"] = {
                   ["kind"] = "json",
                   ["media"] = "application/json",
@@ -1804,6 +1818,7 @@ local function make_config()
                     "account_id",
                   },
                 },
+                ["credential"] = "unspecified",
                 ["response"] = {
                   ["kind"] = "json",
                   ["media"] = "application/json",
@@ -1872,6 +1887,7 @@ local function make_config()
                     "account_id",
                   },
                 },
+                ["credential"] = "unspecified",
                 ["response"] = {
                   ["kind"] = "json",
                   ["media"] = "application/json",
@@ -2027,6 +2043,7 @@ local function make_config()
                     "account_id",
                   },
                 },
+                ["credential"] = "unspecified",
                 ["response"] = {
                   ["kind"] = "json",
                   ["media"] = "application/json",
@@ -2164,6 +2181,7 @@ local function make_config()
                     "account_id",
                   },
                 },
+                ["credential"] = "unspecified",
                 ["response"] = {
                   ["kind"] = "json",
                   ["media"] = "application/json",
@@ -2252,6 +2270,7 @@ local function make_config()
                     "account_id",
                   },
                 },
+                ["credential"] = "unspecified",
                 ["response"] = {
                   ["kind"] = "json",
                   ["media"] = "application/json",
@@ -2330,6 +2349,7 @@ local function make_config()
                     "id",
                   },
                 },
+                ["credential"] = "unspecified",
                 ["response"] = {
                   ["kind"] = "json",
                   ["media"] = "application/json",
@@ -2408,6 +2428,7 @@ local function make_config()
                     "id",
                   },
                 },
+                ["credential"] = "unspecified",
               },
             },
           },
@@ -2482,6 +2503,7 @@ local function make_config()
                     "id",
                   },
                 },
+                ["credential"] = "unspecified",
                 ["response"] = {
                   ["kind"] = "json",
                   ["media"] = "application/json",
@@ -2658,6 +2680,7 @@ local function make_config()
                     "account_id",
                   },
                 },
+                ["credential"] = "unspecified",
                 ["response"] = {
                   ["kind"] = "json",
                   ["media"] = "application/json",
@@ -2723,6 +2746,7 @@ local function make_config()
                     "account_id",
                   },
                 },
+                ["credential"] = "unspecified",
                 ["response"] = {
                   ["kind"] = "json",
                   ["media"] = "application/json",
@@ -2802,6 +2826,7 @@ local function make_config()
                     "iframe_id",
                   },
                 },
+                ["credential"] = "unspecified",
                 ["response"] = {
                   ["kind"] = "json",
                   ["media"] = "application/json",
@@ -2881,6 +2906,7 @@ local function make_config()
                     "iframe_id",
                   },
                 },
+                ["credential"] = "unspecified",
               },
             },
           },
@@ -2966,6 +2992,7 @@ local function make_config()
                     "iframe_id",
                   },
                 },
+                ["credential"] = "unspecified",
                 ["response"] = {
                   ["kind"] = "json",
                   ["media"] = "application/json",
@@ -3140,6 +3167,7 @@ local function make_config()
                     "payment_iframe_id",
                   },
                 },
+                ["credential"] = "unspecified",
                 ["response"] = {
                   ["kind"] = "json",
                   ["media"] = "application/json",
@@ -3237,6 +3265,7 @@ local function make_config()
                     "payment_iframe_id",
                   },
                 },
+                ["credential"] = "unspecified",
                 ["response"] = {
                   ["kind"] = "json",
                   ["media"] = "application/json",
@@ -3334,6 +3363,7 @@ local function make_config()
                     "resource_id",
                   },
                 },
+                ["credential"] = "unspecified",
                 ["response"] = {
                   ["kind"] = "json",
                   ["media"] = "application/json",
@@ -3458,6 +3488,7 @@ local function make_config()
                     "subscription_id",
                   },
                 },
+                ["credential"] = "unspecified",
               },
             },
           },
@@ -3612,6 +3643,7 @@ local function make_config()
                     "id",
                   },
                 },
+                ["credential"] = "unspecified",
                 ["response"] = {
                   ["kind"] = "json",
                   ["media"] = "application/json",
@@ -3695,6 +3727,7 @@ local function make_config()
                     "id",
                   },
                 },
+                ["credential"] = "unspecified",
               },
             },
           },
@@ -3779,6 +3812,7 @@ local function make_config()
                     "id",
                   },
                 },
+                ["credential"] = "unspecified",
                 ["response"] = {
                   ["kind"] = "json",
                   ["media"] = "application/json",
@@ -3948,6 +3982,7 @@ local function make_config()
                     "resource_id",
                   },
                 },
+                ["credential"] = "unspecified",
                 ["response"] = {
                   ["kind"] = "json",
                   ["media"] = "application/json",
@@ -4109,6 +4144,7 @@ local function make_config()
                     "account_id",
                   },
                 },
+                ["credential"] = "unspecified",
                 ["response"] = {
                   ["kind"] = "json",
                   ["media"] = "application/json",
@@ -4281,6 +4317,7 @@ local function make_config()
                     "transaction_id",
                   },
                 },
+                ["credential"] = "unspecified",
                 ["response"] = {
                   ["kind"] = "json",
                   ["media"] = "application/json",
@@ -4360,6 +4397,7 @@ local function make_config()
                     "transaction_id",
                   },
                 },
+                ["credential"] = "unspecified",
                 ["response"] = {
                   ["kind"] = "json",
                   ["media"] = "application/json",
@@ -4478,6 +4516,7 @@ local function make_config()
                     "account_id",
                   },
                 },
+                ["credential"] = "unspecified",
                 ["response"] = {
                   ["kind"] = "json",
                   ["media"] = "application/json",
@@ -4581,6 +4620,7 @@ local function make_config()
                     "account_id",
                   },
                 },
+                ["credential"] = "unspecified",
                 ["response"] = {
                   ["kind"] = "json",
                   ["media"] = "application/json",
@@ -4646,6 +4686,7 @@ local function make_config()
                     "account_id",
                   },
                 },
+                ["credential"] = "unspecified",
                 ["response"] = {
                   ["kind"] = "json",
                   ["media"] = "application/json",
@@ -4725,6 +4766,7 @@ local function make_config()
                     "id",
                   },
                 },
+                ["credential"] = "unspecified",
                 ["response"] = {
                   ["kind"] = "json",
                   ["media"] = "application/json",
@@ -4804,6 +4846,7 @@ local function make_config()
                     "id",
                   },
                 },
+                ["credential"] = "unspecified",
               },
             },
           },
@@ -4879,6 +4922,7 @@ local function make_config()
                     "id",
                   },
                 },
+                ["credential"] = "unspecified",
                 ["response"] = {
                   ["kind"] = "json",
                   ["media"] = "application/json",

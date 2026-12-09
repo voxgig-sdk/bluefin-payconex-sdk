@@ -174,6 +174,8 @@ val mockFetch = java.util.function.BiFunction<String, MutableMap<String, Any?>, 
 }
 
 val client = BluefinPayconexSDK(mutableMapOf<String, Any?>(
+    "apikey" to System.getenv("BLUEFIN_PAYCONEX_APIKEY"),
+    "secret" to System.getenv("BLUEFIN_PAYCONEX_SECRET"),
     "base" to "http://localhost:8080",
     "system" to mapOf("fetch" to mockFetch),
 ))

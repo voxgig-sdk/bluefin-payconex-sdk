@@ -323,6 +323,7 @@ func MakeConfig() map[string]any {
 										"id",
 									},
 								},
+								"credential": "unspecified",
 								"response": map[string]any{
 									"kind": "json",
 									"media": "application/json",
@@ -397,6 +398,7 @@ func MakeConfig() map[string]any {
 										"id",
 									},
 								},
+								"credential": "unspecified",
 								"response": map[string]any{
 									"kind": "json",
 									"media": "application/json",
@@ -471,6 +473,7 @@ func MakeConfig() map[string]any {
 										"id",
 									},
 								},
+								"credential": "unspecified",
 								"response": map[string]any{
 									"kind": "json",
 									"media": "application/json",
@@ -629,6 +632,7 @@ func MakeConfig() map[string]any {
 										"schedule_id",
 									},
 								},
+								"credential": "unspecified",
 								"response": map[string]any{
 									"kind": "json",
 									"media": "application/json",
@@ -797,6 +801,7 @@ func MakeConfig() map[string]any {
 										"subscription_id",
 									},
 								},
+								"credential": "unspecified",
 								"response": map[string]any{
 									"kind": "json",
 									"media": "application/json",
@@ -880,6 +885,7 @@ func MakeConfig() map[string]any {
 										"subscription_id",
 									},
 								},
+								"credential": "unspecified",
 								"response": map[string]any{
 									"kind": "json",
 									"media": "application/json",
@@ -963,6 +969,7 @@ func MakeConfig() map[string]any {
 										"subscription_id",
 									},
 								},
+								"credential": "unspecified",
 								"response": map[string]any{
 									"kind": "json",
 									"media": "application/json",
@@ -1132,6 +1139,7 @@ func MakeConfig() map[string]any {
 										"update_id",
 									},
 								},
+								"credential": "unspecified",
 								"response": map[string]any{
 									"kind": "json",
 									"media": "application/json",
@@ -1287,6 +1295,7 @@ func MakeConfig() map[string]any {
 										"account_id",
 									},
 								},
+								"credential": "unspecified",
 								"response": map[string]any{
 									"kind": "json",
 									"media": "application/json",
@@ -1375,6 +1384,7 @@ func MakeConfig() map[string]any {
 										"account_id",
 									},
 								},
+								"credential": "unspecified",
 								"response": map[string]any{
 									"kind": "json",
 									"media": "application/json",
@@ -1454,6 +1464,7 @@ func MakeConfig() map[string]any {
 										"id",
 									},
 								},
+								"credential": "unspecified",
 								"response": map[string]any{
 									"kind": "json",
 									"media": "application/json",
@@ -1533,6 +1544,7 @@ func MakeConfig() map[string]any {
 										"id",
 									},
 								},
+								"credential": "unspecified",
 							},
 						},
 					},
@@ -1616,6 +1628,7 @@ func MakeConfig() map[string]any {
 										"id",
 									},
 								},
+								"credential": "unspecified",
 								"response": map[string]any{
 									"kind": "json",
 									"media": "application/json",
@@ -1698,6 +1711,7 @@ func MakeConfig() map[string]any {
 								},
 								"args": map[string]any{},
 								"select": map[string]any{},
+								"credential": "unspecified",
 								"response": map[string]any{
 									"kind": "json",
 									"media": "application/json",
@@ -1808,6 +1822,7 @@ func MakeConfig() map[string]any {
 										"account_id",
 									},
 								},
+								"credential": "unspecified",
 								"response": map[string]any{
 									"kind": "json",
 									"media": "application/json",
@@ -1876,6 +1891,7 @@ func MakeConfig() map[string]any {
 										"account_id",
 									},
 								},
+								"credential": "unspecified",
 								"response": map[string]any{
 									"kind": "json",
 									"media": "application/json",
@@ -2031,6 +2047,7 @@ func MakeConfig() map[string]any {
 										"account_id",
 									},
 								},
+								"credential": "unspecified",
 								"response": map[string]any{
 									"kind": "json",
 									"media": "application/json",
@@ -2168,6 +2185,7 @@ func MakeConfig() map[string]any {
 										"account_id",
 									},
 								},
+								"credential": "unspecified",
 								"response": map[string]any{
 									"kind": "json",
 									"media": "application/json",
@@ -2256,6 +2274,7 @@ func MakeConfig() map[string]any {
 										"account_id",
 									},
 								},
+								"credential": "unspecified",
 								"response": map[string]any{
 									"kind": "json",
 									"media": "application/json",
@@ -2334,6 +2353,7 @@ func MakeConfig() map[string]any {
 										"id",
 									},
 								},
+								"credential": "unspecified",
 								"response": map[string]any{
 									"kind": "json",
 									"media": "application/json",
@@ -2412,6 +2432,7 @@ func MakeConfig() map[string]any {
 										"id",
 									},
 								},
+								"credential": "unspecified",
 							},
 						},
 					},
@@ -2486,6 +2507,7 @@ func MakeConfig() map[string]any {
 										"id",
 									},
 								},
+								"credential": "unspecified",
 								"response": map[string]any{
 									"kind": "json",
 									"media": "application/json",
@@ -2662,6 +2684,7 @@ func MakeConfig() map[string]any {
 										"account_id",
 									},
 								},
+								"credential": "unspecified",
 								"response": map[string]any{
 									"kind": "json",
 									"media": "application/json",
@@ -2727,6 +2750,7 @@ func MakeConfig() map[string]any {
 										"account_id",
 									},
 								},
+								"credential": "unspecified",
 								"response": map[string]any{
 									"kind": "json",
 									"media": "application/json",
@@ -2806,6 +2830,7 @@ func MakeConfig() map[string]any {
 										"iframe_id",
 									},
 								},
+								"credential": "unspecified",
 								"response": map[string]any{
 									"kind": "json",
 									"media": "application/json",
@@ -2885,6 +2910,7 @@ func MakeConfig() map[string]any {
 										"iframe_id",
 									},
 								},
+								"credential": "unspecified",
 							},
 						},
 					},
@@ -2970,6 +2996,7 @@ func MakeConfig() map[string]any {
 										"iframe_id",
 									},
 								},
+								"credential": "unspecified",
 								"response": map[string]any{
 									"kind": "json",
 									"media": "application/json",
@@ -3144,6 +3171,7 @@ func MakeConfig() map[string]any {
 										"payment_iframe_id",
 									},
 								},
+								"credential": "unspecified",
 								"response": map[string]any{
 									"kind": "json",
 									"media": "application/json",
@@ -3241,6 +3269,7 @@ func MakeConfig() map[string]any {
 										"payment_iframe_id",
 									},
 								},
+								"credential": "unspecified",
 								"response": map[string]any{
 									"kind": "json",
 									"media": "application/json",
@@ -3338,6 +3367,7 @@ func MakeConfig() map[string]any {
 										"resource_id",
 									},
 								},
+								"credential": "unspecified",
 								"response": map[string]any{
 									"kind": "json",
 									"media": "application/json",
@@ -3462,6 +3492,7 @@ func MakeConfig() map[string]any {
 										"subscription_id",
 									},
 								},
+								"credential": "unspecified",
 							},
 						},
 					},
@@ -3616,6 +3647,7 @@ func MakeConfig() map[string]any {
 										"id",
 									},
 								},
+								"credential": "unspecified",
 								"response": map[string]any{
 									"kind": "json",
 									"media": "application/json",
@@ -3699,6 +3731,7 @@ func MakeConfig() map[string]any {
 										"id",
 									},
 								},
+								"credential": "unspecified",
 							},
 						},
 					},
@@ -3783,6 +3816,7 @@ func MakeConfig() map[string]any {
 										"id",
 									},
 								},
+								"credential": "unspecified",
 								"response": map[string]any{
 									"kind": "json",
 									"media": "application/json",
@@ -3952,6 +3986,7 @@ func MakeConfig() map[string]any {
 										"resource_id",
 									},
 								},
+								"credential": "unspecified",
 								"response": map[string]any{
 									"kind": "json",
 									"media": "application/json",
@@ -4113,6 +4148,7 @@ func MakeConfig() map[string]any {
 										"account_id",
 									},
 								},
+								"credential": "unspecified",
 								"response": map[string]any{
 									"kind": "json",
 									"media": "application/json",
@@ -4285,6 +4321,7 @@ func MakeConfig() map[string]any {
 										"transaction_id",
 									},
 								},
+								"credential": "unspecified",
 								"response": map[string]any{
 									"kind": "json",
 									"media": "application/json",
@@ -4364,6 +4401,7 @@ func MakeConfig() map[string]any {
 										"transaction_id",
 									},
 								},
+								"credential": "unspecified",
 								"response": map[string]any{
 									"kind": "json",
 									"media": "application/json",
@@ -4482,6 +4520,7 @@ func MakeConfig() map[string]any {
 										"account_id",
 									},
 								},
+								"credential": "unspecified",
 								"response": map[string]any{
 									"kind": "json",
 									"media": "application/json",
@@ -4585,6 +4624,7 @@ func MakeConfig() map[string]any {
 										"account_id",
 									},
 								},
+								"credential": "unspecified",
 								"response": map[string]any{
 									"kind": "json",
 									"media": "application/json",
@@ -4650,6 +4690,7 @@ func MakeConfig() map[string]any {
 										"account_id",
 									},
 								},
+								"credential": "unspecified",
 								"response": map[string]any{
 									"kind": "json",
 									"media": "application/json",
@@ -4729,6 +4770,7 @@ func MakeConfig() map[string]any {
 										"id",
 									},
 								},
+								"credential": "unspecified",
 								"response": map[string]any{
 									"kind": "json",
 									"media": "application/json",
@@ -4808,6 +4850,7 @@ func MakeConfig() map[string]any {
 										"id",
 									},
 								},
+								"credential": "unspecified",
 							},
 						},
 					},
@@ -4883,6 +4926,7 @@ func MakeConfig() map[string]any {
 										"id",
 									},
 								},
+								"credential": "unspecified",
 								"response": map[string]any{
 									"kind": "json",
 									"media": "application/json",

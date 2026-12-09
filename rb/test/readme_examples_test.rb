@@ -15,7 +15,14 @@
 #      code, so a bug a documented begin/rescue swallows and prints cannot slip
 #      through. Expected not-found domain errors are tolerated. A block that
 #      drives an upload session is syntax-checked only: the mock answers no
-#      session.
+#      session. Each BluefinPayconexSDK.new the block runs is also built as
+#      written, outside test mode, and a client the SDK refuses with its own
+#      error FAILS the block: a reader running it would get that error. An
+#      environment variable the block reads, unset here, and a credential
+#      option it passes empty, hold a placeholder for that build. A
+#      construction whose one argument is a name the block never assigns is a
+#      signature, and runs seeded only; one whose arguments cannot be
+#      evaluated here, or that fails with any other error, is not judged.
 #   3. COMPLETENESS — every block is partitioned into exactly one of
 #      {executed, syntaxchecked-nonrunnable, syntaxchecked-session,
 #      illustration}; the counts must sum
@@ -86,6 +93,18 @@ class ReadmeExamplesTest < Minitest::Test
 
   # The client options every seeded constructor adds.
   SDK_OPTS = ""
+
+  # The options a scheme of this SDK authenticates with. A block's own
+  # construction is built as written; where it passes one of these empty, or
+  # reads an environment variable unset here, that build gets PLACEHOLDER: a
+  # reader has the real value.
+  CREDENTIALS = ["apikey","secret"]
+  PLACEHOLDER = "readme-placeholder"
+  BUILT = "@@VOXBUILT"
+  REFUSED = "@@VOXREFUSED "
+  UNJUDGED = "@@VOXUNJUDGED"
+  VALUES = %w[nil true false self].freeze
+  ENV_READ = /\bENV(?:\.fetch\s*\(\s*|\s*\[\s*)["']([^"']+)["']/
 
   # Documented SDK method names — used only to recognise the NARROW
   # signature/method-table "illustration" class.
@@ -211,20 +230,101 @@ class ReadmeExamplesTest < Minitest::Test
   # Rewrite a runnable block into an executable offline test-mode program: the
   # doc's own require of the SDK file is stripped (we require it by absolute
   # path); any real client constructor (.new/.test), its argument list matched
-  # to the parenthesis that balances it, becomes <Sdk>SDK.test(<fixtures>); a
-  # block that only uses a client variable gets such a constructor prepended.
+  # to the parenthesis that balances it, becomes <Sdk>SDK.test(<fixtures>),
+  # each .new but a signature built as written first; a block that only uses
+  # a client variable gets such a constructor prepended. Answers the program
+  # and how many signatures it holds.
   def to_runner(block)
+    signatures = 0
     fixtures = fixtures_literal(block)
+    seeded = "#{SDK_CLASS}.test(#{fixtures}#{SDK_OPTS})"
     # Drop the doc's own require of the SDK file; we require it by absolute path.
-    block = block.gsub(/^[ \t]*require(?:_relative|_once)?[^\n]*#{Regexp.escape(SDK_BASE)}[^\n]*\r?\n?/i, "")
-    ctor_re = /#{Regexp.escape(SDK_CLASS)}\.(?:new|test)(?<args>\((?:[^()]|\g<args>)*\))?/
+    source = block.gsub(/^[ \t]*require(?:_relative|_once)?[^\n]*#{Regexp.escape(SDK_BASE)}[^\n]*\r?\n?/i, "")
+    ctor_re = /#{Regexp.escape(SDK_CLASS)}\.(?<how>new|test)(?<args>\((?:[^()]|\g<args>)*\))?/
     body =
-      if block =~ /#{Regexp.escape(SDK_CLASS)}\.(?:new|test)\b/
-        block.gsub(ctor_re) { "#{SDK_CLASS}.test(#{fixtures}#{SDK_OPTS})" }
+      if source =~ /#{Regexp.escape(SDK_CLASS)}\.(?:new|test)\b/
+        source.gsub(ctor_re) do
+          args = ($~[:args] || "()")[1...-1]
+          if "test" == $~[:how]
+            seeded
+          elsif signature?(args, block)
+            signatures += 1
+            seeded
+          else
+            "$readme_as_written.call(-> { [#{args}] })"
+          end
+        end
       else
-        "client = #{SDK_CLASS}.test(#{fixtures}#{SDK_OPTS})\n" + block
+        "client = #{seeded}\n" + source
       end
-    "require_relative #{SDK.inspect}\n" + body
+    ["require_relative #{SDK.inspect}\n" + as_written(block, seeded) + body, signatures]
+  end
+
+  # A construction whose whole argument list is one name the block never
+  # assigns is a signature, the parameter named under its heading.
+  def signature?(args, block)
+    name = args.strip
+    return false unless name.match?(/\A[A-Za-z_]\w*\z/) && !VALUES.include?(name)
+    !block.match?(/(?<![\w.@$:])#{name}\s*=(?![=~>])|\|[^|]*\b#{name}\b[^|]*\||\bdef\s+#{name}\b/)
+  end
+
+  # The build as written, and a placeholder for each environment variable the
+  # block reads that is unset here.
+  def as_written(block, seeded)
+    env = block.scan(ENV_READ).flatten.uniq.map do |name|
+      "ENV[#{name.dump}] = #{PLACEHOLDER.dump} if ENV[#{name.dump}].to_s.empty?\n"
+    end
+    env.join + <<~HELPER
+      $readme_as_written = lambda do |thunk|
+        begin
+          args = thunk.call
+        rescue StandardError, ScriptError
+          puts #{UNJUDGED.dump}
+          return #{seeded}
+        end
+        if args[0].is_a?(Hash)
+          args[0] = args[0].dup
+          #{CREDENTIALS.inspect}.each do |name|
+            key = args[0].key?(name) ? name : name.to_sym
+            args[0][key] = #{PLACEHOLDER.dump} if args[0].key?(key) && args[0][key].to_s.empty?
+          end
+        end
+        begin
+          #{SDK_CLASS}.new(*args)
+          puts #{BUILT.dump}
+        rescue StandardError => e
+          if e.respond_to?(:is_sdk_error) && true == e.is_sdk_error && e.code.is_a?(String) && !e.code.empty?
+            puts #{REFUSED.dump} + (e.code + ": " + e.message).dump
+          else
+            puts #{UNJUDGED.dump}
+          end
+        end
+        #{seeded}
+      end
+    HELPER
+  end
+
+  # The builds a block's output reports, counted in tally, and a failure for
+  # each client the SDK refused.
+  def as_written_failures(seg, blk, tally)
+    failures = []
+    seg.each_line do |line|
+      line = line.strip
+      if line == BUILT
+        tally[:built] += 1
+      elsif line == UNJUDGED
+        tally[:unjudged] += 1
+      elsif line.start_with?(REFUSED)
+        tally[:built] += 1
+        said = line[REFUSED.length..].undump
+        fix = said.start_with?("auth_required: ") ?
+          "Pass the credential it names, or \"auth\" => nil for a client that calls only operations needing none." :
+          "Change the options as the error says."
+        failures << "#{blk[:doc]} ##{blk[:n]} builds a client the SDK refuses outside test mode, " \
+          "as a reader running it would see:\n    #{said}\n  #{fix}\n\n#{blk[:code]}"
+      end
+    end
+    failures
   end
 
   # Every RUNNABLE block is executed offline in test mode and must not raise a
@@ -234,6 +334,7 @@ class ReadmeExamplesTest < Minitest::Test
   # error the snippet leaves uncaught fails it too, unless it is a not-found.
   def test_ruby_examples_run_offline
     failures = []
+    tally = { built: 0, signatures: 0, unjudged: 0 }
     runnable = ruby_blocks.select { |blk| runnable?(blk[:code]) }
     ran = runnable.length
 
@@ -254,7 +355,9 @@ class ReadmeExamplesTest < Minitest::Test
         paths = {}
         runnable.each_with_index do |blk, i|
           path = File.join(dir, "snip_#{i}.rb")
-          File.write(path, to_runner(blk[:code]))
+          program, signatures = to_runner(blk[:code])
+          tally[:signatures] += signatures
+          File.write(path, program)
           paths[i] = path
         end
 
@@ -280,9 +383,12 @@ class ReadmeExamplesTest < Minitest::Test
           if seg =~ FATAL || (!raised.nil? && raised !~ NOT_FOUND)
             failures << "#{blk[:doc]} ##{blk[:n]} (exit #{code}):\n#{seg}\n#{blk[:code]}"
           end
+          failures.concat(as_written_failures(seg, blk, tally))
         end
       end
     end
+    warn "\nreadme: built #{tally[:built]} as written, #{tally[:signatures]} signatures, " \
+      "#{tally[:unjudged]} not evaluable"
     assert_operator ran, :>, 0, "expected at least one runnable example to execute"
     assert_equal [], failures, "docs ruby examples raised a real error when run offline:\n#{failures.join("\n\n")}"
   end
@@ -305,6 +411,7 @@ class ReadmeExamplesTest < Minitest::Test
       end
       files.each do |(i, path)|
         current = i
+        env = ENV.to_h
         puts
         puts "@@VOXBEGIN \#{i}"
         begin
@@ -312,6 +419,7 @@ class ReadmeExamplesTest < Minitest::Test
         rescue Exception => e
           puts "FATAL: \#{e.class}: \#{e.message}"
         end
+        ENV.replace(env)
         puts
         puts "@@VOXEND \#{i}"
         current = nil

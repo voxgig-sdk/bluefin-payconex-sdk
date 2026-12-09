@@ -355,6 +355,7 @@ class Config {
                                     "id"
                                 ]
                             },
+                            "credential": "unspecified",
                             "response": {
                                 "kind": "json",
                                 "media": "application/json"
@@ -429,6 +430,7 @@ class Config {
                                     "id"
                                 ]
                             },
+                            "credential": "unspecified",
                             "response": {
                                 "kind": "json",
                                 "media": "application/json"
@@ -503,6 +505,7 @@ class Config {
                                     "id"
                                 ]
                             },
+                            "credential": "unspecified",
                             "response": {
                                 "kind": "json",
                                 "media": "application/json"
@@ -661,6 +664,7 @@ class Config {
                                     "schedule_id"
                                 ]
                             },
+                            "credential": "unspecified",
                             "response": {
                                 "kind": "json",
                                 "media": "application/json"
@@ -829,6 +833,7 @@ class Config {
                                     "subscription_id"
                                 ]
                             },
+                            "credential": "unspecified",
                             "response": {
                                 "kind": "json",
                                 "media": "application/json"
@@ -912,6 +917,7 @@ class Config {
                                     "subscription_id"
                                 ]
                             },
+                            "credential": "unspecified",
                             "response": {
                                 "kind": "json",
                                 "media": "application/json"
@@ -995,6 +1001,7 @@ class Config {
                                     "subscription_id"
                                 ]
                             },
+                            "credential": "unspecified",
                             "response": {
                                 "kind": "json",
                                 "media": "application/json"
@@ -1164,6 +1171,7 @@ class Config {
                                     "update_id"
                                 ]
                             },
+                            "credential": "unspecified",
                             "response": {
                                 "kind": "json",
                                 "media": "application/json"
@@ -1319,6 +1327,7 @@ class Config {
                                     "account_id"
                                 ]
                             },
+                            "credential": "unspecified",
                             "response": {
                                 "kind": "json",
                                 "media": "application/json"
@@ -1407,6 +1416,7 @@ class Config {
                                     "account_id"
                                 ]
                             },
+                            "credential": "unspecified",
                             "response": {
                                 "kind": "json",
                                 "media": "application/json"
@@ -1486,6 +1496,7 @@ class Config {
                                     "id"
                                 ]
                             },
+                            "credential": "unspecified",
                             "response": {
                                 "kind": "json",
                                 "media": "application/json"
@@ -1564,7 +1575,8 @@ class Config {
                                     "account_id",
                                     "id"
                                 ]
-                            }
+                            },
+                            "credential": "unspecified"
                         }
                     ]
                 },
@@ -1648,6 +1660,7 @@ class Config {
                                     "id"
                                 ]
                             },
+                            "credential": "unspecified",
                             "response": {
                                 "kind": "json",
                                 "media": "application/json"
@@ -1730,6 +1743,7 @@ class Config {
                             },
                             "args": {},
                             "select": {},
+                            "credential": "unspecified",
                             "response": {
                                 "kind": "json",
                                 "media": "application/json"
@@ -1840,6 +1854,7 @@ class Config {
                                     "account_id"
                                 ]
                             },
+                            "credential": "unspecified",
                             "response": {
                                 "kind": "json",
                                 "media": "application/json"
@@ -1908,6 +1923,7 @@ class Config {
                                     "account_id"
                                 ]
                             },
+                            "credential": "unspecified",
                             "response": {
                                 "kind": "json",
                                 "media": "application/json"
@@ -2063,6 +2079,7 @@ class Config {
                                     "account_id"
                                 ]
                             },
+                            "credential": "unspecified",
                             "response": {
                                 "kind": "json",
                                 "media": "application/json"
@@ -2200,6 +2217,7 @@ class Config {
                                     "account_id"
                                 ]
                             },
+                            "credential": "unspecified",
                             "response": {
                                 "kind": "json",
                                 "media": "application/json"
@@ -2288,6 +2306,7 @@ class Config {
                                     "account_id"
                                 ]
                             },
+                            "credential": "unspecified",
                             "response": {
                                 "kind": "json",
                                 "media": "application/json"
@@ -2366,6 +2385,7 @@ class Config {
                                     "id"
                                 ]
                             },
+                            "credential": "unspecified",
                             "response": {
                                 "kind": "json",
                                 "media": "application/json"
@@ -2443,7 +2463,8 @@ class Config {
                                     "account_id",
                                     "id"
                                 ]
-                            }
+                            },
+                            "credential": "unspecified"
                         }
                     ]
                 },
@@ -2518,6 +2539,7 @@ class Config {
                                     "id"
                                 ]
                             },
+                            "credential": "unspecified",
                             "response": {
                                 "kind": "json",
                                 "media": "application/json"
@@ -2694,6 +2716,7 @@ class Config {
                                     "account_id"
                                 ]
                             },
+                            "credential": "unspecified",
                             "response": {
                                 "kind": "json",
                                 "media": "application/json"
@@ -2759,6 +2782,7 @@ class Config {
                                     "account_id"
                                 ]
                             },
+                            "credential": "unspecified",
                             "response": {
                                 "kind": "json",
                                 "media": "application/json"
@@ -2838,6 +2862,7 @@ class Config {
                                     "iframe_id"
                                 ]
                             },
+                            "credential": "unspecified",
                             "response": {
                                 "kind": "json",
                                 "media": "application/json"
@@ -2916,7 +2941,8 @@ class Config {
                                     "account_id",
                                     "iframe_id"
                                 ]
-                            }
+                            },
+                            "credential": "unspecified"
                         }
                     ]
                 },
@@ -3002,6 +3028,7 @@ class Config {
                                     "iframe_id"
                                 ]
                             },
+                            "credential": "unspecified",
                             "response": {
                                 "kind": "json",
                                 "media": "application/json"
@@ -3176,6 +3203,7 @@ class Config {
                                     "payment_iframe_id"
                                 ]
                             },
+                            "credential": "unspecified",
                             "response": {
                                 "kind": "json",
                                 "media": "application/json"
@@ -3273,6 +3301,7 @@ class Config {
                                     "payment_iframe_id"
                                 ]
                             },
+                            "credential": "unspecified",
                             "response": {
                                 "kind": "json",
                                 "media": "application/json"
@@ -3370,6 +3399,7 @@ class Config {
                                     "resource_id"
                                 ]
                             },
+                            "credential": "unspecified",
                             "response": {
                                 "kind": "json",
                                 "media": "application/json"
@@ -3493,7 +3523,8 @@ class Config {
                                     "id",
                                     "subscription_id"
                                 ]
-                            }
+                            },
+                            "credential": "unspecified"
                         }
                     ]
                 }
@@ -3648,6 +3679,7 @@ class Config {
                                     "id"
                                 ]
                             },
+                            "credential": "unspecified",
                             "response": {
                                 "kind": "json",
                                 "media": "application/json"
@@ -3730,7 +3762,8 @@ class Config {
                                     "account_id",
                                     "id"
                                 ]
-                            }
+                            },
+                            "credential": "unspecified"
                         }
                     ]
                 },
@@ -3815,6 +3848,7 @@ class Config {
                                     "id"
                                 ]
                             },
+                            "credential": "unspecified",
                             "response": {
                                 "kind": "json",
                                 "media": "application/json"
@@ -3984,6 +4018,7 @@ class Config {
                                     "resource_id"
                                 ]
                             },
+                            "credential": "unspecified",
                             "response": {
                                 "kind": "json",
                                 "media": "application/json"
@@ -4145,6 +4180,7 @@ class Config {
                                     "account_id"
                                 ]
                             },
+                            "credential": "unspecified",
                             "response": {
                                 "kind": "json",
                                 "media": "application/json"
@@ -4317,6 +4353,7 @@ class Config {
                                     "transaction_id"
                                 ]
                             },
+                            "credential": "unspecified",
                             "response": {
                                 "kind": "json",
                                 "media": "application/json"
@@ -4396,6 +4433,7 @@ class Config {
                                     "transaction_id"
                                 ]
                             },
+                            "credential": "unspecified",
                             "response": {
                                 "kind": "json",
                                 "media": "application/json"
@@ -4514,6 +4552,7 @@ class Config {
                                     "account_id"
                                 ]
                             },
+                            "credential": "unspecified",
                             "response": {
                                 "kind": "json",
                                 "media": "application/json"
@@ -4617,6 +4656,7 @@ class Config {
                                     "account_id"
                                 ]
                             },
+                            "credential": "unspecified",
                             "response": {
                                 "kind": "json",
                                 "media": "application/json"
@@ -4682,6 +4722,7 @@ class Config {
                                     "account_id"
                                 ]
                             },
+                            "credential": "unspecified",
                             "response": {
                                 "kind": "json",
                                 "media": "application/json"
@@ -4761,6 +4802,7 @@ class Config {
                                     "id"
                                 ]
                             },
+                            "credential": "unspecified",
                             "response": {
                                 "kind": "json",
                                 "media": "application/json"
@@ -4839,7 +4881,8 @@ class Config {
                                     "account_id",
                                     "id"
                                 ]
-                            }
+                            },
+                            "credential": "unspecified"
                         }
                     ]
                 },
@@ -4915,6 +4958,7 @@ class Config {
                                     "id"
                                 ]
                             },
+                            "credential": "unspecified",
                             "response": {
                                 "kind": "json",
                                 "media": "application/json"

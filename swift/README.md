@@ -197,6 +197,10 @@ let fetch: SystemFetch = { url, _ in
 let system = VMap()
 system.entries["fetch"] = .nat(fetch)
 let options = VMap()
+options.entries["apikey"] = .string(
+    ProcessInfo.processInfo.environment["BLUEFIN_PAYCONEX_APIKEY"] ?? "")
+options.entries["secret"] = .string(
+    ProcessInfo.processInfo.environment["BLUEFIN_PAYCONEX_SECRET"] ?? "")
 options.entries["base"] = .string("http://localhost:8080")
 options.entries["system"] = .map(system)
 let client = BluefinPayconexSDK(options)

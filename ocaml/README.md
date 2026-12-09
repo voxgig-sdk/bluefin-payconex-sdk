@@ -163,6 +163,8 @@ let mock_fetch = Func (fun _ _args _ _ ->
     jo [("status", Num 200.); ("statusText", Str "OK"); ("headers", empty_map ());
         ("json", json_thunk (jo [("id", Str "mock01")]))]) in
 let client = Sdk_client.make (jo [
+    ("apikey", Str (Sys.getenv "BLUEFIN_PAYCONEX_APIKEY"));
+    ("secret", Str (Sys.getenv "BLUEFIN_PAYCONEX_SECRET"));
     ("base", Str "http://localhost:8080");
     ("system", jo [("fetch", mock_fetch)]);
 ]) in

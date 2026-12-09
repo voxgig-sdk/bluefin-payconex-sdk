@@ -177,6 +177,8 @@ val mockFetch: java.util.function.BiFunction[String, java.util.Map[String, Objec
     }
 
 val options = new java.util.LinkedHashMap[String, Object]()
+options.put("apikey", System.getenv("BLUEFIN_PAYCONEX_APIKEY"))
+options.put("secret", System.getenv("BLUEFIN_PAYCONEX_SECRET"))
 options.put("base", "http://localhost:8080")
 options.put("system", java.util.Map.of("fetch", mockFetch))
 val client = new BluefinPayconexSDK(options)

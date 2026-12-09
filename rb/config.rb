@@ -331,6 +331,7 @@ module BluefinPayconexConfig
                       "id",
                     ],
                   },
+                  "credential" => "unspecified",
                   "response" => {
                     "kind" => "json",
                     "media" => "application/json",
@@ -405,6 +406,7 @@ module BluefinPayconexConfig
                       "id",
                     ],
                   },
+                  "credential" => "unspecified",
                   "response" => {
                     "kind" => "json",
                     "media" => "application/json",
@@ -479,6 +481,7 @@ module BluefinPayconexConfig
                       "id",
                     ],
                   },
+                  "credential" => "unspecified",
                   "response" => {
                     "kind" => "json",
                     "media" => "application/json",
@@ -637,6 +640,7 @@ module BluefinPayconexConfig
                       "schedule_id",
                     ],
                   },
+                  "credential" => "unspecified",
                   "response" => {
                     "kind" => "json",
                     "media" => "application/json",
@@ -805,6 +809,7 @@ module BluefinPayconexConfig
                       "subscription_id",
                     ],
                   },
+                  "credential" => "unspecified",
                   "response" => {
                     "kind" => "json",
                     "media" => "application/json",
@@ -888,6 +893,7 @@ module BluefinPayconexConfig
                       "subscription_id",
                     ],
                   },
+                  "credential" => "unspecified",
                   "response" => {
                     "kind" => "json",
                     "media" => "application/json",
@@ -971,6 +977,7 @@ module BluefinPayconexConfig
                       "subscription_id",
                     ],
                   },
+                  "credential" => "unspecified",
                   "response" => {
                     "kind" => "json",
                     "media" => "application/json",
@@ -1140,6 +1147,7 @@ module BluefinPayconexConfig
                       "update_id",
                     ],
                   },
+                  "credential" => "unspecified",
                   "response" => {
                     "kind" => "json",
                     "media" => "application/json",
@@ -1295,6 +1303,7 @@ module BluefinPayconexConfig
                       "account_id",
                     ],
                   },
+                  "credential" => "unspecified",
                   "response" => {
                     "kind" => "json",
                     "media" => "application/json",
@@ -1383,6 +1392,7 @@ module BluefinPayconexConfig
                       "account_id",
                     ],
                   },
+                  "credential" => "unspecified",
                   "response" => {
                     "kind" => "json",
                     "media" => "application/json",
@@ -1462,6 +1472,7 @@ module BluefinPayconexConfig
                       "id",
                     ],
                   },
+                  "credential" => "unspecified",
                   "response" => {
                     "kind" => "json",
                     "media" => "application/json",
@@ -1541,6 +1552,7 @@ module BluefinPayconexConfig
                       "id",
                     ],
                   },
+                  "credential" => "unspecified",
                 },
               ],
             },
@@ -1624,6 +1636,7 @@ module BluefinPayconexConfig
                       "id",
                     ],
                   },
+                  "credential" => "unspecified",
                   "response" => {
                     "kind" => "json",
                     "media" => "application/json",
@@ -1706,6 +1719,7 @@ module BluefinPayconexConfig
                   },
                   "args" => {},
                   "select" => {},
+                  "credential" => "unspecified",
                   "response" => {
                     "kind" => "json",
                     "media" => "application/json",
@@ -1816,6 +1830,7 @@ module BluefinPayconexConfig
                       "account_id",
                     ],
                   },
+                  "credential" => "unspecified",
                   "response" => {
                     "kind" => "json",
                     "media" => "application/json",
@@ -1884,6 +1899,7 @@ module BluefinPayconexConfig
                       "account_id",
                     ],
                   },
+                  "credential" => "unspecified",
                   "response" => {
                     "kind" => "json",
                     "media" => "application/json",
@@ -2039,6 +2055,7 @@ module BluefinPayconexConfig
                       "account_id",
                     ],
                   },
+                  "credential" => "unspecified",
                   "response" => {
                     "kind" => "json",
                     "media" => "application/json",
@@ -2176,6 +2193,7 @@ module BluefinPayconexConfig
                       "account_id",
                     ],
                   },
+                  "credential" => "unspecified",
                   "response" => {
                     "kind" => "json",
                     "media" => "application/json",
@@ -2264,6 +2282,7 @@ module BluefinPayconexConfig
                       "account_id",
                     ],
                   },
+                  "credential" => "unspecified",
                   "response" => {
                     "kind" => "json",
                     "media" => "application/json",
@@ -2342,6 +2361,7 @@ module BluefinPayconexConfig
                       "id",
                     ],
                   },
+                  "credential" => "unspecified",
                   "response" => {
                     "kind" => "json",
                     "media" => "application/json",
@@ -2420,6 +2440,7 @@ module BluefinPayconexConfig
                       "id",
                     ],
                   },
+                  "credential" => "unspecified",
                 },
               ],
             },
@@ -2494,6 +2515,7 @@ module BluefinPayconexConfig
                       "id",
                     ],
                   },
+                  "credential" => "unspecified",
                   "response" => {
                     "kind" => "json",
                     "media" => "application/json",
@@ -2670,6 +2692,7 @@ module BluefinPayconexConfig
                       "account_id",
                     ],
                   },
+                  "credential" => "unspecified",
                   "response" => {
                     "kind" => "json",
                     "media" => "application/json",
@@ -2735,6 +2758,7 @@ module BluefinPayconexConfig
                       "account_id",
                     ],
                   },
+                  "credential" => "unspecified",
                   "response" => {
                     "kind" => "json",
                     "media" => "application/json",
@@ -2814,6 +2838,7 @@ module BluefinPayconexConfig
                       "iframe_id",
                     ],
                   },
+                  "credential" => "unspecified",
                   "response" => {
                     "kind" => "json",
                     "media" => "application/json",
@@ -2893,6 +2918,7 @@ module BluefinPayconexConfig
                       "iframe_id",
                     ],
                   },
+                  "credential" => "unspecified",
                 },
               ],
             },
@@ -2978,6 +3004,7 @@ module BluefinPayconexConfig
                       "iframe_id",
                     ],
                   },
+                  "credential" => "unspecified",
                   "response" => {
                     "kind" => "json",
                     "media" => "application/json",
@@ -3152,6 +3179,7 @@ module BluefinPayconexConfig
                       "payment_iframe_id",
                     ],
                   },
+                  "credential" => "unspecified",
                   "response" => {
                     "kind" => "json",
                     "media" => "application/json",
@@ -3249,6 +3277,7 @@ module BluefinPayconexConfig
                       "payment_iframe_id",
                     ],
                   },
+                  "credential" => "unspecified",
                   "response" => {
                     "kind" => "json",
                     "media" => "application/json",
@@ -3346,6 +3375,7 @@ module BluefinPayconexConfig
                       "resource_id",
                     ],
                   },
+                  "credential" => "unspecified",
                   "response" => {
                     "kind" => "json",
                     "media" => "application/json",
@@ -3470,6 +3500,7 @@ module BluefinPayconexConfig
                       "subscription_id",
                     ],
                   },
+                  "credential" => "unspecified",
                 },
               ],
             },
@@ -3624,6 +3655,7 @@ module BluefinPayconexConfig
                       "id",
                     ],
                   },
+                  "credential" => "unspecified",
                   "response" => {
                     "kind" => "json",
                     "media" => "application/json",
@@ -3707,6 +3739,7 @@ module BluefinPayconexConfig
                       "id",
                     ],
                   },
+                  "credential" => "unspecified",
                 },
               ],
             },
@@ -3791,6 +3824,7 @@ module BluefinPayconexConfig
                       "id",
                     ],
                   },
+                  "credential" => "unspecified",
                   "response" => {
                     "kind" => "json",
                     "media" => "application/json",
@@ -3960,6 +3994,7 @@ module BluefinPayconexConfig
                       "resource_id",
                     ],
                   },
+                  "credential" => "unspecified",
                   "response" => {
                     "kind" => "json",
                     "media" => "application/json",
@@ -4121,6 +4156,7 @@ module BluefinPayconexConfig
                       "account_id",
                     ],
                   },
+                  "credential" => "unspecified",
                   "response" => {
                     "kind" => "json",
                     "media" => "application/json",
@@ -4293,6 +4329,7 @@ module BluefinPayconexConfig
                       "transaction_id",
                     ],
                   },
+                  "credential" => "unspecified",
                   "response" => {
                     "kind" => "json",
                     "media" => "application/json",
@@ -4372,6 +4409,7 @@ module BluefinPayconexConfig
                       "transaction_id",
                     ],
                   },
+                  "credential" => "unspecified",
                   "response" => {
                     "kind" => "json",
                     "media" => "application/json",
@@ -4490,6 +4528,7 @@ module BluefinPayconexConfig
                       "account_id",
                     ],
                   },
+                  "credential" => "unspecified",
                   "response" => {
                     "kind" => "json",
                     "media" => "application/json",
@@ -4593,6 +4632,7 @@ module BluefinPayconexConfig
                       "account_id",
                     ],
                   },
+                  "credential" => "unspecified",
                   "response" => {
                     "kind" => "json",
                     "media" => "application/json",
@@ -4658,6 +4698,7 @@ module BluefinPayconexConfig
                       "account_id",
                     ],
                   },
+                  "credential" => "unspecified",
                   "response" => {
                     "kind" => "json",
                     "media" => "application/json",
@@ -4737,6 +4778,7 @@ module BluefinPayconexConfig
                       "id",
                     ],
                   },
+                  "credential" => "unspecified",
                   "response" => {
                     "kind" => "json",
                     "media" => "application/json",
@@ -4816,6 +4858,7 @@ module BluefinPayconexConfig
                       "id",
                     ],
                   },
+                  "credential" => "unspecified",
                 },
               ],
             },
@@ -4891,6 +4934,7 @@ module BluefinPayconexConfig
                       "id",
                     ],
                   },
+                  "credential" => "unspecified",
                   "response" => {
                     "kind" => "json",
                     "media" => "application/json",
