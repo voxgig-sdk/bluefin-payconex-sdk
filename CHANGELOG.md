@@ -34,15 +34,27 @@ the names `@voxgig/apidef` 8.37.1 derives. An operation that sends `PATCH` is
 `update`.
 
 - In every SDK but dart, haskell and lean, a client made without the
-  credential HTTP Basic needs, `apikey` and `secret`, is refused at
-  construction with the error code `auth_required`, because the project's
-  model asks for it: `main: kit: config: auth: required: true` in
+  credential both of the API's schemes need, `apikey` and `secret`, is
+  refused at construction with the error code `auth_required`, because the
+  project's model asks for it: `main: kit: config: auth: required: true` in
   `.sdk/model/project.aontu`. From `@voxgig/sdkgen` 4.63.0 the generator
   refuses such a client only where the project asks. A client built with
   `auth: null`, for endpoints that need no credential, and one in test mode
   still construct. The dart, haskell and lean SDKs do not refuse it: there
   a client made without the credential constructs
   (voxgig/sdkgen-langpack#61).
+- HMAC is now the API's primary scheme. In every SDK but dart, haskell and
+  lean, a client made with no `server`, or with `base` and no `server`,
+  signs each request with HMAC, where it sent HTTP Basic before. To keep
+  Basic, pass `auth: { scheme: 'basic' }`, or name the certification server
+  with `server: 'cert'`.
+- The dart, haskell and lean SDKs, from `@voxgig/sdkgen-langpack` 0.3.0,
+  cannot sign, and the language pack's latest release, 0.8.0, has no signer
+  either. A client of theirs now sends its `apikey` as a bearer credential,
+  `Authorization: Bearer <apikey>`, where it sent HTTP Basic before, and a
+  bearer credential is neither of the API's two schemes. To send Basic to
+  the certification server, pass `auth: { basic: true, prefix: 'Basic' }`.
+  These three SDKs still cannot reach production.
 - The Go, Rust, Zig and C constructors return an error beside the client:
   in Go, `NewBluefinPayconexSDK(options)` returns
   `(*BluefinPayconexSDK, error)`.
@@ -78,8 +90,17 @@ the names `@voxgig/apidef` 8.37.1 derives. An operation that sends `PATCH` is
   entry.
 - The `REFERENCE.md` of every SDK but dart, haskell and lean has a Client
   options table, with each option's type, default and meaning.
-- The generator now offers HMAC request signing as an `hmac` feature. This
-  SDK does not switch it on in this regeneration.
+- PayConex's HMAC request signing, the scheme its production server
+  requires and its API definition leaves out, is declared in the project's
+  guide, and every SDK but dart, haskell and lean carries the `hmac`
+  feature, on by default. A default client, and one made with
+  `server: 'prod'`, signs every request with HMAC; one made with
+  `server: 'cert'` sends HTTP Basic; `auth.scheme`, `'hmac'` or `'basic'`,
+  overrides either way. With the feature switched off, a client whose
+  scheme signs is refused at construction with `hmac_inactive`, outside
+  test mode. In test mode, the `system.now` and `system.nonce` options fix
+  the timestamp and the nonce, so a test can assert an exact signature.
+  Each of these SDKs has the feature's own test suite.
 - Every SDK but dart, haskell and lean builds a file source from bytes, a
   stream or a path: through the client's `binary` (`Binary` in Go), or
   through functions that take the client in C, C++, C#, Swift, OCaml,
@@ -106,8 +127,9 @@ the names `@voxgig/apidef` 8.37.1 derives. An operation that sends `PATCH` is
   each entity, record and slot, and every SDK's README lists it among the
   test options.
 - Each SDK but dart, haskell and lean has a test that builds a client
-  without the credential, outside test mode, and requires the refusal,
-  printing `keyless: refused without apikey, secret`.
+  without the credential, outside test mode, and requires the refusal. It
+  skips where the first declared scheme signs, as HMAC does here, printing
+  `keyless: skipped, the first scheme signs, which the hmac feature does`.
 - Each SDK's config carries a `credential` entry on every operation point:
   what the API's definition says of whether the operation needs the
   credential. It reads `unspecified` on all 44, because the definition is
@@ -118,14 +140,15 @@ the names `@voxgig/apidef` 8.37.1 derives. An operation that sends `PATCH` is
   reads it in every SDK but dart, haskell and lean.
 - Each SDK but dart, haskell and lean has a test that answers a client
   `401` from a stub of its own and checks the error's message, for a client
-  with auth switched off and for one made with the credential.
+  with auth switched off and for one made with the credential. It skips
+  here as the keyless test does.
 
 ### Changed
 
-- Regenerated on `@voxgig/sdkgen` 4.65.0, from 4.34.7, with
+- Regenerated on `@voxgig/sdkgen` 4.66.0, from 4.34.7, with
   `@voxgig/apidef` 8.37.1, `@voxgig/docgen` 0.30.11 and `@voxgig/model`
   12.0.3. The copies of the generator's templates and components in `.sdk/`
-  moved to 4.61.0, to 4.63.1, to 4.64.0 and then to 4.65.0 with
+  moved to 4.61.0, to 4.63.1, to 4.64.0, to 4.65.0 and then to 4.66.0 with
   `voxgig-sdkgen package update`, and the shared test corpus was refreshed
   at 4.61.0.
 - The dart, haskell and lean SDKs come from `@voxgig/sdkgen-langpack`, now
@@ -161,12 +184,8 @@ the names `@voxgig/apidef` 8.37.1 derives. An operation that sends `PATCH` is
   The error's code and its status are as they were, and no request is
   added, retried or altered. A client made with `apikey` and `secret` gets
   the message it had, and a client made without one of them is still
-  refused before any request. The Error handling section of each README
-  describes the ending.
-- With `BLUEFIN_PAYCONEX_APIKEY` or `BLUEFIN_PAYCONEX_SECRET` unset, the
-  CLI prints a line naming each variable that is unset, after the SDK's
-  error, and the MCP server logs that line after the error and exits. The
-  client is refused before any request, as it was.
+  refused before any request. No README describes the ending: the
+  generator leaves that paragraph out where the primary scheme signs.
 - The Swift SDK's transport and its transfer and result utilities take the
   generator's resumable file transfer runtime. Its public declarations
   only gain, among them the error type's `resume` member, and its
