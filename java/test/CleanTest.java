@@ -77,7 +77,7 @@ public class CleanTest {
   static final boolean AUTH_SUPPRESSED = false;
   static final String AUTH_WHERE = "header";
   static final String AUTH_NAME = "authorization";
-  static final boolean AUTH_BASIC = true;
+  static final boolean AUTH_BASIC = false;
 
   static final String CANARY_APIKEY = "CANARY-APIKEY-k9x2m7q4p1";
   static final String CANARY_SECRET = "CANARY-SECRET-w3e8r5t2y6";

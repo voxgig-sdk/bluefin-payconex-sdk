@@ -177,7 +177,7 @@ func extractData(x any) any {
 }
 
 // The variables the credential is read from.
-var credentialVars = []string{"BLUEFIN_PAYCONEX_APIKEY", "BLUEFIN_PAYCONEX_SECRET"}
+var credentialVars = []string{}
 
 // opError is an operation's error as the SDK made it, and, after a 401 or 403,
 // a sentence naming the credential variables that are unset.

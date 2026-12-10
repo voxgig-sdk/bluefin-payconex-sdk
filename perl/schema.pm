@@ -291,6 +291,23 @@ my $OPTSPEC_JSON = <<'END_OPTSPEC_JSON';
       },
       "`$NIL`"
     ],
+    "hmac": [
+      "`$NOF`",
+      {
+        "min": 1
+      },
+      {
+        "active": [
+          "`$NOF`",
+          {
+            "min": 1
+          },
+          "`$BOOLEAN`",
+          "`$NIL`"
+        ]
+      },
+      "`$NIL`"
+    ],
     "idempotency": [
       "`$NOF`",
       {

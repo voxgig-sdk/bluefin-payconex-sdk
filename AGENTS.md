@@ -42,7 +42,7 @@ feature in its own directory (`<lang>/src/feature/<name>/AGENTS.md`).
 | `ts` | `ts/` | [`ts/AGENTS.md`](./ts/AGENTS.md) |
 | `zig` | `zig/` | [`zig/AGENTS.md`](./zig/AGENTS.md) |
 
-**Features** (12): `audit`, `clienttrack`, `debug`, `idempotency`, `log`, `metrics`, `paging`, `ratelimit`, `retry`, `telemetry`, `test`, `timeout`.
+**Features** (13): `audit`, `clienttrack`, `debug`, `hmac`, `idempotency`, `log`, `metrics`, `paging`, `ratelimit`, `retry`, `telemetry`, `test`, `timeout`.
 
 Each feature is generated into each SDK target that supports it, and each
 target's guide documents where that target keeps its features.

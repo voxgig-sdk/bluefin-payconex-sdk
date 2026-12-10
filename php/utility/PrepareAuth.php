@@ -96,6 +96,11 @@ class BluefinPayconexPrepareAuth
             return [$spec, null];
         }
 
+        if ('hmac' === \Voxgig\Struct\Struct::getpath($options, '__derived__.scheme.kind')) {
+            unset($headers[self::HEADER_AUTH]);
+            return [$spec, null];
+        }
+
         $name = self::authName($options);
 
         // A credential left under the declared name would travel beside the renamed one.

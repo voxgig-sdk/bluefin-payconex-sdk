@@ -27,7 +27,7 @@ my %AUTH = (
   'suppressed' => 0,
   'where' => 'header',
   'name' => 'authorization',
-  'basic' => 1,
+  'basic' => 0,
 );
 
 my %CANARY = (

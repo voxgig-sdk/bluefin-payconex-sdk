@@ -83,6 +83,7 @@ pub const transfer = @import("core/transfer.zig");
 // vendored sekreto for `secrets`) that build.zig declares under the same
 // condition, so a static export here would name a module an inactive SDK
 // does not have. Filled by Main_zig from this marker.
+pub const HmacFeature = @import("feature/hmac.zig").HmacFeature;
 
 // Value helpers, re-exported so tests/consumers can build data.
 pub const h = helpers;

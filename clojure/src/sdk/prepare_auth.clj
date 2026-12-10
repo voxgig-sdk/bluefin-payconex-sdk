@@ -62,7 +62,7 @@
           (cond
             (own-header? ctx options) (do (credential-mark! ctx options true) [spec nil])
             ;; Public APIs that need no auth omit the options.auth block entirely.
-            (nil? (vs/getprop options "auth")) (do (vs/delprop headers HEADER-AUTH) (credential-mark! ctx options false) [spec nil])
+            (or (nil? (vs/getprop options "auth")) (= "hmac" (vs/getpath options "__derived__.scheme.kind"))) (do (vs/delprop headers HEADER-AUTH) (when (nil? (vs/getprop options "auth")) (credential-mark! ctx options false)) [spec nil])
             :else
             (let [cred (prepare-auth-name options)
                   apikey (vs/getprop options OPTION-APIKEY NOT-FOUND)

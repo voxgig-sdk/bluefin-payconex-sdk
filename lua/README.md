@@ -81,17 +81,6 @@ local iframeinstance, err = client:IframeInstance():load({ account_id = "example
 if err then error(err) end
 ```
 
-An operation answered `401` or `403` fails with the code
-`request_status` and that status. A client made with its
-`apikey` or `secret` option unset is refused, so outside test mode the one ending the message can gain
-is for a client with auth switched off:
-`request: 401: Unauthorized: auth is switched off for this client`.
-The ending states a fact about the client's options, not about what
-reached the server, so a credential added another way, such as another
-header, a cookie, a hook or the caller's own transport, does not change
-it. A request gets no ending where it carries a header the caller set in
-the `headers` option under the scheme's own header name.
-
 `direct` follows the same `(value, err)` convention:
 
 ```lua
@@ -1267,9 +1256,9 @@ local webhook, err = client:Webhook():create({
 
 ## Features
 
-This SDK ships 12 optional features.
-Each is **inactive until you switch it on**, so an SDK you have not
-configured behaves exactly as if none of them existed, with no measurable overhead.
+This SDK ships 13 optional features.
+`hmac` is **on by default** and runs until you switch it off.
+The others are **inactive until you switch them on**.
 
 Activate a feature by name in the `feature` client option:
 
@@ -1278,6 +1267,7 @@ Activate a feature by name in the `feature` client option:
 | [`audit`](#audit) | Audit trail |
 | [`clienttrack`](#clienttrack) | Client tracking |
 | [`debug`](#debug) | Debug capture |
+| [`hmac`](#hmac) | HMAC signing |
 | [`idempotency`](#idempotency) | Idempotency |
 | [`log`](#log) | Logging |
 | [`metrics`](#metrics) | Metrics |
@@ -1345,6 +1335,19 @@ Debug capture.
 | `onEntry` | function |
 
 Set `feature.debug.active` to enable it, then override any of the options above.
+
+### hmac
+
+HMAC signing.
+
+| Option | Default |
+|---|---|
+| `active` | `true` |
+
+Set `feature.hmac.active` to enable it, then override any of the options above.
+
+`hmac` signs each attempt next to the base transport, inside every
+wrapping feature, wherever you activate it.
 
 ### idempotency
 
@@ -1552,6 +1555,7 @@ The SDK ships with built-in features:
 - **AuditFeature**: Audit trail
 - **ClienttrackFeature**: Client tracking
 - **DebugFeature**: Debug capture
+- **HmacFeature**: HMAC signing
 - **IdempotencyFeature**: Idempotency
 - **LogFeature**: Logging
 - **MetricsFeature**: Metrics

@@ -108,6 +108,12 @@ final class PrepareAuth {
       return spec;
     }
 
+    // The hmac feature writes a signing scheme's credential on each attempt.
+    if ("hmac".equals(Struct.getpath(options, List.of("__derived__", "scheme", "kind")))) {
+      headers.remove(CRED_NAME);
+      return spec;
+    }
+
     String name = authName(options);
 
     // A credential left under the declared name would travel beside the renamed one.

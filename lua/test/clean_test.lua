@@ -18,7 +18,7 @@ local AUTH = {
   suppressed = false,
   where = "header",
   name = "authorization",
-  basic = true,
+  basic = false,
 }
 
 local CANARY = {

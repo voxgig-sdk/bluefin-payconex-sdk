@@ -141,6 +141,12 @@ local function prepare_auth_util(ctx)
     return spec, nil
   end
 
+  -- A signing scheme places no credential: the hmac feature signs each attempt.
+  if vs.getpath(options, "__derived__.scheme.kind") == "hmac" then
+    headers[HEADER_AUTH] = nil
+    return spec, nil
+  end
+
   local name = auth_name(options)
 
   -- A credential left under the declared name would travel beside the renamed one.

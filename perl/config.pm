@@ -73,6 +73,14 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
       "strict": true,
       "transport": "none"
     },
+    "hmac": {
+      "options": {
+        "active": true
+      },
+      "optspec": {},
+      "strict": true,
+      "transport": "sign"
+    },
     "idempotency": {
       "options": {
         "active": false,
@@ -214,8 +222,7 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
   "options": {
     "base": "https://api.payconex.net/",
     "auth": {
-      "prefix": "Basic",
-      "basic": true
+      "prefix": "Bearer"
     },
     "headers": {
       "content-type": "application/json"
@@ -4954,11 +4961,13 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
   "servers": [
     {
       "name": "prod",
-      "url": "https://api.payconex.net/"
+      "url": "https://api.payconex.net/",
+      "scheme": "hmac"
     },
     {
       "name": "cert",
-      "url": "https://api-cert.payconex.net"
+      "url": "https://api-cert.payconex.net",
+      "scheme": "basicAuth"
     }
   ],
   "credential": [
@@ -4970,6 +4979,58 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
     "secret"
   ],
   "schemes": [
+    {
+      "name": "hmac",
+      "kind": "hmac",
+      "credential": [
+        "apikey",
+        "secret"
+      ],
+      "needs": [
+        "apikey",
+        "secret"
+      ],
+      "hmac": {
+        "body": {
+          "digest": "sha256",
+          "output": "hex"
+        },
+        "decode": "utf8",
+        "digest": "sha256",
+        "header": "authorization",
+        "nonce": {
+          "bytes": 32,
+          "output": "hex"
+        },
+        "output": "hex",
+        "path": "path",
+        "sign": [
+          "",
+          "method",
+          " ",
+          "path",
+          "\n",
+          "nonce",
+          "\n",
+          "timestamp",
+          "\n\n",
+          "bodyhash",
+          ""
+        ],
+        "time": "unix",
+        "value": [
+          "Hmac id=\"",
+          "id",
+          "\", nonce=\"",
+          "nonce",
+          "\", timestamp=\"",
+          "timestamp",
+          "\", response=\"",
+          "signature",
+          "\""
+        ]
+      }
+    },
     {
       "name": "basicAuth",
       "kind": "basic",
@@ -4983,7 +5044,9 @@ my $CONFIG_JSON = <<'END_CONFIG_JSON';
       ],
       "auth": {
         "prefix": "Basic",
-        "basic": true
+        "basic": true,
+        "in": "header",
+        "name": "Authorization"
       }
     }
   ]

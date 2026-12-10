@@ -88,6 +88,14 @@ class BluefinPayconexConfig
           'strict' => true,
           'transport' => 'none',
         ],
+                "hmac" => [
+          'options' => [
+            'active' => true,
+          ],
+          'optspec' => [],
+          'strict' => true,
+          'transport' => 'sign',
+        ],
                 "idempotency" => [
           'options' => [
             'active' => false,
@@ -229,8 +237,7 @@ class BluefinPayconexConfig
             "options" => [
                 "base" => "https://api.payconex.net/",
                 "auth" => [
-                    "prefix" => "Basic",
-                    "basic" => true,
+                    "prefix" => "Bearer",
                 ],
                 "headers" => [
           'content-type' => 'application/json',
@@ -4970,10 +4977,12 @@ class BluefinPayconexConfig
         [
           'name' => 'prod',
           'url' => 'https://api.payconex.net/',
+          'scheme' => 'hmac',
         ],
         [
           'name' => 'cert',
           'url' => 'https://api-cert.payconex.net',
+          'scheme' => 'basicAuth',
         ],
       ],
             "credential" => [
@@ -4985,6 +4994,62 @@ class BluefinPayconexConfig
         'secret',
       ],
             "schemes" => [
+        [
+          'name' => 'hmac',
+          'kind' => 'hmac',
+          'credential' => [
+            'apikey',
+            'secret',
+          ],
+          'needs' => [
+            'apikey',
+            'secret',
+          ],
+          'hmac' => [
+            'body' => [
+              'digest' => 'sha256',
+              'output' => 'hex',
+            ],
+            'decode' => 'utf8',
+            'digest' => 'sha256',
+            'header' => 'authorization',
+            'nonce' => [
+              'bytes' => 32,
+              'output' => 'hex',
+            ],
+            'output' => 'hex',
+            'path' => 'path',
+            'sign' => [
+              '',
+              'method',
+              ' ',
+              'path',
+              '
+',
+              'nonce',
+              '
+',
+              'timestamp',
+              '
+
+',
+              'bodyhash',
+              '',
+            ],
+            'time' => 'unix',
+            'value' => [
+              'Hmac id="',
+              'id',
+              '", nonce="',
+              'nonce',
+              '", timestamp="',
+              'timestamp',
+              '", response="',
+              'signature',
+              '"',
+            ],
+          ],
+        ],
         [
           'name' => 'basicAuth',
           'kind' => 'basic',
@@ -4999,6 +5064,8 @@ class BluefinPayconexConfig
           'auth' => [
             'prefix' => 'Basic',
             'basic' => true,
+            'in' => 'header',
+            'name' => 'Authorization',
           ],
         ],
       ],

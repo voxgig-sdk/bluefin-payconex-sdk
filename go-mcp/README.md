@@ -182,9 +182,6 @@ any other before it runs a call.
 | `BLUEFIN_PAYCONEX_SECRET` | Secret sent with the API key, as HTTP Basic credentials. |
 | `BLUEFIN_PAYCONEX_BASE` | Optional override of the API base URL. |
 
-With `BLUEFIN_PAYCONEX_APIKEY` or `BLUEFIN_PAYCONEX_SECRET` unset, the client is
-refused before any request is sent, and the server logs the SDK's error, then `BLUEFIN_PAYCONEX_APIKEY and BLUEFIN_PAYCONEX_SECRET are not set`, or names only the one that is unset, and exits. The SDK's own message is unchanged.
-
 ### Smoke test via HTTP (raw JSON-RPC)
 
 ```sh

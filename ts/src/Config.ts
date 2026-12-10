@@ -3,6 +3,7 @@ import { BaseFeature } from './feature/base/BaseFeature'
 import { AuditFeature } from './feature/audit/AuditFeature'
 import { ClienttrackFeature } from './feature/clienttrack/ClienttrackFeature'
 import { DebugFeature } from './feature/debug/DebugFeature'
+import { HmacFeature } from './feature/hmac/HmacFeature'
 import { IdempotencyFeature } from './feature/idempotency/IdempotencyFeature'
 import { LogFeature } from './feature/log/LogFeature'
 import { MetricsFeature } from './feature/metrics/MetricsFeature'
@@ -19,6 +20,7 @@ const FEATURE_CLASS: Record<string, typeof BaseFeature> = {
    audit: AuditFeature,
  clienttrack: ClienttrackFeature,
  debug: DebugFeature,
+ hmac: HmacFeature,
  idempotency: IdempotencyFeature,
  log: LogFeature,
  metrics: MetricsFeature,
@@ -112,6 +114,14 @@ class Config {
       },
       "strict": true,
       "transport": "none"
+    },
+ hmac:     {
+      "options": {
+        "active": true
+      },
+      "optspec": {},
+      "strict": true,
+      "transport": "sign"
     },
  idempotency:     {
       "options": {
@@ -258,8 +268,7 @@ class Config {
     base: "https://api.payconex.net/",
 
     auth: {
-      prefix: 'Basic',
-      basic: true,
+      prefix: 'Bearer',
     },
 
     headers: {
@@ -5042,11 +5051,13 @@ class Config {
   servers = [
     {
       "name": "prod",
-      "url": "https://api.payconex.net/"
+      "url": "https://api.payconex.net/",
+      "scheme": "hmac"
     },
     {
       "name": "cert",
-      "url": "https://api-cert.payconex.net"
+      "url": "https://api-cert.payconex.net",
+      "scheme": "basicAuth"
     }
   ]
 
@@ -5055,6 +5066,58 @@ class Config {
   needs = ["apikey","secret"]
 
   schemes = [
+    {
+      "name": "hmac",
+      "kind": "hmac",
+      "credential": [
+        "apikey",
+        "secret"
+      ],
+      "needs": [
+        "apikey",
+        "secret"
+      ],
+      "hmac": {
+        "body": {
+          "digest": "sha256",
+          "output": "hex"
+        },
+        "decode": "utf8",
+        "digest": "sha256",
+        "header": "authorization",
+        "nonce": {
+          "bytes": 32,
+          "output": "hex"
+        },
+        "output": "hex",
+        "path": "path",
+        "sign": [
+          "",
+          "method",
+          " ",
+          "path",
+          "\n",
+          "nonce",
+          "\n",
+          "timestamp",
+          "\n\n",
+          "bodyhash",
+          ""
+        ],
+        "time": "unix",
+        "value": [
+          "Hmac id=\"",
+          "id",
+          "\", nonce=\"",
+          "nonce",
+          "\", timestamp=\"",
+          "timestamp",
+          "\", response=\"",
+          "signature",
+          "\""
+        ]
+      }
+    },
     {
       "name": "basicAuth",
       "kind": "basic",
@@ -5068,7 +5131,9 @@ class Config {
       ],
       "auth": {
         "prefix": "Basic",
-        "basic": true
+        "basic": true,
+        "in": "header",
+        "name": "Authorization"
       }
     }
   ]

@@ -52,6 +52,7 @@ listed here: customise that and regenerate.
 | **audit** — Audit trail | `.sdk/tm/c/feature/audit.c` | `PreDone`, `PreUnexpected` |
 | **clienttrack** — Client tracking | `.sdk/tm/c/feature/clienttrack.c` | `PostConstruct`, `PreRequest` |
 | **debug** — Debug capture | `.sdk/tm/c/feature/debug.c` | `PreDone`, `PrePoint`, `PreRequest`, `PreResponse`, `PreUnexpected` |
+| **hmac** — HMAC signing | `.sdk/tm/c/feature/hmac.c` | — |
 | **idempotency** — Idempotency | `.sdk/tm/c/feature/idempotency.c` | `PreRequest` |
 | **log** — Logging | `.sdk/tm/c/feature/log.c` | `GetData`, `GetMatch`, `PostConstruct`, `PostConstructEntity`, `PrePoint`, `PreRequest`, `PreResponse`, `PreResult`, `PreSpec`, `SetData`, `SetMatch` |
 | **metrics** — Metrics | `.sdk/tm/c/feature/metrics.c` | `PreDone`, `PrePoint`, `PreUnexpected` |

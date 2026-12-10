@@ -52,6 +52,7 @@ listed here: customise that and regenerate.
 | **audit** — Audit trail | `.sdk/tm/swift/Sources/ProjectNameSDK/feature/AuditFeature.swift` | `PreDone`, `PreUnexpected` |
 | **clienttrack** — Client tracking | `.sdk/tm/swift/Sources/ProjectNameSDK/feature/ClienttrackFeature.swift` | `PostConstruct`, `PreRequest` |
 | **debug** — Debug capture | `.sdk/tm/swift/Sources/ProjectNameSDK/feature/DebugFeature.swift` | `PreDone`, `PrePoint`, `PreRequest`, `PreResponse`, `PreUnexpected` |
+| **hmac** — HMAC signing | `.sdk/tm/swift/Sources/ProjectNameSDK/feature/HmacFeature.swift` | — |
 | **idempotency** — Idempotency | `.sdk/tm/swift/Sources/ProjectNameSDK/feature/IdempotencyFeature.swift` | `PreRequest` |
 | **log** — Logging | `.sdk/tm/swift/Sources/ProjectNameSDK/feature/LogFeature.swift` | `GetData`, `GetMatch`, `PostConstruct`, `PostConstructEntity`, `PrePoint`, `PreRequest`, `PreResponse`, `PreResult`, `PreSpec`, `SetData`, `SetMatch` |
 | **metrics** — Metrics | `.sdk/tm/swift/Sources/ProjectNameSDK/feature/MetricsFeature.swift` | `PreDone`, `PrePoint`, `PreUnexpected` |

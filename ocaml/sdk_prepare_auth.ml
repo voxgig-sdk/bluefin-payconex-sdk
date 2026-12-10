@@ -112,6 +112,8 @@ let prepare_auth_util (ctx : ctx) : (spec option * sdk_error option) =
        ignore (delprop headers (Str cred_name));
        credential_mark ctx options false;
        (Some spec, None)
+     | _ when (match getpath_s options "__derived__.scheme.kind" with
+         | Str "hmac" -> true | _ -> false) -> ignore (delprop headers (Str cred_name)); (Some spec, None)
      | _ ->
        let name = auth_name options in
        (* A credential left under the declared name would travel beside the renamed one. *)
