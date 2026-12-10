@@ -52,6 +52,14 @@ declare class Config {
             strict: boolean;
             transport: string;
         };
+        hmac: {
+            options: {
+                active: boolean;
+            };
+            optspec: {};
+            strict: boolean;
+            transport: string;
+        };
         idempotency: {
             options: {
                 active: boolean;
@@ -177,7 +185,6 @@ declare class Config {
         base: string;
         auth: {
             prefix: string;
-            basic: boolean;
         };
         headers: {
             "content-type": string;
@@ -2889,10 +2896,35 @@ declare class Config {
     servers: {
         name: string;
         url: string;
+        scheme: string;
     }[];
     credential: string[];
     needs: string[];
-    schemes: {
+    schemes: ({
+        name: string;
+        kind: string;
+        credential: string[];
+        needs: string[];
+        hmac: {
+            body: {
+                digest: string;
+                output: string;
+            };
+            decode: string;
+            digest: string;
+            header: string;
+            nonce: {
+                bytes: number;
+                output: string;
+            };
+            output: string;
+            path: string;
+            sign: string[];
+            time: string;
+            value: string[];
+        };
+        auth?: undefined;
+    } | {
         name: string;
         kind: string;
         credential: string[];
@@ -2900,8 +2932,11 @@ declare class Config {
         auth: {
             prefix: string;
             basic: boolean;
+            in: string;
+            name: string;
         };
-    }[];
+        hmac?: undefined;
+    })[];
 }
 declare const config: Config;
 export { config, FEATURE_PLUGINS, };

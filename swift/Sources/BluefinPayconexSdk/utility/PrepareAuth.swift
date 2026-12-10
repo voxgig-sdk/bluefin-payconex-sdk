@@ -91,6 +91,11 @@ func prepareAuthUtil(_ ctx: Context) throws -> Spec {
     return spec
   }
 
+  if "hmac" == gpath(options, "__derived__", "scheme", "kind").asString {
+    headers.entries.removeValue(forKey: headerAuth)
+    return spec
+  }
+
   let name = prepareAuthName(options)
 
   // A credential left under the declared name would travel beside the renamed one.

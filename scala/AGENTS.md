@@ -52,6 +52,7 @@ listed here: customise that and regenerate.
 | **audit** — Audit trail | `.sdk/tm/scala/feature/AuditFeature.scala` | `PreDone`, `PreUnexpected` |
 | **clienttrack** — Client tracking | `.sdk/tm/scala/feature/ClienttrackFeature.scala` | `PostConstruct`, `PreRequest` |
 | **debug** — Debug capture | `.sdk/tm/scala/feature/DebugFeature.scala` | `PreDone`, `PrePoint`, `PreRequest`, `PreResponse`, `PreUnexpected` |
+| **hmac** — HMAC signing | `.sdk/tm/scala/feature/HmacFeature.scala` | — |
 | **idempotency** — Idempotency | `.sdk/tm/scala/feature/IdempotencyFeature.scala` | `PreRequest` |
 | **log** — Logging | `.sdk/tm/scala/feature/LogFeature.scala` | `GetData`, `GetMatch`, `PostConstruct`, `PostConstructEntity`, `PrePoint`, `PreRequest`, `PreResponse`, `PreResult`, `PreSpec`, `SetData`, `SetMatch` |
 | **metrics** — Metrics | `.sdk/tm/scala/feature/MetricsFeature.scala` | `PreDone`, `PrePoint`, `PreUnexpected` |

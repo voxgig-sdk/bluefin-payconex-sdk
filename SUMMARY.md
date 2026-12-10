@@ -296,8 +296,6 @@ Use this map to locate a capability. Consult the entity reference before supplyi
 - Production: `https://api.payconex.net/`
 - Certification (testing): `https://api-cert.payconex.net`
 
-The default credential is sent in the `Authorization` header with the `Basic` prefix.
-
 Check authentication for the route you plan to call. A route that declares no authentication can be used without credentials; this does not change the requirements of other routes. Keep credentials in environment variables or a configured secret provider, and keep them out of source control and logs.
 
 ## Make a first request
@@ -367,6 +365,7 @@ Features supply behaviour around API calls, such as request handling, diagnostic
 - `audit`: Structured audit trail of operations
 - `clienttrack`: Client identity and per-request correlation headers
 - `debug`: Request/response capture ring buffer for debugging
+- `hmac`: Signs each request with the HMAC the API&#39;s security scheme describes, afresh on every attempt
 - `idempotency`: Idempotency keys for safe retries of mutating operations
 - `log`: Structured request and response logging
 - `metrics`: Statistics capture: per-operation counters and latency

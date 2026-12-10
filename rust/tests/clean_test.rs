@@ -21,7 +21,7 @@ use bluefin_payconex_sdk::{
 const AUTH_SUPPRESSED: bool = false;
 const AUTH_WHERE: &str = "header";
 const AUTH_NAME: &str = "authorization";
-const AUTH_BASIC: bool = true;
+const AUTH_BASIC: bool = false;
 
 // The diagnostic features this SDK ships.
 const FEATURES: &[&str] = &["audit", "clienttrack", "debug", "log", "metrics", "telemetry"];

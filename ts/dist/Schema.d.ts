@@ -159,6 +159,15 @@ declare const OPTSPEC: {
             })[];
             min?: undefined;
         })[];
+        hmac: (string | {
+            min: number;
+            active?: undefined;
+        } | {
+            active: (string | {
+                min: number;
+            })[];
+            min?: undefined;
+        })[];
         idempotency: (string | {
             min: number;
             active?: undefined;

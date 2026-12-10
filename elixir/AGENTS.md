@@ -52,6 +52,7 @@ listed here: customise that and regenerate.
 | **audit** — Audit trail | `.sdk/tm/elixir/lib/projectname/feature/audit.ex` | `PreDone`, `PreUnexpected` |
 | **clienttrack** — Client tracking | `.sdk/tm/elixir/lib/projectname/feature/clienttrack.ex` | `PostConstruct`, `PreRequest` |
 | **debug** — Debug capture | `.sdk/tm/elixir/lib/projectname/feature/debug.ex` | `PreDone`, `PrePoint`, `PreRequest`, `PreResponse`, `PreUnexpected` |
+| **hmac** — HMAC signing | `.sdk/tm/elixir/lib/projectname/feature/hmac.ex` | — |
 | **idempotency** — Idempotency | `.sdk/tm/elixir/lib/projectname/feature/idempotency.ex` | `PreRequest` |
 | **log** — Logging | `.sdk/tm/elixir/lib/projectname/feature/log.ex` | `GetData`, `GetMatch`, `PostConstruct`, `PostConstructEntity`, `PrePoint`, `PreRequest`, `PreResponse`, `PreResult`, `PreSpec`, `SetData`, `SetMatch` |
 | **metrics** — Metrics | `.sdk/tm/elixir/lib/projectname/feature/metrics.ex` | `PreDone`, `PrePoint`, `PreUnexpected` |

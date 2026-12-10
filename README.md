@@ -10,8 +10,8 @@ Learn more about Voxgig SDKs at [voxgig.com/sdk](https://voxgig.com/sdk/).
 
 > TypeScript, Python, PHP, Go, Ruby, Lua, C, Clojure, C++, C#, Dart, Elixir, Haskell, Java, JavaScript, Kotlin, Lean, OCaml, Perl, Rust, Scala, Swift, Zig SDKs, a CLI with an interactive REPL, and an MCP server for AI agents — all generated from one OpenAPI spec by [@voxgig/sdkgen](https://github.com/voxgig/sdkgen).
 
-> **Features:** `audit`, `clienttrack`, `debug`, `idempotency`, `log`, `metrics`, `paging`, `ratelimit`, `retry`, `telemetry`, `test`, `timeout` — opt-in,
-> inactive until switched on, and configured per client. See the Features
+> **Features:** `audit`, `clienttrack`, `debug`, `hmac`, `idempotency`, `log`, `metrics`, `paging`, `ratelimit`, `retry`, `telemetry`, `test`, `timeout` — configured per client.
+> `hmac` runs by default; the rest are opt-in, inactive until switched on. See the Features
 > section of any SDK README below for what each one does.
 
 ## Entities, not endpoints
@@ -1029,6 +1029,7 @@ forking the SDK.
 | **AuditFeature** | Audit trail |
 | **ClienttrackFeature** | Client tracking |
 | **DebugFeature** | Debug capture |
+| **HmacFeature** | HMAC signing |
 | **IdempotencyFeature** | Idempotency |
 | **LogFeature** | Logging |
 | **MetricsFeature** | Metrics |

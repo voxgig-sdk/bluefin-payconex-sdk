@@ -30,6 +30,11 @@
 # changes nothing until the SDK is regenerated on 4.63.0 or later.
 main: kit: config: auth: required: true
 
+# The hmac feature is on by default: production takes only signed requests,
+# and a client whose scheme signs is refused at construction while the
+# feature is off.
+main: kit: feature: hmac: config: options: active: true
+
 # --- cedar: release version (written by cedar-regen.sh, do not hand-edit)
 # Per target, because sdkgen keys the version per target; identical across
 # them because cedar tags a repo at one version.

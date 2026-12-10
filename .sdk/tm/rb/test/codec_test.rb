@@ -9,6 +9,7 @@ require "socket"
 require "uri"
 require "json"
 require_relative "../BluefinPayconex_sdk"
+require_relative "runner"
 
 class BluefinPayconexCodecTest < Minitest::Test
   @@listener = nil
@@ -558,9 +559,9 @@ class BluefinPayconexCodecOriginsTest < Minitest::Test
     define_method(name) do
       @@arrived.clear
       want = s["way"] == "read" ? s["point"]["response"]["media"] : "application/json"
-      client = BluefinPayconexSDK.new({ "base" => self.class.bases, "apikey" => SECRET, "secret" => SECRET,
-        "clean" => { "values" => SECRET },
-        "headers" => { "authorization" => "Bearer #{SECRET}", "x-want" => want } })
+      client = BluefinPayconexSDK.new(BluefinPayconexTestRunner.signed({ "base" => self.class.bases,
+        "apikey" => SECRET, "secret" => SECRET, "clean" => { "values" => SECRET },
+        "headers" => { "authorization" => "Bearer #{SECRET}", "x-want" => want } }))
       ent = client.public_send(s["accessor"])
       ent.data_set(C.params(s["point"]))
       ent.match_set(C.params(s["point"]))

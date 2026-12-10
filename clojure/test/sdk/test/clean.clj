@@ -35,7 +35,7 @@
 
 ;; Generated: the credential's wire placement is fixed when the SDK is built.
 (def AUTH {:suppressed false :where "header"
-           :name "authorization" :basic true})
+           :name "authorization" :basic false})
 
 (def CANARY {:apikey "CANARY-APIKEY-k9x2m7q4p1"
              :secret "CANARY-SECRET-w3e8r5t2y6"

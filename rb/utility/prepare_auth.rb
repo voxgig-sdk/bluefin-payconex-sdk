@@ -62,6 +62,11 @@ module BluefinPayconexUtilities
       return spec, nil
     end
 
+    if BluefinPayconexStruct.getpath(options, "__derived__.scheme.kind") == "hmac"
+      headers.delete(HEADER_AUTH)
+      return spec, nil
+    end
+
     # The client's auth.name option, when set, replaces the name the API declares.
     auth_name = BluefinPayconexStruct.getpath(options, "auth.name")
     name = auth_name.is_a?(String) && !auth_name.empty? ? auth_name.downcase : HEADER_AUTH

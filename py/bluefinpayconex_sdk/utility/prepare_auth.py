@@ -76,6 +76,10 @@ def prepare_auth_util(ctx: BluefinPayconexContext) -> tuple[BluefinPayconexSpec 
         _credential_mark(ctx, options, False)
         return spec, None
 
+    if "hmac" == vs.getpath(options, "__derived__.scheme.kind"):
+        headers.pop(HEADER_AUTH, None)
+        return spec, None
+
     name = _auth_name(options)
 
     # A credential left under the declared name would travel beside the renamed one.

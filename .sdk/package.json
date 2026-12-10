@@ -31,7 +31,7 @@
     "@voxgig/apidef": "~8.37.1",
     "@voxgig/docgen": "~0.30.11",
     "@voxgig/model": "~12.0.3",
-    "@voxgig/sdkgen": "~4.65.0",
+    "@voxgig/sdkgen": "~4.66.0",
     "@voxgig/sdkgen-langpack": "~0.3.0",
     "@voxgig/struct": ">=0.2",
     "@voxgig/util": ">=0.5",

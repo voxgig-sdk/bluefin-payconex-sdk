@@ -1261,7 +1261,7 @@ public class CodecTest
                     ["binary"] = new Dictionary<string, object?> { ["hosts"] = hosts },
                 };
             }
-            last = new BluefinPayconexSDK(options);
+            last = new BluefinPayconexSDK(TestRunner.Signed(options));
             var ent = (BluefinPayconexEntityBase)accessor.Invoke(last, new object?[] { null })!;
             ent.Data(Params(point));
             ent.Match(Params(point));

@@ -5392,6 +5392,28 @@
           },
           "name": "audit",
           "needs": {},
+          "option": {
+            "active": {
+              "desc": "Whether the feature is on.",
+              "name": ""
+            },
+            "actor": {
+              "desc": "The actor recorded on each operation where the call names none.",
+              "name": ""
+            },
+            "max": {
+              "desc": "The most records the feature keeps.",
+              "name": ""
+            },
+            "now": {
+              "desc": "A clock to use in place of the system's.",
+              "name": ""
+            },
+            "sink": {
+              "desc": "A function called with each record.",
+              "name": ""
+            }
+          },
           "origname": "",
           "package": "@voxgig/sdkgen",
           "plugin": {},
@@ -5559,6 +5581,32 @@
           },
           "name": "clienttrack",
           "needs": {},
+          "option": {
+            "active": {
+              "desc": "Whether the feature is on.",
+              "name": ""
+            },
+            "clientName": {
+              "desc": "The product token in the `User-Agent`.",
+              "name": "name"
+            },
+            "clientVersion": {
+              "desc": "The version in the `User-Agent`.",
+              "name": "version"
+            },
+            "headers": {
+              "desc": "The names of the headers the feature sets, keyed by role.",
+              "name": ""
+            },
+            "idgen": {
+              "desc": "A function that makes the ids, in place of a random one.",
+              "name": ""
+            },
+            "sessionId": {
+              "desc": "A fixed session id, in place of a generated one.",
+              "name": "session"
+            }
+          },
           "origname": "",
           "package": "@voxgig/sdkgen",
           "plugin": {},
@@ -5733,6 +5781,32 @@
           },
           "name": "debug",
           "needs": {},
+          "option": {
+            "active": {
+              "desc": "Whether the feature is on.",
+              "name": ""
+            },
+            "max": {
+              "desc": "The most entries the feature keeps.",
+              "name": ""
+            },
+            "now": {
+              "desc": "A clock to use in place of the system's.",
+              "name": ""
+            },
+            "onEntry": {
+              "desc": "A function called with each finished entry.",
+              "name": "sink"
+            },
+            "redact": {
+              "desc": "Header names to mask, added to `clean.keys`.",
+              "name": ""
+            },
+            "trace": {
+              "desc": "Whether each entry carries the context, the spec and the fetch definition.",
+              "name": ""
+            }
+          },
           "origname": "",
           "package": "@voxgig/sdkgen",
           "plugin": {},
@@ -5816,6 +5890,174 @@
           },
           "title": "Debug capture",
           "transport": "none",
+          "version": "0.0.1"
+        },
+        "hmac": {
+          "active": true,
+          "base": "node_modules/@voxgig/sdkgen/project/.sdk",
+          "config": {
+            "options": {
+              "active": true
+            },
+            "optspec": {},
+            "strict": true
+          },
+          "description": "Signs each request with the HMAC the API's security scheme describes, afresh on every attempt",
+          "hook": {
+            "GetData": {
+              "active": false,
+              "await": false
+            },
+            "GetMatch": {
+              "active": false,
+              "await": false
+            },
+            "PostConstruct": {
+              "active": false,
+              "await": false
+            },
+            "PostConstructEntity": {
+              "active": false,
+              "await": false
+            },
+            "PostOperation": {
+              "active": false,
+              "await": false
+            },
+            "PreDone": {
+              "active": false,
+              "await": false
+            },
+            "PrePoint": {
+              "active": false,
+              "await": false
+            },
+            "PreRequest": {
+              "active": false,
+              "await": false
+            },
+            "PreResponse": {
+              "active": false,
+              "await": false
+            },
+            "PreResult": {
+              "active": false,
+              "await": false
+            },
+            "PreSpec": {
+              "active": false,
+              "await": false
+            },
+            "PreTarget": {
+              "active": false,
+              "await": false
+            },
+            "PreUnexpected": {
+              "active": false,
+              "await": false
+            },
+            "SetData": {
+              "active": false,
+              "await": false
+            },
+            "SetMatch": {
+              "active": false,
+              "await": false
+            }
+          },
+          "name": "hmac",
+          "needs": {
+            "sign": true
+          },
+          "option": {
+            "active": {
+              "desc": "Whether the feature is on.",
+              "name": ""
+            }
+          },
+          "origname": "",
+          "package": "@voxgig/sdkgen",
+          "plugin": {},
+          "spec": {},
+          "target": {
+            "c": {
+              "deps": {}
+            },
+            "clojure": {
+              "deps": {}
+            },
+            "cpp": {
+              "deps": {}
+            },
+            "csharp": {
+              "deps": {}
+            },
+            "dart": {
+              "deps": {}
+            },
+            "elixir": {
+              "deps": {}
+            },
+            "go": {
+              "deps": {}
+            },
+            "go-cli": {
+              "deps": {}
+            },
+            "go-mcp": {
+              "deps": {}
+            },
+            "haskell": {
+              "deps": {}
+            },
+            "java": {
+              "deps": {}
+            },
+            "js": {
+              "deps": {}
+            },
+            "kotlin": {
+              "deps": {}
+            },
+            "lean": {
+              "deps": {}
+            },
+            "lua": {
+              "deps": {}
+            },
+            "ocaml": {
+              "deps": {}
+            },
+            "perl": {
+              "deps": {}
+            },
+            "php": {
+              "deps": {}
+            },
+            "py": {
+              "deps": {}
+            },
+            "rb": {
+              "deps": {}
+            },
+            "rust": {
+              "deps": {}
+            },
+            "scala": {
+              "deps": {}
+            },
+            "swift": {
+              "deps": {}
+            },
+            "ts": {
+              "deps": {}
+            },
+            "zig": {
+              "deps": {}
+            }
+          },
+          "title": "HMAC signing",
+          "transport": "sign",
           "version": "0.0.1"
         },
         "idempotency": {
@@ -5907,6 +6149,28 @@
           },
           "name": "idempotency",
           "needs": {},
+          "option": {
+            "active": {
+              "desc": "Whether the feature is on.",
+              "name": ""
+            },
+            "header": {
+              "desc": "The header that carries the key.",
+              "name": ""
+            },
+            "keygen": {
+              "desc": "A function that makes a key, in place of a random one.",
+              "name": ""
+            },
+            "methods": {
+              "desc": "The HTTP methods treated as mutating.",
+              "name": ""
+            },
+            "ops": {
+              "desc": "The operations treated as mutating.",
+              "name": ""
+            }
+          },
           "origname": "",
           "package": "@voxgig/sdkgen",
           "plugin": {},
@@ -6070,6 +6334,20 @@
           },
           "name": "log",
           "needs": {},
+          "option": {
+            "active": {
+              "desc": "Whether the feature is on.",
+              "name": ""
+            },
+            "level": {
+              "desc": "The log level: `trace`, `debug`, `info`, `warn`, `error`, `fatal` or `silent`.",
+              "name": ""
+            },
+            "logger": {
+              "desc": "A logger to use in place of the built-in one.",
+              "name": ""
+            }
+          },
           "origname": "",
           "package": "@voxgig/sdkgen",
           "plugin": {},
@@ -6233,6 +6511,20 @@
           },
           "name": "metrics",
           "needs": {},
+          "option": {
+            "active": {
+              "desc": "Whether the feature is on.",
+              "name": ""
+            },
+            "now": {
+              "desc": "A clock to use in place of the system's.",
+              "name": ""
+            },
+            "sink": {
+              "desc": "A function called with a copy of the counters after each operation.",
+              "name": ""
+            }
+          },
           "origname": "",
           "package": "@voxgig/sdkgen",
           "plugin": {},
@@ -6403,6 +6695,48 @@
           },
           "name": "paging",
           "needs": {},
+          "option": {
+            "active": {
+              "desc": "Whether the feature is on.",
+              "name": ""
+            },
+            "afterVar": {
+              "desc": "The GraphQL variable that carries the cursor.",
+              "name": "variable.after"
+            },
+            "cursorParam": {
+              "desc": "The query parameter that carries a cursor.",
+              "name": "param.cursor"
+            },
+            "firstVar": {
+              "desc": "The GraphQL variable that carries the page size.",
+              "name": "variable.first"
+            },
+            "limit": {
+              "desc": "The page size to send. Unset sends none.",
+              "name": ""
+            },
+            "limitParam": {
+              "desc": "The query parameter that carries the page size.",
+              "name": "param.limit"
+            },
+            "next": {
+              "desc": "How a body's `next` is read: `auto`, `cursor` or `url`.",
+              "name": ""
+            },
+            "ops": {
+              "desc": "The operations treated as list operations.",
+              "name": ""
+            },
+            "pageParam": {
+              "desc": "The query parameter that carries the page number.",
+              "name": "param.page"
+            },
+            "startPage": {
+              "desc": "The first page number.",
+              "name": "start"
+            }
+          },
           "origname": "",
           "package": "@voxgig/sdkgen",
           "plugin": {},
@@ -6568,6 +6902,28 @@
           },
           "name": "ratelimit",
           "needs": {},
+          "option": {
+            "active": {
+              "desc": "Whether the feature is on.",
+              "name": ""
+            },
+            "burst": {
+              "desc": "The bucket's capacity, so the size of an allowed spike.",
+              "name": ""
+            },
+            "now": {
+              "desc": "A clock to use in place of the system's.",
+              "name": ""
+            },
+            "rate": {
+              "desc": "The tokens added each second.",
+              "name": ""
+            },
+            "sleep": {
+              "desc": "A wait to use in place of a real one.",
+              "name": ""
+            }
+          },
           "origname": "",
           "package": "@voxgig/sdkgen",
           "plugin": {},
@@ -6744,6 +7100,40 @@
           },
           "name": "retry",
           "needs": {},
+          "option": {
+            "active": {
+              "desc": "Whether the feature is on.",
+              "name": ""
+            },
+            "factor": {
+              "desc": "The backoff multiplier.",
+              "name": ""
+            },
+            "jitter": {
+              "desc": "Whether each wait is randomised.",
+              "name": ""
+            },
+            "maxDelay": {
+              "desc": "The longest wait, in milliseconds.",
+              "name": "delay.max"
+            },
+            "minDelay": {
+              "desc": "The first wait, in milliseconds, and the ceiling of the jitter.",
+              "name": "delay.min"
+            },
+            "retries": {
+              "desc": "Attempts after the first.",
+              "name": "count"
+            },
+            "sleep": {
+              "desc": "A wait to use in place of a real one.",
+              "name": ""
+            },
+            "statuses": {
+              "desc": "The response statuses treated as transient.",
+              "name": ""
+            }
+          },
           "origname": "",
           "package": "@voxgig/sdkgen",
           "plugin": {},
@@ -6909,6 +7299,28 @@
           },
           "name": "telemetry",
           "needs": {},
+          "option": {
+            "active": {
+              "desc": "Whether the feature is on.",
+              "name": ""
+            },
+            "exporter": {
+              "desc": "A function called with each finished span.",
+              "name": ""
+            },
+            "headers": {
+              "desc": "The names of the headers the feature sets, keyed by role.",
+              "name": ""
+            },
+            "idgen": {
+              "desc": "A function that makes trace and span ids, in place of a random one.",
+              "name": ""
+            },
+            "now": {
+              "desc": "A clock to use in place of the system's.",
+              "name": ""
+            }
+          },
           "origname": "",
           "package": "@voxgig/sdkgen",
           "plugin": {},
@@ -7073,6 +7485,24 @@
           },
           "name": "test",
           "needs": {},
+          "option": {
+            "active": {
+              "desc": "Whether the feature is on.",
+              "name": ""
+            },
+            "binary": {
+              "desc": "Seed bytes for binary slots, keyed by entity name, then id, then slot name.",
+              "name": ""
+            },
+            "entity": {
+              "desc": "Seed data, keyed by entity name and then by id.",
+              "name": ""
+            },
+            "net": {
+              "desc": "A network simulation, with the options of `netsim`.",
+              "name": ""
+            }
+          },
           "origname": "",
           "package": "@voxgig/sdkgen",
           "plugin": {},
@@ -7238,6 +7668,28 @@
           },
           "name": "timeout",
           "needs": {},
+          "option": {
+            "active": {
+              "desc": "Whether the feature is on.",
+              "name": ""
+            },
+            "clearTimer": {
+              "desc": "A function that cancels a timer, in place of the platform's.",
+              "name": "timer.clear"
+            },
+            "ms": {
+              "desc": "The deadline, in milliseconds. Zero or less sets none.",
+              "name": ""
+            },
+            "now": {
+              "desc": "A clock to use in place of the system's.",
+              "name": ""
+            },
+            "setTimer": {
+              "desc": "A function that starts a timer, in place of the platform's.",
+              "name": "timer.set"
+            }
+          },
           "origname": "",
           "package": "@voxgig/sdkgen",
           "plugin": {},
@@ -8294,21 +8746,49 @@
         },
         "description": "The PayConex 4 API.",
         "security": {
-          "in": "header",
-          "name": "Authorization",
-          "prefix": "Basic",
-          "scheme": "basicAuth",
-          "type": "http"
+          "alternatives": [
+            [
+              {
+                "in": "header",
+                "name": "Authorization",
+                "prefix": "Basic",
+                "scheme": "basicAuth",
+                "type": "http"
+              }
+            ]
+          ],
+          "hmac": {
+            "body": {
+              "digest": "sha256",
+              "output": "hex"
+            },
+            "digest": "sha256",
+            "header": "authorization",
+            "key": "utf8",
+            "nonce": {
+              "bytes": 32,
+              "output": "hex"
+            },
+            "output": "hex",
+            "path": "path",
+            "sign": "{method} {path}\n{nonce}\n{timestamp}\n\n{bodyhash}",
+            "time": "unix",
+            "value": "Hmac id=\"{id}\", nonce=\"{nonce}\", timestamp=\"{timestamp}\", response=\"{signature}\""
+          },
+          "scheme": "hmac",
+          "type": "hmac"
         },
         "servers": [
           {
             "description": "Production",
             "name": "prod",
+            "scheme": "hmac",
             "url": "https://api.payconex.net/"
           },
           {
             "description": "Certification (testing)",
             "name": "cert",
+            "scheme": "basicAuth",
             "url": "https://api-cert.payconex.net"
           }
         ],
@@ -8316,247 +8796,648 @@
         "version": "4.0.1",
         "website": "https://developers.bluefin.com/payconex"
       },
-      "optdoc": {
+      "option": {
         "allow.method": {
-          "credential": false,
-          "desc": "The HTTP methods the client may send, comma-separated.",
-          "required": ""
-        },
-        "allow.op": {
-          "credential": false,
-          "desc": "The operations the client may call, comma-separated, each an operation key such as `load` or `<entity>.<op>`.",
-          "required": ""
-        },
-        "apikey": {
-          "credential": true,
-          "desc": "The API key the client authenticates with.",
-          "required": ""
-        },
-        "auth": {
-          "credential": false,
-          "desc": "How the client sends its credential, set key by key in the `auth.*` rows. Null sends no credential, even where one is set.",
-          "required": "How the client sends its credential, set key by key in the `auth.*` rows. Null sends no credential, so a client that calls only endpoints needing none is created without one."
-        },
-        "auth.basic": {
-          "credential": false,
-          "desc": "Whether the API key is sent as an HTTP Basic credential.",
-          "required": ""
-        },
-        "auth.in": {
-          "credential": false,
-          "desc": "Where the credential is sent: `header`, `query` or `cookie`. Empty is the header.",
-          "required": ""
-        },
-        "auth.name": {
-          "credential": false,
-          "desc": "The header, query parameter or cookie that carries the credential. Empty is the name the API declares.",
-          "required": ""
-        },
-        "auth.prefix": {
-          "credential": false,
-          "desc": "The scheme word sent before the credential, such as `Bearer`. Empty sends the credential alone.",
-          "required": ""
-        },
-        "auth.scheme": {
-          "credential": false,
-          "desc": "The security scheme the client authenticates with, by the name the API declares or by a kind only one scheme has: basic, key or hmac. Empty is the scheme of the server the client uses, else the API's own.",
-          "required": ""
-        },
-        "base": {
-          "credential": false,
-          "desc": "The base URL every request path is joined to.",
-          "required": ""
-        },
-        "clean.active": {
-          "credential": false,
-          "desc": "Whether the client masks credentials in everything it emits.",
-          "required": ""
-        },
-        "clean.hint": {
-          "credential": false,
-          "desc": "How many trailing characters of a masked value stay visible.",
-          "required": ""
-        },
-        "clean.keys": {
-          "credential": false,
-          "desc": "Field names whose values are masked, comma-separated, matched by containment ignoring case, `-` and `_`.",
-          "required": ""
-        },
-        "clean.mask": {
-          "credential": false,
-          "desc": "The text that replaces a masked value.",
-          "required": ""
-        },
-        "clean.min": {
-          "credential": false,
-          "desc": "The length of the shortest value the client registers for masking.",
-          "required": ""
-        },
-        "clean.values": {
-          "credential": false,
-          "desc": "Further values to mask wherever they appear, comma-separated.",
-          "required": ""
-        },
-        "entity": {
-          "credential": false,
-          "desc": "Settings per entity, keyed by entity name.",
-          "required": ""
-        },
-        "extend": {
-          "credential": false,
-          "desc": "Feature instances to add to the client, beside those its options switch on.",
-          "required": ""
-        },
-        "feature": {
-          "credential": false,
-          "desc": "Settings per feature, keyed by feature name. Each feature lists its own options.",
-          "required": ""
-        },
-        "headers": {
-          "credential": false,
-          "desc": "Headers sent with every request, keyed by header name.",
-          "required": ""
-        },
-        "maxBuffer": {
-          "credential": false,
-          "desc": "The most bytes a response body read into memory may hold. Unset, the client allows 16 MiB.",
-          "required": ""
-        },
-        "params": {
-          "credential": false,
-          "desc": "Default values for path and query parameters, keyed by parameter name. A value given on the call or the entity wins, and an operation never receives a parameter it does not declare.",
-          "required": ""
-        },
-        "prefix": {
-          "credential": false,
-          "desc": "A path added before every request path.",
-          "required": ""
-        },
-        "secret": {
-          "credential": true,
-          "desc": "The API secret: the password sent with the API key as an HTTP Basic credential, or the key a signing scheme signs each request with.",
-          "required": ""
-        },
-        "server": {
-          "credential": false,
-          "desc": "The name of a declared server, or values for the variables in the base URL keyed by variable name. A non-empty `base` wins.",
-          "required": ""
-        },
-        "suffix": {
-          "credential": false,
-          "desc": "A path added after every request path.",
-          "required": ""
-        },
-        "system.fetch": {
-          "credential": false,
-          "desc": "A transport function the client sends every request through, in place of its own.",
-          "required": ""
-        },
-        "system.nonce": {
-          "credential": false,
-          "desc": "The nonce a signed request carries. Read in test mode only, to pin a signature.",
-          "required": ""
-        },
-        "system.now": {
-          "credential": false,
-          "desc": "The time a signed request is stamped with, in seconds since the epoch. Read in test mode only, to pin a signature.",
-          "required": ""
-        },
-        "test.active": {
-          "credential": false,
-          "desc": "Whether the client is in test mode.",
-          "required": ""
-        },
-        "test.entity": {
-          "credential": false,
-          "desc": "Test-mode settings, keyed by entity name.",
-          "required": ""
-        },
-        "tls.ca": {
-          "credential": false,
-          "desc": "A PEM certificate authority, trusted in place of the system's.",
-          "required": ""
-        },
-        "tls.fingerprint": {
-          "credential": false,
-          "desc": "The SHA-256 fingerprint of the one server certificate to trust.",
-          "required": ""
-        },
-        "utility": {
-          "credential": false,
-          "desc": "Utilities to use in place of the client's own, keyed by utility name.",
-          "required": ""
-        }
-      },
-      "option": {},
-      "optspec": {
-        "allow": {
-          "method": "GET,PUT,POST,PATCH,DELETE,OPTIONS",
-          "op": "create,update,patch,load,list,remove,command,direct,graphql"
-        },
-        "apikey": "",
-        "auth": {
-          "basic": false,
-          "in": "",
-          "name": "",
-          "prefix": "",
-          "scheme": ""
-        },
-        "base": "http://localhost:8000",
-        "clean": {
           "active": true,
-          "hint": "0",
-          "keys": "key,secret,token,refresh,password,passwd,authorization,cookie,credential,signature",
-          "mask": "[redacted]",
-          "min": "4",
-          "values": ""
-        },
-        "entity": {
-          "`$CHILD`": {
-            "`$OPEN`": true,
-            "active": false,
-            "alias": {}
+          "default": "GET,PUT,POST,PATCH,DELETE,OPTIONS",
+          "desc": "The HTTP methods the client may send, comma-separated.",
+          "group": "policy",
+          "name": "allow.method",
+          "path": "",
+          "required": false,
+          "secret": false,
+          "target": [],
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
           }
         },
-        "extend": "`$ANY`",
-        "headers": {
-          "`$CHILD`": "`$STRING`"
+        "allow.op": {
+          "active": true,
+          "default": "create,update,patch,load,list,remove,command,direct,graphql",
+          "desc": "The operations the client may call, comma-separated, each an operation key such as `load` or `<entity>.<op>`.",
+          "group": "policy",
+          "name": "allow.op",
+          "path": "",
+          "required": false,
+          "secret": false,
+          "target": [],
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
         },
-        "maxBuffer": [
-          "`$NOF`",
-          {
-            "min": 1
+        "apikey": {
+          "active": true,
+          "default": "",
+          "desc": "The API key the client authenticates with.",
+          "group": "credential",
+          "name": "apikey",
+          "path": "",
+          "required": false,
+          "secret": true,
+          "target": [],
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
+        },
+        "auth": {
+          "active": true,
+          "desc": "How the client sends its credential, set key by key in the `auth.*` rows. Null sends no credential, even where one is set.",
+          "group": "auth",
+          "name": "auth",
+          "path": "",
+          "required": false,
+          "secret": false,
+          "target": [],
+          "type": {},
+          "was": [],
+          "when": {
+            "required": {
+              "desc": "How the client sends its credential, set key by key in the `auth.*` rows. Null sends no credential, so a client that calls only endpoints needing none is created without one."
+            }
+          }
+        },
+        "auth.active": {
+          "active": false,
+          "default": true,
+          "desc": "Whether the client sends its credential.",
+          "group": "auth",
+          "name": "auth.active",
+          "path": "",
+          "required": false,
+          "secret": false,
+          "target": [],
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
+        },
+        "auth.basic": {
+          "active": true,
+          "default": false,
+          "desc": "Whether the API key is sent as an HTTP Basic credential.",
+          "group": "auth",
+          "name": "auth.basic",
+          "path": "",
+          "required": false,
+          "secret": false,
+          "target": [],
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
+        },
+        "auth.in": {
+          "active": true,
+          "default": "",
+          "desc": "Where the credential is sent: `header`, `query` or `cookie`. Empty is the header.",
+          "group": "auth",
+          "name": "auth.in",
+          "path": "",
+          "required": false,
+          "secret": false,
+          "target": [],
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
+        },
+        "auth.name": {
+          "active": true,
+          "default": "",
+          "desc": "The header, query parameter or cookie that carries the credential. Empty is the name the API declares.",
+          "group": "auth",
+          "name": "auth.name",
+          "path": "",
+          "required": false,
+          "secret": false,
+          "target": [],
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
+        },
+        "auth.prefix": {
+          "active": true,
+          "default": "",
+          "desc": "The scheme word sent before the credential, such as `Bearer`. Empty sends the credential alone.",
+          "group": "auth",
+          "name": "auth.prefix",
+          "path": "",
+          "required": false,
+          "secret": false,
+          "target": [],
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
+        },
+        "auth.scheme": {
+          "active": true,
+          "default": "",
+          "desc": "The security scheme the client authenticates with, by the name the API declares or by a kind only one scheme has: basic, key or hmac. Empty is the scheme of the server the client uses, else the API's own.",
+          "group": "auth",
+          "name": "auth.scheme",
+          "path": "",
+          "required": false,
+          "secret": false,
+          "target": [],
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
+        },
+        "base": {
+          "active": true,
+          "default": "http://localhost:8000",
+          "desc": "The base URL every request path is joined to.",
+          "group": "endpoint",
+          "name": "base",
+          "path": "",
+          "required": false,
+          "secret": false,
+          "target": [],
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
+        },
+        "clean.active": {
+          "active": true,
+          "default": true,
+          "desc": "Whether the client masks credentials in everything it emits.",
+          "group": "redaction",
+          "name": "clean.active",
+          "path": "",
+          "required": false,
+          "secret": false,
+          "target": [],
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
+        },
+        "clean.hint": {
+          "active": true,
+          "default": "0",
+          "desc": "How many trailing characters of a masked value stay visible.",
+          "group": "redaction",
+          "name": "clean.hint",
+          "path": "",
+          "required": false,
+          "secret": false,
+          "target": [],
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
+        },
+        "clean.keys": {
+          "active": true,
+          "default": "key,secret,token,refresh,password,passwd,authorization,cookie,credential,signature",
+          "desc": "Field names whose values are masked, comma-separated, matched by containment ignoring case, `-` and `_`.",
+          "group": "redaction",
+          "name": "clean.keys",
+          "path": "",
+          "required": false,
+          "secret": false,
+          "target": [],
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
+        },
+        "clean.mask": {
+          "active": true,
+          "default": "[redacted]",
+          "desc": "The text that replaces a masked value.",
+          "group": "redaction",
+          "name": "clean.mask",
+          "path": "",
+          "required": false,
+          "secret": false,
+          "target": [],
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
+        },
+        "clean.min": {
+          "active": true,
+          "default": "4",
+          "desc": "The length of the shortest value the client registers for masking.",
+          "group": "redaction",
+          "name": "clean.min",
+          "path": "",
+          "required": false,
+          "secret": false,
+          "target": [],
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
+        },
+        "clean.values": {
+          "active": true,
+          "default": "",
+          "desc": "Further values to mask wherever they appear, comma-separated.",
+          "group": "redaction",
+          "name": "clean.values",
+          "path": "",
+          "required": false,
+          "secret": false,
+          "target": [],
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
+        },
+        "client.id": {
+          "active": false,
+          "default": "",
+          "desc": "The client id an OAuth2 token exchange sends.",
+          "group": "credential",
+          "name": "client.id",
+          "path": "feature.secrets.exchange.clientid",
+          "required": false,
+          "secret": false,
+          "target": [],
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
+        },
+        "client.scope": {
+          "active": false,
+          "default": "",
+          "desc": "The scope an OAuth2 token exchange asks for.",
+          "group": "credential",
+          "name": "client.scope",
+          "path": "feature.secrets.exchange.scope",
+          "required": false,
+          "secret": false,
+          "target": [],
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
+        },
+        "client.secret": {
+          "active": false,
+          "default": "",
+          "desc": "The client secret an OAuth2 token exchange sends.",
+          "group": "credential",
+          "name": "client.secret",
+          "path": "feature.secrets.exchange.clientsecret",
+          "required": false,
+          "secret": true,
+          "target": [],
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
+        },
+        "entity": {
+          "active": true,
+          "desc": "Settings per entity, keyed by entity name.",
+          "group": "extension",
+          "name": "entity",
+          "path": "",
+          "required": false,
+          "secret": false,
+          "target": [],
+          "type": {
+            "`$CHILD`": {
+              "`$OPEN`": true,
+              "active": false,
+              "alias": {}
+            }
           },
-          "`$NUMBER`",
-          "`$NIL`"
-        ],
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
+        },
+        "extend": {
+          "active": true,
+          "desc": "Feature instances to add to the client, beside those its options switch on.",
+          "group": "extension",
+          "name": "extend",
+          "path": "",
+          "required": false,
+          "secret": false,
+          "target": [],
+          "type": "`$ANY`",
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
+        },
+        "feature": {
+          "active": true,
+          "desc": "Settings per feature, keyed by feature name. Each feature lists its own options.",
+          "group": "extension",
+          "name": "feature",
+          "path": "",
+          "required": false,
+          "secret": false,
+          "target": [],
+          "type": {},
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
+        },
+        "headers": {
+          "active": true,
+          "desc": "Headers sent with every request, keyed by header name.",
+          "group": "request",
+          "name": "headers",
+          "path": "",
+          "required": false,
+          "secret": false,
+          "target": [],
+          "type": {
+            "`$CHILD`": "`$STRING`"
+          },
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
+        },
+        "key.id": {
+          "active": false,
+          "default": "",
+          "desc": "The id of the key a request is signed with.",
+          "group": "credential",
+          "name": "key.id",
+          "path": "apikey",
+          "required": false,
+          "secret": false,
+          "target": [],
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
+        },
+        "key.secret": {
+          "active": false,
+          "default": "",
+          "desc": "The secret a request is signed with.",
+          "group": "credential",
+          "name": "key.secret",
+          "path": "secret",
+          "required": false,
+          "secret": true,
+          "target": [],
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
+        },
+        "limit.buffer": {
+          "active": true,
+          "desc": "The most bytes a response body read into memory may hold. Unset, the client allows 16 MiB.",
+          "group": "transport",
+          "name": "limit.buffer",
+          "path": "maxBuffer",
+          "required": false,
+          "secret": false,
+          "target": [],
+          "type": [
+            "`$NOF`",
+            {
+              "min": 1
+            },
+            "`$NUMBER`",
+            "`$NIL`"
+          ],
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
+        },
         "params": {
-          "`$CHILD`": [
+          "active": true,
+          "desc": "Default values for path and query parameters, keyed by parameter name. A value given on the call or the entity wins, and an operation never receives a parameter it does not declare.",
+          "group": "request",
+          "name": "params",
+          "path": "",
+          "required": false,
+          "secret": false,
+          "target": [],
+          "type": {
+            "`$CHILD`": [
+              "`$NOF`",
+              {
+                "min": 1
+              },
+              "`$STRING`",
+              "`$NUMBER`"
+            ]
+          },
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
+        },
+        "password": {
+          "active": true,
+          "default": "",
+          "desc": "The API secret: the password sent with the API key as an HTTP Basic credential, or the key a signing scheme signs each request with.",
+          "group": "credential",
+          "name": "password",
+          "path": "secret",
+          "required": false,
+          "secret": true,
+          "target": [],
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
+        },
+        "path.prefix": {
+          "active": true,
+          "default": "",
+          "desc": "A path added before every request path.",
+          "group": "endpoint",
+          "name": "path.prefix",
+          "path": "prefix",
+          "required": false,
+          "secret": false,
+          "target": [],
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
+        },
+        "path.suffix": {
+          "active": true,
+          "default": "",
+          "desc": "A path added after every request path.",
+          "group": "endpoint",
+          "name": "path.suffix",
+          "path": "suffix",
+          "required": false,
+          "secret": false,
+          "target": [],
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
+        },
+        "refresh": {
+          "active": false,
+          "default": "",
+          "desc": "The refresh token an OAuth2 token exchange sends.",
+          "group": "credential",
+          "name": "refresh",
+          "path": "feature.secrets.exchange.refresh",
+          "required": false,
+          "secret": true,
+          "target": [],
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
+        },
+        "server.name": {
+          "active": true,
+          "desc": "The name of a declared server, or values for the variables in the base URL keyed by variable name. A non-empty `base` wins.",
+          "group": "endpoint",
+          "name": "server.name",
+          "path": "server",
+          "required": false,
+          "secret": false,
+          "target": [],
+          "type": [
             "`$NOF`",
             {
               "min": 1
             },
             "`$STRING`",
-            "`$NUMBER`"
-          ]
+            {
+              "`$CHILD`": ""
+            },
+            "`$NIL`"
+          ],
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
         },
-        "prefix": "",
-        "secret": "",
-        "server": [
-          "`$NOF`",
-          {
-            "min": 1
+        "server.variable": {
+          "active": false,
+          "desc": "Values for the variables in the base URL, keyed by variable name.",
+          "group": "endpoint",
+          "name": "server.variable",
+          "path": "server",
+          "required": false,
+          "secret": false,
+          "target": [],
+          "type": {
+            "`$CHILD`": "`$STRING`"
           },
-          "`$STRING`",
-          {
-            "`$CHILD`": ""
-          },
-          "`$NIL`"
-        ],
-        "suffix": "",
-        "system": {
-          "fetch": "`$ANY`",
-          "nonce": [
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
+        },
+        "system.fetch": {
+          "active": true,
+          "desc": "A transport function the client sends every request through, in place of its own.",
+          "group": "transport",
+          "name": "system.fetch",
+          "path": "",
+          "required": false,
+          "secret": false,
+          "target": [],
+          "type": "`$ANY`",
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
+        },
+        "system.nonce": {
+          "active": true,
+          "desc": "The nonce a signed request carries. Read in test mode only, to pin a signature.",
+          "group": "transport",
+          "name": "system.nonce",
+          "path": "",
+          "required": false,
+          "secret": false,
+          "target": [],
+          "type": [
             "`$NOF`",
             {
               "min": 1
@@ -8564,26 +9445,158 @@
             "`$STRING`",
             "`$NIL`"
           ],
-          "now": [
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
+        },
+        "system.now": {
+          "active": true,
+          "desc": "The time a signed request is stamped with, in seconds since the epoch. Read in test mode only, to pin a signature.",
+          "group": "transport",
+          "name": "system.now",
+          "path": "",
+          "required": false,
+          "secret": false,
+          "target": [],
+          "type": [
             "`$NOF`",
             {
               "min": 1
             },
             "`$NUMBER`",
             "`$NIL`"
-          ]
-        },
-        "test": {
-          "active": false,
-          "entity": {
-            "`$OPEN`": true
+          ],
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
           }
         },
-        "tls": {
-          "ca": "",
-          "fingerprint": ""
+        "test.active": {
+          "active": true,
+          "default": false,
+          "desc": "Whether the client is in test mode.",
+          "group": "transport",
+          "name": "test.active",
+          "path": "",
+          "required": false,
+          "secret": false,
+          "target": [],
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
         },
-        "utility": {}
+        "test.entity": {
+          "active": true,
+          "desc": "Test-mode settings, keyed by entity name.",
+          "group": "transport",
+          "name": "test.entity",
+          "path": "",
+          "required": false,
+          "secret": false,
+          "target": [],
+          "type": {
+            "`$OPEN`": true
+          },
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
+        },
+        "tls.ca": {
+          "active": true,
+          "default": "",
+          "desc": "A PEM certificate authority, trusted in place of the system's.",
+          "group": "transport",
+          "name": "tls.ca",
+          "path": "",
+          "required": false,
+          "secret": false,
+          "target": [],
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
+        },
+        "tls.fingerprint": {
+          "active": true,
+          "default": "",
+          "desc": "The SHA-256 fingerprint of the one server certificate to trust.",
+          "group": "transport",
+          "name": "tls.fingerprint",
+          "path": "",
+          "required": false,
+          "secret": false,
+          "target": [],
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
+        },
+        "token": {
+          "active": false,
+          "default": "",
+          "desc": "The bearer token the client authenticates with.",
+          "group": "credential",
+          "name": "token",
+          "path": "apikey",
+          "required": false,
+          "secret": true,
+          "target": [],
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
+        },
+        "username": {
+          "active": false,
+          "default": "",
+          "desc": "The user name sent as an HTTP Basic credential.",
+          "group": "credential",
+          "name": "username",
+          "path": "apikey",
+          "required": false,
+          "secret": true,
+          "target": [],
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
+        },
+        "utility": {
+          "active": true,
+          "desc": "Utilities to use in place of the client's own, keyed by utility name.",
+          "group": "extension",
+          "name": "utility",
+          "path": "",
+          "required": false,
+          "secret": false,
+          "target": [],
+          "type": {},
+          "was": [],
+          "when": {
+            "required": {
+              "desc": ""
+            }
+          }
+        }
       },
       "phase": {
         "build": {

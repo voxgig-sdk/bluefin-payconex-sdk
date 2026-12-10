@@ -147,6 +147,12 @@ pub fn prepare_auth_util(ctx: *Context) E!*Spec {
         return spec;
     }
 
+    const kind = h.getpath(&.{ "__derived__", "scheme", "kind" }, options);
+    if (kind == .string and std.mem.eql(u8, kind.string, "hmac")) {
+        h.del_prop(headers, h.vstr(CRED_NAME));
+        return spec;
+    }
+
     const name = auth_name(options);
 
     // A credential left under the declared name would travel beside the renamed one.

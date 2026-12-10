@@ -24,7 +24,7 @@ const prompt = "bluefin-payconex"
 const entitiesHelp = "account_updater_schedule_with_result account_updater_update api_key api_key_scope apple_pay_merchant_detail dynamic_descriptor iframe iframe_instance subscription transaction_detail webhook"
 
 // The variables the credential is read from.
-var credentialVars = []string{"BLUEFIN_PAYCONEX_APIKEY", "BLUEFIN_PAYCONEX_SECRET"}
+var credentialVars = []string{}
 
 // refused is whether the last operation failed with a 401 or 403, or the
 // client was refused for want of its credential.

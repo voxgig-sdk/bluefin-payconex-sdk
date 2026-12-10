@@ -3545,6 +3545,12 @@
           "onEntry" "`$FUNCTION`")
         "strict" true
         "transport" "none")
+      "hmac" (vs/jm
+        "options" (vs/jm
+          "active" true)
+        "optspec" (vs/jm)
+        "strict" true
+        "transport" "sign")
       "idempotency" (vs/jm
         "options" (vs/jm
           "active" false
@@ -3662,8 +3668,7 @@
       "secret")
     "options" (vs/jm
       "auth" (vs/jm
-        "basic" true
-        "prefix" "Basic")
+        "prefix" "Bearer")
       "base" "https://api.payconex.net/"
       "entity" (vs/jm
         "account" (vs/jm)
@@ -3689,8 +3694,54 @@
         "content-type" "application/json"))
     "schemes" (vs/jt
       (vs/jm
+        "credential" (vs/jt
+          "apikey"
+          "secret")
+        "hmac" (vs/jm
+          "body" (vs/jm
+            "digest" "sha256"
+            "output" "hex")
+          "decode" "utf8"
+          "digest" "sha256"
+          "header" "authorization"
+          "nonce" (vs/jm
+            "bytes" 32
+            "output" "hex")
+          "output" "hex"
+          "path" "path"
+          "sign" (vs/jt
+            ""
+            "method"
+            " "
+            "path"
+            "\n"
+            "nonce"
+            "\n"
+            "timestamp"
+            "\n\n"
+            "bodyhash"
+            "")
+          "time" "unix"
+          "value" (vs/jt
+            "Hmac id=\""
+            "id"
+            "\", nonce=\""
+            "nonce"
+            "\", timestamp=\""
+            "timestamp"
+            "\", response=\""
+            "signature"
+            "\""))
+        "kind" "hmac"
+        "name" "hmac"
+        "needs" (vs/jt
+          "apikey"
+          "secret"))
+      (vs/jm
         "auth" (vs/jm
           "basic" true
+          "in" "header"
+          "name" "Authorization"
           "prefix" "Basic")
         "credential" (vs/jt
           "apikey"
@@ -3703,9 +3754,11 @@
     "servers" (vs/jt
       (vs/jm
         "name" "prod"
+        "scheme" "hmac"
         "url" "https://api.payconex.net/")
       (vs/jm
         "name" "cert"
+        "scheme" "basicAuth"
         "url" "https://api-cert.payconex.net"))))
 
 (def feature-plugins
