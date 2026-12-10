@@ -910,7 +910,7 @@ public class CodecTest {
                 opts.put("secret", SECRET);
                 opts.put("clean", Map.of("values", SECRET));
                 opts.put("headers", headers);
-                BluefinPayconexSDK client = new BluefinPayconexSDK(opts);
+                BluefinPayconexSDK client = new BluefinPayconexSDK(RunnerSupport.signed(opts));
                 SdkEntity ent = (SdkEntity) accessor.invoke(client, new Object[] {null});
                 ent.data(params(point));
                 ent.match(params(point));
